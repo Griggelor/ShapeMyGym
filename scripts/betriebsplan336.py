@@ -14,6 +14,7 @@ import restore
 from app import anlauf320, archiv317, archiv320, betrieb317, daemon315, db, erneuerung318
 from app import facility, server_backup, settings322, storage3223, zentrale318
 from app.common import SITES, ensure
+from scripts import walstand340
 
 
 HINTS = {
@@ -22,8 +23,10 @@ HINTS = {
     "TLS": "Gültigkeit und anstehende Wechsel der Geräteprofile prüfen.",
     "FILES": "Vollständigkeit von Bestand, Alarmjournal und Sicherung prüfen.",
     "BUSY": "SQLite-Begleitdateien vorhanden. Nach geordnetem Stopp nochmals messen.",
+    "WAL": "Keine bestätigte WAL-Momentaufnahme. Testbetrieb und private Arbeitsfläche prüfen.",
+    "STALE": "Kein aktuelles Betriebssignal oder Messdauer überschritten. Erneut prüfen.",
     "DATABASE": "Keine verlässlichen Standortzahlen. Profil, Zuordnung und Verlauf prüfen.",
-    "SIZE": "Eine Datenbank überschreitet die Eingangsgrenze der Serversicherung.",
+    "SIZE": "Datenbank oder WAL überschreitet die Messgrenze.",
     "PHOTOS": "Fotogrenze erreicht. Neue Hinweise ohne Foto bleiben möglich.",
     "ARCHIVE": "Lokale Archive fehlen, ändern sich oder sind nicht prüfbar.",
     "RECOVERY": "Aktuelle erfolgreiche Rückspielprobe ohne Rückfall fehlt.",
@@ -97,35 +100,40 @@ def _sites(path, profile):
         conn.execute("PRAGMA trusted_schema=OFF")
         conn.execute("PRAGMA temp_store=MEMORY")
         conn.execute("BEGIN")
-        restore.check_site_links(conn)
-        db.check_site_keys(conn)
-        settings322.verify_history(conn)
-        entries = dict(conn.execute(
-            "SELECT key,value FROM meta WHERE key IN ('mode','profile.instance','profile.v1','sim.slot')"))
-        ensure(entries == {"mode": "leer", "profile.instance": profile, "profile.v1": "server-local"})
-        conn.row_factory = sqlite3.Row
-        sites = {}
-        for site in SITES:
-            book = settings322.catalog(conn, site, facility.get(conn, site),
-                                       {"catalogVersion": settings322.CATALOG_VERSION}, shared=not sites)
-            data = book["storage"]
-            if not sites:
-                catalog = _catalog(book)
-                shared = {key: data[key] for key in ("databaseBytes", "reusableBytes")}
-                shared["diagnosticsBytes"] = data["instance"]["diagnosticsBytes"]
-            groups = data["breakdown"]["groups"]
-            sites[site] = dict(revision=book["revision"], origin=book["origin"],
-                               counts={k: data[k] for k in ("members", "invoices", "tasks", "courses",
-                                                           "bookings", "contracts")},
-                               measuredBytes=data["breakdown"]["measuredBytes"],
-                               areas={g["key"]: {k: g[k] for k in ("count", "bytes", "limit",
-                                      "memberLimit", "remaining") if k in g} for g in groups})
+        result = _read_sites(conn, profile)
     restore._check_alone(path)
     ensure(_file(path) == before)
+    return result
+
+
+def _read_sites(conn, profile):
+    restore.check_site_links(conn)
+    db.check_site_keys(conn)
+    settings322.verify_history(conn)
+    entries = dict(conn.execute(
+        "SELECT key,value FROM meta WHERE key IN ('mode','profile.instance','profile.v1','sim.slot')"))
+    ensure(entries == {"mode": "leer", "profile.instance": profile, "profile.v1": "server-local"})
+    conn.row_factory = sqlite3.Row
+    sites = {}
+    for site in SITES:
+        book = settings322.catalog(conn, site, facility.get(conn, site),
+                                   {"catalogVersion": settings322.CATALOG_VERSION}, shared=not sites)
+        data = book["storage"]
+        if not sites:
+            catalog = _catalog(book)
+            shared = {key: data[key] for key in ("databaseBytes", "reusableBytes")}
+            shared["diagnosticsBytes"] = data["instance"]["diagnosticsBytes"]
+        groups = data["breakdown"]["groups"]
+        sites[site] = dict(revision=book["revision"], origin=book["origin"],
+                           counts={k: data[k] for k in ("members", "invoices", "tasks", "courses",
+                                                       "bookings", "contracts")},
+                           measuredBytes=data["breakdown"]["measuredBytes"],
+                           areas={g["key"]: {k: g[k] for k in ("count", "bytes", "limit",
+                                  "memberLimit", "remaining") if k in g} for g in groups})
     return dict(catalog=catalog, shared=shared, sites=sites)
 
 
-def _data(root, result, issues):
+def _data(root, result, issues, live, target):
     try:
         anlauf320._paths(root)
         result["filesPresent"] = True
@@ -144,13 +152,25 @@ def _data(root, result, issues):
         if max(sizes["manager"], sizes["partner"]) > server_backup._MAX_DB:
             issues.append("SIZE")
             return
-        try:
-            restore._check_alone(main)
-        except ValueError:
-            issues.append("BUSY")
-            return
-        _file(root / "profil.id")
-        result.update(_sites(main, archiv317.identity(root)))
+        if live:
+            if not result["filesPresent"] or not result["setupValid"]:
+                return
+            try:
+                result.update(walstand340.measure(root, main, target, _read_sites))
+            except walstand340.Unavailable as error:
+                issues.append(error.args[0])
+                return
+            except _ERRORS:
+                issues.append("WAL")
+                return
+        else:
+            try:
+                restore._check_alone(main)
+            except ValueError:
+                issues.append("BUSY")
+                return
+            _file(root / "profil.id")
+            result.update(_sites(main, archiv317.identity(root)))
         if any(not entry["areas"]["photos"]["remaining"] for entry in result["sites"].values()):
             issues.append("PHOTOS")
     except _ERRORS:
@@ -207,7 +227,7 @@ def _mirror(root, target, result, issues, copy):
         issues.append("TARGET")
 
 
-def report(root, target=None):
+def report(root, target=None, *, live=False):
     """Nur die aufgelisteten Messwerte herausgeben. Physische Trennung bleibt ein Vor-Ort-Nachweis."""
     issues = []
     result = dict(accepted=False, status="BLOCKED", issues=issues, setupValid=False,
@@ -231,7 +251,6 @@ def report(root, target=None):
                                   prepared=cert.get("prepared") is True)
     if cert["state"] != "ready" or cert.get("prepared"):
         issues.append("TLS")
-    _data(root, result, issues)
     try:
         vault = _folder(root / "sicherungen")
         # Planungsreserve für einmal die größte erlaubte Archivdatei.
@@ -252,12 +271,16 @@ def report(root, target=None):
     if not result["recoveryCurrent"]:
         issues.append("RECOVERY")
     _mirror(root, target, result, issues, copy)
+    _data(root, result, issues, live, target)
     if any(not area["sufficient"] for area in result["space"].values()):
         issues.append("SPACE")
     try:
         ensure(os.path.samestat(first, _folder(root).stat()))
     except _ERRORS:
         issues.append("CHANGED")
+        result["sites"] = result["catalog"] = None
+        result.pop("shared", None)
+        result.pop("snapshot", None)
     if not issues:
         result["status"] = "ON_SITE"
     return result
@@ -294,6 +317,12 @@ def display(plan):
         lines.append("Die letzte Rückspielprobe meldet Erfolg.")
     if plan["copyCurrent"]:
         lines.append("Die letzte Kopierprüfung meldet Erfolg.")
+    if "snapshot" in plan:
+        snap = plan["snapshot"]
+        lines.append(f"WAL-Momentaufnahme · {snap['sampledAt']} · Commit-Frame {snap['commitFrame']} · "
+                     f"{_bytes(snap['walBytes'])} · Messdauer {snap['ageMs']}/{snap['maxAgeMs']} ms")
+        if snap["newerCommits"]:
+            lines.append("Während der Messung wurden weitere Änderungen bestätigt.")
     for site, data in (plan["sites"] or {}).items():
         photo = data["areas"]["photos"]
         lines.append(f"{site} · Profil {data['revision']} · {_bytes(data['measuredBytes'])} in Inhaltsgruppen · "
@@ -321,9 +350,10 @@ def main(argv=None):
     parser = _Parser(prog="betriebsplan336", description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=zentrale318.DEFAULT, help="Eingerichtete Testzentrale")
     parser.add_argument("--target", type=Path, help="Privates, bereits zugeordnetes Zweitziel")
+    parser.add_argument("--live", action="store_true", help="WAL-Momentaufnahme im laufenden Testbetrieb")
     parser.add_argument("--json", action="store_true", help="Kennzahlen statt Kurzansicht")
     args = parser.parse_args(argv)
-    plan = report(args.root, args.target)
+    plan = report(args.root, args.target, live=args.live)
     print(json.dumps(plan, indent=2) if args.json else display(plan))
     return int(bool(plan["issues"]))
 

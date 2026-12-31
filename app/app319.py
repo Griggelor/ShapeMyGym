@@ -38,7 +38,7 @@ class Members:
         self.team=team
         self.service=team.service
         self.pairing=pairing
-        self.attempts={}
+        self.attempts=mobile.LoginWindow(lambda:pairing.clock())
 
     def post(self,h,fp):
         op=ROUTES.get('/v1/'+h.path[len(PREFIX):])
@@ -72,13 +72,9 @@ class Members:
             with self.service.engine.transaction() as db:
                 yield db
 
-    def begin(self,db,fp,grant,op,d):
+    def begin(self,db,grant,op,d):
         p=self.pairing
         now=p.clock()
-        self.attempts={k:[t for t in seq if now-t<60] for k,seq in self.attempts.items() if seq and now-seq[-1]<60}
-        attempts=self.attempts.setdefault(fp,[])
-        ensure(len(attempts)<5,'Bitte eine Minute warten.',code='LOGIN_LIMIT',status=429)
-        attempts.append(now)
         site=grant['site']
         if op=='devices.activate':
             valid(set(d)=={'code'} and type(d['code']) is str and re.fullmatch('[0-9]{10}',d['code']),LOGIN)
@@ -102,13 +98,36 @@ class Members:
 
     def signin(self,fp,op,d):
         p=self.pairing
-        with self.transaction() as db:
-            grant=self.grant(db,fp)
-            u,ref=self.begin(db,fp,grant,op,d)
-        if ref is None:
-            # Kennwortprüfung ohne Schreibsperre. Gleiche Arbeit für fehlende Konten.
-            digest=u['password_hash'] if u else '00'*16+':'+'00'*32
-            valid(checkpw(d['password'],digest) and u,LOGIN)
+        attempt=None
+        try:
+            with self.transaction() as db:
+                grant=self.grant(db,fp)
+                attempt=self.attempts.reserve(fp)
+                u,ref=self.begin(db,grant,op,d)
+                if ref is None:
+                    site=grant['site']
+                    try:
+                        account_attempt=self.service.member_logins.member(site,d['login'])
+                    except AppError:
+                        self.attempts.success(attempt)
+                        raise
+                    if u:
+                        _,p.verifying[attempt]=self.account(db,site,u)
+            if ref is None:
+                # Kennwortprüfung ohne Schreibsperre. Gleiche Arbeit für fehlende Konten.
+                digest=u['password_hash'] if u else '00'*16+':'+'00'*32
+                valid(checkpw(d['password'],digest) and u,LOGIN)
+                self.service.member_logins.success(account_attempt)
+            # Eine abgewiesene Vergabe nach gültiger Identifizierung ist kein Fehlversuch.
+            self.attempts.success(attempt)
+            return self.issue(fp,grant,u,ref,attempt)
+        finally:
+            if attempt is not None:
+                with p.lock:
+                    p.verifying.pop(attempt,None)
+
+    def issue(self,fp,grant,u,ref,attempt):
+        p=self.pairing
         with self.transaction() as db:
             valid(not p.closed and grant==self.grant(db,fp),GRANT)
             now=p.clock()
@@ -119,11 +138,16 @@ class Members:
                 pending=p.pending.get(ref)
                 valid(pending and pending['until']>now and pending['account']==account and pending['site']==site,LOGIN)
                 valid(self.service.context(db,pending['parent'],site)['user']==ctx['user'],LOGIN)
-                row=p.pending.pop(ref)
             else:
+                valid(p.verifying.get(attempt)==account)
                 ensure(len(p.devices)+len(p.pending)<100 and
                        sum(r['account']==account for table in (p.pending,p.devices) for r in table.values())<5,
                        'Bitte im Portal zuerst eine Verbindung beenden.')
+            # Die Wartefrist lässt einen noch gültigen Einmalcode unangetastet.
+            p.issued.reserve(account)
+            if ref is not None:
+                row=p.pending.pop(ref)
+            else:
                 row=dict(id=secrets.token_hex(10),parent=None,site=site,label='Direktanmeldung',account=account)
             ttl=min(mobile.DEVICE_TTL,max(1,int(grant['until']-time.time())))
             row.update(remote=fp,grant=grant['id'],until=now+ttl,label='Testplatz · '+row['label'],
@@ -131,7 +155,6 @@ class Members:
             token=secrets.token_urlsafe(32)
             mobile.touch(row,now)
             p.devices[mobile._digest(token)]=row
-            self.attempts.pop(fp,None)
             return dict(device=token,ttl=ttl)
 
     def call(self,fp,key,op,d):
@@ -174,7 +197,12 @@ class Members:
                 result=dict(ttl=issued['ttl'],qr=issued['qr'])
             else:
                 result=self.service.dispatch(db,ctx,op,d)
-            mobile.touch(row,now)
+            # Eine während der Facharbeit abgelaufene Freigabe verwirft auch die Quittung.
+            finished=p.clock()
+            valid(mobile.deadline(row)>finished and grant['until']>time.time())
+            if row['parent']:
+                valid(self.service.context(db,row['parent'],row['site'])['user']==ctx['user'])
+            mobile.touch(row,finished)
             return result
 
 

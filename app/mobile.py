@@ -9,7 +9,7 @@ import time
 
 from .common import ensure, strict_json
 from .errors import SessionExpired
-from .server import Handler
+from .server import Handler, LoginWindow
 from .webassets3223 import MEMBER as FILES, member_files
 
 # Fest verdrahtete Fachwege. Der Client liefert weder einen Dienstnamen noch eine Rolle.
@@ -144,6 +144,8 @@ class Pairing:
         self.pending={}
         self.devices={}
         self.failures=[]
+        self.issued=LoginWindow(lambda:self.clock())
+        self.verifying={}
         self.closed=False
 
     def _start(self):
@@ -172,6 +174,7 @@ class Pairing:
             srv,self.http=self.http,None
             for key in list(self.devices):self._drop(self.devices,key)
             self.pending.clear()
+            self.verifying.clear()
         if srv:
             srv.shutdown()
             srv.server_close()
@@ -224,6 +227,10 @@ class Pairing:
                 else:
                     ensure(set(d)=={"id"},"Verbindung wählen.")
                 if not result.get("duplicate"):
+                    if ref=="all":
+                        # Vor der Verlustmeldung begonnene Direktanmeldungen
+                        # am Testplatz dürfen keine Freigabe mehr erhalten.
+                        self.verifying={k:v for k,v in self.verifying.items() if v!=account}
                     for table in (self.pending,self.devices):
                         for key in [k for k,r in table.items() if r["account"]==account and
                                     ref in ("all",r["id"])]:
@@ -271,11 +278,15 @@ class Pairing:
                code="LOGIN_LIMIT",status=429)
         code=d.get("code")
         valid=not key and set(d)=={"code"} and type(code) is str and re.fullmatch("[0-9]{10}",code)
-        row=self.pending.pop(_digest(code),None) if valid else None
+        row=self.pending.get(_digest(code)) if valid else None
         if not row:
             self.failures.append(now)
             ensure(False,"Code ungültig oder abgelaufen. Im Portal einen neuen Code anfordern.",code="INVALID_LOGIN")
         if self._validate(row["parent"],row["site"])!=row["account"]:raise SessionExpired()
+        now=self.clock()
+        if deadline(row)<=now:raise SessionExpired()
+        self.issued.reserve(row["account"])
+        self.pending.pop(_digest(code))
         key=secrets.token_urlsafe(32)
         row["until"]=now+DEVICE_TTL
         touch(row,now)
@@ -300,6 +311,8 @@ class Pairing:
             account=self._validate(session,login["site"])
             ensure(sum(r["account"]==account for table in (self.pending,self.devices)
                        for r in table.values())<5,"Bitte zuerst eine Verbindung beenden.")
+            self.issued.reserve(account)
+            now=self.clock()
             token=secrets.token_urlsafe(32)
             self.devices[_digest(token)]=dict(id=secrets.token_hex(10),parent=session,site=login["site"],
                 label="App · "+d["label"].strip(),account=account,until=now+DEVICE_TTL,independent=True)

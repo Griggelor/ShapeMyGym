@@ -1,5 +1,5 @@
 """Loopback HTTP UI. All requests with side effects carry a per-launch secret."""
-import json,threading,secrets,sqlite3,time,re
+import hashlib,json,threading,secrets,sqlite3,time,re
 from pathlib import Path
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
@@ -9,6 +9,41 @@ from app.errors import SessionExpired, failure
 from app.common import AppError,strict_json,one,rows,audit,ensure,now,SITES
 from app.db import ROOT,default_path,setup,connect,pw_hash,checkpw
 from app.loopback_http import LocalWindow, response_headers
+
+class LoginWindow:
+    """Laufende und abgelehnte Anfragen zählen. Nur den eigenen Platz freigeben."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock=clock
+        self.lock=threading.Lock()
+        self.entries={}
+
+    def reserve(self,*scopes):
+        with self.lock:
+            now=self.clock()
+            counts=dict.fromkeys(scopes,0)
+            for key,(stamp,groups) in list(self.entries.items()):
+                if now-stamp>=60:
+                    del self.entries[key]
+                else:
+                    for group in groups:
+                        if group in counts:
+                            counts[group]+=1
+            ensure(counts and max(counts.values())<5 and len(self.entries)<1024,
+                   "Bitte eine Minute warten.",code="LOGIN_LIMIT",status=429)
+            ticket=object()
+            self.entries[ticket]=(now,tuple(counts))
+            return ticket
+
+    def success(self,ticket):
+        with self.lock:
+            self.entries.pop(ticket,None)
+
+    def member(self,site,login):
+        # Auch für unbekannte Anmeldenamen gilt das gleiche Zeitfenster.
+        identity=hashlib.sha256(login.strip().lower().encode('utf-8','surrogatepass')).digest()
+        return self.reserve(('member',site,identity))
+
 
 def backup(path):
     from app.betriebsschutz331 import private_directory, reserve_database
@@ -36,6 +71,7 @@ class Service:
         self.sessions={}
         self.guard=threading.RLock()
         self.failures=[]
+        self.member_logins=LoginWindow()
 
     def request(self,session,op,data):
         t=diag.current()
@@ -106,10 +142,19 @@ class Service:
             ensure(len(self.failures)<10,"Zu viele Anmeldeversuche. Bitte eine Minute warten und die Zugangsdaten prüfen.",code="LOGIN_LIMIT",status=429)
             ensure(isinstance(d.get("login"),str) and d["login"].strip(),"Bitte den Benutzernamen eintragen.",code="LOGIN_FORMAT",field="username")
             u=one(db,"SELECT * FROM users WHERE login=? AND enabled=1",(str(d["login"]).strip().lower(),))
+            # Das Mitglied teilt seine Grenze mit dem App-Testplatz.
+            # Leitung und Team haben eigene Anmeldewege.
+            ticket=None
+            if u and not u["demo"] and u["role"]=="member" and u["member_id"]:
+                ticket=self.member_logins.member(u["site"],d["login"])
+            elif not u or d.get("_member_login") is True:
+                ticket=self.member_logins.member(None,d["login"])
             if not u or (d.get("_member_login") is True and
                          (u["demo"] or u["role"]!="member" or not u["member_id"])) or not ((mode=="demo" and u["demo"]) or checkpw(d.get("password"),u["password_hash"])):
                 self.failures.append(time.monotonic())
                 raise AppError("Anmeldung fehlgeschlagen. Bitte Benutzernamen und Kennwort prüfen.",code="INVALID_LOGIN")
+            if ticket is not None:
+                self.member_logins.success(ticket)
             token=secrets.token_urlsafe(32)
             with self.guard:
                 self.sessions={k:v for k,v in self.sessions.items() if v[2]>time.monotonic()}

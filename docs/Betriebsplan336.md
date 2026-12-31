@@ -18,7 +18,23 @@ Unter Linux im Projektordner mit System-Python ausführen. Die Zusatzoption `--j
 python3 -B scripts/betriebsplan336.py --root daten/Zentrale318 --target /mnt/zweitziel/Archive --json
 ```
 
-Die Vorgabe für `--root` ist die Zentrale aus Starter 49. Ohne `--target` bleibt die Zweitkopie ungeprüft. Der Aufruf startet keine Dienste, nimmt keine Netzverbindung auf, erstellt keine Ordner und ändert weder Datenbanken noch Archive. Die Ausgabe enthält keine Pfade, Standortnamen aus Formularen, Kennungen von Geräten, Schlüssel oder Variableninhalte. Das Betriebssystem entscheidet über den lokalen Dateizugriff. Die CLI hat keine eigene Rollenprüfung.
+Die Vorgabe für `--root` ist die Zentrale aus Starter 49. Ohne `--target` bleibt die Zweitkopie ungeprüft. Der Standardaufruf startet keine Dienste, nimmt keine Netzverbindung auf, erstellt keine Ordner und ändert weder Datenbanken noch Archive. Die Ausgabe enthält keine Pfade, Standortnamen aus Formularen, Kennungen von Geräten, Schlüssel oder Variableninhalte. Das Betriebssystem entscheidet über den lokalen Dateizugriff. Die CLI hat keine eigene Rollenprüfung.
+
+## Laufende Testzentrale
+
+Ohne `--live` bleibt die Prüfung strikt offline. Für eine Momentaufnahme im laufenden WAL-Betrieb den Befehl als **eigenen Prozess** auf demselben Rechner ausführen. Nur lokale, private Testverzeichnisse verwenden. Den Aufruf nicht in den Serverprozess einbetten.
+
+```sh
+python3 -B scripts/betriebsplan336.py --root daten/Zentrale318 --target /mnt/zweitziel/Archive --live --json
+```
+
+Der Dienst muss ein aktuelles Betriebssignal liefern. Die Prüfung erwartet einen bestätigten Eintrag im SQLite-Schreibjournal (WAL). Ohne verlässliche Bestätigung bleiben beide Standortzahlen leer. Es gibt keinen automatischen Wechsel in den Offline-Modus.
+
+**Was der Zeitpunkt bedeutet.** `snapshot.sampledAt` gibt den Messbeginn in UTC an. `ageMs` misst den Zeitbedarf bis zur Freigabe der Standortzahlen. Obergrenze sind derzeit 5.000 ms (`maxAgeMs`). Ein gespeicherter Bericht altert nach der Messung weiter. Das Alter der letzten fachlichen Änderung lässt sich daraus nicht ableiten. `commitFrame` bezeichnet den letzten bestätigten Frame innerhalb einer WAL-Generation. Nach einem Neustart kann seine Nummer wieder kleiner sein. Für den fachlichen Vergleich die Profilrevisionen heranziehen. `newerCommits` zeigt, ob bis zur Schlusskontrolle weitere Änderungen derselben Generation bestätigt wurden.
+
+**Was die Prüfung kopiert.** Der Prozess liest Hauptdatei und WAL der Verwaltung mit passender Profilkennung und unveränderten Dateimerkmalen ein. Dafür gibt es höchstens drei Versuche. Beide Dateien und der logische SQLite-Bestand dürfen jeweils höchstens 64 MiB groß sein. Der private temporäre Ordner muss außerhalb von Zentrale und Zweitziel liegen und Platz für die beiden Dateien samt Archivreserve bieten. Dort entstehen kurzzeitig **unverschlüsselte Kopien mit Testinhalten**. Die Prüfung entfernt sie vor der Ausgabe und bei regulären Fehlern. Ein Prozessabbruch kann Reste hinterlassen.
+
+SQLite öffnet ausschließlich die Kopie der Verwaltung, erstellt dort selbst den WAL-Index und prüft das Abbild. Die Commitmarke muss mit beiden veröffentlichten Indexköpfen des Originals übereinstimmen. Andere Indexformate als 3007000 bleiben ungeprüft. Ein Generationswechsel, ein unklarer Dateistand oder ein überschrittenes Zeitfenster verwirft beide Standortzahlen. Archiv, Zweitziel, Prozessvariablen und freie Laufwerksgrößen werden separat gemessen. `walBytes` ist die Dateigröße einschließlich möglicher unbestätigter Seiten. `shared.diagnosticsBytes` bleibt in dieser Ansicht unbekannt.
 
 ## Was zuerst prüfen?
 
@@ -26,8 +42,9 @@ Die Vorgabe für `--root` ist die Zentrale aus Starter 49. Ohne `--target` bleib
 | --- | --- |
 | `ROOT`, `CONFIG`, `TLS`, `FILES` | Privaten Ordner, gespeicherte Einstellungen, Restlaufzeit und Profilsätze sowie Vollständigkeit des Betriebsbestands prüfen. Einen anstehenden [Profilwechsel](wechsel320.md) gesondert klären. |
 | `BUSY`, `DATABASE`, `CHANGED` | Die Standortzahlen fehlen bei offenen SQLite-Begleitdateien oder unklarer Zuordnung. Nach geordnetem Stopp nochmals messen. Begleitdateien niemals von Hand entfernen. |
+| `WAL`, `STALE` | Im laufenden Testbetrieb Signal, private Arbeitsfläche und aktuelle Änderungen prüfen. Später erneut messen oder nach geordnetem Stopp ohne `--live` prüfen. |
 | `PHOTOS` | Die Standortgrenze ist erreicht. Die [Fotogrenzen](Konfiguration326.md) prüfen. Die Grenze pro Mitglied kann früher greifen. |
-| `SPACE`, `SIZE` | Freiraum unbekannt oder zu knapp, oder eine Betriebsdatenbank ist bereits größer als die Obergrenze der Serversicherung. Bei Übergröße entfallen die Inhaltsmessungen. Vor Aufräumarbeiten eine geprüfte Wiederherstellung planen. |
+| `SPACE`, `SIZE` | Freiraum unbekannt oder zu knapp, oder eine Datenbank oder das WAL ist größer als die Messgrenze. Bei Übergröße entfallen die Inhaltsmessungen. Vor Aufräumarbeiten eine geprüfte Wiederherstellung planen. |
 | `ARCHIVE`, `RECOVERY` | Lokale Archive oder ein aktuelles erfolgreiches Rückspiel ohne Rückfall fehlen. In der Verwaltung unter **Serverstatus → Prüfdetails** nachsehen. |
 | `MISSING`, `OVERLAP`, `TARGET`, `BINDING` | Separaten privaten Zielordner und Zuordnung prüfen. Fehlende, verknüpfte oder überlappende Ordner bleiben ungeprüft. Keine neue Zuordnung auf Verdacht. |
 | `SAME`, `COPY` | Das Ziel teilt ein Dateisystem mit Betriebsdaten oder Archiv, oder die laufende Kopierüberwachung bestätigt den Bestand nicht. Für die tatsächlichen Rückspielpunkte die [Archivvorschau](archiv320.md) verwenden. |
@@ -43,4 +60,4 @@ Die Vorgabe für `--root` ist die Zentrale aus Starter 49. Ohne `--target` bleib
 
 ## Prüfen
 
-`python3 -B -m unittest -v tests.test_betriebsplan336` verwendet ausschließlich temporäre Testbestände. Die Tests vergleichen Inhalte und Änderungszeiten vor und nach der Messung. Die verschlüsselte Kopierprobe und die lokalen Testzertifikate benötigen die jeweils vorhandene Laufzeitunterstützung. Die Prüfung unterschiedlicher Gerätekennungen wird simuliert.
+`python3 -B -m unittest -v tests.test_betriebsplan336` verwendet ausschließlich temporäre Testbestände. Die Tests vergleichen Inhalte und Änderungszeiten vor und nach der Messung. Die verschlüsselte Kopierprobe und die lokalen Testzertifikate benötigen die jeweils vorhandene Laufzeitunterstützung. Die Prüfung unterschiedlicher Gerätekennungen wird simuliert. Die Live-Tests schreiben in einem separaten Prozess paarweise nach Nord und Sued. Sie prüfen unbestätigte Seiten, spätere Bestätigungen, einen Generationswechsel, eine unvollständige Kopie, Platzmangel und den Ablauf der Messfrist.

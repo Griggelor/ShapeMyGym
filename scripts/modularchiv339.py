@@ -12,7 +12,30 @@ sys.path.insert(0,str(ROOT))
 from scripts import modulpaket335 as module, paketvergleich332 as reference
 from scripts.freigabe323 import check, terms_file
 
-FOLDERS = {"verwaltung":"ShapeMyGym-Verwaltung", "vorschau":"ShapeMyGym-Vorschau"}
+FOLDERS = {"verwaltung":"ShapeMyGym-Verwaltung", "vorschau":"ShapeMyGym-Vorschau",
+           "simulator":"ShapeMyGym-Simulator"}
+LAB_START = """ShapeMyGym · Studio-Simulation und digitaler Zwilling
+
+Privates ZIP vollständig in einen neuen, beschreibbaren Ordner entpacken.
+Vor dem ersten Start das gesamte Paket mit einem Wegwerfspielstand prüfen.
+
+Windows 11 x64
+runtime\\python.exe -B scripts\\simulation341.py --pruefen --vollstaendig
+Start_Windows.cmd
+
+Linux x64
+sh linux-python.sh -B scripts/simulation341.py --pruefen --vollstaendig
+sh Start_Linux.sh
+
+Im Browser oben auf Zwilling klicken. Die persönlichen Übungsstände liegen
+unter Spielstaende. Zum Beenden im Startfenster Strg+C drücken. Dieselbe
+Kopie öffnet beim nächsten Start den zuletzt gespeicherten Stand von Platz 1.
+Nach dem ersten Einsatz die Prüfung ohne --vollstaendig ausführen.
+
+Dieses Archiv enthält die lokalen Laufzeiten und den eingebauten Testmanager.
+Keine echten Daten verwenden. Weitere Hinweise in START.md, LICENSE.md und
+DRITTKOMPONENTEN.md.
+"""
 START = """ShapeMyGym · Lokale Verwaltung mit Testdaten
 
 Windows 11 x64: ZIP vollständig in einen neuen privaten Ordner entpacken.
@@ -56,14 +79,19 @@ def _files(name, terms):
     files = module.contents(name)
     del files[module.MANIFEST]
     reference.require(reference.sha(files["LICENSE.md"])==reference.LICENSE,"Lizenzversion prüfen.")
-    if name=="verwaltung":
+    if name in ("verwaltung", "simulator"):
         for path in ("Start_Windows.cmd","Start_Linux.sh","linux-python.sh"):
             blob = module.read(path).replace(b"\r\n",b"\n")
+            if name == "simulator" and path.startswith("Start_"):
+                reference.require(blob.count(b"studio.py")==1, "Simulatorstarter prüfen.")
+                entry = b"scripts/simulation341.py --daten Spielstaende"
+                blob = blob.replace(b"studio.py", entry)
             files[path] = blob.replace(b"\n",b"\r\n") if path.endswith(".cmd") else blob
-        files["START_HIER.txt"] = START.replace("\n","\r\n").encode()
+        intro = LAB_START if name == "simulator" else START
+        files["START_HIER.txt"] = intro.replace("\n","\r\n").encode()
     for path,blob in files.items():
         check(path,blob,terms)
-    if name=="verwaltung":
+    if name in ("verwaltung", "simulator"):
         files.update(runtime())
     files[module.MANIFEST] = reference.manifest({p:reference.sha(b) for p,b in files.items()})
     return {FOLDERS[name]+"/"+p:b for p,b in files.items()}

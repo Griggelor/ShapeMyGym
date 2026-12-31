@@ -1,7 +1,8 @@
 """Rein lesende Betriebsmessung in temporären Serverprofilen mit zwei Standorten."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 import hashlib
 import json
+import os
 from pathlib import Path
 import secrets
 import shutil
@@ -27,7 +28,7 @@ def snapshot(folder):
     result = {}
     for path in (folder, *folder.rglob("*")):
         info = path.lstat()
-        content = path.is_file() and not path.name.endswith("-shm")
+        content = path.is_file() and not (os.name == "nt" and path.name.endswith("-shm"))
         result[path] = (info.st_mtime_ns, info.st_ino, info.st_size,
                         hashlib.sha256(path.read_bytes()).digest() if content else None)
     return result
@@ -172,6 +173,202 @@ class Betriebsplan(unittest.TestCase):
         self.assertIn("DATABASE", broken["issues"])
         self.assertNotIn(self.secret, json.dumps(broken))
         self.assertIsNone(broken["sites"])
+
+    def _signal(self, age=0):
+        archiv317.write_report(self.root / betrieb317.SIGNAL, dict(
+            stamp=int(time.time()) - age, mirror=True, port=0, task="idle"))
+
+    @contextmanager
+    def _writer(self, *, load=False, spill=False):
+        # Getrennter Prozess wie im Betrieb. Jede Transaktion fügt erst in Nord,
+        # dann in Sued einen gleich großen Eintrag hinzu.
+        source = """
+from pathlib import Path
+import sqlite3, sys, time
+path, stop, mode = sys.argv[1:]
+db = sqlite3.connect(path, isolation_level=None)
+try:
+    db.execute("PRAGMA wal_autocheckpoint=0")
+    def write():
+        db.execute("BEGIN")
+        db.execute("INSERT INTO docs(site,body) VALUES('Nord','Test')")
+        time.sleep(.035)
+        db.execute("INSERT INTO docs(site,body) VALUES('Sued','Test')")
+        db.commit()
+    write()
+    if mode == "load":
+        print("ready", flush=True)
+        until = time.monotonic() + 30
+        while not Path(stop).exists() and time.monotonic() < until:
+            write()
+    else:
+        if mode == "spill":
+            db.execute("PRAGMA cache_size=8")
+            db.execute("BEGIN")
+            db.execute("INSERT INTO docs(site,body) VALUES('Nord',zeroblob(131072))")
+        print("ready", flush=True)
+        for line in sys.stdin:
+            action = line.strip()
+            if action in ("restart", "append"):
+                db.rollback()
+                if action == "restart":
+                    db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+                write()
+                print(action, flush=True)
+finally:
+    db.rollback()
+    db.close()
+"""
+        stop = self.base / "Fertig"
+        self._signal()
+        with subprocess.Popen([sys.executable, "-B", "-c", source, str(self.path), str(stop),
+                               "load" if load else "spill" if spill else "once"], text=True, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as writer:
+            try:
+                self.assertEqual(writer.stdout.readline().strip(), "ready")
+                self._signal()
+                yield writer
+            finally:
+                stop.touch()
+                try:
+                    _, errors = writer.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    writer.kill()
+                    writer.wait()
+                    raise
+                self.assertEqual(writer.returncode, 0, errors)
+
+    def test_live_cli_sees_only_committed_pair_and_never_touches_originals(self):
+        with self._writer(spill=True):
+            before = snapshot(self.base)
+            old = plan.report(self.root, self.target)
+            self.assertIn("BUSY", old["issues"])
+            self.assertIsNone(old["sites"])
+            self.assertNotIn("snapshot", old)
+            proc = subprocess.run([sys.executable, "-B", str(Path(plan.__file__)), "--root", str(self.root),
+                                   "--target", str(self.target), "--live", "--json"],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+            self.assertEqual(proc.stderr, b"")
+            self.assertEqual(proc.returncode, 1)  # ungeprüfte Testarchive
+            result = json.loads(proc.stdout)
+            self.assertEqual(snapshot(self.base), before)
+            self.assertEqual(tuple(result["sites"]), SITES)
+            for index, site in enumerate(SITES, start=1):
+                docs = result["sites"][site]["areas"]["documents"]
+                self.assertEqual(docs, dict(count=index + 1, bytes=index * len(self.secret) + 4))
+            snap = result["snapshot"]
+            self.assertEqual(snap["mode"], "WAL")
+            self.assertGreater(snap["commitFrame"], 0)
+            self.assertEqual(snap["maxAgeMs"], daemon315.CHECK_SECONDS * 1000)
+            self.assertLessEqual(snap["ageMs"], snap["maxAgeMs"])
+            self.assertFalse(snap["newerCommits"])
+            self.assertIsNone(result["shared"]["diagnosticsBytes"])
+            self.assertIn("WAL-Momentaufnahme", plan.display(result))
+            for hidden in (self.secret, self.ident, self.revision, str(self.root), ".sqlite3", "QUJD"):
+                self.assertNotIn(hidden, proc.stdout.decode() + plan.display(result))
+        self.assertIn("WAL", plan.report(self.root, live=True)["issues"])
+        self.assertEqual(plan.report(self.root)["sites"]["Nord"]["areas"]["documents"]["count"], 2)
+
+    def test_live_consistency_under_committed_writes(self):
+        with self._writer(load=True):
+            counts = []
+            for _ in range(10):
+                result = plan.report(self.root, self.target, live=True)
+                if result["sites"] is None:
+                    self.assertIn("WAL", result["issues"])
+                    self.assertNotIn("snapshot", result)
+                else:
+                    north, south = (result["sites"][site]["areas"]["documents"] for site in SITES)
+                    self.assertEqual(north["count"] + 1, south["count"])
+                    self.assertEqual(north["bytes"] + len(self.secret), south["bytes"])
+                    self.assertEqual(north["bytes"], len(self.secret) + 4 * (north["count"] - 1))
+                    counts.append(north["count"])
+                time.sleep(.03)
+            self.assertEqual(counts, sorted(counts))
+            self.assertGreaterEqual(len(set(counts)), 2, counts)
+
+    def test_live_guards_time_space_and_temporary_files(self):
+        work = self.base / "Privat"
+        work.mkdir(mode=0o700)
+        with self._writer(), substitute(tempfile, "tempdir", str(work)):
+            self._signal(60)
+            self.assertIn("STALE", plan.report(self.root, live=True)["issues"])
+            self._signal()
+            for folder in (self.root, self.data, self.target):
+                with environment({"TMPDIR": str(folder)}):
+                    blocked = plan.report(self.root, self.target, live=True)
+                self.assertIn("WAL", blocked["issues"])
+                self.assertIsNone(blocked["sites"])
+            with substitute(shutil, "disk_usage", lambda _: SimpleNamespace(free=0)):
+                self.assertIn("SPACE", plan.report(self.root, live=True)["issues"])
+            clock = [0]
+            original = plan.walstand340._read
+
+            def late(*args):
+                result = original(*args)
+                clock[0] = daemon315.CHECK_SECONDS * 1_000_000_000 + 1
+                return result
+
+            with substitute(plan.walstand340, "monotonic_ns", lambda: clock[0]), \
+                    substitute(plan.walstand340, "_read", late):
+                stale = plan.report(self.root, live=True)
+            self.assertIn("STALE", stale["issues"])
+            self.assertIsNone(stale["sites"])
+            self.assertNotIn("snapshot", stale)
+            self.assertEqual(list(work.iterdir()), [])
+
+    def test_live_later_commit_is_marked_separately(self):
+        with self._writer() as writer:
+            original = plan.walstand340._read
+
+            def append(*args):
+                result = original(*args)
+                writer.stdin.write("append\n")
+                writer.stdin.flush()
+                self.assertEqual(writer.stdout.readline().strip(), "append")
+                return result
+
+            with substitute(plan.walstand340, "_read", append):
+                older = plan.report(self.root, live=True)
+            self.assertTrue(older["snapshot"]["newerCommits"])
+            self.assertIn("weitere Änderungen", plan.display(older))
+            newer = plan.report(self.root, live=True)
+            for index, site in enumerate(SITES, start=1):
+                self.assertEqual(older["sites"][site]["areas"]["documents"]["count"], index + 1)
+                self.assertEqual(newer["sites"][site]["areas"]["documents"]["count"], index + 2)
+
+    def test_live_rejects_lost_commit_and_changed_generation(self):
+        work = self.base / "Privat"
+        work.mkdir(mode=0o700)
+        with self._writer() as writer, substitute(tempfile, "tempdir", str(work)):
+            before = snapshot(self.base)
+            original = plan.walstand340._read
+
+            def incomplete(copy, *args):
+                self.assertTrue(copy.is_relative_to(work))
+                with Path(str(copy) + "-wal").open("r+b") as stream:
+                    stream.truncate(32)  # Nur die Wegwerfkopie. SQLite kann den älteren Stand noch lesen.
+                return original(copy, *args)
+
+            with substitute(plan.walstand340, "_read", incomplete):
+                result = plan.report(self.root, live=True)
+            self.assertIn("WAL", result["issues"])
+            self.assertIsNone(result["sites"])
+            self.assertEqual(snapshot(self.base), before)
+
+            def restart(*args):
+                result = original(*args)
+                writer.stdin.write("restart\n")
+                writer.stdin.flush()
+                self.assertEqual(writer.stdout.readline().strip(), "restart")
+                return result
+
+            with substitute(plan.walstand340, "_read", restart):
+                changed = plan.report(self.root, live=True)
+            self.assertIn("WAL", changed["issues"])
+            self.assertIsNone(changed["sites"])
+            self.assertEqual(list(work.iterdir()), [])
+            self.assertEqual(plan.report(self.root, live=True)["sites"]["Nord"]["areas"]["documents"]["count"], 3)
 
     def test_low_and_unknown_space(self):
         original = shutil.disk_usage

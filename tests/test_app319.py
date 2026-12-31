@@ -194,6 +194,108 @@ class MemberTest(unittest.TestCase):
         self.api('logout',key)
         self.api('home',key,401)
 
+    def test_rolling_grants_for_both_sites_and_paths(self):
+        self.grant()
+        self.grant(O,1)
+        member(self.s,O,self.pw)
+        self.p.clock=lambda:10
+        first=self.control('devices.pair',label='Testplatz')['code']
+        # Einlösung im lokalen App-Zugang, danach Anmeldungen am Teamplatz.
+        local=self.p.call('','devices.activate',dict(code=first))['device']
+        self.p.call(local,'devices.logout',{})
+        for _ in range(4):
+            self.api('logout',self.signin())
+        self.assertEqual(self.control()['items'],[])
+        self.p.clock=lambda:69.99
+        code=self.control('devices.pair',label='Warten')['code']
+        self.api('link',expected=429,code=code)
+        with self.assertRaises(AppError) as err:
+            self.p.call('','devices.activate',dict(code=code))
+        self.assertEqual(err.exception.status,429)
+        self.assertTrue(self.control()['items'][0]['pending'])
+        self.signin(expected=429)
+        self.assertEqual(self.api('home',self.signin(O,1),index=1)['site'],O)
+        self.p.clock=lambda:70
+        new=self.api('link',code=code)['device']
+        self.assertEqual(self.api('home',new)['site'],M)
+        self.assertFalse(self.control()['items'][0]['pending'])
+
+    def test_one_last_grant_across_two_authorized_desks(self):
+        self.grant()
+        self.grant(M,1)
+        self.p.clock=lambda:10
+        for _ in range(4):
+            self.api('logout',self.signin())
+        def connect(i):
+            return app319.exchange(self.clients[i],self.port,HOST,'','signin',
+                                   dict(login=M,password=self.pw))[0]
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sorted(pool.map(connect,(0,1))),[200,429])
+        self.assertEqual(len(self.control()['items']),1)
+        self.assertFalse(self.p.verifying)
+
+    def test_loss_report_cancels_pending_approval_only_once(self):
+        from tests.ersatz import substitute
+        self.grant()
+        original=app319.checkpw
+        checking,finish=threading.Event(),threading.Event()
+        notice=dict(request_id='app343-test-meldung',id='all',confirmed=True)
+        def pause(*args):
+            result=original(*args)
+            checking.set()
+            if not finish.wait(10):raise RuntimeError('Testzeit überschritten')
+            return result
+        with substitute(app319,'checkpw',pause), ThreadPoolExecutor(1) as pool:
+            pending=pool.submit(self.signin,expected=401)
+            try:
+                self.assertTrue(checking.wait(10))
+                self.assertEqual(self.control('devices.block',**notice)['items'],[])
+            finally:
+                finish.set()
+            self.assertIsNone(pending.result(timeout=12))
+        self.assertFalse(self.p.verifying)
+        self.assertFalse(self.control()['items'])
+        replacement=self.signin()
+        self.assertTrue(self.control('devices.block',**notice)['duplicate'])
+        self.api('home',replacement)
+
+    def test_idle_boundary_rolls_back_booking_and_receipt(self):
+        from tests.ersatz import substitute
+        self.grant()
+        course(self.s,self.admin)
+        self.p.clock=lambda:10
+        key=self.signin()
+        entry,=self.api('home',key)['courses']
+        payload=dict(request_id='app343-test-kurs',intent='book',id=entry['id'],revision=entry['revision'])
+        original=self.s.dispatch
+        def at_boundary(db,ctx,op,d):
+            result=original(db,ctx,op,d)
+            if op=='member.booking':
+                self.p.clock=lambda:910
+            return result
+        with substitute(self.s,'dispatch',at_boundary):
+            self.api('booking',key,expected=401,**payload)
+        key=self.signin()
+        self.assertEqual(self.api('receipt',key,request_id=payload['request_id'])['status'],'unconfirmed')
+        self.assertEqual(self.api('home',key)['courses'][0]['revision'],entry['revision'])
+        self.api('booking',key,**payload)
+        self.assertEqual(self.api('home',key)['courses'][0]['position'],1)
+
+    def test_account_bound_window_is_shared_with_portal(self):
+        self.grant()
+        budget=self.s.member_logins
+        budget.clock=lambda:20
+        # Vorbelegte Plätze im synthetischen Test. Keine Kennwortversuchsreihe.
+        for _ in range(5):budget.member(M,M.upper())
+        self.signin(expected=429)
+        with self.assertRaises(AppError) as blocked:
+            self.s.request('','login',dict(login=M.lower(),password=self.pw))
+        self.assertEqual(blocked.exception.status,429)
+        self.manage('team.list')
+        self.assertEqual(self.s.failures,[])
+        budget.clock=lambda:80
+        self.api('home',self.signin())
+
     def test_idle_without_activity_despite_periodic_checks(self):
         self.grant()
         self.p.clock=lambda:4
@@ -229,9 +331,12 @@ class MemberTest(unittest.TestCase):
 
     def test_desktop_code_and_direct_no_remote_key_or_http_password(self):
         grant=self.grant()
+        # Sechs reguläre Verbindungen in getrennten Zeitfenstern.
+        self.p.clock=lambda:0
         ctx=self.clients[0]
         for direct,mode in ((False,'logout'),(True,'logout'),(False,'revoke'),(True,'revoke'),
                             (False,'account'),(True,'account')):
+            if mode=='account':self.p.clock=lambda:60
             with bridge(ctx,self.port,HOST) as w,running(w):
                 if direct:w.signin(M,self.pw)
                 self.assertEqual(w.server_address[0],HOST)

@@ -1,4 +1,4 @@
-"""Verwaltung oder Offline-Vorschau aus einem geprüften ShapeMyGym-Quellstand ausgeben."""
+"""Verwaltung, Simulator mit Zwilling oder Offline-Vorschau aus einem geprüften Quellstand ausgeben."""
 import argparse
 import hashlib
 import json
@@ -35,6 +35,20 @@ LAZY_LAB = {
     "studio.py": {"app.lab_store", "app.link_manager", "app.link_server"},
     "app/server.py": {"app.lab_bridge322"},
 }
+SIMULATION = frozenset("app/" + name + ".py" for name in """
+    lab lab_bridge322 lab_store link_manager link_server link_trial manager_node sim_actions
+    sim_billing sim_build sim_campaign sim_capture sim_cases sim_custom sim_engine sim_events
+    sim_life sim_replay sim_season sim_shifts sim_training simulator twin
+""".split())
+LAB_RESOURCES = {
+    "scripts/simulation341.py", "scripts/generationstest.py", "scripts/twin_compare.py",
+    "web/sim/OFL-dm-mono.txt", "web/sim/OFL-dm-sans.txt", "web/sim/OFL-space-grotesk.txt",
+}
+# Keine Aufzeichnungen aus einem vorhandenen Labor oder veränderte Beispieltage übernehmen.
+EXAMPLES = {
+    "Beispiele/Zwilling-Nord.json": "6c09aa6f0f6ce476cd8e69fb4c2acff3eb6f98c97132f740e6dbba726d19b5fd",
+    "Beispiele/Zwilling-Sued.json": "65b4e446af7175d3f74fd4d1cf686eebb1e75589379c197439fc30434fe0de24",
+}
 CATALOG = "docs/MODULVERZEICHNIS3223.json"
 MANIFEST = "SHA256SUMS.txt"
 
@@ -61,20 +75,25 @@ def read(name):
     return data
 
 
-def check_catalog(report):
+def check_catalog(report, *, simulator=False):
     if report["format"] != "shapemygym.module/1" or modules.problems(report):
         raise ValueError("Modulgrenzen prüfen.")
     for area, names in (("manager", web.MANAGER), ("member", web.MEMBER)):
         if report["registry"][area]["files"] != sorted(names):
             raise ValueError("Webdateien weichen vom Modulverzeichnis ab.")
-    for name in PYTHON:
+    if simulator and report["registry"]["lab"]["files"] != sorted(web.LAB):
+        raise ValueError("Spielwelt und Modulverzeichnis weichen voneinander ab.")
+    included = PYTHON | SIMULATION if simulator else PYTHON
+    for name in included:
         owner = modules.owner(name)
-        if owner not in ("Backend", "Testpartner") or report["files"][name]["owner"] != owner:
+        allowed = ("Studio und Labor",) if name in SIMULATION else ("Backend", "Testpartner")
+        if owner not in allowed or report["files"][name]["owner"] != owner:
             raise ValueError("Unerwartete Zuordnung im Modulverzeichnis.")
         for dependency in report["files"][name].get("imports", ()):
-            if (dependency.startswith("app.") and dependency not in LAZY_LAB.get(name, ())
-                    and dependency.replace(".", "/") + ".py" not in PYTHON):
-                raise ValueError("Abhängigkeit im Verwaltungspaket fehlt.")
+            if not simulator and dependency in LAZY_LAB.get(name, ()):
+                continue
+            if dependency.startswith("app.") and dependency.replace(".", "/") + ".py" not in included:
+                raise ValueError("Abhängigkeit im Modulpaket fehlt.")
 
 
 def preview():
@@ -91,11 +110,19 @@ def preview():
 
 
 def contents(module):
-    check_catalog(json.loads(read(CATALOG)))
+    simulator = module == "simulator"
+    check_catalog(json.loads(read(CATALOG)), simulator=simulator)
     files = {"LICENSE.md": read("LICENSE.md"), "DRITTKOMPONENTEN.md": read("DRITTKOMPONENTEN.md"),
-             "START.md": read("docs/Modulpaket335.md")}
-    if module == "verwaltung":
+             "START.md": read("docs/Simulation341.md" if simulator else "docs/Modulpaket335.md")}
+    if module in ("verwaltung", "simulator"):
         names = PYTHON | RESOURCES | {"web/" + item for item in web.MANAGER | web.MEMBER}
+        if simulator:
+            names |= SIMULATION | LAB_RESOURCES | {"web/" + item for item in web.LAB}
+            for name, digest in EXAMPLES.items():
+                data = read(name)
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError("Nur freigegebene Beispieltage für den Zwilling verwenden.")
+                files[name] = data
         files.update((name, read(name)) for name in sorted(names))
     elif module == "vorschau":
         files.update(preview())
@@ -156,7 +183,7 @@ def export(module, target, *, check_only=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("modul", choices=("verwaltung", "vorschau"))
+    parser.add_argument("modul", choices=("verwaltung", "vorschau", "simulator"))
     parser.add_argument("--ziel", required=True, type=Path, help="Neuer Ordner außerhalb des Quellprojekts")
     parser.add_argument("--pruefen", action="store_true", help="Vorhandenen Export nur lesen und vergleichen")
     args = parser.parse_args(argv)

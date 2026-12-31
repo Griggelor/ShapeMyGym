@@ -187,6 +187,19 @@ class TeamTest(unittest.TestCase):
         self.assertEqual(self.s.failures,[])
         self.manager_call('team.list')
 
+    def test_team_account_budget_is_independent_of_device(self):
+        self.grant()
+        self.grant(fp=self.catalog[1]['device'],rid='team343-zweites-geraet')
+        window=self.s.team.attempts
+        window.clock=lambda:11
+        for _ in range(5):window.reserve(('team',M,'admin'))
+        self.login(want=429)
+        self.login(client=self.other,want=429)
+        self.assertFalse(self.s.failures)
+        self.manager_call('team.list')
+        window.clock=lambda:71
+        self.assertTrue(self.login(client=self.other)['session'])
+
     def test_own_loopback_bridge(self):
         self.grant()
         with bridge(self.folder/'Team-01',self.port) as client:

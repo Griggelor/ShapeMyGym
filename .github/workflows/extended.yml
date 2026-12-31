@@ -1,7 +1,7 @@
 name: Plattformen und Last
 'on':
   push:
-    branches: [main]
+    branches: [main, 'entwicklung/3.*']
     paths:
       - '.github/workflows/extended.yml'
       - 'LICENSE.md'
@@ -46,6 +46,9 @@ name: Plattformen und Last
       - 'scripts/pgausfall332.py'
       - 'scripts/pgabstand333.py'
       - 'scripts/pgbeleg334.py'
+      - 'scripts/pgabsicht342.py'
+      - 'tests/test_pgabsicht342.py'
+      - 'scripts/walstand340.py'
       - 'tests/test_pgbeleg334.py'
       - 'scripts/modulpaket335.py'
       - 'tests/test_modulpaket335.py'
@@ -119,6 +122,9 @@ name: Plattformen und Last
       - 'scripts/pgausfall332.py'
       - 'scripts/pgabstand333.py'
       - 'scripts/pgbeleg334.py'
+      - 'scripts/pgabsicht342.py'
+      - 'tests/test_pgabsicht342.py'
+      - 'scripts/walstand340.py'
       - 'tests/test_pgbeleg334.py'
       - 'scripts/modulpaket335.py'
       - 'tests/test_modulpaket335.py'
@@ -333,6 +339,8 @@ jobs:
           export PATH="$(pg_config --bindir):$PATH"
           python -B -m unittest -v tests.test_pgbeleg334
           env -u SMG_PG_LAB python -B scripts/pgbeleg334.py
+          python -B -m unittest -v tests.test_pgabsicht342
+          env -u SMG_PG_LAB python -B scripts/pgabsicht342.py
 
   android:
     name: Android · Pilot und Instrumentierungs-APK

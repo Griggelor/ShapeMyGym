@@ -1,5 +1,4 @@
 """Eng begrenzter TLS-Zugang zum Ferndienst. Keine Manager-Sitzung am Teamgerät."""
-from collections import defaultdict, deque
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -157,7 +156,8 @@ class Team:
         self.authority=None
         self.guard=threading.Lock()
         self.sessions={}
-        self.attempts=defaultdict(deque)
+        from .server import LoginWindow
+        self.attempts=LoginWindow()
         if self.enabled:
             self.profile_root=Path(folder).absolute().parent.parent
             self.tls=context(folder,True)
@@ -201,12 +201,7 @@ class Team:
         valid(set(d)=={'login','password'} and type(d['password']) is str)
         with self.service.engine.transaction() as db:
             b,u=self._identity(db,fp)
-        with self.guard:
-            t=time.monotonic()
-            recent=self.attempts[fp]
-            while recent and recent[0]<=t-60:recent.popleft()
-            ensure(len(recent)<5,'Bitte eine Minute warten.',status=429)
-            recent.append(t)
+        ticket=self.attempts.reserve(('device',fp),('team',b['site'],b['user']))
         # Rechenintensive Kennwortprüfung ohne Schreibsperre. Freigabe anschließend erneut prüfen.
         valid(checkpw(d['password'],u['password_hash']) and d['login']==b['user'])
         with self.service.engine.transaction() as db:
@@ -214,8 +209,8 @@ class Team:
             valid(latest==b and u['password_hash']==current['password_hash'])
             audit(db,dict(user=b['user'],site=b['site']),'Team angemeldet',fp[:12])
         token=secrets.token_urlsafe(32)
+        self.attempts.success(ticket)
         with self.guard:
-            self.attempts.pop(fp,None)
             self.sessions={k:v for k,v in self.sessions.items() if v[0]!=fp and v[2]>time.monotonic()}
             self.sessions[token]=(fp,b['id'],time.monotonic()+LIFETIME)
         return dict(session=token,site=b['site'],role=b['role'],user=b['user'])
