@@ -2,6 +2,8 @@
 
 Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in neun Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
 
+Bei Push auf `main` und `entwicklung/3.*` sowie bei Pull Requests zählen Änderungen an den gemeinsamen Verzeichnissen für Backend, Web, Mobilgeräte, Werkzeuge und Tests. Auch Python-Einstiegspunkte und JSON-Verträge sind erfasst. Eine reine Textänderung in der Dokumentation benötigt nur die reguläre Prüfung.
+
 Im PostgreSQL-Job kommen drei Prüfungen hinzu. Die [Wahl des Ersatzdienstes](Journalwahl337.md) verwendet zwei lokale Prozesse mit getrennten Journalen. Die [Kursfreigaben](Kurszugang338.md) prüfen die Vergabegrenze und den Widerruf im selben Speicher wie die Buchung. Die [Belegprobe](PGBeleg334.md) legt für den Ausfall bei Replikationsrückstand einen eigenen Cluster an. Im regulären Browserlauf wird die getrennt exportierte Offline-Vorschau aus einem neuen Verzeichnis in Chrome geöffnet.
 
 ## Was bedeutet ein grüner Lauf?

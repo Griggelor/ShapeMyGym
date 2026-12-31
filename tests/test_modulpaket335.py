@@ -157,6 +157,12 @@ class Modulpaket(unittest.TestCase):
         catalog.write_text(json.dumps(report), encoding="utf-8")
         with self.assertRaises(ValueError):
             package.export("verwaltung", self.target)
+        report = json.loads(original)
+        self.assertIn("scripts.monatsabgleich315", report["files"]["app/finanz319.py"]["imports"])
+        report["files"]["app/server.py"]["imports"].append("scripts.fehlendes_modul")
+        catalog.write_text(json.dumps(report), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Hilfsmodul"):
+            package.export("verwaltung", self.target)
         catalog.write_bytes(original)
         path = self.source / "web/main.js"
         for marker in (b"-----BEGIN " + b"PRIVATE KEY-----", b"SQLite format 3\0", b""):

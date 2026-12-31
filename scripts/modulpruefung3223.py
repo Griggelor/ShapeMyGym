@@ -73,8 +73,8 @@ def collect_py(text):
             imports.update(x.name for x in node.names)
         elif isinstance(node,ast.ImportFrom):
             base=("app." if node.level else "")+(node.module or "")
-            if base.rstrip(".")=="app":
-                imports.update("app."+x.name for x in node.names)
+            if base.rstrip(".") in ("app","scripts"):
+                imports.update(base.rstrip(".")+"."+x.name for x in node.names)
             else:
                 imports.add(base)
         elif isinstance(node,ast.Constant) and isinstance(node.value,str):

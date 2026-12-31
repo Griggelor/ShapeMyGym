@@ -56,7 +56,10 @@ with build(data) as server:
     worker.start()
     try:
         assert not any(name.startswith('sim/') for name in server.assets)
+        admin = call('login',login='admin')['session']
         for i, site in enumerate(SITES):
+            ledger = call('finanz.summary',admin,_site=site,site=site,month='2026-03')
+            assert ledger['site'] == site and ledger['month'] == '2026-03' and ledger['digest']
             session = call('login',login='probe'+str(i))['session']
             course, = call('member.home',session,_site=site,version=1)['courses']
             assert course['booked'] == int(repeated)

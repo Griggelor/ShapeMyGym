@@ -61,6 +61,10 @@ class Simulation(unittest.TestCase):
         self.assertFalse((self.target / "Spielstaende").exists())
         with self.child(self.data) as lab:
             self.assertEqual(lab.call("info")["slot"], "1")
+            for site in ("Nord", "Sued"):
+                ledger = lab.call("finanz.summary", _site=site, site=site, month="2026-03")
+                self.assertEqual((ledger["site"], ledger["month"]), (site, "2026-03"))
+                self.assertTrue(ledger["digest"])
             initial = lab.call("sim.twin", _site="Nord", cmd="view")
             self.assertFalse(initial["events"])
             doc = lab.call("sim.twin", _site="Nord", cmd="example")

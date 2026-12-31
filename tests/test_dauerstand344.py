@@ -105,7 +105,12 @@ class Dauerstand(unittest.TestCase):
         with self.path.open("xb") as target:
             proc = subprocess.run([sys.executable, "-B", "scripts/dauerprobe329.py", "--seconds", "1"],
                                   cwd=trial.ROOT, stdout=target, stderr=subprocess.PIPE, timeout=120)
-        self.assertEqual(proc.returncode, 0)
+        if proc.returncode:
+            # Nur die festgelegten Zähler und Phase, nie Konsolentexte oder Startadressen.
+            rows = self.path.read_bytes().splitlines()
+            result = json.loads(rows[-1]) if rows else {}
+            self.fail(str({key: result.get(key) for key in
+                           ("phase", "samples", "errors", "missedSamples", "cleanStop", "maxGapMs", "failures")}))
         with self.path.open("rb") as stream:
             self.assertEqual(view.proof.verify(stream, short=True)["samples"], 2)
         for arg in (self.path, self.base / "UnbekannterTestpfad", "--NurTest"):

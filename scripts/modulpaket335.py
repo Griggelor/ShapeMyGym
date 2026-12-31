@@ -29,7 +29,7 @@ PYTHON = frozenset("app/" + name + ".py" for name in """
 """.split()) | {"studio.py", "restore.py"}
 RESOURCES = {
     "app/Berlin.tzif", "app/vendor/LICENSE.tzdata.txt", "app/vendor/LICENSE.qrencoder.txt",
-    "app/vendor/LICENSE.reportlab.txt", "scripts/check_portable.py",
+    "app/vendor/LICENSE.reportlab.txt", "scripts/check_portable.py", "scripts/monatsabgleich315.py",
 }
 LAZY_LAB = {
     "studio.py": {"app.lab_store", "app.link_manager", "app.link_server"},
@@ -84,6 +84,7 @@ def check_catalog(report, *, simulator=False):
     if simulator and report["registry"]["lab"]["files"] != sorted(web.LAB):
         raise ValueError("Spielwelt und Modulverzeichnis weichen voneinander ab.")
     included = PYTHON | SIMULATION if simulator else PYTHON
+    resources = RESOURCES | LAB_RESOURCES if simulator else RESOURCES
     for name in included:
         owner = modules.owner(name)
         allowed = ("Studio und Labor",) if name in SIMULATION else ("Backend", "Testpartner")
@@ -92,6 +93,8 @@ def check_catalog(report, *, simulator=False):
         for dependency in report["files"][name].get("imports", ()):
             if not simulator and dependency in LAZY_LAB.get(name, ()):
                 continue
+            if dependency.startswith("scripts.") and dependency.replace(".", "/") + ".py" not in resources:
+                raise ValueError("Hilfsmodul im Modulpaket fehlt.")
             if dependency.startswith("app.") and dependency.replace(".", "/") + ".py" not in included:
                 raise ValueError("Abhängigkeit im Modulpaket fehlt.")
 

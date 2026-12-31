@@ -95,3 +95,11 @@ python3 -B scripts/modularchiv339.py vorschau --ziel ../Vorschau.zip --begriffe 
 ```
 
 Denselben Befehl mit `--pruefen` ausführen, um das Archiv mit den zugelassenen Quelldateien zu vergleichen. Bei der Benutzung zuerst die separat erhaltene Prüfsumme vergleichen und in einen neuen privaten Ordner entpacken. Die fertige Verwaltung startet mit `Start_Windows.cmd` oder `sh Start_Linux.sh`. Ein Verwaltungsordner hat seinen eigenen Testbestand. Für die portable Verwaltung gelten die Angaben in `START_HIER.txt`.
+
+## Monatsabrechnung im Einzelpaket
+
+Bei älteren Einzelpaketen kann die Monatsübersicht trotz erfolgreichem Start fehlen.
+Die korrigierte Ausgabe enthält `scripts/monatsabgleich315.py` in Verwaltung und
+Simulator. In beiden Kopien öffnet die Studioleitung die Finanzübersicht für Nord,
+danach für Sued. Gegenprobe im Quellprojekt mit
+`python3 -B -m unittest tests.test_modulpaket335 tests.test_simulation341`.
