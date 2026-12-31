@@ -55,7 +55,7 @@ Einzelne Tests setzen Windows-Paketdateien, eine bestimmte Plattform oder native
 
 ## Verwaltung ohne Simulationsdateien
 
-`python -B scripts/ci_archiv.py` liest den eingecheckten Stand aus Git in zwei frische Verzeichnisse. Eine Kopie enthält ausschließlich die im Modulverzeichnis aufgeführten Backend- und lokalen Testpartnermodule, die Webdateien von Verwaltung und Mitgliedern sowie den Rückspielhelfer und zwei Testdateien. Simulator, Manager-Labor, digitaler Zwilling und native App-Projekte fehlen.
+`python -B scripts/ci_archiv.py` liest den eingecheckten Stand aus Git in zwei frische Verzeichnisse. Eine Kopie enthält ausschließlich die im Modulverzeichnis aufgeführten Backend- und lokalen Testpartnermodule, die Webdateien von Verwaltung und Mitgliedern, die Zeitzonendatei für Berlin, Lizenzhinweise sowie den Rückspielhelfer und zwei Testdateien. Simulator, Manager-Labor, digitaler Zwilling und native App-Projekte fehlen.
 
 Der erste Prozess bucht über `/api/v1` je einen Platz in Nord und Sued. Der zweite öffnet denselben Bestand und muss die beiden Anfragen als Wiederholungen erkennen. Die Kursbelegung und die Versionsnummer dürfen sich nicht erneut ändern. Beide Python-Prozesse starten ohne Drittanbieterpakete und ohne den ursprünglichen Projektpfad. Ein weiterer Test kontrolliert am Server eine manuelle Testzahlung von 44,90 Euro und deren Storno nach Wiederanlauf. Danach durchläuft das vollständige Archiv die übrigen Proben.
 
