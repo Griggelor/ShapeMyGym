@@ -92,6 +92,26 @@ class Studios(unittest.TestCase):
                 self.assertEqual(self.path.read_bytes(),before)
                 self.assertFalse(Path(str(self.path)+"-wal").exists())
 
+    def test_invalid_history_releases_read_lock_while_handling_error(self):
+        from app import storage3223 as store
+        self.start()
+        self.setup(siteLabels=self.labels)
+        key = store.prefix(store.PROFILE_LOG, "Nord") + "0000000000000000"
+        with closing(db.connect(self.path)) as conn:
+            # Im DELETE-Modus verhindert ein offener Lesecursor auch unter Linux
+            # die exklusive Sperre einer zweiten Verbindung.
+            self.assertEqual(conn.execute("PRAGMA journal_mode=DELETE").fetchone()[0], "delete")
+            changed = conn.execute("UPDATE meta SET value='{}' WHERE key=?", (key,)).rowcount
+            self.assertEqual(changed, 1)
+            try:
+                settings322.verify_history(conn)
+            except AppError:
+                with closing(sqlite3.connect(self.path, timeout=0)) as writer:
+                    writer.execute("BEGIN EXCLUSIVE")
+                    writer.rollback()
+            else:
+                self.fail("Ungültiger Profilverlauf wurde akzeptiert.")
+
     def test_unchanged_name_does_not_create_new_history(self):
         req = self.start()
         token = self.setup(siteLabels=dict(self.standard, Sued="Trainingsraum"))

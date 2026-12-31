@@ -1,6 +1,7 @@
 """Verbindliche Feldregeln und standortgebundene Revisionen. Keine Prozesskopie."""
 import json
 import re
+from contextlib import closing
 from . import storage3223 as store
 from .common import SITES, ensure, now, one, strict_json
 
@@ -114,26 +115,27 @@ def catalog(db,site,active,data):
 
 def verify_history(db):
     """Übernahme und Rückspiel prüfen auch alte Profile ohne gespeicherten Verlauf."""
-    cur = db.cursor()
-    cur.row_factory = None
-    for (key,) in cur.execute("SELECT key FROM meta WHERE key GLOB ? OR key GLOB ?",
-                              (store.PROFILE+"*",store.PROFILE_LOG+"*")):
-        ensure(any(key==store.profile(site) or key.startswith(_prefix(site)) for site in SITES),
-               "Standort des Profils prüfen.")
-    for site in SITES:
-        row=cur.execute("SELECT value FROM meta WHERE key=?",(store.profile(site),)).fetchone()
-        active=checked(site,strict_json(row[0])) if row else None
-        last=None
-        for key,raw in cur.execute("SELECT key,value FROM meta WHERE key GLOB ? ORDER BY key",
-                                   (_prefix(site)+"*",)):
-            item=_decode(site,key,raw)
-            if last is None:
-                ensure(item["origin"]==("Altbestand" if item["revision"] else "Standard")
-                       and not item["at"],"Ausgangsversion des Profils prüfen.")
-            else:
-                ensure(item["revision"]==last["revision"]+1 and item["origin"]=="Standort"
-                       and item["at"],"Lücke im Profilverlauf.")
-            last=item
-        if last:
-            ensure(active and last["origin"]=="Standort" and all(last[k]==v for k,v in active.items()),
-                   "Profil und letzte Version stimmen nicht überein.")
+    # Auch bei einer verketteten Ausnahme darf kein aktiver Lesecursor verbleiben.
+    with closing(db.cursor()) as cur:
+        cur.row_factory = None
+        for (key,) in cur.execute("SELECT key FROM meta WHERE key GLOB ? OR key GLOB ?",
+                                  (store.PROFILE+"*",store.PROFILE_LOG+"*")):
+            ensure(any(key==store.profile(site) or key.startswith(_prefix(site)) for site in SITES),
+                   "Standort des Profils prüfen.")
+        for site in SITES:
+            row=cur.execute("SELECT value FROM meta WHERE key=?",(store.profile(site),)).fetchone()
+            active=checked(site,strict_json(row[0])) if row else None
+            last=None
+            for key,raw in cur.execute("SELECT key,value FROM meta WHERE key GLOB ? ORDER BY key",
+                                       (_prefix(site)+"*",)):
+                item=_decode(site,key,raw)
+                if last is None:
+                    ensure(item["origin"]==("Altbestand" if item["revision"] else "Standard")
+                           and not item["at"],"Ausgangsversion des Profils prüfen.")
+                else:
+                    ensure(item["revision"]==last["revision"]+1 and item["origin"]=="Standort"
+                           and item["at"],"Lücke im Profilverlauf.")
+                last=item
+            if last:
+                ensure(active and last["origin"]=="Standort" and all(last[k]==v for k,v in active.items()),
+                       "Profil und letzte Version stimmen nicht überein.")

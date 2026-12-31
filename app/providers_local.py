@@ -379,6 +379,9 @@ class Engine:
 
 
 class Handler(BaseHTTPRequestHandler):
+    # Kurze Antworten im Loopback sofort senden.
+    disable_nagle_algorithm = True
+
     def log_message(self, *args):
         pass
 
@@ -581,6 +584,12 @@ def serve():
     config = strict_json(sys.stdin.buffer.readline(32768))
     require(integer(config["callback"], 1, 65535))
     with closing(state.open_journal(config["path"])) as db, Lab((wire.ADDRESS, 0), Handler) as server:
+        if config["path"]:
+            # Eine Verbindung je Testpartner. Bei häufigen Einzelbuchungen
+            # das Rollback-Journal leeren, statt die Datei pro Antwort neu
+            # anzulegen und zu löschen. Commit und Synchronisation bleiben
+            # vor der Antwort, die Momentaufnahme bleibt eine einzelne DB.
+            db.execute("PRAGMA journal_mode=TRUNCATE").fetchone()
         server.key = secrets.token_hex(32)
         server.callback = config["callback"]
         server.host = wire.ADDRESS + ":" + str(server.server_port)

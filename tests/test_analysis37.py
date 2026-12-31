@@ -66,6 +66,17 @@ class Analysis(unittest.TestCase):
             self.report(month="2026-00")
         self.assertIsNone(self.report("1900-01")["previous"])
 
+    def test_months_before_unix_epoch_keep_berlin_boundaries(self):
+        for month, boundary in (("1900-01", "1900-02-01"), ("1969-12", "1970-01-01")):
+            with self.subTest(month=month):
+                result = self.report(month)
+                current = result["current"]
+                self.assertEqual(current["until"], boundary + "T00:00+01:00")
+                self.assertEqual(current["meter"]["open"], 31 * 1440)
+                self.assertFalse(current["partial"])
+                if month == "1969-12":
+                    self.assertEqual(result["previous"]["meter"]["open"], 30 * 1440)
+
     def test_parallel_revisions_allow_only_one_writer(self):
         def write(i):
             try:

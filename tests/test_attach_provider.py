@@ -110,6 +110,22 @@ class AttachProvider(unittest.TestCase):
                 providers.return_delay("Nord", 12, 1, 0, False)
             self.assertEqual(failure.exception.code, "PROVIDER_UNAVAILABLE")
 
+    def test_journal_is_empty_and_committed_before_reply(self):
+        from contextlib import closing
+        from app import providers_state
+        adapter, host = self.linked()
+        journal = Path(str(self.path) + "-journal")
+        with providers.use(adapter, "Nord"):
+            providers.verify(dict(id=5, member_id=5, kind="epassi", site="Nord"), "link")
+        self.assertEqual(journal.stat().st_size, 0)
+        with closing(providers_state.open_journal(self.path)) as db:
+            rows = db.execute("SELECT COUNT(*) FROM journal").fetchone()[0]
+            self.assertGreater(rows, 0)
+        adapter.close()
+        host.close()
+        with closing(providers_state.open_journal(self.path)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM journal").fetchone()[0], rows)
+
     def test_real_test_profiles_and_passage(self):
         a, host = self.linked()
         events = []

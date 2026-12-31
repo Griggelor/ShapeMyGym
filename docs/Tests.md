@@ -55,4 +55,6 @@ python -B tests/browser/headless.py --all
 
 Der [Workflow](../.github/workflows/test.yml) läuft bei Push und Pull Request und kann manuell gestartet werden. Er trennt schnelle Prüfungen, die Fachtests unter Linux und Windows, die Simulation und die Browserläufe. In GitHub unter **Actions** den betreffenden Commit öffnen. Der erste fehlerhafte Schritt zeigt, welcher lokale Befehl wiederholt werden sollte. Die Jobs benötigen keine produktiven Zugangsdaten.
 
+Unter Linux läuft die vollständige Sammlung je Python-Version in einem Prozess. Die Windows-Läufe verteilen die gleiche Sammlung auf vier getrennte Rechner je Python-Version. Innerhalb einer Gruppe laufen die Tests nacheinander. Mit `python -B scripts/testgruppe.py 2 4` lässt sich etwa die zweite Gruppe des betreffenden Commits nachstellen. Alle vier Gruppen zusammen decken die vollständige Sammlung ab.
+
 Für öffentliche Fehlerberichte genügen Commit, Plattform, Python-Version, Testname, erwartetes Verhalten und das abweichende Ergebnis mit synthetischen Testdaten. Die [Hinweise zur Veröffentlichung](Freigabe323.md) erläutern die zusätzliche Prüfung mit einer privaten Suchliste. Diese Liste gehört weder in die Versionsverwaltung noch in öffentliche Protokolle.

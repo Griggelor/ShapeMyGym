@@ -45,14 +45,18 @@ jobs:
           javac -source 17 -target 17 -proc:none -d "$out" app/src/main/java/de/shapemygym/club/PilotPolicy.java checks/PilotCheck.java
           java -cp "$out" de.shapemygym.club.PilotCheck
   offline-tests:
-    name: Fachtests · ${{ matrix.os }} · ${{ matrix.python }}
+    name: Fachtests · ${{ matrix.os }} · ${{ matrix.python }} · ${{ matrix.group }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [windows-latest]
         python: ['3.12', '3.13']
+        group: [1, 2, 3, 4]
+        include:
+          - { os: ubuntu-latest, python: '3.12', group: alle }
+          - { os: ubuntu-latest, python: '3.13', group: alle }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -67,7 +71,11 @@ jobs:
       - name: Start und Anmeldung
         run: python scripts/check_portable.py
       - name: Fachtests mit Wegwerfdatenbanken
+        if: runner.os == 'Linux'
         run: python -m unittest discover -s tests -v
+      - name: Windows-Fachtests mit Wegwerfdatenbanken
+        if: runner.os == 'Windows'
+        run: python scripts/testgruppe.py ${{ matrix.group }} 4
   simulation:
     name: Spielwelt, Wiederanlauf und Zwilling
     runs-on: ubuntu-latest

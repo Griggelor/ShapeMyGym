@@ -310,12 +310,13 @@ def _report(db,ctx,first,period,events,history):
     # zählen schon bei pausierter Uhr, am Monatswechsel nur im neuen Monat.
     until=stop+int(inclusive)
     tech=_downtime(events,_minute(start),stop,windows,until)
-    bound=cutoff.timestamp()+int(inclusive)
-    lower,upper=_utc(start),_utc(datetime.fromtimestamp(bound,TZ))
+    # Eine absolute Sekunde ergänzen, auch wenn dabei die Ortszeit springt.
+    bound=cutoff.astimezone(timezone.utc)+timedelta(seconds=int(inclusive))
+    lower,upper=_utc(start),_utc(bound)
     access=db.execute("""SELECT COUNT(*),COUNT(DISTINCT member_id) FROM access_events WHERE site=?
         AND created>=? AND created<? AND decision='granted'
         AND (door IN ('opened','open_alarm') OR resolution='used')""",(site,lower,upper)).fetchone()
-    end_day=datetime.fromtimestamp(bound-1,TZ).date().isoformat()
+    end_day=(bound-timedelta(seconds=1)).astimezone(TZ).date().isoformat()
     completed=[x for x in history if first.isoformat()<=x["date"]<=end_day
                and (not x.get("at") or _event(x,"at")<until)]
     timely=sum(x["date"]<=x["due"] for x in completed)
@@ -346,7 +347,7 @@ def _periods(first,clock):
     if prior.day<date.day:
         return (clock,True),(_start(first),False)
     local=datetime.combine(prior,clock.time(),tzinfo=TZ)
-    actual=datetime.fromtimestamp(local.timestamp(),TZ)
+    actual=local.astimezone(timezone.utc).astimezone(TZ)
     if actual.hour!=local.hour:
         # Für eine fehlende Uhrzeit in der Frühlingslücke endet der Vergleich
         # genau am Zeitsprung. Kein Teil der Stunde danach ist bereits vergangen.

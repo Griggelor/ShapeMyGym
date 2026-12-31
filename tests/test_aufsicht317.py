@@ -128,6 +128,9 @@ with ensemble(Path(sys.argv[1]),threading.Event(),team_port=0,supervise=True):
                                   stderr=subprocess.DEVNULL) as proc:
                 try:
                     until("Getrennter Verbund",lambda:status(root)["ok"])
+                    with self.assertRaises(AppError) as busy:
+                        with lock_database(root/'bestand'):pass
+                    self.assertEqual(busy.exception.code,"START_BUSY")
                 finally:
                     proc.kill()
                     proc.wait(8)
@@ -136,8 +139,12 @@ with ensemble(Path(sys.argv[1]),threading.Event(),team_port=0,supervise=True):
                        root/'edge-Sued-ui.json']
                 if any(p.exists() for p in paths):return False
                 try:
-                    for lock in (root/'betrieb',root/'alarm',*paths[2:]):
+                    # laufend.json verschwindet vor dem Ende des Partnerprozesses.
+                    # Der Manager hält die Bestandssperre bis partner.sqlite3 geschlossen ist.
+                    for lock in (root/'betrieb',root/'bestand',root/'alarm',*paths[2:]):
                         with lock_database(lock):pass
                     return True
-                except AppError:return False
+                except AppError as exc:
+                    if exc.code!="START_BUSY":raise
+                    return False
             until("Verbundende ohne verwaiste Prozesse",stopped)

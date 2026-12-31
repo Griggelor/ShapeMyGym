@@ -460,7 +460,7 @@
         "execute": [
           166,
           218,
-          315
+          316
         ]
       },
       "owner": "Backend",
@@ -2450,6 +2450,9 @@
       ]
     },
     "app/occupancy.py": {
+      "constants": [
+        "_EPOCH"
+      ],
       "imports": [
         "app.common",
         "datetime",
@@ -2811,7 +2814,8 @@
       ],
       "locations": {
         "execute": [
-          103
+          103,
+          592
         ]
       },
       "owner": "Testpartner"
@@ -3260,19 +3264,20 @@
       "imports": [
         "app.common",
         "app.storage3223",
+        "contextlib",
         "json",
         "re"
       ],
       "locations": {
         "execute": [
-          90,
-          103,
-          119,
-          124,
-          127
+          91,
+          104,
+          121,
+          126,
+          129
         ],
         "one": [
-          77
+          78
         ]
       },
       "owner": "Backend",

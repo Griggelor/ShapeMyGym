@@ -1,12 +1,18 @@
 """Anonyme Zählerintervalle in Echtminuten, Kalender und Tagesprofil in Berlin."""
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import re
 
 from .common import TZ, berlin, ensure
 
 
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
 def _local(minute):
-    return datetime.fromtimestamp(minute * 60, TZ)
+    # Monatsanalysen beginnen 1900. Die Windows-Laufzeit akzeptiert keine
+    # negativen Unix-Zeitstempel in fromtimestamp. In UTC addieren, dann
+    # Berlins Ortszeit bestimmen, damit beide Herbststunden erhalten bleiben.
+    return (_EPOCH + timedelta(minutes=minute)).astimezone(TZ)
 
 
 def _parts(start, stop):
