@@ -9,7 +9,19 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R3
+
+Der [Einzelserver](docs/AppFreigaben343.md) verwaltet die Fristen und Anzahl neuer App-Verbindungen für die lokalen Zugangswege und die freigegebenen Teamplätze gemeinsam. Die Zähler gelten innerhalb eines Prozesses. [Simulator und digitaler Zwilling](docs/Simulation341.md) haben einen eigenen Export und starten mit lokalen Testdiensten. Die [Speicherübersicht](docs/Betriebsplan336.md) prüft laufende SQLite-Bestände in einer temporären Kopie.
+
+Im [PostgreSQL-Prüfjob](https://github.com/Griggelor/ShapeMyGym/actions/runs/53033375229/job/164215046172) brach die Buchungssteuerung zwischen erfolgreicher Datenbanktransaktion und Ablage des Abschlussbelegs ab. Die neue Steuerung verweigerte die Übernahme, klärte zwei offene Aufträge und glich vier Quittungen ab. [Der Versuch](docs/PGAbsicht342.md) setzt voraus, dass das lokale Auftragsjournal erhalten bleibt.
+
+Im [ersten Fachtestlauf](https://github.com/Griggelor/ShapeMyGym/actions/runs/53033375182) erkannte die Zeitstempelprüfung einen vom Test selbst angelegten Ordner. Der Prüffall verwendet jetzt eine unabhängige Ablage. Das Anlegen und Löschen der Kopie darf am Original keine Änderung hinterlassen.
+
+Nach Verlust der Ausführungsumgebung liegt für R1 kein vollständiges Dauerprotokoll vor. Der neue Einzelserverlauf mit geändertem Quellstand begann am 31.12.2026 um 21:36 Uhr MEZ. Das [Abschlussprotokoll](docs/Dauerprobe329.md) steht aus. Die Zwischenstände verschiedener Läufe werden getrennt behandelt.
+
 ## Entwicklungsstand 3.27.0 R2
+
+Für R2 bestanden [15 reguläre](https://github.com/Griggelor/ShapeMyGym/actions/runs/53029623556) und [neun erweiterte Jobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53029623566). Lokal bestanden 1.659 von 1.667 Tests der entpackten Linux-Ausgabe. Sechs Datenbankfälle und zwei Windows-Fälle waren dort übersprungen.
 
 Die [Verwaltung und die Browser-Vorschau](docs/Modulpaket335.md) lassen sich getrennt exportieren. Bei der lokalen Prüfung startete die Verwaltung ohne Simulator mit der eingebetteten Linux-Laufzeit. Der [Betriebsplan](docs/Betriebsplan336.md) prüft Speicherplatz, Inhaltsgruppen und Zuordnung der Archivkopie ohne neue Netzwerkverbindung.
 
@@ -17,7 +29,7 @@ In der [Übergabeprobe](docs/Journalwahl337.md) konkurrierten zwei getrennte Kop
 
 Für R1 bestanden alle 15 [regulären Jobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53026830903) und neun [Plattform- und Lastjobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53026830926), einschließlich sechs zusätzlicher Wiederanläufe in Windows. Je Python-Version bestanden unter Linux 1.607 und unter Windows 1.597 von 1.617 Fachtests. Die übrigen Fälle waren jeweils übersprungen. In der entpackten Linux-Ausgabe bestanden 1.609, acht waren übersprungen.
 
-Die R2-Werkzeuge ändern weder den Servercode noch die mobile Anwendung. Die [Dauerprobe](docs/Dauerprobe329.md) bindet das Ergebnis an den geprüften Dienst und die Messprogramme. Der Versuch für den R1-Dienst begann am 31.12.2026 um 20:39 Uhr MEZ. Das endgültige Ergebnis, die Prüfläufe auf unabhängigen Rechnern und die Geräteabnahmen stehen aus. Der Lauf prüft die neuen Werkzeuge nicht mit.
+Die R2-Werkzeuge ändern weder den Servercode noch die mobile Anwendung. Die [Dauerprobe](docs/Dauerprobe329.md) bindet das Ergebnis an den geprüften Dienst und die Messprogramme. Der Versuch für den R1-Dienst begann am 31.12.2026 um 20:39 Uhr MEZ und lieferte keinen vollständigen Nachweis. Die neuen Werkzeuge waren nicht Teil des damaligen Tests.
 
 ## Neu in 3.27.0
 

@@ -73,14 +73,21 @@ class Service:
         self.failures=[]
         self.member_logins=LoginWindow()
 
-    def request(self,session,op,data):
+    def request(self,session,op,data,*,member_deadline=None):
         t=diag.current()
         if t:t.step="connect"
         with closing(connect(self.path)) as db:
             if op!="ai.infer":db.execute("BEGIN" if op=="diagnostics" or (op in ("vertrag.legacyList","vertrag.legacyDetail","leitung.board","finanz.page","studio.task_page","studio.profileCatalog","studio.profileRead") and not self.simulator) else "BEGIN IMMEDIATE")
             try:
                 if t:t.step="authorize"
+                app_site=data.get("_site") if member_deadline is not None else None
                 ans=self.execute(db,session,op,data)
+                if member_deadline is not None:
+                    # Interne App-Frist. Kein Feld im HTTP- oder Laborprotokoll.
+                    ensure(db.in_transaction and (op.startswith("member.") or op=="access.issue"))
+                    self.context(db,session,app_site)
+                    if not member_deadline():
+                        raise SessionExpired()
                 if db.in_transaction:
                     if t:t.step="commit"
                     db.commit()

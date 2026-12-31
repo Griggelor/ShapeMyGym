@@ -281,6 +281,41 @@ class MemberTest(unittest.TestCase):
         self.api('booking',key,**payload)
         self.assertEqual(self.api('home',key)['courses'][0]['position'],1)
 
+    def test_database_error_does_not_extend_device_lifetime(self):
+        from tests.ersatz import substitute
+        self.grant()
+        self.p.clock=lambda:10
+        key=self.signin()
+        engine=self.s.engine
+        saved=engine.transaction
+        @contextmanager
+        def failed_commit():
+            with saved() as db:
+                yield db
+                raise RuntimeError("Schreibprobe abgebrochen")
+        self.p.clock=lambda:300
+        with substitute(engine,'transaction',failed_commit), self.assertRaises(RuntimeError):
+            self.s.team.members.call(self.catalog[0]['device'],key,'member.home',dict(version=1))
+        self.assertEqual(self.control()['items'][0]['ttl'],610)
+        self.p.clock=lambda:910
+        self.api('check',key,401)
+
+    def test_expired_portal_releases_slot_even_after_dispatch(self):
+        from tests.ersatz import substitute
+        self.grant()
+        code=self.control('devices.pair',label='Testplatz')['code']
+        key=self.api('link',code=code)['device']
+        original=self.s.dispatch
+        def expire(db,ctx,op,d):
+            result=original(db,ctx,op,d)
+            if op=='member.home':
+                with self.s.guard:
+                    self.s.sessions.pop(self.portal)
+            return result
+        with substitute(self.s,'dispatch',expire):
+            self.api('home',key,401)
+        self.assertFalse(self.p.devices)
+
     def test_account_bound_window_is_shared_with_portal(self):
         self.grant()
         budget=self.s.member_logins

@@ -17,6 +17,7 @@ import stat
 import subprocess
 import tempfile
 import threading
+import time
 import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,12 +156,18 @@ def check_http(port, secret):
 def stop(server):
     if server.poll() is not None:
         raise CheckError("Der Server wurde unerwartet beendet.")
+    start = time.monotonic()
     try:
         if os.name == "nt":
             server.stdin.close()
         else:
             server.send_signal(signal.SIGINT)
-        require(server.wait(timeout=8) == 0, "Kein reguläres Serverende.")
+        try:
+            code = server.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            raise CheckError("Server nach 8 Sekunden noch aktiv. Abschaltung prüfen.") from None
+        require(code == 0, "Kein reguläres Serverende.")
+        print(f"OK  Abschaltung in {time.monotonic() - start:.3f} s")
     finally:
         if server.poll() is None:
             server.kill()
@@ -189,13 +196,22 @@ def check_start(folder):
         reader = threading.Thread(target=listen, args=(server.stdout, ready), daemon=True)
         try:
             reader.start()
-            address = ready.get(timeout=40)
+            try:
+                address = ready.get(timeout=40)
+            except queue.Empty:
+                raise CheckError("Startadresse nach 40 Sekunden nicht verfügbar.") from None
             require(address and db.is_file(), "Server oder temporäre Datenbank nicht gestartet.")
-            check_http(*address)
+            try:
+                check_http(*address)
+            except TimeoutError:
+                raise CheckError("Zeitlimit bei der lokalen HTTP-Prüfung erreicht.") from None
         finally:
-            if server.poll() is None:
+            try:
                 stop(server)
-            reader.join(timeout=3)
+            finally:
+                if reader.ident is not None:
+                    reader.join(timeout=3)
+        require(not reader.is_alive(), "Ausgabe des beendeten Servers noch offen.")
         require(server.returncode == 0, "Server unerwartet beendet.")
 
 
@@ -203,12 +219,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--vollstaendig", action="store_true",
                         help="Frisch entpacktes Paket vollständig mit SHA256SUMS.txt abgleichen.")
+    parser.add_argument("--durchlaeufe", type=int, default=1, choices=range(1, 21), metavar="1..20",
+                        help="Server jeweils in einem neuen temporären Ordner prüfen.")
     args = parser.parse_args(argv)
     try:
         verify_files(vollstaendig=args.vollstaendig)
-        with tempfile.TemporaryDirectory(prefix="ShapeMyGym-") as tmp:
-            check_start(Path(tmp).resolve())
-        print("OK  Server beendet und temporäre Daten entfernt")
+        for i in range(args.durchlaeufe):
+            if args.durchlaeufe > 1:
+                print(f"Durchlauf {i + 1} von {args.durchlaeufe}", flush=True)
+            with tempfile.TemporaryDirectory(prefix="ShapeMyGym-") as tmp:
+                check_start(Path(tmp).resolve())
+            print("OK  Server beendet und temporäre Daten entfernt")
         return 0
     except CheckError as error:
         print("FEHLER", error)

@@ -69,6 +69,34 @@ class Paketstand(unittest.TestCase):
         with self.assertRaises(check.CheckError):
             check.verify_files()
 
+    def test_isolated_repetitions_stop_at_first_failure(self):
+        starts = []
+        def start(folder):
+            self.assertTrue(folder.is_dir())
+            self.assertFalse(any(f.exists() for f in starts))
+            starts.append(folder)
+            if len(starts) == 2:
+                raise check.CheckError("Testabbruch")
+        with substitute(check, "check_start", start):
+            self.assertEqual(check.main(["--durchlaeufe", "3"]), 1)
+        self.assertEqual(len(set(starts)), 2)
+        self.assertFalse(any(f.exists() for f in starts))
+        self.assertIn("Durchlauf 2 von 3", self.output.getvalue())
+
+    def test_timeout_removes_process_without_printing_its_command(self):
+        events = []
+        def wait(timeout=None):
+            events.append(timeout)
+            if timeout is not None:
+                raise check.subprocess.TimeoutExpired("Vertraulicher Testpfad", timeout)
+        proc = SimpleNamespace(poll=lambda: None, wait=wait, kill=lambda: events.append("kill"),
+                               stdin=SimpleNamespace(close=lambda: None), send_signal=lambda sig: None)
+        with self.assertRaises(check.CheckError) as err:
+            check.stop(proc)
+        self.assertIn("8 Sekunden", str(err.exception))
+        self.assertNotIn("Testpfad", str(err.exception))
+        self.assertEqual(events, [8, "kill", None])
+
     def test_modified_missing_and_unexpected(self):
         self.file.write_bytes(b"neu")
         self.reject()

@@ -57,11 +57,11 @@ class PartnerService(Service):
             hub.close()
             raise
 
-    def request(self,session,op,data):
+    def request(self,session,op,data,*,member_deadline=None):
         if op in ("access.link","access.wpRecover","access.wpLookup","access.wpRfid","access.wpBenefit"):
             with self._wellpass_requests:
                 return super().request(session,op,data)
-        return super().request(session,op,data)
+        return super().request(session,op,data,member_deadline=member_deadline)
 
     def execute(self,db,token,op,d):
         # Nur die lokale Anfrage kennt die Sitzung. Sie gelangt weder in das

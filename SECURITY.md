@@ -32,6 +32,10 @@ Für eine Pause auf einem gemeinsam genutzten Testgerät ausdrücklich abmelden 
 - Bei Verlust des Teamprofils die Freigabe des Platzes in der Zentrale entziehen und den [Profilwechsel](docs/erneuerung318.md) durchführen. Eine neue Gerätekennung erneut vergleichen.
 - Bei unklarem Buchungsstand zuerst die Quittung oder den Kursplan abrufen. Eine unterbrochene Verbindung kann auch nach einer erfolgreichen Buchung auftreten.
 
+## Wie viele App-Verbindungen sind möglich?
+
+Der Einzelserver erlaubt je Mitglied und Standort höchstens fünf neu bestätigte App-Verbindungen in 60 Sekunden. Eine Abmeldung oder ein Widerruf gibt den Platz im Zeitfenster nicht vorzeitig zurück. Parallel dürfen je Konto höchstens fünf aktive Verbindungen und offene Codes zusammen bestehen. Die Begrenzung der Anmeldeversuche ist davon unabhängig. Die [Regeln und Prüfungen](docs/AppFreigaben343.md) gelten für die laufende Instanz. Ein Neustart beendet die Sitzungen und setzt die Zähler zurück.
+
 ## Was wird automatisch geprüft?
 
 Die lokalen Browserdienste begrenzen die Anzahl gleichzeitig bearbeiteter Verbindungen pro Fensterdienst auf 32. Für den separaten App-Port sind es 12. App-Aufträge müssen ein vollständiges JSON-Dokument enthalten. Pro Auftrag sind 32 KiB erlaubt, für Nachrichten mit Bild 336 KiB. Der Server prüft unter anderem die erlaubten Felder und die Zuordnung zum Konto. Die Antworten der Verwaltung und App verbieten Zwischenspeicherung und das Einbetten in fremde Seiten. Die Kamera bleibt für Empfang und Mitgliederhinweise verfügbar.

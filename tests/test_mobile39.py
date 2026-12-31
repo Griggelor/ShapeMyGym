@@ -27,9 +27,9 @@ class Mobile(unittest.TestCase):
         self.time=4.
         s.pairing.clock=lambda:self.time
         original=s.service.request
-        def fixed(session,op,data):
+        def fixed(session,op,data,**checks):
             with sim_time(at):
-                return original(session,op,data)
+                return original(session,op,data,**checks)
         s.service.request=fixed
         worker=threading.Thread(target=s.serve_forever,args=(.05,),daemon=True)
         worker.start()
@@ -169,6 +169,28 @@ class Mobile(unittest.TestCase):
         for value in (self.grant["code"],p.key,self.a.headers["X-Session"],self.server.secret):
             self.assertNotIn(value.encode(),raw+log)
         self.assertNotIn(b"A-396251",log)
+
+    def test_local_app_expiry_before_commit_rolls_back_course_and_receipt(self):
+        from tests.ersatz import substitute
+        p=Phone(self.grant)
+        self.admin.call("studio.course",_site=SITE,starts="2027-07-12T12:15",kind="Kurs",
+                        capacity=1,title="Zeitgrenze",coach="Test")
+        course=next(x for x in p.call("home")["courses"] if x["title"]=="Zeitgrenze")
+        original=self.server.service.dispatch
+        def at_deadline(db,ctx,op,d):
+            value=original(db,ctx,op,d)
+            if op=="member.booking":
+                self.time+=900
+            return value
+        params=dict(id=course["id"],revision=course["revision"],request_id="lokal-343-test",intent="book")
+        with substitute(self.server.service,"dispatch",at_deadline):
+            p.call("booking",status=401,**params)
+        self.assertEqual(self.a.call("devices.account",_site=SITE)["items"],[])
+        new=Phone(pair(self.a,"Neu"))
+        self.assertEqual(new.call("receipt",request_id=params["request_id"])["status"],"unconfirmed")
+        self.assertEqual(new.course(course["id"])["revision"],course["revision"])
+        new.call("booking",**params)
+        self.assertEqual(new.course(course["id"])["position"],1)
 
     def test_calendar_booking_only_and_summer_offset(self):
         p=Phone(self.grant)

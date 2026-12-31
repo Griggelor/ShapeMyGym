@@ -9,7 +9,7 @@ import time
 
 from .common import ensure, strict_json
 from .errors import SessionExpired
-from .server import Handler, LoginWindow
+from .server import Handler, LoginWindow, Service
 from .webassets3223 import MEMBER as FILES, member_files
 
 # Fest verdrahtete Fachwege. Der Client liefert weder einen Dienstnamen noch eine Rolle.
@@ -343,11 +343,17 @@ class Pairing:
             if op=="access.issue":
                 ensure(set(d)=={"contract_id"} and type(d["contract_id"]) is int,"Vertrag prüfen.")
             try:
-                result=self.parent.service.request(row["parent"],op,dict(d,_site=row["site"]))
+                service=self.parent.service
+                # Die lokale Verwaltung besitzt die Transaktion. Im abgetrennten
+                # Spielmanager gilt unverändert die vor dem Aufruf geprüfte Frist.
+                options={}
+                if isinstance(service,Service):
+                    options["member_deadline"]=lambda:self.clock()<deadline(row)
+                result=service.request(row["parent"],op,dict(d,_site=row["site"]),**options)
             except Exception as exc:
                 if isinstance(exc,SessionExpired) or getattr(exc,"status",0)==401:self._drop(self.devices,ref)
                 raise
-            touch(row,now)
+            touch(row,self.clock())
             if op=="access.issue":
                 return dict(ttl=result["ttl"],qr=result["qr"])
             return result

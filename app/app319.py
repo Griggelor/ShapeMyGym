@@ -128,21 +128,22 @@ class Members:
 
     def issue(self,fp,grant,u,ref,attempt):
         p=self.pairing
-        with self.transaction() as db:
-            valid(not p.closed and grant==self.grant(db,fp),GRANT)
-            now=p.clock()
-            site=grant['site']
-            valid(u==user(db,site,u['login']),LOGIN)
-            ctx,account=self.account(db,site,u)
-            if ref is not None:
-                pending=p.pending.get(ref)
-                valid(pending and pending['until']>now and pending['account']==account and pending['site']==site,LOGIN)
-                valid(self.service.context(db,pending['parent'],site)['user']==ctx['user'],LOGIN)
-            else:
-                valid(p.verifying.get(attempt)==account)
-                ensure(len(p.devices)+len(p.pending)<100 and
-                       sum(r['account']==account for table in (p.pending,p.devices) for r in table.values())<5,
-                       'Bitte im Portal zuerst eine Verbindung beenden.')
+        with p.lock:
+            with self.transaction() as db:
+                valid(not p.closed and grant==self.grant(db,fp),GRANT)
+                now=p.clock()
+                site=grant['site']
+                valid(u==user(db,site,u['login']),LOGIN)
+                ctx,account=self.account(db,site,u)
+                if ref is not None:
+                    pending=p.pending.get(ref)
+                    valid(pending and pending['until']>now and pending['account']==account and pending['site']==site,LOGIN)
+                    valid(self.service.context(db,pending['parent'],site)['user']==ctx['user'],LOGIN)
+                else:
+                    valid(p.verifying.get(attempt)==account)
+                    ensure(len(p.devices)+len(p.pending)<100 and
+                           sum(r['account']==account for table in (p.pending,p.devices) for r in table.values())<5,
+                           'Bitte im Portal zuerst eine Verbindung beenden.')
             # Die Wartefrist lässt einen noch gültigen Einmalcode unangetastet.
             p.issued.reserve(account)
             if ref is not None:
@@ -168,41 +169,46 @@ class Members:
         ref=mobile._digest(key)
         # Dieselbe Sperrreihenfolge wie im Geräteportal. Die Freigabe gilt in
         # genau der Transaktion, in der auch der Fachvorgang geschrieben wird.
-        with self.transaction() as db:
-            row=p.devices.get(ref)
-            now=p.clock()
-            valid(row and mobile.deadline(row)>now and not p.closed and row.get('remote')==fp)
-            if op=='devices.logout':
-                ensure(not d)
-                p._drop(p.devices,ref)
-                return {}
-            try:
-                grant=self.grant(db,fp)
-                valid(row['grant']==grant['id'] and row['site']==grant['site'])
-                u=user(db,row['site'],row['login'])
-                valid(u and u['version']==row['version'])
-                ctx,account=self.account(db,row['site'],u)
-                valid(account==row['account'])
-                if row['parent']:
-                    valid(self.service.context(db,row['parent'],row['site'])['user']==ctx['user'])
-            except (AppError,SessionExpired):
-                p._drop(p.devices,ref)
-                valid(False)
-            if op=='devices.check':
-                ensure(not d)
-                return dict(active=True)
-            if op=='access.issue':
-                ensure(set(d)=={'contract_id'} and type(d['contract_id']) is int,'Vertrag prüfen.')
-                issued=self.service.dispatch(db,ctx,op,d)
-                result=dict(ttl=issued['ttl'],qr=issued['qr'])
-            else:
-                result=self.service.dispatch(db,ctx,op,d)
-            # Eine während der Facharbeit abgelaufene Freigabe verwirft auch die Quittung.
-            finished=p.clock()
-            valid(mobile.deadline(row)>finished and grant['until']>time.time())
-            if row['parent']:
-                valid(self.service.context(db,row['parent'],row['site'])['user']==ctx['user'])
-            mobile.touch(row,finished)
+        with p.lock:
+            with self.transaction() as db:
+                row=p.devices.get(ref)
+                now=p.clock()
+                valid(row and mobile.deadline(row)>now and not p.closed and row.get('remote')==fp)
+                if op=='devices.logout':
+                    ensure(not d)
+                    p._drop(p.devices,ref)
+                    return {}
+                try:
+                    grant=self.grant(db,fp)
+                    valid(row['grant']==grant['id'] and row['site']==grant['site'])
+                    u=user(db,row['site'],row['login'])
+                    valid(u and u['version']==row['version'])
+                    ctx,account=self.account(db,row['site'],u)
+                    valid(account==row['account'])
+                    if row['parent']:
+                        valid(self.service.context(db,row['parent'],row['site'])['user']==ctx['user'])
+                except (AppError,SessionExpired):
+                    p._drop(p.devices,ref)
+                    valid(False)
+                if op=='devices.check':
+                    ensure(not d)
+                    return dict(active=True)
+                if op=='access.issue':
+                    ensure(set(d)=={'contract_id'} and type(d['contract_id']) is int,'Vertrag prüfen.')
+                    issued=self.service.dispatch(db,ctx,op,d)
+                    result=dict(ttl=issued['ttl'],qr=issued['qr'])
+                else:
+                    result=self.service.dispatch(db,ctx,op,d)
+                # Eine während der Facharbeit abgelaufene Freigabe verwirft auch die Quittung.
+                try:
+                    valid(mobile.deadline(row)>p.clock() and grant['until']>time.time())
+                    if row['parent']:
+                        valid(self.service.context(db,row['parent'],row['site'])['user']==ctx['user'])
+                except (AppError,SessionExpired):
+                    p._drop(p.devices,ref)
+                    valid(False)
+            # Ein gescheiterter Commit verlängert die Inaktivitätsfrist nicht.
+            mobile.touch(row,p.clock())
             return result
 
 

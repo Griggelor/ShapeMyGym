@@ -204,12 +204,12 @@ class Team:
         ticket=self.attempts.reserve(('device',fp),('team',b['site'],b['user']))
         # Rechenintensive Kennwortprüfung ohne Schreibsperre. Freigabe anschließend erneut prüfen.
         valid(checkpw(d['password'],u['password_hash']) and d['login']==b['user'])
+        self.attempts.success(ticket)
         with self.service.engine.transaction() as db:
             latest,current=self._identity(db,fp)
             valid(latest==b and u['password_hash']==current['password_hash'])
             audit(db,dict(user=b['user'],site=b['site']),'Team angemeldet',fp[:12])
         token=secrets.token_urlsafe(32)
-        self.attempts.success(ticket)
         with self.guard:
             self.sessions={k:v for k,v in self.sessions.items() if v[0]!=fp and v[2]>time.monotonic()}
             self.sessions[token]=(fp,b['id'],time.monotonic()+LIFETIME)

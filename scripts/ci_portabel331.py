@@ -13,6 +13,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = 'SHA256SUMS.txt'
+MODULES = {
+    'verwaltung': ('scripts/check_portable.py', '--vollstaendig'),
+    'simulator': ('scripts/simulation341.py', '--pruefen', '--vollstaendig'),
+}
 
 
 def require(ok, message):
@@ -72,13 +76,41 @@ def runtime(target):
 
 def inventory(target):
     rows = []
-    for path in sorted(target.rglob('*')):
+    require(target.is_dir() and not target.is_symlink() and not target.is_junction(),
+            'Ungültiges Prüfverzeichnis.')
+    # Wie beim Export nach den relativen POSIX-Namen sortieren. WindowsPath
+    # würde dabei die Groß- und Kleinschreibung ignorieren.
+    for path in sorted(target.rglob('*'), key=lambda p: p.relative_to(target).as_posix()):
         require(not path.is_symlink() and not path.is_junction() and path.resolve().is_relative_to(target),
                 'Pfad außerhalb der Testkopie.')
-        if path.is_file() and path != target / MANIFEST:
+        if path.is_dir():
+            require(any(path.iterdir()), 'Leerer Ordner in der Testkopie.')
+            continue
+        require(path.is_file(), 'Unerwarteter Dateityp in der Testkopie.')
+        name = path.relative_to(target).as_posix()
+        if name != MANIFEST:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            rows.append(f'{digest}  {path.relative_to(target).as_posix()}\n')
+            rows.append(f'{digest}  {name}\n')
     return ''.join(rows).encode('utf-8')
+
+
+def add_runtime(source, target, original):
+    """Der einzige zulässige Zuwachs ist die bereits geprüfte Windows-Laufzeit."""
+    manifest = target / MANIFEST
+    before = inventory(target)
+    require(before and manifest.read_bytes() == before, 'Quellmanifest des Einzelpakets prüfen.')
+    additions = {row for row in original.splitlines() if row.partition(b'  ')[2].startswith(b'runtime/')}
+    require(additions and not (target / 'runtime').exists(), 'Laufzeitbestand prüfen.')
+    shutil.copytree(source / 'runtime', target / 'runtime', copy_function=shutil.copyfile)
+    expected = inventory(target)
+    require(manifest.read_bytes() == before and set(expected.splitlines()) == set(before.splitlines()) | additions,
+            'Einzelpaket oder Laufzeit beim Ergänzen verändert.')
+    manifest.write_bytes(expected)
+    return expected
+
+
+def unchanged(target, expected):
+    require(inventory(target) == expected == (target / MANIFEST).read_bytes(), 'Testkopie geändert.')
 
 
 PROBE = """
@@ -95,7 +127,33 @@ assert db.ROOT == root and Path(db.__file__).resolve().is_relative_to(root / 'ap
 assert all(Path(m.__file__).parent == rt for m in (_sqlite3, _ssl))
 assert all(Path(m.__file__).is_relative_to(rt / 'python313.zip') for m in (sqlite3, ssl, zoneinfo))
 assert hasattr(sqlite3.Connection, 'serialize') and hasattr(sqlite3.Connection, 'deserialize')
+from app import server
+if sys.argv[2] == 'simulator':
+    from app import lab, manager_node, providers_local, twin
+    from scripts import simulation341
+elif sys.argv[2] == 'verwaltung':
+    from scripts import check_portable
+    assert not (root / 'app/simulator.py').exists() and not (root / 'web/sim').exists()
+for name, module in tuple(sys.modules.items()):
+    if name.startswith(('app.', 'scripts.')) and getattr(module, '__file__', None):
+        assert Path(module.__file__).resolve().is_relative_to(root / name.partition('.')[0])
 """
+
+
+def run(target, env, *args):
+    subprocess.run([target / 'runtime/python.exe', '-B', '-X', 'utf8', *args],
+                   env=env, cwd=target.parent, check=True, timeout=240)
+
+
+def isolated(target, env, name):
+    # Auch beim Kindprozess muss die mitkopierte ._pth die Herkunft festlegen.
+    child = """
+import subprocess
+subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', sys.argv[3], root, sys.argv[2]],
+               check=True, timeout=45)
+"""
+    run(target, env, '-c', PROBE + child, target, name, PROBE)
+    print(name, '· isolierte Laufzeit und Kindprozess bestätigt', flush=True)
 
 
 def main():
@@ -105,24 +163,31 @@ def main():
         folder = Path(name).resolve()
         target = folder / 'Studio Süd'
         unpack(folder, target)
-        python = runtime(target)
+        runtime(target)
         manifest = target / MANIFEST
         expected = inventory(target)
         manifest.write_bytes(expected)
         system = os.environ['SystemRoot']
         env = dict(SystemRoot=system, WINDIR=system, PATH=str(Path(system) / 'System32'),
                    TEMP=str(folder), TMP=str(folder), USERPROFILE=str(folder))
-        def run(*args):
-            subprocess.run([python, '-B', '-X', 'utf8', *args], env=env, cwd=folder,
-                           check=True, timeout=240)
-        # Derselbe Kindprozessaufruf wie in check_portable.py, ohne -I oder -S als Ersatz für ._pth.
-        child = "import subprocess; subprocess.run([sys.executable, '-B', '-X', 'utf8', '-c', sys.argv[2], root], check=True, timeout=45)"
-        run('-c', PROBE + child, target, PROBE)
-        print('CPython', sys.version.split()[0], '· isolierte Laufzeit und Kindprozess bestätigt', flush=True)
-        run(target / 'scripts/check_portable.py', '--vollstaendig')
-        run(target / 'scripts/architekturprobe.py')
-        require(manifest.read_bytes() == expected == inventory(target), 'Testkopie geändert.')
-        print('Windows x64 ·', expected.count(b'\n'), 'Dateien unverändert · reine CI-Probe')
+        print('Windows x64 · CPython', sys.version.split()[0], '· reine CI-Probe', flush=True)
+        isolated(target, env, 'Vollausgabe')
+        run(target, env, target / 'scripts/check_portable.py', '--vollstaendig')
+        run(target, env, target / 'scripts/architekturprobe.py')
+        unchanged(target, expected)
+        copies = {target: expected}
+        for name, (entry, *flags) in MODULES.items():
+            module = folder / ('Einzelpaket ' + name)
+            export = (target / 'scripts/modulpaket335.py', name, '--ziel', module)
+            run(target, env, *export)
+            run(target, env, *export, '--pruefen')
+            copies[module] = add_runtime(target, module, expected)
+            isolated(module, env, name)
+            run(module, env, module / entry, *flags)
+        # Auch eine spätere Probe darf weder die Vollausgabe noch das andere Modul verändern.
+        for path, before in copies.items():
+            unchanged(path, before)
+            print(path.name, '·', before.count(b'\n'), 'Dateien unverändert', flush=True)
 
 
 if __name__ == '__main__':

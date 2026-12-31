@@ -287,9 +287,14 @@ finally:
             self.assertEqual(counts, sorted(counts))
             self.assertGreaterEqual(len(set(counts)), 2, counts)
 
+    def _workspace(self):
+        # Auch die Verzeichniszeiten des gesamten Testbaums gehören zum Vergleich.
+        work = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve(strict=True)
+        self.assertFalse(work.is_relative_to(self.base) or self.base.is_relative_to(work))
+        return work
+
     def test_live_guards_time_space_and_temporary_files(self):
-        work = self.base / "Privat"
-        work.mkdir(mode=0o700)
+        work = self._workspace()
         with self._writer(), substitute(tempfile, "tempdir", str(work)):
             self._signal(60)
             self.assertIn("STALE", plan.report(self.root, live=True)["issues"])
@@ -338,37 +343,52 @@ finally:
                 self.assertEqual(newer["sites"][site]["areas"]["documents"]["count"], index + 2)
 
     def test_live_rejects_lost_commit_and_changed_generation(self):
-        work = self.base / "Privat"
-        work.mkdir(mode=0o700)
+        work = self._workspace()
         with self._writer() as writer, substitute(tempfile, "tempdir", str(work)):
             before = snapshot(self.base)
             original = plan.walstand340._read
+            copies = []
+
+            def check_copy(copy):
+                for suffix in ("", "-wal"):
+                    file = Path(str(copy) + suffix).resolve(strict=True)
+                    self.assertTrue(file.is_relative_to(work))
+                    self.assertFalse(file.is_relative_to(self.base))
+                    self.assertFalse(file.samefile(Path(str(self.path) + suffix)))
+                copies.append(copy)
 
             def incomplete(copy, *args):
-                self.assertTrue(copy.is_relative_to(work))
+                check_copy(copy)
                 with Path(str(copy) + "-wal").open("r+b") as stream:
                     stream.truncate(32)  # Nur die Wegwerfkopie. SQLite kann den älteren Stand noch lesen.
                 return original(copy, *args)
 
             with substitute(plan.walstand340, "_read", incomplete):
-                result = plan.report(self.root, live=True)
+                result = plan.report(self.root, self.target, live=True)
+            self.assertEqual(len(copies), 1)
+            self.assertEqual(list(work.iterdir()), [])
             self.assertIn("WAL", result["issues"])
             self.assertIsNone(result["sites"])
             self.assertEqual(snapshot(self.base), before)
 
-            def restart(*args):
-                result = original(*args)
+            def restart(copy, *args):
+                check_copy(copy)
+                result = original(copy, *args)
                 writer.stdin.write("restart\n")
                 writer.stdin.flush()
                 self.assertEqual(writer.stdout.readline().strip(), "restart")
                 return result
 
             with substitute(plan.walstand340, "_read", restart):
-                changed = plan.report(self.root, live=True)
+                changed = plan.report(self.root, self.target, live=True)
+            self.assertEqual(len(copies), 2)
             self.assertIn("WAL", changed["issues"])
             self.assertIsNone(changed["sites"])
             self.assertEqual(list(work.iterdir()), [])
-            self.assertEqual(plan.report(self.root, live=True)["sites"]["Nord"]["areas"]["documents"]["count"], 3)
+            recovered = plan.report(self.root, self.target, live=True)
+            for index, site in enumerate(SITES, start=1):
+                self.assertEqual(recovered["sites"][site]["areas"]["documents"]["count"], index + 2)
+            self.assertEqual(list(work.iterdir()), [])
 
     def test_low_and_unknown_space(self):
         original = shutil.disk_usage

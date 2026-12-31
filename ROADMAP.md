@@ -32,12 +32,22 @@ Die Etappen beschreiben Ziele. Die konkreten Prüfungen für Last, Buchhaltung, 
 
 Der [Prüfstand 3.27.0](STATUS.md) enthält Messwerte, die zugehörigen GitHub-Läufe und die Freigabeentscheidung. Die technischen Kurzproben, die Abnahme der fertigen Pakete und die Prüfung auf unabhängigen Rechnern bleiben getrennte Schritte.
 
+### Ergänzungen in 3.27.0 R3
+
+| Bereich | Umgesetzt | Weitere Abnahme |
+| --- | --- | --- |
+| Anwendungspakete | [Spielwelt und Zwilling](docs/Simulation341.md) mit separatem Übungsbestand, Testmanager und lokalem Partnerdienst | Verwaltungsoberfläche und Backend getrennt aktualisieren und die Kompatibilität der Generationen nachweisen. |
+| Speicher | [Live-Momentaufnahme](docs/Betriebsplan336.md) aus einer geprüften SQLite-Kopie bei gleichzeitigem Schreiben | Reserven, physische Trennung und Wiederanlauf auf dem konkreten Speichersystem bestätigen. |
+| Zugänge | [Gemeinsame Grenzen](docs/AppFreigaben343.md) innerhalb eines laufenden Serverprozesses, Fristprüfung vor Abschluss der App-Buchung | Einen zweiten Server an dieselbe Rechteverwaltung anbinden. Sperren und Zeitfenster über Prozesswechsel erhalten. |
+| Ersatzbetrieb | [Dauerhafte Auftragsabsicht](docs/PGAbsicht342.md) vor zwei Buchungen im PostgreSQL-Labor | Verlust der gesamten Steuerungsmaschine, unabhängiger Speicher, Netzunterbrechung und Rückkehr eines veralteten Knotens unter Last. |
+| Dauerbetrieb | [Status eines laufenden Protokolls](docs/Dauerstand344.md) getrennt von der Abschlussprüfung | 72 ununterbrochene Stunden mit demselben Dienst und geordnetem Ende nachweisen. |
+
 ### Ergänzungen in 3.27.0 R2
 
 | Schritt | Erweiterung | Noch nachzuweisen |
 | --- | --- | --- |
-| Anwendungen | [Verwaltung und Vorschau](docs/Modulpaket335.md) werden mit eigenen Dateilisten und Prüfsummen ausgegeben. | Verwaltungsfrontend und Backend getrennt betreiben. Ein eigenes Paket für die Simulation, den Zwilling und deren Daten anbieten. |
-| Konfiguration | [Betriebsplan](docs/Betriebsplan336.md) mit Dateigrößen, Reserven, Fotoquoten und Zweitziel. | Zustand unter Schreiblast konsistent erfassen und räumliche Trennung vor Ort bestätigen. |
+| Anwendungen | [Verwaltung und Vorschau](docs/Modulpaket335.md) werden mit eigenen Dateilisten und Prüfsummen ausgegeben. | Verwaltungsfrontend und Backend getrennt betreiben. Den Export der Spielwelt aus R3 auf realen Zielgeräten abnehmen. |
+| Konfiguration | [Betriebsplan](docs/Betriebsplan336.md) mit Dateigrößen, Reserven, Fotoquoten und Zweitziel. | Live-Prüfung aus R3 im Dauerbetrieb und räumliche Trennung vor Ort bestätigen. |
 | Wiederanlauf | [Zwei Journalabbilder](docs/Journalwahl337.md) erhalten eine gemeinsame Entscheidungsstelle. [Externe Belege](docs/PGBeleg334.md) überleben den Verlust des bestätigenden Prozesses. | Ausfall zwischen Datenbankbestätigung und Belegablage, Wegfall der Steuerung und eine getrennte Entscheidungsstelle prüfen. |
 | Parallele Dienste | [Kurszugang](docs/Kurszugang338.md) mit zentraler Frist, Vergabegrenze, Kontosperre und Widerruf in der Buchungstransaktion. | Auf alle Berechtigungen und Zugänge ausweiten. Identität und Anmeldeversuche bei Dienstverlust und Netztrennung prüfen. |
 
@@ -50,7 +60,7 @@ Vor einem öffentlichen Netzbetrieb brauchen wir einen dafür ausgelegten Dienst
 ### Nächste Schritte
 
 1. Den Geltungsbereich der Journalsperre auf getrennte Rechner erweitern. Den Versuch mit den beiden Journalabbildern auf unabhängige Rechner verteilen. Bei unterbrochener Verbindung darf kein Bewerber eigenständig entscheiden. Weitere Fachvorgänge und den Abgleich größerer Bestände einbeziehen.
-2. Den gemeinsamen Kurszugang an eine übergreifende Identitätsverwaltung anbinden. Auch bei Verlust der Steuerung und Abbruch zwischen Commit und Belegablage den letzten bestätigten Stand erhalten. Eine unabhängige Entscheidung über die Schreibrechte und die Rückkehr unter Last erproben.
+2. Den gemeinsamen Kurszugang an eine übergreifende Identitätsverwaltung anbinden. Die Probe für offene Abschlüsse auf den Ausfall der gesamten Steuerungsmaschine erweitern. Eine unabhängige Entscheidung über die Schreibrechte und die Rückkehr unter Last erproben.
 3. Den [Windows- und Netzversuch](docs/Abnahme332.md) mit unabhängigen Rechnern durchführen. Je Zielgerät die native App mit Kopplung, Hintergrundwechsel, Bildhinweis und Widerruf abnehmen. Nutzbare und gesperrte Geräte nach dem Wechsel erneut prüfen.
 4. Vor einer stabilen Veröffentlichung sämtliche ausstehenden Abnahmen mit dem konkreten Quellstand verbinden. Kurze GitHub-Läufe lassen sich nicht zu einem Dauertest addieren.
 

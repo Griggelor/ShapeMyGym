@@ -14,6 +14,13 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
+## Testausgabe 3.27.0 R3
+
+- **[App-Zugänge im Einzelserver](docs/AppFreigaben343.md)**. Zwei Testplätze und der lokale App-Zugang teilen sich die Grenze für neue Verbindungen desselben Mitglieds. Eine Verlustmeldung erfasst auch eine noch laufende Direktanmeldung am Testplatz.
+- **[Spielwelt mit digitalem Zwilling](docs/Simulation341.md)**. Ein eigener Export startet mit lokalen Testpartnern und eigenem Spielstand. Die Studioverwaltung kann unabhängig davon arbeiten.
+- **[Speicher im laufenden Betrieb](docs/Betriebsplan336.md)**. Mit `--live` liest die Studioleitung eine geprüfte Momentaufnahme für Nord und Sued. Bei unklarem Stand bleiben die Zahlen gesperrt.
+- **[Wiederanlauf nach einem Prozessabbruch](docs/PGAbsicht342.md)**. Im PostgreSQL-Labor kann eine neue Steuerung einen vor dem Absturz begonnenen Auftrag mit den tatsächlich gespeicherten Buchungen abgleichen.
+
 ## Testpakete 3.27.0 R2
 
 - **[Verwaltung und Offline-Vorschau einzeln](docs/Modulpaket335.md).** Für einen Schreibtisch ohne Spielwelt lässt sich die Verwaltung separat ausgeben. Die Vorschau startet im Browser ohne Verbindung zum Studio. Die vollständige portable Ausgabe bleibt verfügbar.

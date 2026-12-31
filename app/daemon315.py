@@ -97,11 +97,11 @@ class ServerManager(PartnerService):
             self.require_files()
             return super().receive(site, payment)
 
-    def request(self, session, op, data):
+    def request(self, session, op, data, *, member_deadline=None):
         with self.admission.operation():
             self.require_files()
             ensure(op!='backup',"Bitte die verschlüsselte Sicherung im Serverstatus verwenden.",status=403)
-            return super().request(session,op,data)
+            return super().request(session,op,data,member_deadline=member_deadline)
 
     def context(self,db,token,site):
         ctx = super().context(db,token,site)

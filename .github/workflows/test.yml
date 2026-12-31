@@ -70,7 +70,7 @@ jobs:
       - name: Sicherung und Testzertifikate verfügbar
         run: python -c "import sqlite3; from app import server_backup as b; from scripts.teamprofil316 import executable; assert all(hasattr(sqlite3.Connection, n) for n in ('serialize', 'deserialize')); assert b.available() and executable()"
       - name: Start und Anmeldung
-        run: python scripts/check_portable.py
+        run: python scripts/check_portable.py --durchlaeufe 3
       - name: Fachtests mit Wegwerfdatenbanken
         if: runner.os == 'Linux'
         run: python -m unittest discover -s tests -v

@@ -6,6 +6,14 @@ Der einfachste Funktionstest startet den lokalen Webdienst in einem temporären 
 python -X utf8 -B scripts/check_portable.py
 ```
 
+## Start und Abschaltung wiederholen
+
+Mit `python -B scripts/check_portable.py --durchlaeufe 8` startet die Verwaltung achtmal mit jeweils neuem temporärem Bestand. Jede Abschaltung meldet ihre Dauer. Bei der ersten Abweichung endet der Test mit einem Fehler. Die Fristen betragen weiterhin 40 Sekunden für die Startadresse, zehn Sekunden je HTTP-Verbindung und acht Sekunden für das Beenden. Ein einmaliger Zeitablauf aus der früheren Git-Kopie blieb ungeklärt.
+
+Der Windows-x64-Job prüft zusätzlich die getrennten Exporte von Verwaltung und Spielwelt mit jeweils eigener Kopie der isolierten Testlaufzeit. Die Verzeichnisse werden vor und nach den Tests verglichen. Diese CI-Kopien sind unabhängig von der privat gebauten portablen ZIP-Datei.
+
+Weitere Prüfungen betreffen die [App-Freigaben](AppFreigaben343.md), die [laufende Speicherübersicht](Betriebsplan336.md), den [Simulator](Simulation341.md) und die [offenen Abschlussbelege](PGAbsicht342.md).
+
 ## Den Quellstand vorbereiten
 
 Python 3.12 oder 3.13 mit SSL und SQLite einschließlich der Methoden `serialize` und `deserialize` verwenden. Unter Linux heißt der Befehl häufig `python3`. Für die vollständigen Tests eine eigene virtuelle Umgebung verwenden. Die Testdienste brauchen freie lokale Ports. Einige Prüfungen starten und beenden mehrere Prozesse. Andere lokale Studioinstanzen vorher beenden.
