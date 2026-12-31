@@ -9,7 +9,7 @@ Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in sechs J
 | Quellarchiv auf Linux ARM64, Windows 11 ARM und macOS 26 (Intel) | Drei Rechner entpacken jeweils den getesteten Commit, starten den Webdienst und prüfen beide Standorte. | Diese Probe verwendet Python auf dem jeweiligen Rechner. Die separat verteilte Windows-x64-Laufzeit muss zusätzlich geprüft werden. |
 | Große Bestände | Salden, Teilansichten, standortbezogene Belegung und Fotoquote stimmen auch bei mehreren Tausend Einträgen. | Die Laufzeiten hängen vom Rechner ab. Der Test misst einzelne Abfragen, keine Zahl gleichzeitiger Nutzer. |
 | Android | Gradle baut den verbundenen Piloten und seine Instrumentierungs-APK. Die Signaturen und die verpackten Webdateien werden geprüft. | Der Test läuft ohne Emulator. Die Bedienung auf einem Android-Gerät bleibt offen. |
-| iOS | Auf macOS 26 (Apple Silicon) kompiliert Xcode die App und das UI-Testziel für den Simulator. Die Paketkennung und die verpackten Webdateien werden geprüft. | Der Standardlauf startet die UI-Tests nicht. Eine signierte Ausgabe für ein Gerät ist ein eigener Arbeitsschritt. |
+| iOS | Auf macOS 26 (standardmäßig Intel) kompiliert Xcode die App und das UI-Testziel für den Simulator. Die Paketkennung und die verpackten Webdateien werden geprüft. | Der Standardlauf startet die UI-Tests nicht. Eine signierte Ausgabe für ein Gerät ist ein eigener Arbeitsschritt. |
 
 Die drei Archivprüfungen verwenden einen Pfad mit Leerzeichen und Umlaut. Die Kopie muss die Privatlizenz, die Hinweise zu Drittkomponenten, die Einführung, den Starter, die Mitgliederansicht, die Produktseite mit Studiobild und die Start- und Architekturproben enthalten. Die [Architekturprobe](../scripts/architekturprobe.py) und die Fachtests prüfen pro Teststandort die Konkurrenz um den letzten Kursplatz. Nach dem Aktualisieren kann das zweite Mitglied der Warteliste beitreten. Eine Wiederholung nach Neustart darf keine zusätzliche Buchung erzeugen. Der getrennte Simulator verändert nur seinen eigenen Bestand.
 
@@ -21,7 +21,7 @@ Am Montag um 04:23 Uhr UTC ist ein wöchentlicher Lauf eingeplant. Bei Push auf 
 
 In GitHub **Actions → Plattformen und Last → Run workflow** öffnen, den gewünschten Stand auswählen und bei Bedarf Zusatzprüfungen aktivieren.
 
-- **ios_ui** startet vier UI-Tests auf einem verfügbaren iPhone-Simulator. Geprüft werden der erneute Demostart, eine Hinweisvorschau, die Reaktion auf einen ungültigen Port und der Wechsel in den Hintergrund. Das verwendete Modell und die Plattformversion stehen im Jobprotokoll.
+- **ios_ui** verlegt den iOS-Job auf Apple Silicon und startet vier UI-Tests auf einem verfügbaren iPhone-Simulator. Geprüft werden der erneute Demostart, eine Hinweisvorschau, die Reaktion auf einen ungültigen Port und der Wechsel in den Hintergrund. Das verwendete Modell und die Plattformversion stehen im Jobprotokoll.
 - **lint** führt nach dem Android-Bau zusätzlich `:app:lintDebug` aus.
 
 Die beiden Zusatzschritte erscheinen ohne Auswahl als übersprungen. Für einen Gerätenachweis gelten die Anleitungen zum [Android-Piloten](android311.md) und zum [iOS-Piloten](ios311.md). Kamera, Gerätewechsel und reale Partneranbindungen benötigen gesonderte Abnahmen.

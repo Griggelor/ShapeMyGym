@@ -117,7 +117,8 @@ jobs:
 
   ios:
     name: iOS · App und UI-Testziel für den Simulator
-    runs-on: macos-26
+    # Für die UI-Tests den iPhone-Simulator auf Apple Silicon starten.
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.ios_ui && 'macos-26' || 'macos-26-intel' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7

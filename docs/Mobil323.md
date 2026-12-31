@@ -49,4 +49,6 @@ Für die Laufzeit verwenden die Plattformprojekte die [lokale HTTPS-Schnittstell
 
 Den Android-Piloten aus `mobile/android` mit einem eingerichteten Android-SDK und Gradle über `gradle :app:assembleDebug :app:assembleDebugAndroidTest` bauen. Für iOS auf einem Mac `mobile/ios/ShapeMyGym.xcodeproj` öffnen und das gemeinsame Schema `ShapeMyGym` verwenden. Die jeweiligen Geräteprüfungen stehen in den verlinkten Plattformanleitungen.
 
-Unter Linux wurden die Paketstruktur, die gemeinsame Oberfläche, die Signaturen der Offline-Demo, die Java-Syntax und der lokale HTTPS-Vertrag geprüft. Der Offline-Host wurde mit nachgebildeten Android-Aufrufen getestet. Die vollständigen Plattform-Builds mit Android-SDK und Xcode, die Installation und die Abläufe auf echten Geräten einschließlich Kamera, Zurück-Geste und App-Wechsel stehen aus.
+Unter Linux wurden die Paketstruktur, die gemeinsame Oberfläche, die Signaturen der Offline-Demo, die Java-Syntax und der lokale HTTPS-Vertrag geprüft. Der Offline-Host wurde mit nachgebildeten Android-Aufrufen getestet.
+
+Der [zusätzliche GitHub-Workflow](ErweiterteTests.md) prüft den verbundenen Android-Piloten mit dem Android-SDK und das iOS-Projekt mit Xcode. Im jeweiligen Jobprotokoll stehen Bau und Paketvergleich getrennt von den optionalen Prüfungen. Die Installation und die Abläufe auf echten Geräten einschließlich Kamera, Zurück-Geste und App-Wechsel stehen aus.
