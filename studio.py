@@ -145,6 +145,24 @@ def serve_split(args,httpd,title,connection=None):
         if not args.stop_on_eof:sys.exit(1)
 
 
+def serve_local(httpd):
+    """Strg+C vormerken. Eine laufende Übergabe an einen HTTP-Thread abschließen."""
+    stopping=False
+    def request_stop(*unused):
+        nonlocal stopping
+        stopping=True
+
+    original=httpd.timeout
+    previous=signal.signal(signal.SIGINT,request_stop)
+    try:
+        httpd.timeout=.2
+        while not stopping:
+            httpd.handle_request()
+    finally:
+        httpd.timeout=original
+        signal.signal(signal.SIGINT,previous)
+
+
 def serve(path,args,t):
     with lock_database(path.parent if args.simulator else path), build(path,not args.empty,args.port,simulator=args.simulator) as httpd, (nullcontext() if args.simulator else scheduler(path)):
         t.record("startup","open","OK",level="INFO")
@@ -160,8 +178,8 @@ def serve(path,args,t):
             except (OSError,webbrowser.Error) as exc:
                 t.record("browser","open","START_BROWSER",exc=exc)
                 print("Bitte die Adresse im Browser öffnen.")
-        try:httpd.serve_forever()
-        except KeyboardInterrupt:print("Beendet.")
+        serve_local(httpd)
+        print("Beendet.")
 if __name__=="__main__":
     # A launcher started from a background shell may inherit SIG_IGN.
     # Always make Ctrl+C request an orderly server and scheduler shutdown.

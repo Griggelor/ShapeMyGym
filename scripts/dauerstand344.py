@@ -87,11 +87,18 @@ def inspect(path):
         for _ in range(2):
             first = _identity(path.lstat())
             with os.fdopen(os.open(path, flags), "rb") as stream:
-                if _identity(os.fstat(stream.fileno())) != first:
+                # Pfad- und Handle-Metadaten jeweils mit demselben Verfahren
+                # ermitteln. Insbesondere Zeitstempel nicht quer vergleichen.
+                opened = _identity(os.fstat(stream.fileno()))
+                if opened[2] != first[2] or first != _identity(path.lstat()):
+                    continue
+                if os.name != "nt" and opened != first:
                     continue
                 result = _check(stream)
-                if _identity(os.fstat(stream.fileno())) == first == _identity(path.lstat()):
-                    return result
+                with os.fdopen(os.open(path, flags), "rb") as again:
+                    if (opened == _identity(os.fstat(stream.fileno())) == _identity(os.fstat(again.fileno()))
+                            and first == _identity(path.lstat())):
+                        return result
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         pass
     return 1, dict(status="INVALID", continuous72h=False)

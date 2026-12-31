@@ -97,6 +97,25 @@ class Paketstand(unittest.TestCase):
         self.assertNotIn("Testpfad", str(err.exception))
         self.assertEqual(events, [8, "kill", None])
 
+    def test_ctrl_c_finishes_dispatch_and_restores_handler(self):
+        import studio
+        previous = object()
+        calls = []
+        def install(sig, handler):
+            self.assertEqual(sig, studio.signal.SIGINT)
+            calls.append(handler)
+            return previous
+        def dispatch():
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(server.timeout, .2)
+            calls[0]()
+            calls.append("done")
+        server = SimpleNamespace(timeout=None, handle_request=dispatch)
+        with substitute(studio.signal, "signal", install):
+            studio.serve_local(server)
+        self.assertIsNone(server.timeout)
+        self.assertEqual(calls[1:], ["done", previous])
+
     def test_modified_missing_and_unexpected(self):
         self.file.write_bytes(b"neu")
         self.reject()

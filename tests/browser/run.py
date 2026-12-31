@@ -74,7 +74,7 @@ def main(argv=None, *, open_page=None):
             listen3221.mail(srv.service)
         request = srv.service.request
 
-        def test_request(session, op, data):
+        def test_request(session, op, data, **checks):
             if op == "browser.ready":
                 return {"isolated": True, "count": count}
             if op == "browser.result":
@@ -87,12 +87,12 @@ def main(argv=None, *, open_page=None):
             if args.analysis:
                 from app.common import sim_time
                 with sim_time("2026-12-27T09:00"):
-                    return request(session,op,data)
+                    return request(session,op,data,**checks)
             if args.partner:
                 from app.common import sim_time,today
                 with sim_time(today()+"T12:15"):
-                    return request(session,op,data)
-            return request(session, op, data)
+                    return request(session,op,data,**checks)
+            return request(session, op, data, **checks)
 
         srv.service.request = test_request
         files = ["altfaelle_test.js"] if args.altfaelle else ["listen_test.js"] if args.listen else ["leitung_test.js"] if args.leitung else ["privacy_test.js"] if args.privacy else ["recovery_test.js"] if args.recovery else ["device_test.js"] if args.device else ["workout_test.js"] if args.workout else ["dialog_test.js"] if args.dialog else ["member_test.js"] if args.member else ["campaign_test.js"] if args.campaign else ["analysis_test.js"] if args.analysis else ["operations_test.js"] if args.operations else ["events_test.js"] if args.events else ["training.js"] if args.training else ["partner.js"] if args.partner else ["night.js"] if args.night else ["world.js","simulator.js"] if args.simulator else ["regression.js"]
