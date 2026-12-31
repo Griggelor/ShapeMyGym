@@ -15,7 +15,7 @@ import time
 
 from restore import lock_database
 from .alarm316 import BATCH, LAG, LIVE, PERIOD, address, private_folder
-from .betriebsschutz331 import private_directory
+from .betriebsschutz331 import private_directory, replace_status, remove_status
 from .common import AppError, SITES, ensure, strict_json
 from .remote315 import KINDS
 
@@ -325,7 +325,7 @@ def receiver(root):
                 f.flush()
                 os.fsync(f.fileno())
                 f.close()
-                os.replace(f.name,live)
+                replace_status(f.name,live)
             finally:
                 Path(f.name).unlink(missing_ok=True)
         stop = threading.Event()
@@ -336,4 +336,4 @@ def receiver(root):
         finally:
             stop.set()
             worker.join()
-            live.unlink(missing_ok=True)
+            remove_status(live)

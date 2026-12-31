@@ -11,6 +11,7 @@ import threading
 import time
 
 from .alarm316 import address, private_file, private_folder
+from .betriebsschutz331 import remove_status
 from .common import SITES, ensure, strict_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -239,4 +240,4 @@ class Supervisor:
             if slot.proc:slot.proc.stdin.close()
         for slot in reversed(list(self.slots.values())):
             slot.stop()
-        (self.root/FILE).unlink(missing_ok=True)
+        remove_status(self.root/FILE)

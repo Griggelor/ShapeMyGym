@@ -15,6 +15,12 @@ Die [Schutzmaßnahmen](SECURITY.md) grenzen die App-Verbindungen, die Zeit ohne 
 
 Die lokale HTTPS-Probe prüfte beide Standorte, einen Neustart, vier Widerrufe und vier Profilauskünfte. Die Offline-APK bestand die Java-Prüfung mit JAR v1 und APK v2. Eine Freigabe für öffentliche Netze, reale Daten und produktive Geräte steht aus.
 
+## Nachprüfung der portablen Ausgabe 3.27.0 R1
+
+In einem [Windows-Lauf mit Python 3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53025150498/job/164187691266) endete die Wiederanlaufprobe vor dem vorgesehenen Prozessabbruch mit einem Zeitlimit. Das damalige Protokoll verrät die Ursache nicht. Die [neue Probe](docs/Tests.md) erkennt das Ende der Zentrale unmittelbar und benennt die noch fehlenden Dienste. Die Zentrale berücksichtigt kurze Dateisperren beim Austausch ihrer Statusmeldungen.
+
+Die PostgreSQL-Übung mit [abruptem Ausfall](docs/PGAusfall332.md) erhielt alle vier bestätigten Vorgänge. Bei [angehaltener Replikation](docs/PGAbstand333.md) fehlten der Kopie zwei Bestätigungen. Die Übernahme wurde verweigert, nach Rückkehr der Quelle waren wieder alle vier Vorgänge nachweisbar. Die Datenbanken liefen auf einem Prüfrechner. Die veränderten Dienstdateien benötigen einen eigenen ununterbrochenen Langzeittest.
+
 ## Bisheriger Funktionsumfang
 
 Im [Kontrolljournal](docs/Kontrolljournal330.md) können fehlende Testbuchungen, Profiländerungen und simulierte Kartenzahlungen seit einer Sicherung nachgeführt werden. Die [Mandatsprobe](docs/Mandate330.md) gleicht je Standort 1.800 simulierte Lastschriften und den Buchungsexport ab. Die [Speicherprobe mit PostgreSQL](docs/PGSpeicher330.md) und der [Wechsel zur zweiten Datenbank](docs/PGWechsel330.md) verwenden einen eigenen synthetischen Bestand.

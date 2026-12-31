@@ -13,6 +13,7 @@ import tempfile
 
 from . import server_backup as backup
 from .alarm316 import private_file, private_folder
+from .betriebsschutz331 import replace_status
 from .common import TZ, ensure, now, strict_json
 from restore import lock_database
 
@@ -32,7 +33,7 @@ def write_report(dest,report):
             t.flush()
             os.fsync(t.fileno())
             t.close()
-            os.replace(temp,dest)
+            replace_status(temp,dest)
         finally:temp.unlink(missing_ok=True)
 
 

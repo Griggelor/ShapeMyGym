@@ -103,6 +103,14 @@ Der zweite Workflow für [Plattformen und Last](ErweiterteTests.md) prüft zusä
 
 Für öffentliche Fehlerberichte genügen Commit, Plattform, Python-Version, Testname, erwartetes Verhalten und das abweichende Ergebnis mit synthetischen Testdaten. Die [Hinweise zur Veröffentlichung](Freigabe323.md) erläutern die zusätzliche Prüfung mit einer privaten Suchliste. Diese Liste gehört weder in die Versionsverwaltung noch in öffentliche Protokolle.
 
+## Wiederanlauf und Statuswechsel unter Windows
+
+Zwei weitere Windows-Jobs prüfen mit Python 3.12 und 3.13 jeweils drei vollständige Starts mit eigenem Datenordner. Jeder Durchgang muss einzeln bestehen. Der Manager kann schon antworten, bevor die Zentrale, die beiden Leser, die Aufsicht, der Alarmempfänger, die Wartung und der Prüfdienst bereit sind. Die Probe behält das Zeitlimit von 75 Sekunden nach der Managerantwort bei. Endet die Zentrale, bricht sie sofort ab. Sie meldet die Phase, fehlende Prüfungen und bekannte Dienstzustände ohne Startadressen, Kennungen, Dateipfade oder Inhalte aus Fehlermeldungen.
+
+Nach dem simulierten Abbruch prüft der Test die erneute Anmeldung, die Meldungen beider Standorte, den verspäteten Anschluss der Kontrollstelle und das geordnete Ende. Die reguläre Abschaltung muss die Statusdateien entfernen.
+
+Der [Dateitest](../tests/test_archiv317.py) hält die vorige Statusdatei zum Lesen geöffnet. Sperrt Windows den Austausch, schließt er den Leser bei der ersten Wartezeit. Nur bei den Windows-Fehlern 5, 32 oder 33 wartet der Dienst vor einem weiteren Versuch 10, 20, 40, 80 und zuletzt 160 Millisekunden. Die bisherige Meldung bleibt beim atomaren Austausch bis zum Erfolg erhalten. Besteht die Störung fort, geht der Fehler an den Aufrufer. Gleiches gilt für das Entfernen der eigenen Meldung beim Beenden. Die Behandlung betrifft keine fachlichen Buchungen. Die Prüfung umfasst kurzzeitige und dauerhafte Sperren sowie andere Fehler.
+
 ## Archivfenster unter Windows
 
 Bei einer früh abgewiesenen Anfrage können Teile des Inhalts erst nach der Antwort eintreffen. Das lokale Archivfenster schließt zuerst die Schreibseite der Verbindung. Es verwirft noch eintreffende Daten höchstens 100 Millisekunden lang und bis zu insgesamt 16 KiB. So kann der Client die vollständige Fehlermeldung lesen. Die Bedingungen für die Abweisung bleiben unverändert.

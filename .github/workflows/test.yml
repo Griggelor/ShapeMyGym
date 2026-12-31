@@ -77,6 +77,33 @@ jobs:
       - name: Windows-Fachtests mit Wegwerfdatenbanken
         if: runner.os == 'Windows'
         run: python scripts/testgruppe.py ${{ matrix.group }} 4
+  windows-restart:
+    name: Windows · Zentrale dreimal neu starten · ${{ matrix.python }}
+    runs-on: windows-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Sicherungen für den Testverbund
+        run: python -m pip install --only-binary=:all: cryptography
+      - name: Statusdatei unter Lesezugriff wechseln und jede Startfolge einzeln prüfen
+        shell: pwsh
+        run: |
+          python -m unittest -v tests.test_archiv317.StatusReport
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($trial in 1..3) {
+            Write-Output "Wiederanlauf $trial von 3"
+            python -m unittest -v tests.test_anlauf320.Restart.test_restart_after_controller_crash_with_delayed_control
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
   simulation:
     name: Spielwelt, Wiederanlauf und Zwilling
     runs-on: ubuntu-latest

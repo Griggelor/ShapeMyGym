@@ -21,7 +21,8 @@ STORE=re.compile(r"\b(localStorage|sessionStorage|indexedDB|caches|SharedPrefere
 VAR=re.compile(r"SHAPEMYGYM_[A-Z0-9_]+|NOTIFY_SOCKET|WATCHDOG_PID")
 OPS={"execute","executemany","executescript","one","rows","connect","backup"}
 FILES={"open","read_text","write_text","read_bytes","write_bytes","unlink","rename","mkdir",
-       "rmdir","rmtree","copyfile","copy2","mkstemp","NamedTemporaryFile","TemporaryDirectory"}
+       "rmdir","rmtree","copyfile","copy2","mkstemp","NamedTemporaryFile","TemporaryDirectory",
+       "replace_status","remove_status"}
 
 
 def source_paths(root):

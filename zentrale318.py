@@ -9,6 +9,7 @@ import sys
 import threading
 import time
 
+from app.betriebsschutz331 import remove_status
 from app.common import ensure, AppError, TZ
 from app import zentrale318 as center, anlauf320 as start
 from app.erneuerung318 import inspect_profiles,ensure_profiles
@@ -49,7 +50,7 @@ def run(root,stop,*,desktop=False,mirror=None,clock=lambda:datetime.now(TZ),inte
                             next_check=time.monotonic()+interval
                             if cert['state'] not in ('ready','due') or cert['generation']!=generation:
                                 print('Zertifikatssätze prüfen. Automatischer Wechsel ausgesetzt.',flush=True)
-                                (root/center.SIGNAL).unlink(missing_ok=True)
+                                remove_status(root/center.SIGNAL)
                             elif center.scheduled(value,cert,clock()):
                                 print('Bestätigtes Wartungsfenster. Verbund wird für den Zertifikatswechsel beendet.',flush=True)
                                 scheduled=True
@@ -63,7 +64,7 @@ def run(root,stop,*,desktop=False,mirror=None,clock=lambda:datetime.now(TZ),inte
                 finally:
                     if not scheduled:service.stopping()
                     for marker in (center.SIGNAL,start.SIGNAL):
-                        (root/marker).unlink(missing_ok=True)
+                        remove_status(root/marker)
 
 
 def main():

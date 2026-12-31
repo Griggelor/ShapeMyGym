@@ -1,5 +1,6 @@
-"""Rechte bei der Neuanlage im lokalen Betrieb. Bestehende Rechte bleiben erhalten."""
+"""Private Neuanlage und atomare Statuswechsel im lokalen Betrieb."""
 import os
+import time
 from pathlib import Path
 
 
@@ -37,3 +38,26 @@ def reserve_database(path):
     except FileExistsError:
         return False
     return True
+
+
+def _status_change(change, *args, **kwargs):
+    # Windows kann die Änderung verweigern, solange ein Leser das bisherige
+    # Signal geöffnet hält. Kurze Sperren abwarten, anhaltende Fehler melden.
+    for delay in (.01, .02, .04, .08, .16):
+        try:
+            return change(*args, **kwargs)
+        except OSError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
+    return change(*args, **kwargs)
+
+
+def replace_status(source, destination):
+    """Atomar veröffentlichen. Die bisherige Meldung bleibt bis zum Erfolg bestehen."""
+    _status_change(os.replace, source, destination)
+
+
+def remove_status(path):
+    """Beim geordneten Ende die eigene Dienstmeldung zurückziehen."""
+    _status_change(path.unlink, missing_ok=True)

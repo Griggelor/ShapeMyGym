@@ -13,6 +13,7 @@ import threading
 import time
 
 from . import access, remote315, storage3223 as store
+from .betriebsschutz331 import replace_status, remove_status
 from .common import SITES, ensure, now, one, strict_json
 
 PATH = "/edge/v1"
@@ -57,13 +58,13 @@ def publish(path, info):
             f.flush()
             os.fsync(f.fileno())
             f.close()
-            os.replace(f.name, path)
+            replace_status(f.name, path)
         finally:
             Path(f.name).unlink(missing_ok=True)
     try:
         yield
     finally:
-        path.unlink(missing_ok=True)
+        remove_status(path)
 
 
 def private_info(path, site):

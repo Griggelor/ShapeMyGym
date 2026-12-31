@@ -11,6 +11,7 @@ import time
 
 from app import archiv317, monitor317, recovery317, netz318
 from app.betrieb317 import SIGNAL
+from app.betriebsschutz331 import remove_status
 from app.common import AppError, ensure, SITES
 from betrieb316 import ensemble, finish, child
 from scripts.teamprofil316 import create,validate_pair
@@ -93,7 +94,7 @@ class Maintenance:
                 self.stop.wait(2 if self.task!='failure' else 4)
         finally:
             if self.process is not None:finish(self.process)
-            (self.root/SIGNAL).unlink(missing_ok=True)
+            remove_status(self.root/SIGNAL)
 
     def __enter__(self):
         self.publish()

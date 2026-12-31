@@ -384,12 +384,14 @@
         "read_text": [
           53
         ],
-        "replace": [
+        "remove_status": [
+          339
+        ],
+        "replace_status": [
           328
         ],
         "unlink": [
-          330,
-          339
+          330
         ]
       },
       "owner": "Backend",
@@ -567,6 +569,7 @@
       ],
       "imports": [
         "app.alarm316",
+        "app.betriebsschutz331",
         "app.common",
         "app.server_backup",
         "contextlib",
@@ -584,20 +587,20 @@
       ],
       "locations": {
         "NamedTemporaryFile": [
-          28
+          29
         ],
         "execute": [
-          108,
-          110
+          109,
+          111
         ],
         "read_text": [
-          43
+          44
         ],
-        "replace": [
-          35
+        "replace_status": [
+          36
         ],
         "unlink": [
-          36
+          37
         ]
       },
       "owner": "Backend",
@@ -692,6 +695,7 @@
         "app.alarm316",
         "app.alarm316_receiver",
         "app.anlauf320",
+        "app.betriebsschutz331",
         "app.common",
         "app.edge316_client",
         "contextlib",
@@ -707,8 +711,8 @@
         "time"
       ],
       "locations": {
-        "unlink": [
-          242
+        "remove_status": [
+          243
         ]
       },
       "owner": "Backend"
@@ -750,17 +754,18 @@
     "app/betriebsschutz331.py": {
       "imports": [
         "os",
-        "pathlib"
+        "pathlib",
+        "time"
       ],
       "locations": {
         "mkdir": [
-          11,
-          14,
-          19
+          12,
+          15,
+          20
         ],
         "open": [
-          24,
-          29
+          25,
+          30
         ]
       },
       "owner": "Backend"
@@ -1084,6 +1089,7 @@
       ],
       "imports": [
         "app.access",
+        "app.betriebsschutz331",
         "app.common",
         "app.remote315",
         "app.storage3223",
@@ -1102,36 +1108,38 @@
       ],
       "locations": {
         "NamedTemporaryFile": [
-          54
+          55
         ],
         "execute": [
-          102,
-          183,
-          193,
-          202,
-          228,
-          255,
-          258,
-          269,
-          274,
-          276
+          103,
+          184,
+          194,
+          203,
+          229,
+          256,
+          259,
+          270,
+          275,
+          277
         ],
         "one": [
-          176,
-          185,
-          200,
-          247,
-          267
+          177,
+          186,
+          201,
+          248,
+          268
         ],
         "open": [
-          71
+          72
         ],
-        "replace": [
-          60
+        "remove_status": [
+          67
+        ],
+        "replace_status": [
+          61
         ],
         "unlink": [
-          62,
-          66
+          63
         ]
       },
       "owner": "Backend",
@@ -2440,13 +2448,15 @@
           300,
           302
         ],
-        "replace": [
+        "remove_status": [
+          164,
+          322
+        ],
+        "replace_status": [
           47
         ],
         "unlink": [
-          49,
-          164,
-          322
+          49
         ]
       },
       "owner": "Backend",
@@ -3159,7 +3169,7 @@
         "mkdir": [
           247
         ],
-        "replace": [
+        "replace_status": [
           112
         ],
         "unlink": [
@@ -4729,6 +4739,7 @@
       "imports": [
         "app.archiv317",
         "app.betrieb317",
+        "app.betriebsschutz331",
         "app.common",
         "app.monitor317",
         "app.netz318",
@@ -4746,8 +4757,8 @@
         "time"
       ],
       "locations": {
-        "unlink": [
-          96
+        "remove_status": [
+          97
         ]
       },
       "owner": "Backend"
@@ -5217,12 +5228,14 @@
         "read_bytes": [
           46
         ],
-        "replace": [
+        "remove_status": [
+          116
+        ],
+        "replace_status": [
           32
         ],
         "unlink": [
-          34,
-          116
+          34
         ]
       },
       "owner": "Backend",
@@ -6202,6 +6215,7 @@
     "zentrale318.py": {
       "imports": [
         "app.anlauf320",
+        "app.betriebsschutz331",
         "app.common",
         "app.erneuerung318",
         "app.zentrale318",
@@ -6218,9 +6232,9 @@
         "time"
       ],
       "locations": {
-        "unlink": [
-          52,
-          66
+        "remove_status": [
+          53,
+          67
         ]
       },
       "owner": "Backend"

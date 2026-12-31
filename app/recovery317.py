@@ -15,7 +15,7 @@ import time
 from restore import lock_database
 from . import server_backup as backup
 from .alarm316 import private_folder, private_file
-from .betriebsschutz331 import write_new
+from .betriebsschutz331 import write_new, replace_status
 from .common import AppError, SITES, now, strict_json
 
 REPORT = 'rueckspiel317.json'
@@ -109,7 +109,7 @@ def _publish(root, ident, result):
         try:
             backup._write(out,json.dumps(dict(result,profile=_binding(ident)),separators=(',',':')).encode('ascii'))
             out.close()
-            os.replace(path,dest)
+            replace_status(path,dest)
             backup._sync_dir(root)
         finally:
             out.close()

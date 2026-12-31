@@ -18,7 +18,7 @@ from types import SimpleNamespace
 from . import netz318
 from .alarm316 import private_folder, private_file, address, channel, _utc
 from .alarm316_receiver import Handler, Local, HEADER
-from .betriebsschutz331 import private_directory
+from .betriebsschutz331 import private_directory, replace_status, remove_status
 from .common import AppError, ensure, strict_json
 from .aufsicht317 import status as supervision
 from .team316 import HOST, SecureServer, context, fingerprint, Transport
@@ -44,7 +44,7 @@ def publish(path, info):
             out.flush()
             os.fsync(out.fileno())
             out.close()
-            os.replace(out.name,path)
+            replace_status(out.name,path)
         finally:
             Path(out.name).unlink(missing_ok=True)
 
@@ -161,7 +161,7 @@ def sender(root, profile, port=PORT, *, bind=HOST, peers=()):
             heartbeat.join()
             srv.shutdown()
             worker.join()
-            marker.unlink(missing_ok=True)
+            remove_status(marker)
 
 
 def probe(tls, port, host=HOST):
@@ -319,4 +319,4 @@ def observer(root,profile,port=PORT,host=HOST):
             server.shutdown()
             gui.join()
             worker.join(timeout=8)
-            live.unlink(missing_ok=True)
+            remove_status(live)

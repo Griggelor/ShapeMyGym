@@ -12,10 +12,11 @@ import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 
 from app import anlauf320 as boot, zentrale318 as center, betrieb317 as ops
-from app import aufsicht317 as watch, monitor317 as monitor, archiv317, server_backup
+from app import aufsicht317 as watch, monitor317 as monitor, archiv317, recovery317, server_backup
 from app.common import AppError, SITES
 from app.erneuerung318 import inspect_profiles
 from betrieb316 import child, finish, ROOT
@@ -40,6 +41,63 @@ def invoke(root, *args):
                           cwd=ROOT, timeout=30, stdin=subprocess.DEVNULL, capture_output=True)
 
 
+def boot_diagnosis(root, last):
+    """Nur bekannte Statusbegriffe ausgeben, auch bei unvollständigen Berichten."""
+    def read(reader):
+        try:
+            data = reader(root)
+            return data if type(data) is dict else {}
+        except (OSError, ValueError, TypeError, KeyError):
+            return {}
+
+    def known(value, choices):
+        return value if type(value) is str and value in choices else "-"
+
+    phase = known(last.get("phase"), ("ready", "waiting", "degraded"))
+    age = last.get("age")
+    age = age if type(age) is int and 0 <= age < boot.FRESH else "-"
+    checks = last.get("checks")
+    missing = [k for k in boot.CHECKS if type(checks) is not dict or checks.get(k) is not True]
+    services = []
+    rows = read(watch.status).get("services")
+    for row in rows[:len(watch.NAMES)] if type(rows) is list else ():
+        if type(row) is dict and row.get("name") in watch.NAMES and row.get("state") != "running":
+            state = known(row.get("state"), watch.STATES)
+            reason = known(row.get("reason"), watch.REASONS)
+            services.append(f"{row['name']}={state}/{reason}")
+    task = known(read(ops.state).get("task"), ("idle", "restore", "copy", "failure", "waiting"))
+    recovery = known(read(recovery317.status).get("code"), recovery317.MESSAGES)
+    return (f"Phase={phase} Alter={age} Fehlend={','.join(missing) or '-'} "
+            f"Dienste={','.join(services) or '-'} Wartung={task} Rückspiel={recovery}")
+
+
+def wait_boot(label, process, root, *, probe=False):
+    # Der Manager kann bereits antworten, bevor die Zentrale alle Dienste gestartet hat.
+    deadline = time.monotonic() + 75
+    last = {}
+    while (code := process.poll()) is None and time.monotonic() < deadline:
+        try:
+            report = boot.report(root, probe=probe)
+        except (OSError, ValueError):
+            report = None
+        if report:
+            last = report
+            if report.get("ready") is True:
+                code = process.poll()
+                if code is None:
+                    return report
+                break
+        time.sleep(.25)
+    reason = "Zeitlimit" if code is None else f"Prozessende={code}"
+    raise AssertionError(f"{label} · {reason} · {boot_diagnosis(root, last)}")
+
+
+def check_stopped(process, root):
+    signals = ("laufend.json", boot.SIGNAL, center.SIGNAL, watch.FILE, ops.SIGNAL, monitor.SIGNAL)
+    if process.poll() != 0 or any((root / name).exists() for name in signals):
+        raise AssertionError("Zentrale nicht regulär beendet oder Statusdateien verblieben.")
+
+
 class Control(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -47,6 +105,65 @@ class Control(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         self.cfg = config(center.LOCAL)
         self.stop = threading.Event()
+
+    def test_wait_boot_stops_on_exit_even_with_a_ready_report(self):
+        for calls in ((2,), (None, 0)):
+            process = SimpleNamespace(poll=iter(calls).__next__)
+            with self.subTest(calls=calls), replace(boot, "report", lambda *a, **k: dict(ready=True)), \
+                    replace(time, "sleep", lambda n: self.fail("Prozess bereits beendet")), \
+                    self.assertRaisesRegex(AssertionError, f"Prozessende={calls[-1]}"):
+                wait_boot("Start", process, self.root)
+
+    def test_wait_boot_returns_confirmed_snapshot_with_requested_probe(self):
+        final = dict(ready=True, resume=True)
+        replies = iter((None, dict(ready=False), final))
+        sleeps = []
+        def report(root, *, probe):
+            self.assertEqual(root, self.root)
+            self.assertTrue(probe)
+            return next(replies)
+        with replace(boot, "report", report), replace(time, "sleep", sleeps.append):
+            result = wait_boot("Start", SimpleNamespace(poll=lambda: None), self.root, probe=True)
+        self.assertIs(result, final)
+        self.assertEqual(sleeps, [.25, .25])
+
+    def test_wait_boot_timeout_keeps_only_known_fields(self):
+        clock = [0]
+        def sleep(seconds):
+            clock[0] += seconds
+        private = str(self.root)
+        def report(*args, **kwargs):
+            if clock[0]:
+                raise OSError(private)
+            checks = dict.fromkeys(boot.CHECKS, True)
+            checks.update(supervision=False, maintenance=False)
+            checks[private] = False
+            return dict(ready=False, phase="waiting", age=2, checks=checks, detail=private)
+        services = [dict(name="Nord", state="blocked", reason="limit", detail=private),
+                    dict(name=private, state="waiting", reason="exit"),
+                    dict(name="Sued", state=private, reason=private)]
+        with replace(time, "monotonic", lambda: clock[0]), replace(time, "sleep", sleep), \
+                replace(boot, "report", report), replace(watch, "status", lambda root: dict(services=services)), \
+                replace(ops, "state", lambda root: dict(task="restore", port=12345)), \
+                replace(recovery317, "status", lambda root: dict(code="BACKUP_START", path=private)), \
+                self.assertRaises(AssertionError) as timeout:
+            wait_boot("Start", SimpleNamespace(poll=lambda: None), self.root)
+        self.assertEqual(clock[0], 75)
+        self.assertEqual(str(timeout.exception), "Start · Zeitlimit · Phase=waiting Alter=2 "
+                         "Fehlend=supervision,maintenance Dienste=Nord=blocked/limit,Sued=-/- "
+                         "Wartung=restore Rückspiel=BACKUP_START")
+
+    def test_completed_shutdown_required_before_copy(self):
+        process = SimpleNamespace(poll=lambda: 0)
+        check_stopped(process, self.root)
+        with self.assertRaises(AssertionError):
+            check_stopped(SimpleNamespace(poll=lambda: 1), self.root)
+        for name in ("laufend.json", boot.SIGNAL, center.SIGNAL, watch.FILE, ops.SIGNAL, monitor.SIGNAL):
+            marker = self.root / name
+            marker.touch()
+            with self.subTest(marker=name), self.assertRaises(AssertionError):
+                check_stopped(process, self.root)
+            marker.unlink()
 
     def test_wait_for_loopback_port_then_continue(self):
         with closing(socket.socket()) as busy:
@@ -202,9 +319,10 @@ class Restart(unittest.TestCase):
             for site in SITES:
                 cls.cases[site] = exchange(info, "remote.report", cls.old, site, kind="help",
                                             request_id="anlauf-320-" + site)["case"]["id"]
-            wait("Erster Start", lambda: (boot.report(cls.initial) or {}).get("ready"))
+            wait_boot("Erster Start", first, cls.initial)
         finally:
             finish(first)
+        check_stopped(first, cls.initial)
         boot.resume_check(cls.initial)
 
     def setUp(self):
@@ -330,8 +448,7 @@ os._exit(17)
         process = child("zentrale318.py", "--root", self.root, "--resume-only", quiet=True)
         self.addCleanup(finish, process)
         info = ready(process, self.root)
-        wait("Wiederanlauf", lambda: boot.report(self.root)["ready"])
-        self.assertTrue(boot.report(self.root)["resume"])
+        self.assertTrue(wait_boot("Wiederanlauf", process, self.root)["resume"])
         self.assertFalse(monitor.status(self.root)["connected"])
         check = invoke(self.root, "--check")
         self.assertEqual(check.returncode, 0)
@@ -349,7 +466,7 @@ os._exit(17)
         again = child("zentrale318.py", "--root", self.root, "--resume-only", "--wait-seconds", "25", quiet=True)
         self.addCleanup(finish, again)
         after = ready(again, self.root, old=info)
-        wait("Verbund wieder bereit", lambda: boot.report(self.root, probe=True)["ready"])
+        wait_boot("Verbund wieder bereit", again, self.root, probe=True)
         self.assertEqual(inspect_profiles(self.root)["generation"], original)
         exchange(after, "server.status", token, want=401)
         new = exchange(after, "login", login="admin", password=self.password)["session"]
@@ -361,6 +478,7 @@ os._exit(17)
             wait("Verspätete Kontrollstelle", lambda: monitor.status(self.root)["connected"]
                  and control.inbox.board()["status"] == "ready")
         finish(again)
+        check_stopped(again, self.root)
         self.assertEqual(invoke(self.root, "--check").returncode, 1)
         self.assertFalse((self.root / boot.SIGNAL).exists())
 

@@ -6,6 +6,7 @@ from pathlib import Path
 import secrets
 import shutil
 import tempfile
+import time
 import unittest
 
 from app import archiv317 as store,server_backup as backup
@@ -13,6 +14,89 @@ from app.daemon315 import serve
 from app.betrieb317 import fresh,overview
 from app.common import AppError,now
 from restore import lock_database
+from tests.ersatz import substitute
+
+
+class StatusReport(unittest.TestCase):
+    delays = [.01,.02,.04,.08,.16]
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.path = root/'anlauf320.json'
+        store.write_report(self.path,dict(stamp=1,started=False))
+        self.before = self.path.read_bytes()
+        self.updated = dict(stamp=2,started=True)
+
+    def exercise(self,codes,*,success):
+        errors = []
+        for code in codes:
+            error = PermissionError("Statusdatei belegt")
+            if code is not None:
+                error.winerror = code
+            errors.append(error)
+        attempts,waits = [],[]
+        replace = os.replace
+
+        def publish(source,destination):
+            source = Path(source)
+            self.assertEqual(Path(destination),self.path)
+            self.assertEqual(source.parent,self.path.parent)
+            self.assertNotEqual(source,self.path)
+            self.assertEqual(self.path.read_bytes(),self.before)
+            self.assertEqual(json.loads(source.read_bytes()),self.updated)
+            attempts.append(source)
+            if len(attempts)<=len(errors):
+                raise errors[len(attempts)-1]
+            replace(source,destination)
+
+        def pause(seconds):
+            self.assertEqual(self.path.read_bytes(),self.before)
+            self.assertEqual(len(attempts),len(waits)+1)
+            waits.append(seconds)
+
+        with substitute(os,'replace',publish),substitute(time,'sleep',pause):
+            if success:
+                store.write_report(self.path,self.updated)
+                self.assertEqual(json.loads(self.path.read_bytes()),self.updated)
+            else:
+                with self.assertRaises(PermissionError) as caught:
+                    store.write_report(self.path,self.updated)
+                self.assertIs(caught.exception,errors[-1])
+                self.assertEqual(self.path.read_bytes(),self.before)
+        self.assertEqual(len(attempts),len(errors)+int(success))
+        self.assertEqual(len(set(attempts)),1)
+        self.assertEqual(waits,self.delays[:len(attempts)-1])
+        self.assertEqual(list(self.path.parent.iterdir()),[self.path])
+
+    def test_temporary_sharing_conflicts_allow_last_attempt(self):
+        self.exercise([5,32,33,5,32],success=True)
+
+    def test_permanent_conflict_preserves_previous_report(self):
+        self.exercise([32]*6,success=False)
+
+    def test_unrelated_errors_stop_immediately(self):
+        for codes in ([None],[2],[32,112]):
+            with self.subTest(codes=codes):
+                self.exercise(codes,success=False)
+
+    @unittest.skipUnless(os.name=='nt','Windows-Dateifreigabe')
+    def test_windows_reader_releases_file_on_first_retry(self):
+        waits = []
+        with self.path.open('rb') as reader:
+            def release(seconds):
+                if not waits:
+                    self.assertEqual(reader.read(),self.before)
+                    reader.close()
+                waits.append(seconds)
+            with substitute(time,'sleep',release):
+                store.write_report(self.path,self.updated)
+            if not waits:
+                self.assertEqual(reader.read(),self.before)
+        self.assertEqual(json.loads(self.path.read_bytes()),self.updated)
+        self.assertEqual(list(self.path.parent.iterdir()),[self.path])
+        if not waits:
+            self.skipTest('Das Dateisystem erlaubt den Austausch trotz geöffnetem Lesezugriff.')
+        self.assertEqual(waits,self.delays[:len(waits)])
 
 
 @unittest.skipUnless(backup.available(),'Sicherungsbibliothek fehlt')

@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from tests.ersatz import substitute
+from app import betriebsschutz331 as protection
 
 from app import archiv317, db, providers_state, recovery317, server, server_backup, zentrale318
 from app.betriebsschutz331 import private_directory, reserve_database, write_new
@@ -31,6 +33,39 @@ class Betriebsschutz(unittest.TestCase):
                 self.assertTrue(path.exists())
                 if os.name == 'posix':
                     self.assertEqual(stat.S_IMODE(path.stat().st_mode) & 0o077, 0)
+
+    def test_marker_cleanup_while_reading(self):
+        path = self.base / "dienst.json"
+        write_new(path, b"{}")
+        waits = []
+        unlink = Path.unlink
+
+        def busy(marker, *, missing_ok):
+            self.assertEqual(marker, path)
+            self.assertTrue(missing_ok)
+            if not waits:
+                error = PermissionError()
+                error.winerror = 32
+                raise error
+            return unlink(marker, missing_ok=missing_ok)
+
+        with substitute(Path, "unlink", busy), substitute(protection.time, "sleep", waits.append):
+            protection.remove_status(path)
+            protection.remove_status(path)
+        self.assertEqual(waits, [.01])
+        self.assertFalse(path.exists())
+
+    def test_cleanup_propagates_unrelated_errors(self):
+        path = self.base / "dienst.json"
+        write_new(path, b"{}")
+        waits = []
+        def denied(*args, **kwargs):
+            raise PermissionError()
+        with substitute(Path, "unlink", denied), substitute(protection.time, "sleep", waits.append):
+            with self.assertRaises(PermissionError):
+                protection.remove_status(path)
+        self.assertEqual(waits, [])
+        self.assertEqual(path.read_bytes(), b"{}")
 
     def test_parallel_creation(self):
         path = self.root / 'Daten.sqlite3'

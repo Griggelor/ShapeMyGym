@@ -13,7 +13,7 @@ import threading
 import time
 
 from app import netz318
-from app.betriebsschutz331 import private_directory
+from app.betriebsschutz331 import private_directory, replace_status, remove_status
 from app.common import AppError, ensure
 from app.daemon315 import serve
 from app.server_backup import available, create_key, BackupError
@@ -29,7 +29,7 @@ def private(path, data):
             f.flush()
             os.fsync(f.fileno())
             f.close()
-            os.replace(f.name,path)
+            replace_status(f.name,path)
         finally:
             Path(f.name).unlink(missing_ok=True)
 
@@ -113,7 +113,7 @@ def run(args,root,stop):
                     os._exit(3)
             return 0
         finally:
-            (root/LIVE).unlink(missing_ok=True)
+            remove_status(root/LIVE)
 
 
 def supervise(stop):
