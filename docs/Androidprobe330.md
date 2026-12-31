@@ -37,6 +37,8 @@ Der Emulator benötigt Hardwarebeschleunigung. Wenn der Runner keinen Lese- und 
 
 Zu Beginn darf kein Gerät per ADB verbunden sein. Vor der Installation prüft der Helfer die reservierte Emulatoradresse, den Gerätenamen, den Emulatorstatus, die Android-Version und den aktivierten Flugmodus. Beide virtuellen Kameras sind ausgeschaltet. Es gibt keine Portweiterleitung zum Manager. Der Job speichert weder vollständige Geräteausgaben noch Bildschirmaufnahmen oder APKs als Artefakte.
 
+Ein einzelner Aufruf der WebView wartet höchstens 20 Sekunden auf seine eigene Antwort. Die Probe löst einen Klick bei ausbleibender Antwort kein zweites Mal aus. Öffnen des Hinweises, Bildauswahl, Laden, Entfernen und native Bildverarbeitung haben getrennte Fehlermeldungen.
+
 Der gesamte Job endet spätestens nach 40 Minuten. Der Schritt für die Bedienprobe hat 15 Minuten, davon höchstens sechs Minuten für den Systemstart und vier für die Instrumentierung. Bei einem Fehler zuerst den betroffenen Schritt und gegebenenfalls den gemeldeten Abschnitt der Bedienprobe prüfen.
 
 Technische Referenzen sind die [Android-Instrumentierung](https://developer.android.com/reference/android/app/Instrumentation), die [Optionen des Android-Emulators](https://developer.android.com/studio/run/emulator-commandline) und die [Hardwarebeschleunigung auf GitHub-Runnern](https://github.blog/changelog/2024-04-02-github-actions-hardware-accelerated-android-virtualization-now-available/).

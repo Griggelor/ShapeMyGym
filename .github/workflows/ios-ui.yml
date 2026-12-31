@@ -37,6 +37,7 @@ jobs:
           set -euo pipefail
           device=$(xcrun simctl list devices available --json | python3 -B scripts/iosprobe330.py device)
           trap 'xcrun simctl shutdown "$device" >/dev/null 2>&1 || true' EXIT
+          xcrun simctl bootstatus "$device" -b
           xcodebuild -project mobile/ios/ShapeMyGym.xcodeproj -scheme ShapeMyGym \
             -configuration Debug -destination "platform=iOS Simulator,id=$device" \
             -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/SMG-UI" \

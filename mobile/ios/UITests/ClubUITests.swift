@@ -29,7 +29,9 @@ final class ClubUITests: XCTestCase {
         let marker = app.webViews.staticTexts.matching(
             NSPredicate(format: "label CONTAINS[c] %@", "Offline-Demo")
         ).firstMatch
-        XCTAssertTrue(marker.waitForExistence(timeout: 15))
+        // Bei der ersten Demo startet zusätzlich der WebKit-Prozess im Simulator.
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(marker.waitForExistence(timeout: 45))
     }
 
     private func openLocal(_ port: String, in app: XCUIApplication) {

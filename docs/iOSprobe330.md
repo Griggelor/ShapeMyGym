@@ -8,7 +8,7 @@ Der eigene [Workflow iOS-Bedienprobe](../.github/workflows/ios-ui.yml) führt di
 2. Im Protokoll die Xcode-Version, das gewählte iPhone-Modell und die iOS-Version prüfen. Der [Testhelfer](../scripts/iosprobe330.py) wählt einen verfügbaren, ausgeschalteten iPhone-Simulator ab iOS 16. Bei mehreren Geräten mit der neuesten installierten iOS-Version bevorzugt er ein großes Modell.
 3. Die vier Ergebnisse und den [Paketvergleich](../scripts/ci_mobil.py) kontrollieren. Die Zusammenfassung von Xcode muss vier bestandene Tests ohne Fehler und ohne übersprungene Fälle ausweisen. Anschließend werden die App-Kennung, das ausführbare Programm und die Webdateien der tatsächlich getesteten App mit der Vorschau abgeglichen.
 
-Der Job verwendet einen von GitHub bereitgestellten Mac und endet nach spätestens 25 Minuten. Die Bedienprobe einschließlich Build hat 20 Minuten. Xcode führt die Tests nacheinander aus. Der Job beendet den ausgewählten Simulator beim Verlassen des Testschritts. Er lädt keine App-Pakete, Bilder oder Xcode-Ergebnisdateien als Artefakte hoch.
+Der Job verwendet einen von GitHub bereitgestellten Mac und endet nach spätestens 25 Minuten. Die Bedienprobe einschließlich Build hat 20 Minuten. Der Job wartet vor dem Test auf den vollständigen Start des Simulators. Die Demo muss erst eine Webansicht und dann innerhalb von 45 Sekunden deren Offline-Kennzeichnung anzeigen. Xcode führt die Tests nacheinander aus. Der Job beendet den ausgewählten Simulator beim Verlassen des Testschritts. Er lädt keine App-Pakete, Bilder oder Xcode-Ergebnisdateien als Artefakte hoch.
 
 ## Erwartete Ergebnisse
 

@@ -59,15 +59,20 @@ public final class PilotInstrumentation extends Instrumentation {
                     page().getSettings().getBlockNetworkLoads() &&
                     !page().getSettings().getAllowContentAccess() &&
                     !page().getSettings().getAllowFileAccess()));
-            phase = "Hinweis und synthetisches Vorschaubild";
+            phase = "Hinweis öffnen";
             js("document.querySelector('button[data-tab=help]').click()");
+            phase = "Bildauswahl verfügbar";
             waitJs("typeof window.GymCamera.takePhoto==='function' && " +
                     "typeof window.GymCamera.choosePhoto==='function' && " +
                     "typeof window.gymPhotoTaken==='function' && !!document.querySelector('[data-pic=demo]')");
+            phase = "Testbild auswählen";
             js("document.querySelector('[data-pic=demo]').click()");
+            phase = "Testbild geladen";
             waitJs("!!document.querySelector('.ch-picture:not([hidden]) img')?.naturalWidth");
+            phase = "Testbild entfernen";
             js("document.querySelector('[data-pic=remove]').click()");
             waitJs("document.querySelector('.ch-picture').hidden");
+            phase = "Vorschaubild nativ prüfen";
             Bitmap tile = Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888);
             tile.eraseColor(0xff13654b);
             String preview = PhotoInput.read(getTargetContext().getContentResolver(),
@@ -266,7 +271,9 @@ public final class PilotInstrumentation extends Instrumentation {
             });
             return null;
         });
-        if (!returned.await(5, TimeUnit.SECONDS)) {
+        // Beim Kaltstart kann der Renderer einige Sekunden für die erste Zeichnung brauchen.
+        // Jeder Aufruf wartet auf genau seine Antwort. Einen Klick nie wiederholen.
+        if (!returned.await(20, TimeUnit.SECONDS)) {
             failure = "WEB_CALLBACK";
             throw new AssertionError();
         }
