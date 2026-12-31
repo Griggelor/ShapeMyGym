@@ -153,6 +153,11 @@ def _cleanup(node,source=None):
 
 
 def run():
+    return _fresh(_exercise)
+
+
+def _fresh(exercise):
+    """Je Fall ein eigener temporärer Cluster. Keine Übernahme laufender Dienste."""
     switch._check(os.name=="posix" and "SMG_PG_LAB" not in os.environ
                   and not any(k in os.environ for k in ("PGHOSTADDR","PGSERVICE","PGSERVICEFILE","PGOPTIONS")),
                   "Ein neues eigenes Labor ohne bestehende Serverzuordnung ist erforderlich.")
@@ -164,7 +169,7 @@ def run():
     target.mkdir(mode=0o700)
     os.environ["SMG_PG_LAB"] = str(source)
     try:
-        return _exercise(source,target,_start(source))
+        return exercise(source,target,_start(source))
     finally:
         try:
             try:

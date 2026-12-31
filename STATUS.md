@@ -54,6 +54,14 @@ Am 31. Dezember 2026 bestanden für den [Quellstand 23618d37](https://github.com
 - **Paket.** Der [Dateiabgleich](docs/Freigabe323.md) der privaten Testausgabe ergab 932 Quell- und 40 Laufzeitdateien. Inklusive Handbuch, Quellkopie und Offline-APK umfasst das Manifest 975 Dateien. Der SHA-256-Wert des Quellmanifests lautet `ce0441e288224ccab84c3aa4930ef574b022ad5d366df72066bc931e612f3885`. Der öffentliche Projektstand enthält keine privaten Installationspakete.
 - **Betriebsgrenzen.** Die Aufhol- und Wiederanlaufzeiten auf einem Prüfrechner sind Einzelmessungen. Die [Abnahme auf getrennten Rechnern](docs/Abnahme332.md), die Geräteversuche und die [vollständige Dauerprüfung](docs/Dauerprobe329.md) bleiben offen. Diese Ausgabe ist keine stabile Veröffentlichung.
 
+### Ergänzende Prüfungen nach dem Paketbau
+
+Die [Quellprüfung auf GitHub](https://github.com/Griggelor/ShapeMyGym/actions/runs/53024249927/job/164184730497) bestätigte das Dateimanifest des Paketstands. Unter Linux mit der enthaltenen Laufzeit 3.13.5 bestanden 1.583 von 1.590 Prüfungen, sieben wurden plattformbedingt oder wegen des gesonderten PostgreSQL-Clusters ausgelassen. Nach dem vollständigen Lauf stimmten erneut alle 975 Prüfsummen. Eine frische Kopie aus dem mitgelieferten Git-Bundle startete erfolgreich und erzeugte das identische Handbuch mit 159 Kapiteln.
+
+Im [zusätzlichen Datenbankjob](https://github.com/Griggelor/ShapeMyGym/actions/runs/53024250006/job/164184730502) blieben alle vier bestätigten Kursanmeldungen nach dem abrupten Ende der Primärinstanz erhalten. Die zwei offenen Absagen wirkten bei erneuter Einreichung jeweils einmal. Bis zur Nachprüfung auf der Ersatzinstanz vergingen in diesem Durchlauf 468,9 ms. Die neue Lesekopie wies zwei Stornierungen ab und erreichte nach der Replikation acht Quittungen und null verbliebene Plätze.
+
+Die [Rückstandsprobe](docs/PGAbstand333.md) ergänzt die Prüfungen im Quellprojekt. Die Programmlogik der laufenden Serverprobe ist seit dem Paketbau unverändert. Die Abnahme über 72 Stunden und die [Versuche an physischen Geräten](docs/Abnahme332.md) bleiben offen.
+
 ## Vorherige Testausgabe 3.26.0
 
 Am 31. Dezember 2026 bestanden für den [Quellstand 24218208](https://github.com/Griggelor/ShapeMyGym/commit/242182085589917dcc7f9be2b00c6438615ff2521924a6894263b37f9b07f528) alle 13 Jobs der [regulären Prüfung](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368616) und alle acht Jobs für [Plattformen und Last](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368585). Die beiden Bedienprüfungen liefen auf den jeweils letzten Änderungen der Mobilprojekte. Alle Messungen verwendeten synthetische Daten.

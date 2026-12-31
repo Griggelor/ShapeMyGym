@@ -31,6 +31,8 @@ name: Plattformen und Last
       - 'scripts/pgprobe330.py'
       - 'scripts/pgwechsel330.py'
       - 'scripts/pgausfall332.py'
+      - 'scripts/pgabstand333.py'
+      - 'tests/test_pgabstand333.py'
       - 'tests/test_pgausfall332.py'
       - 'tests/test_pgwechsel330.py'
       - 'tests/test_pgspeicher330.py'
@@ -77,6 +79,8 @@ name: Plattformen und Last
       - 'scripts/pgprobe330.py'
       - 'scripts/pgwechsel330.py'
       - 'scripts/pgausfall332.py'
+      - 'scripts/pgabstand333.py'
+      - 'tests/test_pgabstand333.py'
       - 'tests/test_pgausfall332.py'
       - 'tests/test_pgwechsel330.py'
       - 'tests/test_pgspeicher330.py'
@@ -264,6 +268,12 @@ jobs:
           export PATH="$(pg_config --bindir):$PATH"
           python -B -m unittest -v tests.test_pgausfall332
           python -B scripts/pgausfall332.py
+      - name: Übernahme bei fehlenden Buchungsbelegen sperren
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          python -B -m unittest -v tests.test_pgabstand333
+          python -B scripts/pgabstand333.py
 
   android:
     name: Android · Pilot und Instrumentierungs-APK

@@ -19,4 +19,6 @@ Die [portablen Tests](../tests/test_pgausfall332.py) prüfen mit vorgegebenen Zu
 
 ## Grenzen
 
+Die [Rückstandsprobe](PGAbstand333.md) prüft in einem weiteren Cluster die Ablehnung bei fehlenden Buchungen. Der [PostgreSQL-Leitfaden](https://www.postgresql.org/docs/current/app-pg-ctl.html) erläutert den Unterschied zwischen sofortigem und geordnetem Herunterfahren.
+
 Der Prüfcode wählt den Zeitpunkt absichtlich **nach** dem Aufholen der bestätigten Änderungen. Der Ablauf deckt den Verlust einer Primärinstanz bei noch ausstehenden Replikationsdaten nicht ab. Das Labor prüft die Datenbank auf einem Rechner. Es gibt noch keine unabhängige Entscheidung bei Netztrennung, keine automatische Wahl des schreibenden Knotens, keine Messung bei getrennten Ausfallbereichen und keine Zusicherung einer maximalen Unterbrechungszeit.
