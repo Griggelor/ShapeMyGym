@@ -2,16 +2,25 @@
 (()=>{
 'use strict';
 const {esc,money,day,badge,toast,call,refresh,go,form,download,dialog,close}=window.ui;
-let tab='Belege', filter='alle', site='', focusBill=null, offset=0, holdOffset=0, session='';
+let tab='Belege', filter='alle', site='', focusBill=null, offset=0, holdOffset=0, session='', snapshot='';
+function firstPage(){snapshot='';offset=holdOffset=0}
+function validStand(p,previous){
+ return typeof p.snapshot==='string'&&/^[a-f0-9]{64}$/.test(p.snapshot)&&typeof p.changed==='boolean'&&
+  (p.changed?p.offset===0&&!p.holds?.offset:!previous||p.snapshot===previous)
+}
+function notice(p){
+ return p?.changed?'<p class="notice warn" role="alert" data-fin-changed>Der Finanzstand hat sich geändert. Die Liste beginnt wieder auf Seite 1. Bitte prüfe die aktuellen Einträge und Summen.</p>':''
+}
 function request(page,loc,token,pilot){
  if(site!==loc||session!==token){
   if(session&&session!==token){tab='Belege';focusBill=null}
-  site=loc;session=token;filter='alle';offset=holdOffset=0;
+  site=loc;session=token;filter='alle';firstPage();
   if(focusBill?.site!==site)focusBill=null;
  }
  const kind=page==='finance'?({Belege:'bills',Zahlungen:'payments',Lastschrift:'mandates',Mahnwesen:'dunning'})[tab]||'summary':'summary';
  const query={kind,version:1};
- if(['payments','bills','dunning'].includes(kind))query.offset=offset;
+ if(['payments','bills','dunning'].includes(kind))Object.assign(query,{offset,snapshot});
+ else firstPage();
  if(kind==='bills')query.filter=filter;
  if(kind==='dunning'){
    if(focusBill)query.invoice=focusBill.id;else query.holdOffset=holdOffset;
@@ -33,21 +42,21 @@ async function load(s,query,el){
   const result=await call('finanz.page',{version:1,...query},valid);
   if(!valid())return;
   const page=result.finance?.page;
-  if(page?.version!==1||page.site!==loc||page.kind!==query.kind)throw Error('Finanzansicht prüfen');
+  if(page?.version!==1||page.site!==loc||page.kind!==query.kind||!validStand(page,query.snapshot))throw Error('Finanzansicht prüfen');
   return {...s,...result}
  }catch(e){if(valid()){el.textContent='Abruf fehlgeschlagen. Bitte die Ansicht erneut öffnen.';ui.caught(e)}}
 }
-async function member(s,id,node,start=0){
+async function member(s,id,node,start=0,stand=''){
  node.innerHTML='<small aria-live="polite">Beiträge werden geladen …</small>';
- const data=await load(s,{kind:'member',member:id,offset:start},node.firstElementChild);
+ const data=await load(s,{kind:'member',member:id,offset:start,snapshot:stand},node.firstElementChild);
  if(!data)return;
  const f=data.finance;
- node.innerHTML='<h3>Belege und nächste Beiträge</h3>'+table(['Beleg','Fällig','Restbetrag',''],f.invoices.map(i=>
+ node.innerHTML='<h3>Belege und nächste Beiträge</h3>'+notice(f.page)+table(['Beleg','Fällig','Restbetrag',''],f.invoices.map(i=>
    `<tr><td>${number(i.id)}</td><td>${day(i.due)}</td><td>${money(i.open)}</td><td>${button('Ansehen','invoice',i.id)}</td></tr>`))+
    pager(f.page,'memberPage')+table(['Tarif','Geplant','Beitrag'],f.plan.map(i=>
    `<tr><td>${esc(i.tariff)}</td><td>${day(i.period)}</td><td>${money(i.amount)}</td></tr>`),'Keine künftigen Beiträge im Vorschauzeitraum.');
  connect(data,node);
- node.querySelectorAll('[data-fin=memberPage]').forEach(b=>b.onclick=()=>member(s,id,node,Number(b.dataset.key)))
+ node.querySelectorAll('[data-fin=memberPage]').forEach(b=>b.onclick=()=>member(s,id,node,Number(b.dataset.key),f.page.snapshot))
 }
 const labels={cash:'Bar',transfer:'Überweisung',card:'Kreditkarte',paypal:'PayPal',sepa:'SEPA',pending:'In Bearbeitung',unknown:'Unklar',
   returned:'Zurückgegeben',refunded:'Erstattet',paid:'Bezahlt',failed:'Fehlgeschlagen'};
@@ -183,6 +192,10 @@ function messages(s){
 function render(s){
  if(!s.finance?.summary)return empty('Keine Finanzrechte.');
  if(s.finance.page){
+   if(['payments','bills','dunning'].includes(s.finance.page.kind)&&!validStand(s.finance.page,snapshot)){
+     firstPage();return empty('Der Finanzstand ist unklar. Bitte die Liste neu öffnen.')
+   }
+   snapshot=s.finance.page.snapshot||'';
    offset=s.finance.page.offset||0;holdOffset=s.finance.page.holds?.offset||0
  }
  const z=s.finance.summary, r=s.finance.rules;
@@ -199,7 +212,7 @@ function render(s){
  return `<div class="stack">${tab==='Monatsprüfung'?'<strong>Aktueller Stand · '+day(s.finance.today)+'</strong>':''}<div class="grid four">${stat('Offene Beiträge',money(z.open),z.overdue+' überfällige Belege')}${stat('Zahlungseingang',money(z.paid),'nach Rückgaben und Erstattungen')}${stat('Mahnpost',z.drafts,'Entwürfe zur Freigabe')}${mode}</div>
  <div class="row between"><div class="tabs">${pages.map(t=>button(t,'tab',t,t===tab?'active':'')).join('')}</div>
  <div class="row">${!s.partnerProfile&&s.ctx.role==='admin'?button('Regeln','rules'):''}${button('CSV-Export','export')}${s.partnerProfile?'':button('Beitragslauf','run','','primary')}</div></div>
- ${content}${pager(s.finance.page)}`+(s.partnerProfile?'':`<div class="notice">SEPA-Vorlauf ${r.lead} Tage · Mahnentwürfe ab ${r.first_day}, ${r.second_day} und ${r.final_day} Tagen nach Fälligkeit. ${s.simClock?.enabled?'Die Spieluhr startet den Beitragslauf bei jedem Tageswechsel.':r.automatic?'Einmal täglich bei laufendem Studio, auch ohne geöffneten Browser.':'Beitragslauf über die Schaltfläche starten.'}</div>`)+'</div>';
+ ${notice(s.finance.page)}${content}${pager(s.finance.page)}`+(s.partnerProfile?'':`<div class="notice">SEPA-Vorlauf ${r.lead} Tage · Mahnentwürfe ab ${r.first_day}, ${r.second_day} und ${r.final_day} Tagen nach Fälligkeit. ${s.simClock?.enabled?'Die Spieluhr startet den Beitragslauf bei jedem Tageswechsel.':r.automatic?'Einmal täglich bei laufendem Studio, auch ohne geöffneten Browser.':'Beitragslauf über die Schaltfläche starten.'}</div>`)+'</div>';
 }
 function portal(s){
  return s.finance?.summary?`<div class="stack">${bills(s,true)}${s.partnerProfile?'':mandates(s)+plan(s)}${s.finance.messages.length?messages(s):''}</div>`:'';
@@ -209,10 +222,10 @@ function show(s,title,html){
  connect(s,el);
  return el;
 }
-async function invoice(s,id,start=0){
+async function invoice(s,id,start=0,stand=''){
  if(s.finance.page){
   const node=dialog(number(id),'<p id="fin-loading">Beleg wird geladen …</p>').querySelector('#fin-loading');
-  const data=await load(s,{kind:'invoice',invoice:id,offset:start},node);
+  const data=await load(s,{kind:'invoice',invoice:id,offset:start,snapshot:stand},node);
   if(!data)return;
   s=data
  }
@@ -231,14 +244,14 @@ async function invoice(s,id,start=0){
  ${staff&&!s.partnerProfile?'<label>Testgebühr in Cent<input name="fee" type="number" value="0" min="0"></label>':''}</div>
  ${s.partnerProfile?'<p class="notice">'+payHint(s)+'</p>':''}
  <div class="row"><button class="primary" type="submit" value="pay">${s.partnerProfile?'Testzahlung anlegen':'Testzahlung bestätigen'}</button>${staff&&!s.partnerProfile?'<button type="submit" value="start">Versuch offen lassen</button>':''}</div></form>`:'';
- const el=show(s,number(i.id),`<div class="row between"><b>${mem(s,i.member_id)} · ${esc(i.tariff)}</b>${status(i)}</div>
+ const el=show(s,number(i.id),`${notice(s.finance.page)}<div class="row between"><b>${mem(s,i.member_id)} · ${esc(i.tariff)}</b>${status(i)}</div>
  <p class="muted">Vertrag #${i.contract_id} · ${i.initial?'Erstbeitrag inkl. Startgebühr':'Folgebeitrag'} · fällig am ${day(i.due)} · Mahnstufe ${i.stage}</p>
  <div class="grid three">${stat('Betrag',money(i.amount),'Brutto')}${stat('Gezahlt',money(i.paid),'gutgeschrieben '+money(i.credit))}${stat('Offen',money(i.open),'Guthaben '+money(i.refund))}</div>
  ${i.review?'<div class="notice warn">'+esc(i.review)+'</div>':''}${!s.partnerProfile&&i.announced?'<p>SEPA angekündigt für '+day(i.announced)+'.</p>':''}
  ${staff&&window.finanz319?finanz319.controls(s,i,clear):''}
  ${pay}${controls}<h3>Zahlungsprotokoll</h3>${payments(s,i,staff)}${pager(s.finance.page,"attemptPage")}
  <small class="muted">Simulation · kein steuerlicher Rechnungsbeleg</small>`);
- el.querySelectorAll('[data-fin=attemptPage]').forEach(b=>b.onclick=()=>invoice(s,id,Number(b.dataset.key)));
+ el.querySelectorAll('[data-fin=attemptPage]').forEach(b=>b.onclick=()=>invoice(s,id,Number(b.dataset.key),s.finance.page.snapshot));
  if(staff&&window.finanz319)finanz319.bindControls(el,s,i);
  const key=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
  if(clear)el.querySelector('#fin-pay').onsubmit=async e=>{
@@ -269,7 +282,7 @@ async function partnerCommit(op,data){
  busy=true;
  try{
    const result=await call('finance.'+op,data);
-   tab='Zahlungen';focusBill=null;offset=holdOffset=0;
+   tab='Zahlungen';focusBill=null;firstPage();
    await go('finance');
    if(result.ref)return ui.issue({title:'Testzahlung prüfen',error:'Bitte mit dem Anbieterstatus abgleichen, bevor du eine weitere Zahlung anlegst.',...result});
    if(result.status==='unknown')return toast('Zahlung ungeklärt. Status abrufen und vorher keinen neuen Versuch anlegen.',true);
@@ -322,6 +335,7 @@ async function commit(op,d,success){
  finally{busy=false}
 }
 function connect(s,el){
+ el.querySelector('[data-fin-changed]')?.scrollIntoView({block:'nearest'});
  el.querySelectorAll('button[data-fin]').forEach(b=>b.onclick=async()=>{
     const op=b.dataset.fin,k=b.dataset.key,id=Number(k);
     if(op==='manual-refund')return finanz319.refund(s,id,b);
@@ -332,7 +346,7 @@ function connect(s,el){
       if(op==='page')offset=id;else holdOffset=id;
       return refresh()
     }
-    if(op==='tab'){tab=k;focusBill=null;offset=holdOffset=0;await refresh();return}
+    if(op==='tab'){tab=k;focusBill=null;firstPage();await refresh();return}
     if(op==='invoice')return invoice(s,id);
     if(op==='rules')return configure(s);
     if(op==='export'){
@@ -355,8 +369,8 @@ function connect(s,el){
 function bind(s){
  if(document.getElementById('fin319'))finanz319.bind(s);
  const f=document.getElementById('fin-filter');
- if(f)f.onchange=()=>{filter=f.value;offset=0;refresh()};
+ if(f)f.onchange=()=>{filter=f.value;firstPage();refresh()};
  connect(s,document);
 }
-window.modules.finance={render,portal,bind,invoice,member,request,openDunning:(id,site)=>{offset=holdOffset=0;tab='Mahnwesen';focusBill=id?{id,site}:null}};
+window.modules.finance={render,portal,bind,invoice,member,request,openDunning:(id,site)=>{firstPage();tab='Mahnwesen';focusBill=id?{id,site}:null}};
 })();

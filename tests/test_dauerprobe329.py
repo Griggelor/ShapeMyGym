@@ -1,0 +1,151 @@
+"""Realer Kurzlauf und kontrollierte Fehlerfälle ohne langen Echtzeitlauf."""
+from contextlib import redirect_stderr
+import io
+import json
+import subprocess
+import sys
+from types import SimpleNamespace
+import unittest
+
+from scripts import dauerprobe329 as trial
+from app.common import sim_time
+from tests.ersatz import substitute
+
+
+class Clock:
+    def __init__(self):
+        self.value = 0
+
+    def now(self):
+        return self.value
+
+    def advance(self, seconds):
+        self.value += seconds
+
+
+class Dauerprobe(unittest.TestCase):
+    def test_explicit_duration_required(self):
+        calls = []
+
+        def start(duration):
+            calls.append(duration)
+            return 0
+
+        with substitute(trial, "run", start), redirect_stderr(io.StringIO()):
+            for args in ([], ["--hours", "1"], ["--seconds", "259200"], ["--seconds", "0"],
+                         ["--seconds", "1", "--hours", "72"]):
+                with self.assertRaises(SystemExit):
+                    trial.main(args)
+            self.assertEqual(calls, [])
+            trial.main(["--hours", "72"])
+            self.assertEqual(calls, [259200])
+            self.assertEqual(trial.counters(259200)["intervalSeconds"], 30)
+
+    def test_short_service_and_clean_shutdown(self):
+        cmd = [sys.executable, "-B", "scripts/dauerprobe329.py", "--seconds", "1"]
+        response = subprocess.run(cmd, cwd=trial.ROOT, capture_output=True, timeout=120)
+        self.assertEqual(response.returncode, 0)
+        self.assertFalse(response.stderr)
+        rows = [json.loads(row) for row in response.stdout.splitlines()]
+        self.assertEqual([r["event"] for r in rows], ["start", "sample", "sample", "summary"])
+        summary = rows[-1]
+        self.assertTrue(summary["ok"] and summary["completed"] and summary["cleanStop"])
+        self.assertFalse(summary["continuous72h"])
+        self.assertGreaterEqual(summary["elapsedMs"], 1000)
+        self.assertEqual(summary["failures"], dict(service=0, process=0, Nord=0, Sued=0))
+        self.assertEqual(summary["samples"], 2)
+        self.assertEqual(summary["errors"] + summary["missedSamples"], 0)
+        self.assertNotRegex(response.stdout, rb"127\.0\.0\.1|X-Start|[Pp]assword|[Ss]ession|FD-|laufend\.json")
+
+    def test_no_exception_data_or_skipped_site(self):
+        probe = trial.Probe({}, False)
+        sites = []
+
+        def health(elapsed):
+            raise RuntimeError("NICHT_AUSGEBEN")
+
+        def site(name, elapsed):
+            sites.append((name, elapsed))
+            if name == "Nord":
+                raise OSError("NICHT_AUSGEBEN")
+
+        def unavailable():
+            raise ValueError("NICHT_AUSGEBEN")
+
+        probe.health = health
+        probe.site = site
+        self.assertEqual(probe.sample(0), ["service", "Nord"])
+        self.assertEqual(sites, [("Nord", 0), ("Sued", 0)])
+        rows = []
+        with substitute(trial, "available", unavailable):
+            self.assertEqual(trial.run(1, write=rows.append), 1)
+        self.assertNotIn("NICHT_AUSGEBEN", json.dumps(rows))
+        self.assertFalse(rows[-1]["ok"] or rows[-1]["continuous72h"])
+        self.assertEqual(rows[-1]["phase"], "start")
+
+    def test_renew_before_six_hour_session_expiry(self):
+        probe = trial.Probe({}, False)
+        calls = []
+        replies = iter([{"status": "live"}, {"status": "ready"}, {}, {"session": "erneuert"},
+                        {"status": "live"}, {"status": "ready"}])
+
+        def request(op, **fields):
+            calls.append(op)
+            return next(replies)
+
+        probe.request = request
+        probe.health(14400)
+        probe.health(14430)
+        self.assertEqual(probe.token, "erneuert")
+        self.assertEqual(calls,
+                         ["/health/live", "/health/ready", "logout", "login", "/health/live", "/health/ready"])
+
+    def test_daily_run_uses_berlin_day_and_midnight_grace_period(self):
+        probe = trial.Probe({}, False)
+        case = probe.cases["Nord"] = {"state": "accepted"}
+        status = dict(ready=True, failures={}, siteChecks={"Nord": True}, daily={"day": "2026-12-31"})
+        replies = [status, dict(repeat=True, case=case), dict(site="Nord", summary={"open": 1}, cases=[case])]
+        responses = iter(replies * 3)
+        probe.request = lambda *args, **fields: next(responses)
+        with sim_time("2026-12-31T23:59"):
+            probe.site("Nord", 15)
+        with sim_time("2027-01-01T00:00:30"):
+            probe.site("Nord", 105)
+        with sim_time("2027-01-01T00:01"), self.assertRaises(RuntimeError):
+            probe.site("Nord", 135)
+
+    def measure(self, duration, sample, *, alive=None, wall=None):
+        clock = Clock()
+        events = []
+        proc = SimpleNamespace(poll=iter(alive).__next__ if alive is not None else lambda: None)
+        probe = SimpleNamespace(sample=lambda elapsed: sample(clock, elapsed))
+        result = trial.counters(duration)
+        trial.measure(probe, proc, result, clock=clock.now, wall=wall or clock.now,
+                      sleep=clock.advance, write=events.append)
+        return result, events
+
+    def test_failure_groups_and_recovery(self):
+        faults = iter([[], ["Nord"], ["Nord", "Sued"], [], ["service"]])
+        result, _ = self.measure(4, lambda *_: next(faults))
+        self.assertEqual(result["failures"], dict(service=1, process=0, Nord=2, Sued=1))
+        self.assertEqual((result["samples"], result["failedSamples"], result["outages"], result["errors"]),
+                         (5, 3, 2, 4))
+        self.assertTrue(result["completed"])
+
+    def test_missing_slots_and_clock_correction(self):
+        def delayed(clock, elapsed):
+            if elapsed == 0:
+                clock.advance(3.2)
+            return []
+
+        result, events = self.measure(4, delayed, wall=iter([0, 0, 123, 123]).__next__)
+        self.assertEqual(result["missedSamples"], 2)
+        self.assertEqual(result["elapsedMs"], 4000)
+        self.assertGreater(result["maxClockDriftMs"], 30000)
+        self.assertEqual([row["missed"] for row in events], [0, 2, 0])
+
+    def test_stopped_process_never_reaches_target(self):
+        result, events = self.measure(5, lambda *_: [], alive=[None, 3])
+        self.assertFalse(result["completed"])
+        self.assertEqual(result["outages"], 1)
+        self.assertEqual(events[-1]["failed"], ["process"])

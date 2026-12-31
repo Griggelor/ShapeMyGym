@@ -16,7 +16,7 @@ import time
 
 from .common import AppError, SITES, audit, ensure, one, rows, strict_json
 from .db import checkpw
-from . import remote315,netz318
+from . import remote315,netz318,verwaltung325
 
 HOST=netz318.LOCAL
 BIND='team.1.cert.'
@@ -286,14 +286,17 @@ class SecureServer(ThreadingHTTPServer):
 
 def body(handler,allowed_host,local=False):
     h=handler.headers
-    allowed(handler.path==('/api' if local else '/v1/team') and h.get_all('Host')==[allowed_host])
+    allowed((verwaltung325.is_route(handler.path) if local else handler.path=='/v1/team')
+            and h.get_all('Host')==[allowed_host])
     allowed(h.get_all('Origin')==(['http://'+allowed_host] if local else None))
     allowed(not h.get_all('Transfer-Encoding') and len(h.get_all('Content-Length',[]))==1 and
             len(h.get_all('Content-Type',[]))==1 and h.get_content_type()=='application/json' and
             len(h.get_all('X-Session',[]))<=1)
     length=h['Content-Length']
     ensure(re.fullmatch('[0-9]{1,4}',length) and 0<int(length)<=SIZE,'Anfragegröße prüfen.')
-    data=strict_json(handler.rfile.read(int(length)))
+    raw=handler.rfile.read(int(length))
+    if local:handler.api_version=verwaltung325.version(handler.path)
+    data=strict_json(raw)
     ensure(type(data) is dict and type(data.get('op')) is str and type(data.get('_site')) is str)
     return data
 

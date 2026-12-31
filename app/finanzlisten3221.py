@@ -1,4 +1,8 @@
 """Lesevertrag 1 der Finanzverwaltung. Summen und Detailseite im selben Lesestand."""
+import hashlib
+import json
+import re
+
 from . import finance
 from .common import ensure, one, rows, strict_json, today
 
@@ -17,8 +21,17 @@ def _check(d):
     ensure(type(d) is dict and type(d.get("version")) is int and d["version"]==1,
            "Version der Finanzansicht prüfen.")
     kind=d.get("kind")
-    ensure(type(kind) is str and kind in FIELDS and set(d)<=(FIELDS[kind]|{"kind","version"}),
-           "Finanzansicht oder Auswahl prüfen.")
+    ensure(type(kind) is str and kind in FIELDS,"Finanzansicht oder Auswahl prüfen.")
+    allowed=FIELDS[kind]|{"kind","version"}
+    if "offset" in allowed:
+        allowed.add("snapshot")
+    ensure(set(d)<=allowed,"Finanzansicht oder Auswahl prüfen.")
+    if "snapshot" in d:
+        token=d["snapshot"]
+        ensure(type(token) is str and (token=="" or re.fullmatch("[0-9a-f]{64}",token)),
+               "Vergleichsstand der Finanzliste prüfen.")
+        ensure(token or not (d.get("offset") or d.get("holdOffset")),
+               "Eine neue Finanzliste beginnt auf Seite eins.")
     for key in ("invoice","member","pilot"):
         if key in d or kind==key:
             ensure(type(d.get(key)) is int and 0<d[key]<2**53,"Zuordnung prüfen.")
@@ -27,6 +40,40 @@ def _check(d):
         ensure(type(n) is int and 0<=n<=10**9 and n%LIMIT==0,"Seitenanfang prüfen.")
     ensure(d.get("filter","alle") in ("alle","offen","prüfen"),"Belegfilter prüfen.")
     return kind
+
+
+def _snapshot(db,site,d,result):
+    """Im selben Lesestand wie Summen und Zeilen. Keine offene Transaktion zwischen Anfragen."""
+    selection={k:v for k,v in d.items() if k not in ("offset","holdOffset","snapshot")}
+    if d["kind"]=="bills":selection.setdefault("filter","alle")
+    encode=json.JSONEncoder(ensure_ascii=False,sort_keys=True,separators=(",",":")).encode
+    digest=hashlib.sha256(encode([site,selection,result["today"],result["rules"]]).encode())
+    # Alle Seiten einschließlich unsichtbarer Einträge prüfen. Zähler und Beträge
+    # allein erkennen weder einen Widerspruch noch zwei gegenläufige Buchungen.
+    def include(sql,args=(site,)):
+        digest.update(b"\n")
+        for row in db.execute(sql,args):
+            digest.update(encode(tuple(row)).encode())
+
+    include("SELECT * FROM fin_invoices WHERE site=? ORDER BY id")
+    include("SELECT a.*"+ATTEMPTS+" ORDER BY a.id")
+    include("SELECT m.*"+MESSAGES+" ORDER BY m.id")
+    include("""SELECT i.id,m.value FROM fin_invoices i JOIN meta m ON m.key=?||i.id
+           WHERE i.site=? ORDER BY i.id""",(finance.HOLD,site))
+    include("""SELECT a.id,k.value!='',m.value FROM fin_attempts a JOIN fin_invoices i ON i.id=a.invoice_id
+           JOIN meta k ON k.key='mollie.id.'||a.id LEFT JOIN meta m ON m.key='mollie.corrections.'||a.id
+           WHERE i.site=? ORDER BY a.id""")
+    include("""SELECT c.id,c.member_id,c.tariff_name,c.kind,c.price,c.start,c.end,c.status,c.pause_from,c.pause_to,
+                  p.holder,p.payer FROM contracts c LEFT JOIN participants p ON p.contract_id=c.id
+           WHERE c.site=? ORDER BY c.id""")
+    include("""SELECT m.* FROM fin_mandates m JOIN contracts c ON c.id=m.contract_id
+           WHERE c.site=? ORDER BY m.id""")
+    include("SELECT id,name FROM members WHERE site=? ORDER BY id")
+    for family in ("parteien","pausen"):
+        prefix=f"vertrag.v1.{family}.{site}."
+        include("SELECT key,value FROM meta WHERE key>=? AND key<? ORDER BY key",
+                (prefix,prefix[:-1]+"/"))
+    return digest.hexdigest()
 
 
 def _summary(db,site):
@@ -77,16 +124,23 @@ def view(db,ctx,d):
            code="ACCESS_DENIED",status=403)
     kind=_check(d)
     site=ctx["site"]
+    if kind=="member":
+        ensure(ctx["role"]=="admin","Mitgliedskonto nur für die Leitung.",code="ACCESS_DENIED",status=403)
     page=dict(version=1,kind=kind,site=site)
     result=dict(page=page,summary=_summary(db,site),today=today(),rules=finance.rules(db,site),
                 invoices=[],attempts=[],messages=[],mandates=[],plan=[])
     if kind=="summary":return result
+    if "snapshot" in d:
+        token=_snapshot(db,site,d,result)
+        changed=d["snapshot"] not in ("",token)
+        page.update(snapshot=token,changed=changed)
+        if changed:
+            d=dict(d,offset=0,holdOffset=0)
     offset=d.get("offset",0)
     args=(site,)
     if kind in ("bills","member"):
         source=" FROM fin_invoices i WHERE i.site=?"
         if kind=="member":
-            ensure(ctx["role"]=="admin","Mitgliedskonto nur für die Leitung.",code="ACCESS_DENIED",status=403)
             source+=" AND i.member_id=?"
             args+=(d["member"],)
             ensure(one(db,"SELECT id FROM members WHERE site=? AND id=?",args),"Mitglied nicht verfügbar.")

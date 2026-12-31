@@ -6,8 +6,9 @@ import zlib
 
 from . import operations as op
 from .common import audit, ensure
+from .facility import get as get_profile
 from .storage3223 import (PHOTO_MEMBER_LIMIT as MAX_PER_MEMBER, PHOTO_SITE_LIMIT as MAX_PER_SITE,
-                          PHOTO as FAMILY)
+                          PHOTO as FAMILY, photo_limits)
 
 
 def _pixels(data):
@@ -54,8 +55,9 @@ def _count(db,site,family):
 def attach(db,ctx,mail,photo):
     _pixels(photo)
     site, member=ctx["site"],ctx["member_id"]
-    ensure(_count(db,site,FAMILY)<MAX_PER_SITE and
-           _count(db,site,_family(member))<MAX_PER_MEMBER,
+    limits = photo_limits(get_profile(db,site)["profile"])
+    ensure(_count(db,site,FAMILY)<limits["site"] and
+           _count(db,site,_family(member))<limits["member"],
            "Der Bildspeicher für dieses Testkonto oder Studio ist voll. "
            "Ohne Bild einreichen oder das Studio um Freigabe von Speicher bitten.")
     op._save(db,site,_family(member),mail["id"],photo)

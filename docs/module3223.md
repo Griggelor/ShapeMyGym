@@ -1,4 +1,4 @@
-# ShapeMyGym 3.24.0 · Anwendungen und Speicher prüfen
+# ShapeMyGym 3.25.0 · Anwendungen und Speicher prüfen
 
 ## Was sich für die Studioleitung ändert
 

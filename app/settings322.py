@@ -1,13 +1,16 @@
 """Verbindliche Feldregeln und standortgebundene Revisionen. Keine Prozesskopie."""
 import json
+import os
 import re
 from contextlib import closing
-from . import storage3223 as store
+from . import diagnostics, storage3223 as store
 from .common import SITES, ensure, now, one, strict_json
 
 FORMAT = "shapemygym.standort/1"
 DEFAULT_LABELS = {"Nord": "Studio Nord", "Sued": "Studio Süd"}
 LIMIT = 8
+PROFILE_BYTES = 4096
+CATALOG_VERSION = 2
 MAX_REVISION = 2**53 - 1
 RULES = {
     "label": dict(title="Anzeigename", kind="text", unit="Zeichen", minimum=1, maximum=40,
@@ -28,7 +31,7 @@ def defaults(site):
 
 
 def validate(site, profile):
-    ensure(type(profile) is dict and profile.keys() == RULES.keys() | {"site","format"}
+    ensure(type(profile) is dict and profile.keys()-{"photoLimits"} == RULES.keys() | {"site","format"}
            and profile["format"] == FORMAT, "Bitte eine vollständige Standortdatei der Version 1 wählen.")
     ensure(site in SITES and profile["site"] == site, "Die Datei gehört zu einem anderen Standort. Erst oben wechseln.")
     name = profile["label"]
@@ -41,7 +44,18 @@ def validate(site, profile):
         r = RULES[key]
         ensure(type(profile[key]) is int and r["minimum"] <= profile[key] <= r["maximum"],
                f"{r['title']} zwischen {r['minimum']} und {r['maximum']} {r['unit']} wählen.")
+    store.photo_limits(profile)
     return profile
+
+
+def editor():
+    """Beschreibt die vom Server unterstützten Erweiterungen des Profilformulars."""
+    def bounds(rules,keys):
+        return {key: {k: rule[k] for k in keys}
+                for key,rule in rules.items() if "maximum" in rule}
+    return dict(limits=bounds(RULES,("minimum","maximum")),
+                photoRules=bounds(store.PHOTO_RULES,("minimum","maximum","default")),
+                profileBytes=PROFILE_BYTES,catalogVersion=CATALOG_VERSION)
 
 
 def checked(site, record):
@@ -95,9 +109,56 @@ def append(db,site,previous,current):
     insert(dict(current,origin="Standort",at=now()))
 
 
-def catalog(db,site,active,data):
+def _entries(fields,active,origin,shared):
+    profile,revision = active["profile"],active["revision"]
+    limits = store.photo_limits(profile)
+    entries = []
+    for item in fields + [dict(rule,key="photoLimits."+key,value=limits[key])
+                          for key,rule in store.PHOTO_RULES.items()]:
+        photo = item["key"].startswith("photoLimits.")
+        entry = dict(item,scope="Standort",owner="message_photo" if photo else "facility",
+                     levels=["Standard","Standort"],readRole="admin",writeRole="admin",
+                     revision=revision,effective="ab Speicherung für neue Fotos" if photo else "ab Speicherung",
+                     lifetime="bis zur nächsten Profiländerung",restart=False,change="studio.profileSet",
+                     origin="Standard" if photo and "photoLimits" not in profile else origin)
+        entry.setdefault("minimum",None)
+        entry.setdefault("maximum",None)
+        entries.append(entry)
+
+    def fixed(key,title,value,unit,owner,purpose):
+        entries.append(dict(key=key,title=title,kind="integer",unit=unit,value=value,
+                            minimum=value,maximum=value,default=value,owner=owner,purpose=purpose,
+                            scope="Software",levels=["Software"],
+                            readRole="admin:*" if owner=="diagnostics" else "admin",writeRole=None,
+                            revision=diagnostics.VERSION,lifetime="bis zum Softwarewechsel",restart=True,
+                            effective="ab Programmstart",change="Softwareupdate",origin="Software"))
+    fixed("profileBytes","Profildatei",PROFILE_BYTES,"Byte","facility","Höchstgröße beim Einlesen")
+    fixed("historyPage","Profilverlauf",LIMIT,"Versionen","settings322","Frühere Versionen je Seite")
+    if shared:
+        fixed("diagnostics.limit","Diagnose",diagnostics.LIMIT,"Einträge","diagnostics",
+              "Höchstzahl nach einem neuen Diagnoseeintrag")
+        fixed("diagnostics.days","Diagnosefrist",diagnostics.KEEP_DAYS,"Tage","diagnostics",
+              "Ältere Diagnoseeinträge werden beim nächsten Öffnen entfernt")
+        # Feste Positivliste. Nur die Existenz einer Referenz anzeigen, niemals ihren Inhalt.
+        for key,title,owner,purpose in (
+                ("SHAPEMYGYM_DB","Datenbank","db","Vorgabe bei Start ohne expliziten Datenbankpfad"),
+                ("SHAPEMYGYM_APP_CERT","App-Zertifikat","mobile","Zertifikat für den HTTPS-Testzugang"),
+                ("SHAPEMYGYM_APP_KEY","App-Schlüssel","mobile","Zusammen mit dem App-Zertifikat angeben"),
+                ("SHAPEMYGYM_BACKUP_PYTHON","Sicherungshilfe","server_backup","Optionale Python-Laufzeit für Serversicherungen")):
+            entries.append(dict(key=key,title=title,kind="boolean",unit="",default=False,
+                                value=key in os.environ,minimum=None,maximum=None,purpose=purpose,
+                                owner=owner,scope="Prozess",levels=["Prozess"],readRole="admin:*",
+                                writeRole="Betreiber",revision=None,lifetime="Prozesslaufzeit",
+                                restart=True,effective="nach Neustart",change="Startumgebung",
+                                origin="Umgebung",referenceOnly=True))
+    return entries
+
+
+def catalog(db,site,active,data,*,shared=False):
     before = data.get("before",active["revision"])
-    ensure(data.keys() <= {"before"} and type(before) is int and 0 <= before <= active["revision"],
+    version = data.get("catalogVersion",1)
+    ensure(type(version) is int and version in (1,CATALOG_VERSION),"Katalogversion prüfen.")
+    ensure(data.keys() <= {"before","catalogVersion"} and type(before) is int and 0 <= before <= active["revision"],
            "Seitenmarke des Profilverlaufs prüfen.")
     latest = _latest(db,site,active)
     prefix = _prefix(site)
@@ -106,11 +167,18 @@ def catalog(db,site,active,data):
         (prefix,_key(site,before),LIMIT+1))]
     standard = defaults(site)
     fields = [dict(rule,key=k,default=standard[k],value=active["profile"][k]) for k,rule in RULES.items()]
-    storage = store.overview(db,site)
-    return dict(version=1,site=site,revision=active["revision"],owner="facility",scope="Standort",
+    storage = store.overview(db,site,profile=active["profile"])
+    result = dict(version=version,site=site,revision=active["revision"],owner="facility",scope="Standort",
                 readRole="admin",writeRole="admin",restart=False,effective="ab Speicherung",
                 origin=latest["origin"],fields=fields,history=history[:LIMIT],storage=storage,
                 next=history[LIMIT-1]["revision"] if len(history)>LIMIT else None)
+    if version == CATALOG_VERSION:
+        result["entries"] = _entries(fields,active,latest["origin"],shared)
+        if shared:
+            storage["instance"] = store.instance(db)
+        else:
+            del storage["databaseBytes"], storage["reusableBytes"]
+    return result
 
 
 def verify_history(db):

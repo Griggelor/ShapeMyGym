@@ -5,7 +5,7 @@ import re
 from .common import SITES, audit, ensure, one, strict_json
 
 from . import storage3223 as storage
-from .settings322 import FORMAT, defaults, validate, checked, catalog, append
+from .settings322 import FORMAT, PROFILE_BYTES, defaults, validate, checked, catalog, append
 
 
 def get(db, site):
@@ -54,13 +54,14 @@ def handle(db, ctx, op, d):
     site = ctx["site"]
     previous = get(db, site)
     if op == "profileCatalog":
-        return catalog(db,site,previous,d)
+        shared = bool(one(db,"SELECT 1 FROM users WHERE login=? AND site='*' AND role='admin'",(ctx["user"],)))
+        return catalog(db,site,previous,d,shared=shared)
     if op == "profileRead":
         ensure(not d)
         return previous
     if op == "profilePreview":
-        ensure(d.keys() == {"source"} and type(d["source"]) is str and len(d["source"].encode()) <= 4096,
-               "Bitte eine Standortdatei bis 4096 Byte wählen.")
+        ensure(d.keys() == {"source"} and type(d["source"]) is str and len(d["source"].encode()) <= PROFILE_BYTES,
+               f"Bitte eine Standortdatei bis {PROFILE_BYTES} Byte wählen.")
         return {"profile":validate(site, strict_json(d["source"]))}
     ensure(op == "profileSet" and d.keys() == {"request_id", "revision", "profile", "confirmed"}
            and d["confirmed"] is True, "Übernahme des Standortprofils bestätigen.")
@@ -78,8 +79,17 @@ def handle(db, ctx, op, d):
            status=409, code="DB_CONFLICT")
     others = labels(db,(s for s in SITES if s != site))
     _distinct([profile["label"], *others.values()])
+    # Alte Clients senden nur die vier bisherigen Felder. Explizite Standardgrenzen
+    # setzen den Zusatz zurück. Der Quittungsabgleich oben bleibt auf den Originaldaten.
+    limits = storage.photo_limits(profile if "photoLimits" in profile else previous["profile"])
+    profile = dict(profile)
+    if limits == storage.photo_limits({}):
+        profile.pop("photoLimits",None)
+    else:
+        profile["photoLimits"] = limits
     current = _save(db,site,previous,profile)
     db.execute("INSERT INTO meta VALUES (?,?)",(key,digest))
     mode = "Ferndienst" if profile["unstaffed"] else "Besetzt"
-    audit(db,ctx,"Standortprofil",f"{mode} · Version {current['revision']} · {profile['window']} s · {profile['days']} Tage")
+    audit(db,ctx,"Standortprofil",f"{mode} · Version {current['revision']} · {profile['window']} s · {profile['days']} Tage"
+          f" · Fotos je Standort {limits['site']} · je Mitglied {limits['member']}")
     return dict(current, repeat=False)

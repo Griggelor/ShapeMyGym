@@ -15,7 +15,7 @@ const clock=e=>local.format(new Date(e.at)),day=e=>date.format(new Date(e.at));
 const alarm=e=>['denied','pair','alarm','broken','failed','returned','uncertain','dirty'].includes(e.event);
 const msg=e=>e.channel==='counter'?e.value+' Personen':eventNames[e.event]||e.event;
 async function api(op,args){
- const r=await fetch('/api',{method:'POST',headers:{'X-Start':secret,'X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({op,_site:site,...args})});
+ const r=await fetch('/api/v1',{method:'POST',redirect:'error',headers:{'X-Start':secret,'X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({op,_site:site,...args})});
  const body=await r.json();if(!r.ok){if(r.status===401)token='';throw Error(body.error||'Bitte den Simulator prüfen.')}return body;
 }
 const call=(cmd,data={})=>api('sim.twin',{cmd,...data});

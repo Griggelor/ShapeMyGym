@@ -1,6 +1,6 @@
 # Systemaufbau und Datenflüsse
 
-**ShapeMyGym 3.24.0 · Manager 0.23.0**
+**ShapeMyGym 3.25.0 · Manager 0.24.0**
 
 Der Startmodus bestimmt, welche Prozesse laufen und welcher Datenbestand sich ändert. Am Einzelplatz bedient ein Python-Dienst die Verwaltung und das Mitgliederportal. Im Labor arbeiten Spielwelt, Manager und Testpartner zusammen. Die Testzentrale hat eine eigene Einrichtung für den überwachten Betrieb.
 
@@ -29,7 +29,7 @@ Beim Start wählt [studio.py](../studio.py) die Datenbank, setzt die Instanzsper
 
 ### Vom geänderten Studionamen zum gespeicherten Profil
 
-1. Die Leitung bestätigt die Änderung. Das Frontend sendet einen JSON-Aufruf an `POST /api`. Die Aktion `studio.profileSet` enthält unter anderem den Standort, die erwartete Profilversion und eine Vorgangskennung.
+1. Die Leitung bestätigt die Änderung. Das Frontend sendet einen JSON-Aufruf an `POST /api/v1`. Der [Verwaltungsvertrag](Verwaltungsvertrag325.md) unterstützt auch `POST /api` für ältere Fenster. Die Aktion `studio.profileSet` enthält unter anderem den Standort, die erwartete Profilversion und eine Vorgangskennung.
 2. [Service.request und Service.context](../app/server.py) öffnen eine SQLite-Verbindung und prüfen Sitzung, Kontoversion, Freischaltung und Standortberechtigung. [Die Profilverwaltung](../app/facility.py) verlangt die Rolle Studioleitung und prüft den Entwurf gegen die [Feldregeln](../app/settings322.py).
 3. Haben zwei Personen dieselbe Version geöffnet, kann die zweite eine inzwischen gespeicherte Änderung nicht mit ihrem veralteten Entwurf überschreiben. Sie muss die aktuelle Fassung laden und erneut prüfen.
 4. Bei Erfolg schreibt der Dienst Profil, Verlauf, Quittung und Journaleintrag in derselben Transaktion. Eine identische Wiederholung mit derselben Vorgangskennung erzeugt keine weitere Version. Verwenden zwei unterschiedliche Aufträge dieselbe Kennung, weist der Dienst den Konflikt zurück.
@@ -41,7 +41,7 @@ Der [Tageslauf](../app/scheduler.py) prüft beim Start und anschließend im Abst
 | Zugangsweg | Verbindung und Berechtigung |
 | --- | --- |
 | [Offline-Vorschau](../mobile/Vorschau/index.html) und Android-Offline-Demo | Nutzen eingebettete Beispieldaten. Ein Training verändert keinen Managerbestand. |
-| App-Vorschau im Mitgliederportal | Verwendet die Mitgliedersitzung und `/api` desselben Managers. Eine Meldung erreicht dort den Posteingang des Studios. |
+| App-Vorschau im Mitgliederportal | Verwendet die Mitgliedersitzung und `/api/v1` desselben Managers. Eine Meldung erreicht dort den Posteingang des Studios. |
 | [Gekoppelter Browser und mobile Pilotprojekte](app311.md) | Ein eigener lokaler App-Port begrenzt die Aktionen auf festgelegte `/v1/`-Routen. Die Direktanmeldung mit Kennwort und die verbundenen Plattformprojekte benötigen den lokalen HTTPS-Testzugang. |
 | [Mitgliederplatz im Testverbund](app319.md) | Der PC-Starter verbindet sich über ein freigegebenes Geräteprofil mit der Zentrale. Der Teamdienst stellt dafür eigene `/v1/app/`-Routen bereit. Das Geräteprofil gehört zum PC-Test. |
 

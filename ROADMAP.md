@@ -1,6 +1,6 @@
 # ShapeMyGym · Roadmap für den Eigenbetrieb
 
-**Ausgangspunkt 3.24.0 · 31.12.2026.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
+**Ausgangspunkt 3.25.0 · 31.12.2026.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
 
 ## Projektziel
 
@@ -20,18 +20,22 @@ Ein Studio soll den täglichen Betrieb auf eigenen Rechnern organisieren können
 
 Die Etappen beschreiben Ziele. Die konkreten Prüfungen für Last, Buchhaltung, ältere Verträge, Barrierefreiheit und echte Geräte stehen im [Entwicklungsplan](docs/ENTWICKLUNGSZIEL.md).
 
-## Welche Prüfungen kommen als Nächstes?
+## Stand der Abnahme mit 3.25.0
 
-Die [Architekturprobe](scripts/architekturprobe.py) verbindet an beiden Standorten App-Zugang, Portal, Team und einen getrennten Simulator über lokale HTTP-Dienste. Sie prüft Konkurrenz um den letzten Platz, freiwillige Warteliste, Storno, Nachrücken und Wiederanlauf. Das ist eine Teilabnahme der ersten Etappe. Im Verwaltungsbetrieb ist dabei genau ein Dienst für die Buchungen zuständig.
-
-| Priorität | Als Nächstes in GitHub Actions | Woran wir einen Fehler erkennen |
+| Etappe | Im Projekt nachprüfbar | Noch offen |
 | --- | --- | --- |
-| 1 | Einen älteren und den aktuellen App-Vertrag gegen dieselbe Serverfassung prüfen. Profil und Berechtigungen während einer Sitzung wechseln. | Ein Client übersieht den Versionskonflikt oder kann nach dem Entzug weiter schreiben. |
-| 2 | Bei den [großen Testbeständen](docs/ErweiterteTests.md) während des Blätterns Zahlung und Storno auslösen. Teilansichten mit einem festen Vergleichsstand abgleichen. | Belege fehlen, erscheinen doppelt oder die Summe gehört zu einer anderen Version. |
-| 3 | Einen laufenden Auftrag unterbrechen, die Sicherung in ein frisches Ziel übernehmen und denselben Auftrag erneut schicken. | Eine bestätigte Buchung geht verloren, wirkt doppelt oder die alte Instanz darf weiter schreiben. |
-| 4 | Nach Einführung eines gemeinsamen Speichers zwei Dienste starten und den führenden Dienst während eines Auftrags beenden. | Sperren, Sitzungswiderrufe oder bereits ausgestellte Belege gehen beim Wechsel verloren. |
+| 1 · Anwendungen | [Zwei Verwaltungspfade und die App](docs/Verwaltungsvertrag325.md) wiederholen dieselbe Buchung. Die [Architekturprobe](scripts/architekturprobe.py) prüft den letzten Kursplatz und Nachrücken. Ein [Simulatorabbruch](docs/Simulatorprobe325.md) vor oder nach der Bestätigung lässt die unabhängige Verwaltung weiterarbeiten. | Getrennt auslieferbare Dienste, verschiedene native App-Generationen und reale Gerätetests. |
+| 2 · Einstellungen | [Katalog und Fotoquoten](docs/Konfiguration326.md) prüfen konkurrierende Änderungen und Wiederherstellung. [Finanzlisten](docs/Listen327.md) erkennen Änderungen während des Blätterns. Ein [dritter Standort](docs/Standortprobe326.md) wird in einer isolierten Datenkopie geprüft. | Freie Standortzahl in den Anwendungen, Mandatslast und von der Hauptdatenbank unabhängige Kontrolljournale. |
+| 3 · Ersatzbetrieb | Der [lokale Wechsel](docs/Verbund329.md) prüft die Kopie vor der Übernahme, verweigert konkurrierende Übernahmen und sperrt den zurückkehrenden alten Prozess. | Eigener Ersatzrechner und unabhängiges Archivziel. Messung von Unterbrechung und Datenverlust mit getrennter Stromversorgung. |
+| 4 · Parallele Dienste | Zwei lokale Verwaltungsprozesse teilen ausgewählte Sitzungen und Quittungen. Je Standort wirken Buchung, Tageslauf und virtueller Eintritt nur einmal. | Replizierter Speicher, Ausfall der führenden Datenbank, Netzwerkpartition, Rückkehr und unabhängiger Zugriff auf den Dienst. |
+| 5 · Praxis | Die [Dauerprobe](docs/Dauerprobe329.md) trennt einen kurzen Funktionstest vom durchgehenden 72-Stunden-Lauf. | Echter Langzeitlauf, Kaltstart, Stromausfall, Wiederherstellungszeit, Hardware- und Geräteabnahme. |
 
-Den durchgehenden 72-Stunden-Test und Stromausfall auf unabhängigen Rechnern planen. Eine Reihe kurzer Läufe auf wechselnden GitHub-Rechnern zeigt keine Langzeitstabilität eines konkreten Systems.
+### Nächste Schritte
+
+1. Einen synthetischen Testbestand vom ersten Rechner auf einen getrennten zweiten Rechner übertragen. Nach dem Wiederanlauf jede bestätigte Quittung und jeden Cent gegen ein unabhängiges Journal prüfen.
+2. Speicheradapter für den Server mit Transaktionen und eindeutiger Zuständigkeit einführen. Beim Verlust der Zuständigkeit müssen Änderungen gesperrt sein. Anschließend den Ausfall und die Rückkehr der führenden Datenbank erproben.
+3. Je Zielgerät die native App mit Kopplung, Hintergrundwechsel, Bildhinweis und Widerruf abnehmen. Nutzbare und gesperrte Geräte nach dem Wechsel erneut prüfen.
+4. Vor einer stabilen Veröffentlichung sämtliche ausstehenden Abnahmen mit dem konkreten Quellstand verbinden. Kurze GitHub-Läufe lassen sich nicht zu einem Dauertest addieren.
 
 ## 1. Vier getrennte Anwendungen
 

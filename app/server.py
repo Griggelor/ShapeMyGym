@@ -4,7 +4,7 @@ from pathlib import Path
 from contextlib import closing
 from socketserver import TCPServer
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-from app import ai,finance,access,studio,incidents,facility
+from app import ai,finance,access,studio,incidents,facility,verwaltung325
 from app import diagnostics as diag
 from app.errors import SessionExpired, failure
 from app.common import AppError,strict_json,one,rows,audit,ensure,now,SITES
@@ -208,6 +208,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy","no-referrer")
         if diag.current():
             self.send_header("X-Support-ID",diag.current().ref)
+        if getattr(self,"api_version",None):
+            self.send_header("X-ShapeMyGym-API",self.api_version)
+            self.send_header(verwaltung325.SUPPORTED,", ".join(verwaltung325.VERSIONS.values()))
         self.send_header("Content-Length",str(len(data)))
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
@@ -231,7 +234,7 @@ class Handler(BaseHTTPRequestHandler):
             from .lab_bridge322 import feed
             return feed(self.server.service,auth[7:],strict_json(self.rfile.read(int(length))))
         adapter=re.fullmatch(r"/labor/([a-z0-9-]{3,30})",self.path)
-        ensure((self.path=='/api' or adapter) and self.headers.get("Host")==self.server.addr and
+        ensure((verwaltung325.is_route(self.path) or adapter) and self.headers.get("Host")==self.server.addr and
                self.headers.get("Origin")=="http://"+self.server.addr and
                self.headers.get("X-Start")==self.server.secret,
                "Die Startadresse ist nicht mehr gültig. Bitte die vollständige Adresse aus dem aktuellen Startfenster öffnen.",
@@ -243,7 +246,9 @@ class Handler(BaseHTTPRequestHandler):
                re.fullmatch("[0-9]{1,7}", length) and 0<int(length)<=1500000,
                "Eine vollständige Anfrage mit höchstens 1,5 MB senden. Große Dateien bitte aufteilen.",code="BAD_SIZE",status=413)
         t.step="decode"
-        data=strict_json(self.rfile.read(int(length)))
+        raw=self.rfile.read(int(length))
+        if not adapter:self.api_version=verwaltung325.version(self.path)
+        data=strict_json(raw)
         ensure(type(data) is dict and type(data.get("op")) is str and data["op"],
                "JSON-Objekt mit dem Textfeld „op“ für die gewünschte Funktion senden.", code="JSON_OBJECT")
         ensure("_adapter" not in data and "_member_login" not in data)

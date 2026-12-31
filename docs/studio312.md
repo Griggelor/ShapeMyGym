@@ -1,6 +1,6 @@
 # ShapeMyGym · Rundgang durch 3.12
 
-**Am Telefon** · Das optionale Android-Paket enthält die Testdatei `mobile/ShapeMyGym_3.24.0_Offline.apk`. Sie ist für den ersten Android-Gerätetest vorgesehen. Die Installation und der Start auf einem echten Gerät stehen noch aus. Die [Android-Anleitung](host312.md) enthält den Prüfplan und die Grenzen der Demo. Alternativ öffnet [die Browser-Vorschau](../mobile/Vorschau/index.html) denselben Beispieldatensatz ohne Installation.
+**Am Telefon** · Das optionale Android-Paket enthält die Testdatei `mobile/ShapeMyGym_3.25.0_Offline.apk`. Sie ist für den ersten Android-Gerätetest vorgesehen. Die Installation und der Start auf einem echten Gerät stehen noch aus. Die [Android-Anleitung](host312.md) enthält den Prüfplan und die Grenzen der Demo. Alternativ öffnet [die Browser-Vorschau](../mobile/Vorschau/index.html) denselben Beispieldatensatz ohne Installation.
 
 **Am Rechner** · In einen neuen Ordner entpacken. Die bestehenden Spielstände im bisherigen Ordner belassen. Unter Windows 11 x64 zuerst `08_Simulator_Server.cmd`, danach `09_Manager.cmd` starten. Unter Linux x64 entsprechend `sh Simulator_Server.sh` und `sh Manager.sh` in zwei Terminals öffnen. Die Fenster während der Prüfung geöffnet lassen. Für eine rein lokale Spielrunde reicht `01_Simulator.cmd`.
 

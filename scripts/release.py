@@ -8,7 +8,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "ShapeMyGym_3.24.0_Portabel_x64.zip"
+NAME = "ShapeMyGym_3.25.0_Portabel_x64.zip"
 
 
 def command(*args, capture=True):

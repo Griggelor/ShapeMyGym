@@ -26,10 +26,8 @@ def state(db,ctx,*,task_view=None,finance_view=None):
     out['brand']=branding.view(db,site)
     out['siteLabels']=facility.labels(db,out['sites'])
     if role=='admin':
-        from .settings322 import RULES
-        limits={k:{f:v for f,v in rule.items() if f in ('minimum','maximum')}
-                for k,rule in RULES.items() if 'maximum' in rule}
-        out['facility']=dict(facility.get(db,site),limits=limits)
+        from .settings322 import editor
+        out['facility']=dict(facility.get(db,site),**editor())
     if role!='tech':
         out["members"]=site_rows("members","name COLLATE NOCASE")
         if role=="finance":

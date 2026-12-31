@@ -11,6 +11,8 @@ name: Plattformen und Last
       - 'scripts/check_portable.py'
       - 'scripts/architekturprobe.py'
       - 'scripts/lastprobe322.py'
+      - 'scripts/listenprobe327.py'
+      - 'scripts/verbundprobe329.py'
       - 'scripts/speicherprobe3223.py'
       - 'archiv320.py'
       - 'app/loopback_http.py'
@@ -28,6 +30,8 @@ name: Plattformen und Last
       - 'scripts/check_portable.py'
       - 'scripts/architekturprobe.py'
       - 'scripts/lastprobe322.py'
+      - 'scripts/listenprobe327.py'
+      - 'scripts/verbundprobe329.py'
       - 'scripts/speicherprobe3223.py'
       - 'archiv320.py'
       - 'app/loopback_http.py'
@@ -91,6 +95,8 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -B scripts/ci_last.py
+      - name: Seitenwechsel während Zahlung, Storno und Erstattung
+        run: python -B scripts/listenprobe327.py
 
   android:
     name: Android · Pilot und Instrumentierungs-APK

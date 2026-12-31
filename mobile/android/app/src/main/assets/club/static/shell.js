@@ -89,7 +89,7 @@ const post=(op,data={},signal)=>{
  const status=op==='link.status';
  const headers={'X-Start':launch,'Content-Type':'application/json'};
  if(!status)headers['X-Session']=key;
- return fetch('/api',{method:'POST',signal,headers,body:JSON.stringify(status?{op}:{...data,op,_site:site})})
+ return fetch('/api/v1',{method:'POST',signal,headers,redirect:'error',body:JSON.stringify(status?{op}:{...data,op,_site:site})})
 };
 function browserIssue(code,message,control=null,script,line){
  const note=issue({error:message},'',control);

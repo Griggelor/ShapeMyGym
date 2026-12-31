@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlsplit
 root = Path(__file__).resolve().parents[1]
 sections = [
     ('Erste Schritte', 'docs/Einstieg323.md'), ('Projektübersicht', 'README.md'),
-    ('Studios einrichten', 'docs/Standorte323.md'), ('Mitglieder-App 3.24', 'docs/Mobil323.md'),
+    ('Studios einrichten', 'docs/Standorte323.md'), ('Mitglieder-App 3.25', 'docs/Mobil323.md'),
     ('Ältere Bestände übernehmen', 'docs/Migration323.md'), ('Freigabe prüfen', 'docs/Freigabe323.md'),
     ('Module und Speicher','docs/module3223.md'),('Altfälle','docs/altfaelle3222.md'),('Finanzlisten und Post','docs/listen3221.md'),('Standortprofil 3.22','docs/standorte322.md'),('Eigenbetrieb planen','docs/Architektur_Eigenbetrieb.md'),('Übernahme 3.21','docs/uebernahme321.md'),('Fachdaten prüfen','docs/abgleich321.md'),
     ('Vertragsparteien','docs/parteien321.md'),('Aufgaben filtern','docs/aufgaben321.md'),
@@ -126,7 +126,7 @@ for i, ((title, path), body) in enumerate(zip(sections, rendered), 1):
 
 html="""<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShapeMyGym · Handbuch 3.24.0</title><style>
+<title>ShapeMyGym · Handbuch 3.25.0</title><style>
 *{box-sizing:border-box}html{scroll-padding-top:2rem}body{margin:0;color:#122f38;background:#f3f7f6;font:16px/1.6 "Segoe UI",sans-serif}
 nav{display:flex;flex-direction:column;background:#192941;padding:2rem 1.4rem;position:fixed;inset:0 auto 0 0;width:278px;overflow:auto}
 nav small{color:#c1d3e2;margin:.2rem 0 1.15rem}nav label{color:white;font-weight:bold}
@@ -144,7 +144,7 @@ th{background:#e2f5ee;text-align:left}th,td{border-bottom:1px solid #c9ded8;padd
 a{color:#006854}li{margin-bottom:8px}code{font: .9em/1.55 Consolas,monospace;background:#eff4f4;border-radius:.3em;padding:.1em .3em}pre{padding:1rem;background:#eff4f4;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:.6em}
 @media(max-width:870px){nav{position:static;width:auto;padding:1rem 1.4rem}#toc{max-height:12rem}main{margin:0;padding:10px}table{display:block;overflow:auto}td{min-width:120px}}
 @media print{body{background:white;font-size:10pt}nav{display:none}main{margin:0;padding:0}section{border:0;break-before:page;padding:0}section:first-child{break-before:auto}tr,h2,h3,pre{break-inside:avoid}h2,h3{break-after:avoid}}
-</style></head><body id="start"><nav><img style="border:0;border-radius:0;width:180px;margin-bottom:8px" src="Marke/ShapeMyGym-auf-Dunkel.svg" alt="ShapeMyGym"><small>Handbuch · 3.24.0 · Testbetrieb</small>
+</style></head><body id="start"><nav><img style="border:0;border-radius:0;width:180px;margin-bottom:8px" src="Marke/ShapeMyGym-auf-Dunkel.svg" alt="ShapeMyGym"><small>Handbuch · 3.25.0 · Testbetrieb</small>
 <label for="toc-search">Kapitel suchen</label>
 <input id="toc-search" type="search" autocomplete="off" placeholder="z. B. Sicherung">
 <output id="toc-count" aria-live="polite"></output><div id="toc">"""

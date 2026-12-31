@@ -1,11 +1,11 @@
-ShapeMyGym 3.24.0  |  Schnelleinstieg
+ShapeMyGym 3.25.0  |  Schnelleinstieg
 
 Die portable Ausgabe zuerst vollständig in einen neuen Ordner entpacken.
 Nur erfundene Testdaten verwenden. Bestehende Datenordner getrennt lassen.
 
 Private Nutzung ist kostenlos. Vor einer gewerblichen oder produktiven Nutzung
 ist eine gesonderte kostenpflichtige Lizenz erforderlich. Siehe LICENSE.md und
-DRITTKOMPONENTEN.md. Die Version 3.24.0 bleibt eine lokale Testausgabe.
+DRITTKOMPONENTEN.md. Die Version 3.25.0 bleibt eine lokale Testausgabe.
 
 Für eine einfache Testkopie aus 3.23.0 siehe docs/Migration323.md.
 Die Android-Demo wird als eigene App installiert.

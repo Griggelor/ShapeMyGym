@@ -13,6 +13,8 @@ Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in sechs J
 
 Die drei Archivprüfungen verwenden einen Pfad mit Leerzeichen und Umlaut. Die Kopie muss die Privatlizenz, die Hinweise zu Drittkomponenten, die Einführung, den Starter, die Mitgliederansicht, die Produktseite mit Studiobild und die Start- und Architekturproben enthalten. Die [Architekturprobe](../scripts/architekturprobe.py) und die Fachtests prüfen pro Teststandort die Konkurrenz um den letzten Kursplatz. Nach dem Aktualisieren kann das zweite Mitglied der Warteliste beitreten. Eine Wiederholung nach Neustart darf keine zusätzliche Buchung erzeugen. Der getrennte Simulator verändert nur seinen eigenen Bestand. Die Archivprüfung kontrolliert außerdem den vollständigen Verbindungsabschluss bei abgewiesenen Anfragen im [lokalen Archivfenster](Tests.md).
 
+Die drei Archivprüfungen starten zusätzlich die [Verbundprobe](Verbund329.md) mit einem absichtlichen Prozessabbruch. Im Lastjob prüft die [Listenprobe](Listen327.md) parallel veränderte Belege und seitenweise Summen.
+
 Die mobilen Prüfungen lesen die HTML-, CSS- und JavaScript-Dateien direkt aus der gebauten App und vergleichen sie mit der [lokalen Vorschau](../mobile/Vorschau/index.html). Fehlende, zusätzliche oder geänderte Dateien in der Mitgliederansicht führen zum Fehler. Die Testpakete verbleiben auf dem jeweiligen Runner. Der Workflow hat nur Lesezugriff auf die Projektinhalte und veröffentlicht keine Apps oder Testdaten.
 
 ## Auslösen und Auswerten

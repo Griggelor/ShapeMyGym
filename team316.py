@@ -35,7 +35,10 @@ class ClientHandler(Handler):
             if op=='client.report':return self.output(200,{})
             allowed(op in OPS)
             status,result=exchange(self.server.tls,self.server.destination,self.headers.get('X-Session',''),payload,self.server.remote_host)
-        except AppError as e:return self.output(e.status,{'error':str(e)})
+        except AppError as e:
+            result={'error':str(e)}
+            if e.code=='API_VERSION':result['code']=e.code
+            return self.output(e.status,result)
         except ssl.SSLError:
             return self.output(503,{'error':'Zertifikat prüfen. Nach einem Wechsel das Geräteprofil neu übernehmen.'})
         except (ValueError,TypeError):return self.output(400,{'error':'Eingaben prüfen.'})

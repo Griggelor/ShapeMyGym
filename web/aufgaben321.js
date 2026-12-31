@@ -50,7 +50,7 @@ function bind(s,renderRows){
   try{
    // Erst nach der Prüfung des aktuellen Aufrufs darf auch ein Sitzungsfehler
    // das Konto wechseln. Frühere Filter und Standorte haben hier keine Wirkung.
-   const response=await fetch('/api',{method:'POST',signal:controller.signal,redirect:'error',
+   const response=await fetch('/api/v1',{method:'POST',signal:controller.signal,redirect:'error',
     headers:{'X-Start':sessionStorage.getItem('launch'),'X-Session':session,'Content-Type':'application/json'},
     body:JSON.stringify({op:'studio.task_page',_site:loc,...q})});
    if(!valid())return;

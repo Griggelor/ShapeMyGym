@@ -17,6 +17,7 @@ import re
 import secrets
 import stat
 
+from . import verwaltung325 as api
 from .common import AppError, SITES, strict_json
 from restore import lock_database
 
@@ -74,6 +75,7 @@ class Manager:
             raise Stop("Startadresse aus dem Managerfenster vollständig kopieren.")
         self.port = int(match[1])
         self.slot, self.site = slot, site
+        self._path = api.LEGACY
         self.headers = {"Origin": f"http://127.0.0.1:{self.port}", "X-Start": match[2],
                         "Content-Type": "application/json"}
 
@@ -81,7 +83,7 @@ class Manager:
         body = json.dumps(dict(args, op=op), ensure_ascii=False, allow_nan=False).encode()
         try:
             with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)) as conn:
-                conn.request("POST", "/api", body, self.headers)
+                conn.request("POST", self._path, body, self.headers)
                 response = conn.getresponse()
                 status = response.status
                 data = strict_json(response.read(1048577))
@@ -90,7 +92,13 @@ class Manager:
         if type(data) is not dict:
             raise Retry("Unvollständige Managerantwort.")
         if status == 200:
+            if op == "link.status":
+                supported = response.getheader(api.SUPPORTED, "")
+                if api.VERSIONS[api.CURRENT] in (v.strip() for v in supported.split(",")):
+                    self._path = api.CURRENT
             return data
+        if data.get("code") == "API_VERSION":
+            raise Stop("Version der Verwaltungsschnittstelle prüfen und Eingang neu verbinden.")
         if status == 401:
             raise Stop("Sitzung abgelaufen. Eingang neu starten.")
         if status == 403:
@@ -103,6 +111,8 @@ class Manager:
         raise Retry(f"Antwort HTTP {status}. Empfang unklar.")
 
     def connect(self):
+        # Nur die lesende Statusabfrage wählt den Pfad. Schreibaufträge nie umleiten.
+        self._path = api.LEGACY
         link = self._post("link.status")
         if (link.get("mode") != "manager" or link.get("online") is not True
                 or link.get("slot") != self.slot or link.get("protocol") != 1):

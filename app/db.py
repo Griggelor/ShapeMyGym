@@ -76,49 +76,60 @@ def seed(db,demo):
         for login,role,mid in [('admin','admin',None),('service','service',None),('finanzen','finance',None),('technik','tech',None),('mitglied','member',1),('gast','member',5),('wellpass','member',6),('team2','service',None)]:
             db.execute("INSERT INTO users(login,role,site,member_id,demo) VALUES(?,?,?,?,1)",(login,role,'*' if role=='admin' else ('Sued' if login=='team2' else 'Nord'),mid))
 
+def check_site_keys(db, *, preparing_restore=False):
+    """Prüft die zulässigen Standortkennungen in einer bereits geöffneten Datenbank."""
+    from . import storage3223 as store
+    message = ("Unbekannte Standortkennungen. Den bisherigen Bestand mit der passenden Version "
+               "sichern und nur eine geprüfte, übertragene Kopie öffnen.")
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    # Ausschließlich fest vorgegebene Tabellen. Der Schlüssel * gilt für die Leitung.
+    scoped = ("tariffs","members","contracts","users","courses","tasks","docs","fin_invoices",
+              "fin_rules","access_links","access_reports","access_events","access_proofs","access_tickets",
+              "ai_keys","ai_log","ai_cases","ai_config","ai_reports","notes","plans","bookings",
+              "imports","leads","coupons","audit")
+    unassigned = {"access_proofs":"used IS NOT 1", "ai_keys":"active IS NOT 0",
+                  "ai_cases":"status IS NOT 'expired'"}
+    if preparing_restore:
+        # Nur die drei Felder berücksichtigen, die restore.restore_backup vor
+        # dem Austausch zwingend entwertet. Fremde Kennungen bleiben gesperrt.
+        unassigned = {"access_proofs":"0", "ai_keys":"0",
+                      "ai_cases":"status IS NOT 'expired' AND status IS NOT 'pending'"}
+    for table in scoped:
+        if table not in tables:
+            continue
+        allowed = SITES + ("*",) if table == "users" else SITES
+        slots = ",".join("?" for _ in allowed)
+        # Beim Rückspiel bleiben entwertete ältere Zugänge und abgelaufene
+        # Vorschläge oder bereits entwertete Besuchsnachweise teils ohne Zuordnung erhalten.
+        null_site = "(site IS NULL AND "+unassigned.get(table,"1")+")"
+        bad = db.execute(f"SELECT 1 FROM {table} WHERE {null_site} OR site NOT IN ({slots}) LIMIT 1",
+                         allowed).fetchone()
+        ensure(not bad, message, code="START_VERSION")
+    for prefix in (store.PROFILE,"brand.1."):
+        for (key,) in db.execute("SELECT key FROM meta WHERE key GLOB ?",(prefix+"*",)):
+            ensure(key[len(prefix):] in SITES, message, code="START_VERSION")
+    for prefix in (store.PROFILE_ACK,store.PROFILE_LOG,"brand.receipt.1.",store.CASES,store.OPS):
+        allowed = SITES + ("all",) if prefix == store.OPS else SITES
+        exclude = " AND key NOT GLOB ?"*len(allowed)
+        bad = db.execute("SELECT 1 FROM meta WHERE key GLOB ?" + exclude + " LIMIT 1",
+                         (prefix+"*", *(prefix+site+".*" for site in allowed))).fetchone()
+        ensure(not bad, message, code="START_VERSION")
+
+
 def _check_sites(path):
     """Alte Standortschlüssel vor Schemaänderungen und Umschaltung auf WAL erkennen."""
     if not path.is_file() or not path.stat().st_size:
         return
-    from . import storage3223 as store
-    message = ("Unbekannte Standortkennungen. Den bisherigen Bestand mit der passenden Version "
-               "sichern und nur eine geprüfte, übertragene Kopie öffnen.")
     uri = path.resolve().as_uri() + "?mode=ro"
     if not any(Path(str(path)+suffix).exists() for suffix in ("-wal","-journal")):
         # Für geschlossene Bestände auch keine WAL-Begleitdateien erzeugen.
         uri += "&immutable=1"
     with closing(sqlite3.connect(uri,uri=True,timeout=12)) as db:
         db.execute("BEGIN")
-        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if "meta" not in tables or db.execute("PRAGMA application_id").fetchone()[0]:
+        if db.execute("PRAGMA application_id").fetchone()[0] or not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone():
             return
-        # Ausschließlich fest vorgegebene Tabellen. Der Schlüssel * gilt für die Leitung.
-        scoped = ("tariffs","members","contracts","users","courses","tasks","docs","fin_invoices",
-                  "fin_rules","access_links","access_reports","access_events","access_proofs","access_tickets",
-                  "ai_keys","ai_log","ai_cases","ai_config","ai_reports","notes","plans","bookings",
-                  "imports","leads","coupons","audit")
-        for table in scoped:
-            if table not in tables:
-                continue
-            allowed = SITES + ("*",) if table == "users" else SITES
-            slots = ",".join("?" for _ in allowed)
-            # Beim Rückspiel bleiben entwertete ältere Zugänge und abgelaufene
-            # Vorschläge oder bereits entwertete Besuchsnachweise teils ohne Zuordnung erhalten.
-            null_site = {"access_proofs":"(site IS NULL AND used IS NOT 1)",
-                         "ai_keys":"(site IS NULL AND active IS NOT 0)",
-                         "ai_cases":"(site IS NULL AND status IS NOT 'expired')"}.get(table,"site IS NULL")
-            bad = db.execute(f"SELECT 1 FROM {table} WHERE {null_site} OR site NOT IN ({slots}) LIMIT 1",
-                             allowed).fetchone()
-            ensure(not bad, message, code="START_VERSION")
-        for prefix in (store.PROFILE,"brand.1."):
-            for (key,) in db.execute("SELECT key FROM meta WHERE key GLOB ?",(prefix+"*",)):
-                ensure(key[len(prefix):] in SITES, message, code="START_VERSION")
-        for prefix in (store.PROFILE_ACK,store.PROFILE_LOG,"brand.receipt.1.",store.CASES,store.OPS):
-            allowed = SITES + ("all",) if prefix == store.OPS else SITES
-            exclude = " AND key NOT GLOB ?"*len(allowed)
-            bad = db.execute("SELECT 1 FROM meta WHERE key GLOB ?" + exclude + " LIMIT 1",
-                             (prefix+"*", *(prefix+site+".*" for site in allowed))).fetchone()
-            ensure(not bad, message, code="START_VERSION")
+        check_site_keys(db)
 
         # Sämtliche gespeicherten Profile vor der ersten Änderung prüfen.
         # So lässt sich auch die Quellkopie mit einem anderen Format weiter benutzen.

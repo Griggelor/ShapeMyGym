@@ -22,7 +22,7 @@ class OfflinePackage(unittest.TestCase):
         self.assertEqual(len(self.files),18)
 
     def test_offline_brand_contract(self):
-        self.assertEqual(apk.NAME, "ShapeMyGym_3.24.0_Offline.apk")
+        self.assertEqual(apk.NAME, "ShapeMyGym_3.25.0_Offline.apk")
         self.assertEqual(apk.JAR_HEADER, ("META-INF/MANIFEST.MF", "META-INF/SMG.SF", "META-INF/SMG.RSA"))
         self.assertIn("<title>ShapeMyGym · Mitglieder-App</title>".encode(), self.payload)
         for old, new in ((b"shapemygym", b"shapemygyn"), (b"ShapeMyGym Demo", b"ShapeMyGym Test")):
@@ -34,7 +34,7 @@ class OfflinePackage(unittest.TestCase):
 
     def test_compiled_policy_guard(self):
         original = self.host["AndroidManifest.xml"]
-        for before, after in ((b'category', b'activity'),(b'3.24.0', b'1.00.0'),
+        for before, after in ((b'category', b'activity'),(b'3.25.0', b'1.00.0'),
                               (b'targetSdkVersion', b'other_SdkVersion')):
             with self.subTest(field=before), self.assertRaises(ValueError):
                 apk.manifest(original.replace(before,after))
@@ -73,8 +73,8 @@ class OfflinePackage(unittest.TestCase):
         self.assertEqual(expected["webSha256"], hashlib.sha256(self.payload).hexdigest())
         self.assertEqual(expected["permissions"],[])
         self.assertEqual(expected["name"],apk.NAME)
-        self.assertEqual(expected["version"],"3.24.0")
-        self.assertEqual(expected["versionCode"],32400)
+        self.assertEqual(expected["version"],"3.25.0")
+        self.assertEqual(expected["versionCode"],32500)
         self.assertEqual(expected["package"],"de.shapemygym.club.offline")
         self.assertEqual(expected["package"],apk.PACKAGE)
         path = apk.ROOT/"mobile"/apk.NAME

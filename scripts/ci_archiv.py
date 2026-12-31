@@ -35,6 +35,7 @@ def main():
             source.extractall(target)
         print(f"{len(names)} Archiveinträge geprüft. Start aus der entpackten Kopie.", flush=True)
         for args in (["scripts/check_portable.py"], ["scripts/architekturprobe.py"],
+                     ["scripts/verbundprobe329.py"],
                      ["-m", "unittest", "-v", "tests.test_architektur322", "tests.test_standorte323",
                       "tests.test_archivfenster320", "tests.test_attach_provider.LoopbackResponse"]):
             subprocess.run([sys.executable, "-B", "-X", "utf8", *args], cwd=target,

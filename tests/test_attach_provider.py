@@ -9,30 +9,44 @@ import unittest
 
 from app import db, finance, providers, providers_wire as wire
 from app.common import AppError, one
+from tests.ersatz import substitute
+
+
+class RecordingSocket:
+    def __init__(self, respond):
+        self.respond = respond
+        self.actions = []
+
+    def shutdown(self, side):
+        self.actions.append(("shutdown", side))
+
+    def settimeout(self, value):
+        self.actions.append(("timeout", value))
+
+    def recv(self, size):
+        self.actions.append(("recv", size))
+        return self.respond(size)
 
 
 class LoopbackResponse(unittest.TestCase):
     def test_write_side_closes_before_discard_and_total_is_bounded(self):
         import socket
-        from unittest.mock import Mock, patch
         from app import loopback_http
-        conn = Mock()
-        conn.recv.side_effect = lambda size: bytes(size)
-        with patch.object(loopback_http, "monotonic", return_value=0):
+        conn = RecordingSocket(bytes)
+        with substitute(loopback_http, "monotonic", lambda: 0):
             loopback_http._finish_rejection(conn)
-        self.assertEqual(conn.method_calls[0][0], "shutdown")
-        conn.shutdown.assert_called_once_with(socket.SHUT_WR)
-        self.assertEqual(sum(call.args[0] for call in conn.recv.call_args_list), 16384)
+        self.assertEqual(conn.actions[0], ("shutdown", socket.SHUT_WR))
+        self.assertEqual(sum(name=="shutdown" for name, _ in conn.actions), 1)
+        self.assertEqual(sum(n for name, n in conn.actions if name == "recv"), 16384)
 
     def test_discard_uses_one_deadline_for_all_reads(self):
-        from unittest.mock import Mock, patch
         from app import loopback_http
-        conn = Mock()
-        conn.recv.return_value = b"x"
-        with patch.object(loopback_http, "monotonic", side_effect=[0, .04, .11]):
+        conn = RecordingSocket(lambda size: b"x")
+        clock = iter([0, .04, .11])
+        with substitute(loopback_http, "monotonic", lambda: next(clock)):
             loopback_http._finish_rejection(conn)
-        conn.recv.assert_called_once()
-        self.assertAlmostEqual(conn.settimeout.call_args.args[0], .06)
+        self.assertEqual([name for name, _ in conn.actions], ["shutdown", "timeout", "recv"])
+        self.assertAlmostEqual(conn.actions[1][1], .06)
 
 
 class AttachProvider(unittest.TestCase):
@@ -135,7 +149,6 @@ class AttachProvider(unittest.TestCase):
             self.assertEqual(failure.exception.code, "PROVIDER_UNAVAILABLE")
 
     def test_diagnostic_write_is_outside_aggregator_deadline(self):
-        from unittest.mock import patch
         from app import aggregator_api as api, diagnostics as diag
         adapter, _ = self.linked()
         client, write = api.Client, diag._write
@@ -148,7 +161,7 @@ class AttachProvider(unittest.TestCase):
         def measured(*args):
             return client(*args, clock=lambda: clock[0])
 
-        with patch.object(api, "Client", measured), patch.object(diag, "_write", delayed_write):
+        with substitute(api, "Client", measured), substitute(diag, "_write", delayed_write):
             with diag.trace(self.path, "access.link") as trace:
                 for site in ("Nord", "Sued"):
                     with providers.use(adapter, site):

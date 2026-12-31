@@ -11,22 +11,7 @@ import unittest
 from app import mollie_api, partner_profile as profile, wellpass_api
 from app.common import AppError
 
-try:
-    from unittest.mock import patch
-    replace = patch.object
-except ModuleNotFoundError as error:
-    # Die portable Standardbibliothek enthält unittest.mock ohne dessen asyncio.
-    if error.name != "asyncio":
-        raise
-
-    @contextmanager
-    def replace(obj, name, value):
-        old = getattr(obj, name)
-        setattr(obj, name, value)
-        try:
-            yield
-        finally:
-            setattr(obj, name, old)
+from tests.ersatz import substitute as replace
 
 
 MOLLIE = "test_" + "Z" * 30

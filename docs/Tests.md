@@ -34,6 +34,12 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Alle Fachbereiche | `python -X utf8 -B -m unittest discover -s tests -v` | Fehler und fehlgeschlagene Prüfungen brechen den Lauf ab. Übersprungene Fälle im Protokoll prüfen. |
 | Zusammenspiel | `python -B -m app.sim_cases` | Die Szenarien laufen mit beiden Standorten, dem Labor und der Verwaltung. |
 | Architektur | `python -B scripts/architekturprobe.py` | Genau eine Zusage für den letzten Platz, bewusste Warteliste und korrektes Nachrücken in beiden Studios. |
+| Vertragswechsel | `python -B -m unittest -v tests.test_verwaltungsvertrag325` | Ältere und aktuelle Fenster sowie die App erzeugen zusammen genau eine Buchung. |
+| Prozessende | `python -B scripts/simulatorprobe325.py` | Vier Abbrüche lassen die unabhängige Verwaltung erreichbar. |
+| Standortübernahme | `python -B scripts/standortprobe326.py` | Die Kopie erhält neue Daten. Die zwei bisherigen Standorte bleiben unverändert. |
+| Finanzlisten | `python -B scripts/listenprobe327.py` | Wiederholtes Blättern während Zahlung, Storno und Erstattung liefert vollständige Listen. |
+| Verbund | `python -B scripts/verbundprobe329.py` | Abbruch nach Buchung, parallele Tagesläufe, Eintritt, Wechsel und Rückkehr. |
+| Laufzeit | `python -B scripts/dauerprobe329.py --seconds 18` | Kurze Funktionsprobe. Für die Abnahme den [durchgehenden Lauf](Dauerprobe329.md) gesondert starten. |
 | Produktseite | `python -B tests/browser/produktseite.py` | Chrome prüft den statischen Aufbau und die Bedienung in drei Fensterbreiten. |
 | Betrieb am Empfang | `python -B scripts/schichttest.py` | Die Schichtaufgaben werden in beiden Teststudios abgeschlossen. |
 | Monatsverlauf | `python -B scripts/spielmonat.py` | Zwei 35-Tage-Läufe prüfen Ankünfte und Belegsalden. |

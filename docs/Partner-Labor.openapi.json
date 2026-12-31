@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "ShapeMyGym · Lokale HTTP-Testprofile",
-    "version": "3.24.0",
+    "version": "3.25.0",
     "description": "Testvertrag des lokalen Partnerdienstes. Kein Produktivzugang. Eigene Steuerbefehle und Herstellerformate sind getrennt. Das Aggregator-Profil simuliert die Studioseite der Magicline-Vorgaben, ohne eine Epassi-Direktverbindung. Siehe protokolle34.md."
   },
   "servers": [

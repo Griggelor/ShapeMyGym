@@ -1,6 +1,10 @@
 # ShapeMyGym · Architektur und Eigenbetrieb
 
-**Fortgeschriebener Plan für den Eigenbetrieb.** Die [Übersicht zu Modulen und Speicher](module3223.md) beschreibt den Stand von 3.24.0. Die folgenden Abnahmekriterien betreffen die weitere Entwicklung. Es gibt noch keinen Nachweis für automatischen Ausweichbetrieb oder gleichzeitig schreibende Server.
+**Fortgeschriebener Plan für den Eigenbetrieb.** Die [Übersicht zu Modulen und Speicher](module3223.md) beschreibt den Stand von 3.25.0. Die folgenden Abnahmekriterien betreffen die weitere Entwicklung. Es gibt noch keinen Nachweis für automatischen Ausweichbetrieb oder gleichzeitig schreibende Server.
+
+### Geprüfte Teilfunktionen
+
+Der [Verwaltungsvertrag](Verwaltungsvertrag325.md) gilt für beide Prozessvarianten. Die [Simulatorprobe](Simulatorprobe325.md) prüft die Trennung im Fehlerfall. [Konfiguration](Konfiguration326.md), [Finanzlisten](Listen327.md) und [Standortzuordnung](Standortprobe326.md) behandeln gleichzeitig änderbare Bestände. Die [Verbundprobe](Verbund329.md) setzt für zwei Testprozesse einen gemeinsamen lokalen Katalog vor die Fachtransaktionen. Der reguläre Server verwendet diesen Prüfaufbau nicht. Die [Dauerprobe](Dauerprobe329.md) beobachtet einen einzelnen Server über einen zusammenhängenden Zeitraum.
 
 ## Was bereits vorhanden ist
 

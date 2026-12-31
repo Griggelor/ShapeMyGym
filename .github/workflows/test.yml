@@ -91,6 +91,15 @@ jobs:
       - name: Portal, App, Verwaltung und getrennter Simulator
         run: python -B scripts/architekturprobe.py
       - run: python -m app.sim_cases
+      - name: Verwaltungsvertrag und zwei parallele Dienste
+        run: |
+          python -B -m unittest -v tests.test_verwaltungsvertrag325 tests.test_verbund329
+          python -B scripts/standortprobe326.py
+          python -B scripts/verbundprobe329.py
+      - name: Getrennter Simulator vor und nach einer Bestätigung
+        run: python -B scripts/simulatorprobe325.py
+      - name: Durchgängige Überwachung im Kurzlauf
+        run: python -B scripts/dauerprobe329.py --seconds 18
       - run: python scripts/schichttest.py
       - run: python scripts/spielmonat.py
       - run: python scripts/serverprobe315.py --seconds 65

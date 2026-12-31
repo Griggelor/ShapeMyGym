@@ -1,6 +1,6 @@
 # ShapeMyGym · Entwicklungsziele
 
-**3.24.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
+**3.25.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
 
 ## Woran sich das Projekt messen lassen soll
 
@@ -15,6 +15,10 @@ Die [Funktionsübersicht](Funktionen.md) beschreibt den heutigen Umfang. Der [Sy
 ## Was als erledigt zählt
 
 Neue Funktionen mit synthetischen Daten für beide Standorte prüfen. Normalbetrieb, abgewiesene Eingaben, Wiederholung, Wiederanlauf und die passende Anleitung gehören zusammen. Die [aktuellen Prüfergebnisse](../STATUS.md) lassen sich von den Beispielen in den Fachkapiteln unterscheiden. Externe Nachweise separat dokumentieren.
+
+## Teilabnahmen 3.25.0
+
+Die [Roadmap](../ROADMAP.md) hält die Ergebnisse zu Vertragswechsel, Profilkonflikten, Finanzlisten und lokaler Übernahme getrennt von den offenen Abnahmen fest. Die nächsten Versuche sollen sich zuerst auf die Wiederherstellung auf einem anderen Rechner, das unabhängige Kontrolljournal und die Gerätefreigaben konzentrieren.
 
 ## Schwerpunkte
 

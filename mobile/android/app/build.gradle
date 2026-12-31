@@ -10,8 +10,8 @@ android {
         testInstrumentationRunner 'de.shapemygym.club.PilotInstrumentation'
         minSdk 28
         targetSdk 36
-        versionCode 32400
-        versionName '3.24.0'
+        versionCode 32500
+        versionName '3.25.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

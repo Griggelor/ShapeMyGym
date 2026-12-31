@@ -14,21 +14,11 @@ from urllib import error
 import mcp_stdio
 from app import ai, db, diagnostics, finance_mollie as mollie
 from app.common import AppError
+from tests.ersatz import substitute
 
 ROOT = Path(__file__).resolve().parents[1]
 SECRET = "GeheimesTestwort"
 ADMIN = dict(user="admin", role="admin", site="Nord", member_id=None)
-
-
-@contextmanager
-def substitute(obj, name, value):
-    """Ohne unittest.mock, das asyncio aus dem großen Standardpaket importiert."""
-    old = getattr(obj, name)
-    try:
-        setattr(obj, name, value)
-        yield
-    finally:
-        setattr(obj, name, old)
 
 
 class FakeHTTP:

@@ -41,6 +41,16 @@
    check(all(bills).length===25&&$('#view').textContent.includes('1–25 von 65'),'Erste Seite');
    await click('[data-fin=page][data-key="25"]');first=await wait(bills,first);
    check($('#view').textContent.includes('26–50 von 65'),'Zweite Seite');
+   // Zwischen zwei Seiten ändert sich ein Beleg, die Anzahl bleibt unverändert.
+   const open=await call('finanz.page',{version:1,kind:'bills',filter:'offen'});
+   const bill=open.finance.invoices[0];
+   await call('finance.dispute',{invoice_id:bill.id,version:bill.version});
+   await click('[data-fin=page][data-key="50"]');first=await wait(bills,first);
+   expect($('#view [data-fin-changed][role=alert]')&&$('#view').textContent.includes('1–25 von 65'),
+     'Änderung anzeigen und mit aktualisierten Belegen neu beginnen');
+   await click('[data-fin=page][data-key="25"]');first=await wait(bills,first);
+   expect(!$('#view [data-fin-changed]')&&$('#view').textContent.includes('26–50 von 65'),
+     'Auf dem neuen Stand weiterblättern');
    first.click();await wait('#modal .modal-inner .stack');
    check($('#modal h2').innerText.endsWith(first.dataset.key),'Einzelbeleg');
    ui.close();
@@ -69,10 +79,11 @@
    ui.close();
    // Gezielt die verspätete Antwort eines alten Lesers nachbilden.
    const original=window.fetch;
-   let release;
+   let release,intercepted=false;
    const barrier=new Promise(r=>release=r);
    window.fetch=async (url,options)=>{
-     if(url==='/api'&&JSON.parse(options.body).op==='state'){
+     if(url==='/api/v1'&&JSON.parse(options.body).op==='state'){
+      intercepted=true;
       window.fetch=original;
       await barrier;
       return new Response(JSON.stringify({error:'Voriger Standort'}),{status:401})
@@ -84,7 +95,7 @@
    locationPicker.value='Sued';locationPicker.dispatchEvent(new Event('change'));
    await wait('#location',locationPicker);
    release();await stale;
-   check(ui.site()==='Sued'&&ui.token()&&!$('#fit-issue'),'Verspätete Antwort beim Wechsel');
+   check(intercepted&&ui.site()==='Sued'&&ui.token()&&!$('#fit-issue'),'Verspätete Antwort beim Wechsel');
    await click('nav [data-go=finance]');
    await click('[data-fin=tab][data-key=Belege]');
    await wait('[data-fin=invoice]');

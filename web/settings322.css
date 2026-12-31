@@ -3,9 +3,11 @@
 #facility-catalog section{margin-top:1rem;gap:.55rem;overflow-wrap:anywhere}
 #facility-catalog small,#facility-catalog b{display:block}
 #facility-catalog h3{margin:.8rem 0 0}
-.catalog-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.6rem}
-.catalog-fields>div,.catalog-row{border:1px solid var(--line,#dbe4e9);border-radius:12px;padding:.8rem}
-.catalog-fields b{font-size:1.13rem;margin:.25rem 0}
+.catalog-fields,.catalog-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.6rem}
+.catalog-fields>div,.catalog-metrics>div,.catalog-row,.facility-photos{border:1px solid var(--line,#dbe4e9);border-radius:12px;padding:.8rem}
+.catalog-fields b,.catalog-metrics b{font-size:1.13rem;margin:.25rem 0;font-variant-numeric:tabular-nums}
+.catalog-technical>*{margin-top:.55rem}
+.catalog-technical>div{border-top:1px solid var(--line,#dbe4e9);padding-top:.55rem}
 .catalog-row{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #facility-diff{font-weight:600;overflow-wrap:anywhere}
 #facility-diff:empty{display:none}

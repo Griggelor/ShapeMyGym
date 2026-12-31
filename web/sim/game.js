@@ -19,7 +19,7 @@ const api=async(op,data={},target=site)=>{
  try{
   const headers={'X-Start':secret,'Content-Type':'application/json'};
   if(!probe)headers['X-Session']=token;
-  r=await fetch('/api',{method:'POST',headers,body:JSON.stringify(probe?{op}:{op,_site:target,...data})});
+  r=await fetch('/api/v1',{method:'POST',headers,redirect:'error',body:JSON.stringify(probe?{op}:{op,_site:target,...data})});
   body=await r.json();
  }catch(error){
   if(bridge.version()&&['sim.play','sim.life','sim.action','sim.config'].includes(op)){

@@ -1,6 +1,6 @@
 <p align="center"><img src="Marke/ShapeMyGym-Petrol.svg" alt="ShapeMyGym" width="344"></p>
 
-# ShapeMyGym 3.24.0
+# ShapeMyGym 3.25.0
 
 **Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wo bilden sich zur Stoßzeit Warteschlangen? Wie kommt die Meldung über ein defektes Laufband vom Mitglied zum Serviceteam? Mit ShapeMyGym kannst du solche Abläufe in zwei virtuellen Studios durchspielen.
 
@@ -10,9 +10,16 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 > **Private Nutzung ist kostenlos.** Für jede gewerbliche oder produktive Nutzung brauchst du vorab eine gesonderte kostenpflichtige Lizenz. Das gilt auch für den internen Test eines Fitnessstudios. [ShapeMyGym-Privatlizenz 1.0](LICENSE.md)
 >
-> **3.24.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
+> **3.25.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
+
+## Neu in der Testausgabe 3.25.0
+
+- Die [Verwaltung](docs/Verwaltungsvertrag325.md) verwendet `/api/v1`. Bestehende Fenster können weiterhin `/api` verwenden. Der [Simulator](docs/Simulatorprobe325.md) lässt sich unabhängig unterbrechen und neu starten.
+- Die Studioleitung kann [Fotoquoten pro Standort und Mitglied](docs/Konfiguration326.md) ändern. [Finanzlisten](docs/Listen327.md) melden zwischenzeitlich geänderte Buchungen und beginnen mit aktuellen Summen von vorn.
+- Die [Standortprobe](docs/Standortprobe326.md) prüft vor dem Rückspiel, ob Kennungen und Verweise zum Standort passen. Der reguläre Betrieb unterstützt weiterhin zwei Standorte.
+- Die [Verbundprobe](docs/Verbund329.md) testet zwei Dienste auf demselben Rechner. Der reguläre Server bleibt ein Einzelserver. Die [Roadmap](ROADMAP.md) nennt die noch fehlenden Nachweise für eine stabile Ausgabe.
 
 ## Die erste Schicht starten
 
