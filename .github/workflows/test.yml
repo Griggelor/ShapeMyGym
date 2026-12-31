@@ -93,7 +93,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Sicherungen für den Testverbund
-        run: python -m pip install --only-binary=:all: cryptography
+        run: 'python -m pip install --only-binary=:all: cryptography'
       - name: Statusdatei unter Lesezugriff wechseln und jede Startfolge einzeln prüfen
         shell: pwsh
         run: |
