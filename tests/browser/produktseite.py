@@ -3,7 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import re
+from queue import Empty, Queue
 import shutil
 import subprocess
 import sys
@@ -106,17 +106,17 @@ function check(frame) {
   }
 }
 window.addEventListener('load', async () => {
-  const out = document.querySelector('output');
+  const results = [];
   for (const frame of document.querySelectorAll('iframe')) {
     try {
       await frame.contentDocument.fonts.ready;
       check(frame);
-      out.textContent += frame.width + ' ';
+      results.push(frame.width);
     } catch (error) {
-      out.textContent += frame.width + ' px: ' + error.message;
-      return;
+      results.push(frame.width + ' px: ' + error.message);
     }
   }
+  await fetch('/result', {method: 'POST', body: JSON.stringify(results)});
 });
 """
 
@@ -125,6 +125,16 @@ class LocalHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Content-Security-Policy", "default-src 'self'")
         super().end_headers()
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length", "0"))
+        if self.path != "/result" or size < 1 or size > 4096:
+            self.send_error(400)
+            return
+        data = self.rfile.read(size)
+        self.send_response(204)
+        self.end_headers()
+        self.server.results.put(json.loads(data))
 
     def log_message(self, *args):
         pass
@@ -143,29 +153,40 @@ def main():
         (site / "probe.js").write_text(script, encoding="utf-8")
         frames = "".join(f'<iframe width="{width}" height="900" src="index.html"></iframe>' for width in WIDTHS)
         (site / "probe.html").write_text(
-            '<!doctype html><meta charset="utf-8"><output></output><script src="probe.js"></script>' + frames,
+            '<!doctype html><meta charset="utf-8"><script src="probe.js"></script>' + frames,
             encoding="utf-8",
         )
         with ThreadingHTTPServer(("127.0.0.1", 0), partial(LocalHandler, directory=folder)) as server:
+            server.results = Queue()
             thread = Thread(target=server.serve_forever)
             thread.start()
             try:
-                result = subprocess.run(
+                # Rückmeldung nach den Prüfungen abwarten, unabhängig von der virtuellen Browseruhr.
+                with subprocess.Popen(
                     [chrome, "--headless", "--no-first-run", "--no-default-browser-check",
-                     "--disable-background-networking", "--disable-sync", "--no-proxy-server",
-                     "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
-                     "--user-data-dir=" + profile, "--virtual-time-budget=5000", "--dump-dom",
+                     "--disable-background-networking", "--disable-background-timer-throttling",
+                     "--disable-renderer-backgrounding", "--window-size=1440,1000",
+                     "--user-data-dir=" + profile,
                      f"http://127.0.0.1:{server.server_port}/probe.html"],
-                    capture_output=True, encoding="utf-8", timeout=40, check=True,
-                )
+                    cwd=profile, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                ) as process:
+                    try:
+                        results = server.results.get(timeout=40)
+                    except Empty:
+                        raise SystemExit("Keine Rückmeldung der Produktseite in Chrome.") from None
+                    finally:
+                        if process.poll() is None:
+                            process.terminate()
+                            try:
+                                process.wait(timeout=10)
+                            except subprocess.TimeoutExpired:
+                                process.kill()
             finally:
                 server.shutdown()
                 thread.join()
-        output = re.search(r"<output>(.*?)</output>", result.stdout, re.S)
-        status = output.group(1).strip() if output else ""
-        if status != " ".join(map(str, WIDTHS)):
-            raise SystemExit("Produktseite fehlgeschlagen: " + (status or "Kein Prüfergebnis aus Chrome."))
-        print("Produktseite in Chrome bestanden bei", status, "px")
+        if results != list(map(str, WIDTHS)):
+            raise SystemExit(f"Produktseite fehlgeschlagen: {results}")
+        print("Produktseite in Chrome bestanden bei", " ".join(results), "px")
 
 
 if __name__ == "__main__":

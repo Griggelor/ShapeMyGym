@@ -112,4 +112,5 @@ jobs:
       - name: Interaktive Produktseite auf Handy, Tablet und Desktop
         run: python -B tests/browser/produktseite.py
       - name: Oberflächen in isolierten Profilen
+        if: ${{ !cancelled() }}
         run: python tests/browser/headless.py --all

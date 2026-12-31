@@ -11,7 +11,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = (
     "LICENSE.md", "DRITTKOMPONENTEN.md", "README.md", "studio.py",
-    "mobile/Vorschau/index.html", "scripts/check_portable.py",
+    "mobile/Vorschau/index.html", "scripts/check_portable.py", "scripts/architekturprobe.py",
+    "site/index.html", "site/site.css", "site/site.js", "site/studio.webp",
 )
 
 
@@ -33,7 +34,7 @@ def main():
                 raise ValueError("Leere Pflichtdatei im Quellarchiv.")
             source.extractall(target)
         print(f"{len(names)} Archiveinträge geprüft. Start aus der entpackten Kopie.", flush=True)
-        for args in (["scripts/check_portable.py"],
+        for args in (["scripts/check_portable.py"], ["scripts/architekturprobe.py"],
                      ["-m", "unittest", "-v", "tests.test_architektur322", "tests.test_standorte323"]):
             subprocess.run([sys.executable, "-B", "-X", "utf8", *args], cwd=target,
                            env=env, check=True, timeout=240)
