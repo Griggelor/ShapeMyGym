@@ -39,7 +39,22 @@ Die [Privatlizenz 1.0](LICENSE.md) gilt für die Fassung mit diesem Lizenztext. 
 - Die portable Ausgabe enthält ein neu erzeugtes Handbuch. Die Android-Testausgabe verwendet eine eigene Offline-Signatur. Plattformen und Grenzen sind in der [App-Anleitung](docs/Mobil323.md) beschrieben.
 - Das Quellprojekt startet mit einer eigenen Historie. Tests, Beispielreihen und Journale sind auf die neuen Standortschlüssel abgestimmt.
 
-## Prüfergebnisse der Testausgabe 3.26.0
+## Prüfergebnisse der Testausgabe 3.27.0
+
+Am 31. Dezember 2026 bestanden für den [Quellstand 23618d37](https://github.com/Griggelor/ShapeMyGym/commit/23618d37d96f47d1c9f6a9a1f3b92210b256d3d267c8d310b76e03c1aeaaf1b9) alle 13 Jobs der [regulären Prüfung](https://github.com/Griggelor/ShapeMyGym/actions/runs/53023054326) und alle neun Jobs der [erweiterten Prüfung](https://github.com/Griggelor/ShapeMyGym/actions/runs/53023054332).
+
+| Umgebung | Je Python-Version erfasst | Bestanden | Übersprungen |
+| --- | ---: | ---: | ---: |
+| Linux, Python 3.12 und 3.13 | 1.590 | 1.581 | 9 |
+| Windows, Python 3.12 und 3.13 | 1.590 | 1.570 | 20 |
+
+- **Plattformen.** Der [neue Windows-x64-Test](https://github.com/Griggelor/ShapeMyGym/actions/runs/53023054332/job/164180719311) verwendete eine isolierte CPython-3.13.17-Kopie. Nach dem Start samt Kindprozess und der Buchungsprobe waren alle 965 Dateien unverändert. Der separate Verwaltungsdienst startete aus 146 Dateien ohne Spielwelt auf Linux ARM64, Windows 11 ARM64 und macOS Intel.
+- **Oberflächen.** Die 19 Browsergruppen bestätigten 244 Prüfungen. Die Spielwelt bestand 80 Szenarien mit 360 Prüfschritten und zwei simulierte 35-Tage-Läufe. Der [Android-Pilot](https://github.com/Griggelor/ShapeMyGym/actions/runs/53023054346) bestand die Bedienprobe im Emulator im Flugmodus. Alle vier [iOS-Bedienprüfungen](https://github.com/Griggelor/ShapeMyGym/actions/runs/53023054327) liefen im iPhone-Simulator ohne Ausfall.
+- **Kursvergabe.** Die sechs im normalen Lauf übersprungenen Datenbankfälle liefen im [PostgreSQL-Job](https://github.com/Griggelor/ShapeMyGym/actions/runs/53023054332/job/164180718902). Es gab zwei Anmeldedienste, vier Prozessabbrüche, 16 Kursquittungen, acht Einträge und je Standort einen Nachrücker. Bei der separaten geplanten Übergabe betrug die Zeit vom Quellenstopp bis zur Nachprüfung 388,3 ms. Die neue Lesekopie wies zwei Stornierungen ab und erreichte nach der Replikation acht Quittungen bei leeren Kursen.
+- **Paket.** Der [Dateiabgleich](docs/Freigabe323.md) der privaten Testausgabe ergab 932 Quell- und 40 Laufzeitdateien. Inklusive Handbuch, Quellkopie und Offline-APK umfasst das Manifest 975 Dateien. Der SHA-256-Wert des Quellmanifests lautet `ce0441e288224ccab84c3aa4930ef574b022ad5d366df72066bc931e612f3885`. Der öffentliche Projektstand enthält keine privaten Installationspakete.
+- **Betriebsgrenzen.** Die Aufhol- und Wiederanlaufzeiten auf einem Prüfrechner sind Einzelmessungen. Die [Abnahme auf getrennten Rechnern](docs/Abnahme332.md), die Geräteversuche und die [vollständige Dauerprüfung](docs/Dauerprobe329.md) bleiben offen. Diese Ausgabe ist keine stabile Veröffentlichung.
+
+## Vorherige Testausgabe 3.26.0
 
 Am 31. Dezember 2026 bestanden für den [Quellstand 24218208](https://github.com/Griggelor/ShapeMyGym/commit/242182085589917dcc7f9be2b00c6438615ff2521924a6894263b37f9b07f528) alle 13 Jobs der [regulären Prüfung](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368616) und alle acht Jobs für [Plattformen und Last](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368585). Die beiden Bedienprüfungen liefen auf den jeweils letzten Änderungen der Mobilprojekte. Alle Messungen verwendeten synthetische Daten.
 

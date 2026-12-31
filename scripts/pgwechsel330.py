@@ -332,8 +332,10 @@ def _reject_cancel(conn,account):
     _read_only_attempt(conn,lambda:account._submit(conn,_booking(3)))
 
 
-def _rebuild(old,primary,identity,lab,baseline):
-    _stopped(old)
+def _rebuild(old,primary,identity,lab,baseline,*,offline=None):
+    if offline is None:
+        offline = _stopped
+    offline(old)
     _check(_identity(primary,False)==identity,"Die neue Quelle ist keine bestätigte Primärinstanz.")
     control = old/"data"/"global"/"pg_control"
     original = control.read_bytes()
@@ -371,7 +373,7 @@ def _rebuild(old,primary,identity,lab,baseline):
         _check(_identity(primary,False)==_identity(replica,True)==identity
                and _replay(replica)==(True,"not paused",True) and _distance(replica,mark)<=0
                and _read_only(replica,lab)==final,"Rollen oder Belege nach der Rückkehr abweichend.")
-        _stopped(old)
+        offline(old)
         _check(control.read_bytes()==original,"Kontrolldatei der alten Instanz wurde verändert.")
         return dict(nur_lesen=True,abgelehnte_auftraege=len(orders),rueckstand_bytes=lag,
                     quittungen=len(final.counter.receipts),aufgeholt=True,

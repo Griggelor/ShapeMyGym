@@ -30,6 +30,8 @@ name: Plattformen und Last
       - 'tests/test_pgwechsel331.py'
       - 'scripts/pgprobe330.py'
       - 'scripts/pgwechsel330.py'
+      - 'scripts/pgausfall332.py'
+      - 'tests/test_pgausfall332.py'
       - 'tests/test_pgwechsel330.py'
       - 'tests/test_pgspeicher330.py'
       - 'scripts/mandatsprobe330.py'
@@ -74,6 +76,8 @@ name: Plattformen und Last
       - 'tests/test_pgwechsel331.py'
       - 'scripts/pgprobe330.py'
       - 'scripts/pgwechsel330.py'
+      - 'scripts/pgausfall332.py'
+      - 'tests/test_pgausfall332.py'
       - 'tests/test_pgwechsel330.py'
       - 'tests/test_pgspeicher330.py'
       - 'scripts/mandatsprobe330.py'
@@ -254,6 +258,12 @@ jobs:
           python -B scripts/pgkursprobe331.py
           python -B -m unittest -v tests.test_pgwechsel330 tests.test_pgwechsel331
           python -B scripts/pgwechsel330.py
+      - name: Eigenen zweiten Prüfcluster bei offener Transaktion unterbrechen
+        run: |
+          set -euo pipefail
+          export PATH="$(pg_config --bindir):$PATH"
+          python -B -m unittest -v tests.test_pgausfall332
+          python -B scripts/pgausfall332.py
 
   android:
     name: Android · Pilot und Instrumentierungs-APK

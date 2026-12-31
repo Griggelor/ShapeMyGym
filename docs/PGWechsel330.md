@@ -34,6 +34,8 @@ Die [Kursvergabe](PGKurse331.md) läuft in einem eigenen Schema auf derselben In
 
 Die neu aufgebaute lesende Kopie muss auch den Versuch der zweiten Absage je Standort mit SQLSTATE `25006` abweisen. Nach derselben Absage auf dem aktiven Server und der anschließenden Replikation sind beide Kurse leer. Die Probe erfordert acht Kursquittungen, alle Kontozuordnungen und den passenden Generationswechsel. Die Kurswerte werden separat von den synthetischen Zählern ausgewiesen.
 
+Siehe auch die [gesonderte Probe mit einem abrupten Ende der Quelle](PGAusfall332.md). Sie startet in einem neuen, unabhängigen Labor.
+
 ## Ergebnis richtig lesen
 
 | JSON-Feld | Bedeutung |

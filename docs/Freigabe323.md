@@ -25,6 +25,21 @@ Die Prüfung liest Git-Dateinamen, Inhalte und Commitangaben. Sie normalisiert G
 
 Nur bei einem neuen lokalen Quellstand mit genau einem eigenständigen Startcommit die Option `--initial` ergänzen. Für die erste Übertragung in ein leeres GitHub-Projekt kann ein separater Startcommit ausschließlich die Dateiregeln enthalten. Dann den vollständigen Dateibaum des nächsten Commits mit dem lokal geprüften Baum vergleichen und beide Commitangaben kontrollieren. Die frühere private Entwicklungshistorie wird dabei nicht übertragen.
 
+## Testpaket dem Git-Stand zuordnen
+
+Der [Paketvergleich](../scripts/paketvergleich332.py) prüft ein eigenes, bereits lokal gebautes Archiv. Er benötigt den zugehörigen Quellstand, Git, das für diese Ausgabe erzeugte `Handbuch.html` und bei enthaltenem Android-Paket die gesondert abgelegte gleichnamige APK. Das Programm ist für eigene Ausgaben bestimmt. Es klont die enthaltene Quellkopie in ein temporäres Bare-Repository und führt daraus keine Anwendung aus.
+
+```sh
+python3 -B scripts/paketvergleich332.py --quellen
+python3 -B scripts/paketvergleich332.py ../ShapeMyGym_3.27.0_Portabel_x64.zip --apk ../ShapeMyGym_3.27.0_Offline.apk
+```
+
+Der erste Befehl erzeugt aus den Git-Dateien eine sortierte Liste von SHA-256-Werten und Dateinamen. Windows-Starter gehen wie im Paket mit CRLF in die Liste ein. Der ausgegebene Wert `quellmanifest` ist der SHA-256-Wert der UTF-8-Liste. So lassen sich Dateien über verschiedene Git-Objektformate hinweg vergleichen. Die Prüfung umfasst den ausgewählten Dateistand. Commit-Historie und Urheberschaft sind separat zu prüfen.
+
+Der zweite Befehl vergleicht das ZIP, sein Manifest, die Quellkopie, die Privatlizenz, das Handbuch, 40 Laufzeitdateien und gegebenenfalls die separat geprüfte APK. Bei einem reinen Desktop-Paket die Option `--apk` weglassen. Mit `--stand` lässt sich für beide Befehle eine vollständige, im jeweiligen Git-Klon vorhandene Commitkennung angeben. Ohne diese Angabe wird HEAD verwendet.
+
+Die Referenz für die Laufzeiten stammt aus der getrennt verwahrten Testausgabe 3.25.0. Vor einem Update beide Laufzeitquellen, Lizenztexte, Plattformen und Prüfsummen gesondert abnehmen und die Referenz gezielt erneuern. Ein Vergleich mit einer bereits bekannten Fassung sagt nichts über die Aktualität der Komponenten. Der Paketvergleich erteilt keine technische Freigabe und ersetzt keine Signaturprüfung.
+
 ## Unabhängige Gegenprobe
 
 1. Den freizugebenden Stand in einem frischen Verzeichnis auschecken. Commitanzahl und Zweige kontrollieren. Alle Inhalte mit der privaten Liste unabhängig durchsuchen.
