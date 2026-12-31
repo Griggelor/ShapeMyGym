@@ -55,9 +55,11 @@ Einzelne Tests setzen Windows-Paketdateien, eine bestimmte Plattform oder native
 
 ## Verwaltung ohne Simulationsdateien
 
-`python -B scripts/ci_archiv.py` liest den eingecheckten Stand aus Git in zwei frische Verzeichnisse. Eine Kopie enthält ausschließlich die im Modulverzeichnis aufgeführten Backend- und lokalen Testpartnermodule, die Webdateien von Verwaltung und Mitgliedern, die Zeitzonendatei für Berlin, Lizenzhinweise sowie den Rückspielhelfer und zwei Testdateien. Simulator, Manager-Labor, digitaler Zwilling und native App-Projekte fehlen.
+`python -B scripts/ci_archiv.py` liest den eingecheckten Stand aus Git in zwei frische Verzeichnisse. Eine Kopie enthält ausschließlich die im Modulverzeichnis aufgeführten Backend- und lokalen Testpartnermodule, die Webdateien von Verwaltung und Mitgliedern, die Zeitzonendatei für Berlin, Lizenzhinweise, die Hilfsprogramme für Rückspiel, Monatsabgleich und Teamprofile sowie zwei Testdateien. Simulator, Manager-Labor, digitaler Zwilling und native App-Projekte fehlen.
 
 Der erste Prozess bucht über `/api/v1` je einen Platz in Nord und Sued. Der zweite öffnet denselben Bestand und muss die beiden Anfragen als Wiederholungen erkennen. Die Kursbelegung und die Versionsnummer dürfen sich nicht erneut ändern. Beide Python-Prozesse starten ohne Drittanbieterpakete und ohne den ursprünglichen Projektpfad. Ein weiterer Test kontrolliert am Server eine manuelle Testzahlung von 44,90 Euro und deren Storno nach Wiederanlauf. Danach durchläuft das vollständige Archiv die übrigen Proben.
+
+Der Monatsabgleich ist ein eigenständig aufrufbares Programm, dessen Vergleichsfunktionen die Finanzverwaltung beim Öffnen nachlädt. Die Profilerneuerung verwendet die Funktionen des Teamprofilprogramms. Beide sind deshalb in der Dateiauswahl ausdrücklich aufgeführt. Die Funktionen zur Profilerneuerung werden bei dieser Probe nicht ausgeführt.
 
 Dieser Versuch klärt die Abhängigkeit von der Spielwelt. Die Verwaltung liefert noch die Webvorschau der Mitglieder aus und enthält lokalen Testpartnercode. Eine getrennt installierbare Serverausgabe bleibt ein eigenes Ziel.
 

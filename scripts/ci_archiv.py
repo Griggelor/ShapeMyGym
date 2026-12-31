@@ -81,7 +81,8 @@ def check_subset(source, folder, env):
     # Die eigene Zeitzonendatei wird bereits beim Import geladen. Sie ist
     # eine Laufzeitressource und erscheint nicht in der Liste der Quellmodule.
     names.update(("app/Berlin.tzif", "app/vendor/LICENSE.tzdata.txt", "LICENSE.md", "DRITTKOMPONENTEN.md",
-                  "restore.py", "tests/test_architektur322.py", "tests/test_finanz319.py"))
+                  "restore.py", "scripts/monatsabgleich315.py", "scripts/teamprofil316.py",
+                  "tests/test_architektur322.py", "tests/test_finanz319.py"))
     for name in sorted(names):
         path = (folder/name).resolve()
         if (not path.is_relative_to(folder.resolve()) or name.startswith(("web/sim/", "app/sim_"))
