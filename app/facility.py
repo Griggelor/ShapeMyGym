@@ -6,6 +6,7 @@ from .common import SITES, audit, ensure, one, strict_json
 
 from . import storage3223 as storage
 from .settings322 import FORMAT, PROFILE_BYTES, defaults, validate, checked, catalog, append
+from .settings322 import distinct_labels as _distinct
 
 
 def get(db, site):
@@ -19,11 +20,6 @@ def get(db, site):
 def labels(db, sites):
     """Nur die für die Standortauswahl vorgesehenen Anzeigenamen."""
     return {site: get(db,site)["profile"]["label"] for site in sites}
-
-
-def _distinct(names):
-    normalized = {" ".join(name.casefold().split()) for name in names}
-    ensure(len(normalized) == len(names), "Bitte für jeden Standort einen eigenen Anzeigenamen wählen.")
 
 
 def _save(db, site, previous, profile):

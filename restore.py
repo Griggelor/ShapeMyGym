@@ -13,7 +13,7 @@ from pathlib import Path
 from contextlib import contextmanager, closing
 from functools import lru_cache
 
-from app import db, finance, access, ai
+from app import db
 from app.common import now, ensure, SITES, AppError
 from app.diagnostics import Trace
 from app.errors import describe
@@ -81,35 +81,21 @@ def _schema(conn):
 
 @lru_cache(maxsize=1)
 def _reference():
-    with closing(sqlite3.connect(":memory:")) as conn:
-        conn.executescript(db.SQL)
-        for mod in (finance, access, ai):
-            mod.init(conn)
+    with db.reference_database() as conn:
         return _schema(conn)
 
 
 def check_site_links(conn):
     """Gültige Fremdschlüssel können trotzdem auf den falschen Standort zeigen."""
     ensure(_schema(conn)==_reference(),"Standortverweise erfordern das bekannte Datenbankschema.")
-    scoped = {name for kind,name,_ in _reference() if kind=="table" and
-              any(c[1]=="site" for c in conn.execute("PRAGMA table_info("+name+")"))}
-    for table in sorted(scoped):
-        for _,_,parent,child_id,parent_id,*_ in conn.execute("PRAGMA foreign_key_list("+table+")"):
-            if parent not in scoped:
-                continue
-            # Namen nur aus dem geprüften Referenzschema. Fehlende Standortangaben
-            # prüft die Startregel einschließlich entwerteter Altzugänge separat.
-            bad = conn.execute(f"""SELECT 1 FROM {table} AS a JOIN {parent} AS b
-                ON a.{child_id}=b.{parent_id}
-                WHERE a.site IS NOT NULL AND a.site IS NOT b.site LIMIT 1""").fetchone()
-            ensure(not bad,"Ein Datenverweis gehört zu einem anderen Standort.",code="START_VERSION")
+    db.check_site_links(conn)
 
 
 def inspect_database(conn, mode):
     conn.execute("PRAGMA trusted_schema=OFF")
     ensure(_schema(conn) == _reference(), "Fremde Datei oder abweichende Datenbankstruktur.")
     db.check_site_keys(conn,preparing_restore=True)
-    check_site_links(conn)
+    db.check_site_links(conn)
     ensure([r[0] for r in conn.execute("PRAGMA integrity_check")] == ["ok"],
            "Die Sicherung ist beschädigt.")
     ensure(not conn.execute("PRAGMA foreign_key_check").fetchone(), "Fehlerhafte Datenverweise.")

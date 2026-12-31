@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 
-from . import access, remote315
+from . import access, remote315, storage3223 as store
 from .common import SITES, ensure, now, one, strict_json
 
 PATH = "/edge/v1"
@@ -95,7 +95,7 @@ def body(handler):
 
 
 def _prefix(site):
-    return "edge.1." + site + "."
+    return store.prefix(store.EDGE, site)
 
 
 def _pending(db, site):

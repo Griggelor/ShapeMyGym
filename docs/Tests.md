@@ -38,6 +38,7 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Prozessende | `python -B scripts/simulatorprobe325.py` | Vier Abbrüche lassen die unabhängige Verwaltung erreichbar. |
 | Standortübernahme | `python -B scripts/standortprobe326.py` | Die Kopie erhält neue Daten. Die zwei bisherigen Standorte bleiben unverändert. |
 | Finanzlisten | `python -B scripts/listenprobe327.py` | Wiederholtes Blättern während Zahlung, Storno und Erstattung liefert vollständige Listen. |
+| [Rechnerwechsel](Rechnerwechsel329.md) | `python -B scripts/rechnerwechsel329.py` | Neue Installation aus dem Testabbild mit Vergleich vor und nach Wiederholung aller sechs Aufträge. |
 | Verbund | `python -B scripts/verbundprobe329.py` | Abbruch nach Buchung, parallele Tagesläufe, Eintritt, Wechsel und Rückkehr. |
 | Laufzeit | `python -B scripts/dauerprobe329.py --seconds 18` | Kurze Funktionsprobe. Für die Abnahme den [durchgehenden Lauf](Dauerprobe329.md) gesondert starten. |
 | Produktseite | `python -B tests/browser/produktseite.py` | Chrome prüft den statischen Aufbau und die Bedienung in drei Fensterbreiten. |

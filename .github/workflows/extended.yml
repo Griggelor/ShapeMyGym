@@ -13,6 +13,10 @@ name: Plattformen und Last
       - 'scripts/lastprobe322.py'
       - 'scripts/listenprobe327.py'
       - 'scripts/verbundprobe329.py'
+      - 'scripts/rechnerwechsel329.py'
+      - 'tests/test_rechnerwechsel329.py'
+      - 'app/db.py'
+      - 'restore.py'
       - 'scripts/speicherprobe3223.py'
       - 'archiv320.py'
       - 'app/loopback_http.py'
@@ -32,6 +36,10 @@ name: Plattformen und Last
       - 'scripts/lastprobe322.py'
       - 'scripts/listenprobe327.py'
       - 'scripts/verbundprobe329.py'
+      - 'scripts/rechnerwechsel329.py'
+      - 'tests/test_rechnerwechsel329.py'
+      - 'app/db.py'
+      - 'restore.py'
       - 'scripts/speicherprobe3223.py'
       - 'archiv320.py'
       - 'app/loopback_http.py'
@@ -84,6 +92,11 @@ jobs:
         run: python -B scripts/ci_archiv.py
 
   load:
+    outputs:
+      snapshot: ${{ steps.uebergabe.outputs.snapshot }}
+      checksum: ${{ steps.uebergabe.outputs.checksum }}
+      journal: ${{ steps.uebergabe.outputs.journal }}
+      receipts: ${{ steps.uebergabe.outputs.receipts }}
     name: Große Bestände · Salden, Teilansichten und Speicher
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -97,6 +110,30 @@ jobs:
       - run: python -B scripts/ci_last.py
       - name: Seitenwechsel während Zahlung, Storno und Erstattung
         run: python -B scripts/listenprobe327.py
+
+      - name: Frischen Übungsbestand für den Windows-Test vorbereiten
+        id: uebergabe
+        run: python -B scripts/rechnerwechsel329.py --quelle
+
+  restore:
+    name: Getrenntes Rückspiel · Linux auf Windows
+    needs: load
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Quittungen und Beträge am neuen Rechner nachprüfen
+        env:
+          PROBE_SNAPSHOT: ${{ needs.load.outputs.snapshot }}
+          PROBE_CHECKSUM: ${{ needs.load.outputs.checksum }}
+          PROBE_JOURNAL: ${{ needs.load.outputs.journal }}
+          PROBE_RECEIPTS: ${{ needs.load.outputs.receipts }}
+        run: python -B scripts/rechnerwechsel329.py --ziel
 
   android:
     name: Android · Pilot und Instrumentierungs-APK

@@ -1,12 +1,13 @@
 # Plattformen und Last prüfen
 
-Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in sechs Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
+Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in sieben Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
 
 ## Was bedeutet ein grüner Lauf?
 
 | Job | Prüfkriterium | Grenze |
 | --- | --- | --- |
 | Quellarchiv auf Linux ARM64, Windows 11 ARM und macOS 26 (Intel) | Drei Rechner entpacken jeweils den getesteten Commit, starten den Webdienst und prüfen beide Standorte. | Diese Probe verwendet Python auf dem jeweiligen Rechner. Die separat verteilte Windows-x64-Laufzeit muss zusätzlich geprüft werden. |
+| [Rechnerwechsel](Rechnerwechsel329.md) | Ein frischer Windows-Runner prüft das Rückspiel der Linux-Testkopie, neun Tabellen und die Wiederholbarkeit von sechs Aufträgen. | Offline-Wechsel ohne gleichzeitigen Betrieb der Quelle. |
 | Große Bestände | Salden, Teilansichten, standortbezogene Belegung und Fotoquote stimmen auch bei mehreren Tausend Einträgen. | Die Laufzeiten hängen vom Rechner ab. Der Test misst einzelne Abfragen, keine Zahl gleichzeitiger Nutzer. |
 | Android | Gradle baut den verbundenen Piloten und seine Instrumentierungs-APK. Die Signaturen und die verpackten Webdateien werden geprüft. | Der Test läuft ohne Emulator. Die Bedienung auf einem Android-Gerät bleibt offen. |
 | iOS | Auf macOS 26 (standardmäßig Intel) kompiliert Xcode die App und das UI-Testziel für den Simulator. Die Paketkennung und die verpackten Webdateien werden geprüft. | Der Standardlauf startet die UI-Tests nicht. Eine signierte Ausgabe für ein Gerät ist ein eigener Arbeitsschritt. |
@@ -15,7 +16,7 @@ Die drei Archivprüfungen verwenden einen Pfad mit Leerzeichen und Umlaut. Die K
 
 Die drei Archivprüfungen starten zusätzlich die [Verbundprobe](Verbund329.md) mit einem absichtlichen Prozessabbruch. Im Lastjob prüft die [Listenprobe](Listen327.md) parallel veränderte Belege und seitenweise Summen.
 
-Die mobilen Prüfungen lesen die HTML-, CSS- und JavaScript-Dateien direkt aus der gebauten App und vergleichen sie mit der [lokalen Vorschau](../mobile/Vorschau/index.html). Fehlende, zusätzliche oder geänderte Dateien in der Mitgliederansicht führen zum Fehler. Die Testpakete verbleiben auf dem jeweiligen Runner. Der Workflow hat nur Lesezugriff auf die Projektinhalte und veröffentlicht keine Apps oder Testdaten.
+Die mobilen Prüfungen lesen die HTML-, CSS- und JavaScript-Dateien direkt aus der gebauten App und vergleichen sie mit der [lokalen Vorschau](../mobile/Vorschau/index.html). Fehlende, zusätzliche oder geänderte Dateien in der Mitgliederansicht führen zum Fehler. Die Testpakete verbleiben auf dem jeweiligen Runner. Der Workflow hat nur Lesezugriff auf die Projektinhalte. Die Rechnerwechselprobe verwendet ausschließlich automatisch erzeugte, öffentliche Beispieldaten als Jobausgaben. Es werden keine Installationspakete oder Datenarchive als Downloads bereitgestellt.
 
 ## Auslösen und Auswerten
 

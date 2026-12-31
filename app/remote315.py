@@ -9,6 +9,7 @@ import json
 import re
 import secrets
 
+from . import storage3223 as store
 from .alarm316 import enqueue
 from .common import SITES, audit, berlin, ensure, one, rows, strict_json
 
@@ -54,13 +55,13 @@ def _check(db, ctx):
 
 
 def _get(db, site, key, default=None):
-    item = one(db, "SELECT value FROM meta WHERE key=?", (f"remote.1.{site}.{key}",))
+    item = one(db, "SELECT value FROM meta WHERE key=?", (store.prefix(store.REMOTE,site)+key,))
     return strict_json(item["value"]) if item else default
 
 
 def _put(db, site, key, value):
     db.execute("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)",
-               (f"remote.1.{site}.{key}", json.dumps(value, separators=(",",":"))))
+               (store.prefix(store.REMOTE,site)+key, json.dumps(value, separators=(",",":"))))
 
 
 def _roster(db, site, team):
@@ -74,7 +75,7 @@ def _roster(db, site, team):
 
 def _live(db, site):
     return [strict_json(r[0]) for r in db.execute(
-        "SELECT value FROM meta WHERE key GLOB ?", (f"remote.1.{site}.live.*",))]
+        "SELECT value FROM meta WHERE key GLOB ?", (store.prefix(store.REMOTE,site)+"live.*",))]
 
 
 def _counts(cases):
@@ -213,7 +214,7 @@ def _transition(db, ctx, op, d, team, ts):
             _event(db, case, ts, "handover", user)
         else:
             ensure(not one(db, "SELECT 1 FROM meta WHERE key GLOB ? AND value=?",
-                           ("edge.1."+ctx["site"]+".alarm.*",cid)),
+                           (store.prefix(store.EDGE,ctx["site"])+"alarm.*",cid)),
                    "Die Störung ist noch aktiv. Leser verbinden oder Türkontakt im Zutritt prüfen. "
                    "Danach den nächsten Prüflauf abwarten.",status=409)
             ensure(d["outcome"] in OUTCOMES, "Ergebnis der Prüfung wählen.")

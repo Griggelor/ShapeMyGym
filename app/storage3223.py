@@ -17,6 +17,8 @@ PROFILE_LOG = "settings322.facility."
 PROFILE_ACK = "facility.receipt.1."
 CASES = "altfall3222."
 OPS = "ops.v1."
+REMOTE = "remote.1."
+EDGE = "edge.1."
 PHOTO = "photo1"
 PHOTO_SITE_LIMIT = 24
 PHOTO_MEMBER_LIMIT = 8
@@ -61,7 +63,7 @@ def profile(site):
 
 
 def prefix(scope,site):
-    ensure(scope in (PROFILE_LOG,PROFILE_ACK,CASES,OPS) and site in SITES)
+    ensure(scope in (PROFILE_LOG,PROFILE_ACK,CASES,OPS,REMOTE,EDGE) and site in SITES)
     return scope+site+"."
 
 

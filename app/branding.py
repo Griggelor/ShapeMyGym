@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from . import facility
-from .common import SITES, audit, ensure, one, strict_json
+from .common import AppError, SITES, audit, ensure, one, strict_json
 
 FORMAT = "shapemygym.brand/1"
 FIELDS = {"format","site","operator","name","accent","logo"}
@@ -16,11 +16,22 @@ def _defaults(site):
     return dict(format=FORMAT,site=site,operator="",name="ShapeMyGym",accent="#18675F",logo="")
 
 
+def stored(site, raw):
+    """Schlüssel und Standort des gespeicherten Auftritts müssen zusammenpassen."""
+    message = "Standort des gespeicherten Studioauftritts prüfen."
+    try:
+        data = strict_json(raw)
+    except (ValueError,TypeError,RecursionError) as exc:
+        raise AppError(message,code="START_VERSION") from exc
+    ensure(type(data) is dict and data.get("site")==site, message, code="START_VERSION")
+    return data
+
+
 def view(db, site):
     """Lesemodell ohne Berechtigungen, Verträge oder interne Betreiberinformationen."""
     ensure(site in SITES)
     item = one(db,"SELECT value FROM meta WHERE key=?",("brand.1."+site,))
-    data = strict_json(item["value"]) if item else dict(revision=0,**_defaults(site))
+    data = stored(site,item["value"]) if item else dict(revision=0,**_defaults(site))
     return dict(data,label=facility.get(db,site)["profile"]["label"])
 
 

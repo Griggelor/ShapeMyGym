@@ -2,7 +2,8 @@
 import os,sqlite3,hashlib,hmac,secrets
 from datetime import timedelta
 from pathlib import Path
-from contextlib import closing
+from contextlib import closing,contextmanager
+from functools import lru_cache
 from app.common import now,today,berlin,SITES,one,ensure,addmonths
 ROOT=Path(__file__).resolve().parents[1]
 def default_path():
@@ -76,6 +77,48 @@ def seed(db,demo):
         for login,role,mid in [('admin','admin',None),('service','service',None),('finanzen','finance',None),('technik','tech',None),('mitglied','member',1),('gast','member',5),('wellpass','member',6),('team2','service',None)]:
             db.execute("INSERT INTO users(login,role,site,member_id,demo) VALUES(?,?,?,?,1)",(login,role,'*' if role=='admin' else ('Sued' if login=='team2' else 'Nord'),mid))
 
+@contextmanager
+def reference_database():
+    """Ein gemeinsames Referenzschema für Startprüfung und Offline-Rückspiel."""
+    from . import finance, access, ai
+    with closing(sqlite3.connect(":memory:")) as model:
+        model.executescript(SQL)
+        for mod in (finance, access, ai):
+            mod.init(model)
+        yield model
+
+
+@lru_cache(maxsize=1)
+def _site_links():
+    # Alle SQL-Bezeichner stammen aus dem eigenen Referenzschema.
+    with reference_database() as model:
+        tables = (r[0] for r in model.execute("SELECT name FROM sqlite_master WHERE type='table'"))
+        scoped = {name for name in tables if
+                  any(c[1]=="site" for c in model.execute("PRAGMA table_info("+name+")"))}
+        return tuple((table,parent,child_id,parent_id) for table in sorted(scoped)
+                     for _,_,parent,child_id,parent_id,*_ in model.execute("PRAGMA foreign_key_list("+table+")")
+                     if parent in scoped)
+
+
+def check_site_links(conn):
+    """Standorte auch bei technisch gültigen Verweisen prüfen, vor der ersten Änderung."""
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    for table,parent,child_id,parent_id in _site_links():
+        # Ältere Bestände können vor der Initialisierung noch einzelne Modultabellen vermissen.
+        if table not in tables or parent not in tables:
+            continue
+        bad = conn.execute(f"""SELECT 1 FROM {table} AS a JOIN {parent} AS b
+            ON a.{child_id}=b.{parent_id}
+            WHERE a.site IS NOT NULL AND a.site IS NOT b.site LIMIT 1""").fetchone()
+        ensure(not bad,"Ein Datenverweis gehört zu einem anderen Standort.",code="START_VERSION")
+    if {"fin_ledger","fin_attempts"} <= tables:
+        # Beide Tabellen erben ihren Standort aus dem Beleg. Journalzeilen ohne
+        # Zahlungsversuch (z.B. Erstbeitrag) haben weiterhin keine attempt_id.
+        bad = conn.execute("""SELECT 1 FROM fin_ledger AS l JOIN fin_attempts AS a
+            ON a.id=l.attempt_id WHERE l.invoice_id IS NOT a.invoice_id LIMIT 1""").fetchone()
+        ensure(not bad,"Journal und Zahlungsversuch gehören zu verschiedenen Belegen.",code="START_VERSION")
+
+
 def check_site_keys(db, *, preparing_restore=False):
     """Prüft die zulässigen Standortkennungen in einer bereits geöffneten Datenbank."""
     from . import storage3223 as store
@@ -105,10 +148,15 @@ def check_site_keys(db, *, preparing_restore=False):
         bad = db.execute(f"SELECT 1 FROM {table} WHERE {null_site} OR site NOT IN ({slots}) LIMIT 1",
                          allowed).fetchone()
         ensure(not bad, message, code="START_VERSION")
+    from . import branding
     for prefix in (store.PROFILE,"brand.1."):
-        for (key,) in db.execute("SELECT key FROM meta WHERE key GLOB ?",(prefix+"*",)):
-            ensure(key[len(prefix):] in SITES, message, code="START_VERSION")
-    for prefix in (store.PROFILE_ACK,store.PROFILE_LOG,"brand.receipt.1.",store.CASES,store.OPS):
+        with closing(db.cursor()) as cursor:
+            for key,raw in cursor.execute("SELECT key,value FROM meta WHERE key GLOB ?",(prefix+"*",)):
+                site=key[len(prefix):]
+                ensure(site in SITES, message, code="START_VERSION")
+                if prefix == "brand.1.":
+                    branding.stored(site,raw)
+    for prefix in (store.PROFILE_ACK,store.PROFILE_LOG,"brand.receipt.1.",store.CASES,store.OPS,store.REMOTE,store.EDGE):
         allowed = SITES + ("all",) if prefix == store.OPS else SITES
         exclude = " AND key NOT GLOB ?"*len(allowed)
         bad = db.execute("SELECT 1 FROM meta WHERE key GLOB ?" + exclude + " LIMIT 1",
@@ -130,6 +178,7 @@ def _check_sites(path):
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone():
             return
         check_site_keys(db)
+        check_site_links(db)
 
         # Sämtliche gespeicherten Profile vor der ersten Änderung prüfen.
         # So lässt sich auch die Quellkopie mit einem anderen Format weiter benutzen.

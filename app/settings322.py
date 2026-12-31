@@ -30,6 +30,12 @@ def defaults(site):
                                             for k, rule in RULES.items()})
 
 
+def distinct_labels(names, *, code="RULE"):
+    normalized = {" ".join(name.casefold().split()) for name in names}
+    ensure(len(normalized) == len(names), "Bitte für jeden Standort einen eigenen Anzeigenamen wählen.",
+           code=code)
+
+
 def validate(site, profile):
     ensure(type(profile) is dict and profile.keys()-{"photoLimits"} == RULES.keys() | {"site","format"}
            and profile["format"] == FORMAT, "Bitte eine vollständige Standortdatei der Version 1 wählen.")
@@ -190,9 +196,11 @@ def verify_history(db):
                                   (store.PROFILE+"*",store.PROFILE_LOG+"*")):
             ensure(any(key==store.profile(site) or key.startswith(_prefix(site)) for site in SITES),
                    "Standort des Profils prüfen.")
+        labels=[]
         for site in SITES:
             row=cur.execute("SELECT value FROM meta WHERE key=?",(store.profile(site),)).fetchone()
             active=checked(site,strict_json(row[0])) if row else None
+            labels.append(active["profile"]["label"] if active else DEFAULT_LABELS[site])
             last=None
             for key,raw in cur.execute("SELECT key,value FROM meta WHERE key GLOB ? ORDER BY key",
                                        (_prefix(site)+"*",)):
@@ -207,3 +215,4 @@ def verify_history(db):
             if last:
                 ensure(active and last["origin"]=="Standort" and all(last[k]==v for k,v in active.items()),
                        "Profil und letzte Version stimmen nicht überein.")
+        distinct_labels(labels,code="START_VERSION")

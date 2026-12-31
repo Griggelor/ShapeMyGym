@@ -13,6 +13,7 @@ import sqlite3
 import tempfile
 
 from . import recovery317 as recovery, server_backup as backup
+from . import storage3223 as store
 from .alarm316 import private_folder
 from .common import AppError, SITES, now
 from .db import pw_hash, checkpw
@@ -77,7 +78,7 @@ def _counts(db):
             return db.execute('SELECT COUNT(*) FROM '+sql,(value,)).fetchone()[0]
         result[site] = dict(
             members=count('members WHERE site=?'),
-            cases=count('meta WHERE key GLOB ?', 'remote.1.'+site+'.live.*'),
+            cases=count('meta WHERE key GLOB ?', store.prefix(store.REMOTE,site)+"live.*"),
             contacts=count('access_events WHERE site=? AND pending=1'),
             payments=count("""fin_attempts a JOIN fin_invoices i ON i.id=a.invoice_id
                                WHERE i.site=? AND a.status IN ('pending','unknown')"""))
