@@ -1,22 +1,25 @@
 # Plattformen und Last prüfen
 
-Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in sieben Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
+Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in acht Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
 
 ## Was bedeutet ein grüner Lauf?
 
 | Job | Prüfkriterium | Grenze |
 | --- | --- | --- |
 | Quellarchiv auf Linux ARM64, Windows 11 ARM und macOS 26 (Intel) | Drei Rechner entpacken jeweils den getesteten Commit, starten den Webdienst und prüfen beide Standorte. | Diese Probe verwendet Python auf dem jeweiligen Rechner. Die separat verteilte Windows-x64-Laufzeit muss zusätzlich geprüft werden. |
-| [Rechnerwechsel](Rechnerwechsel329.md) | Ein frischer Windows-Runner prüft das Rückspiel der Linux-Testkopie, neun Tabellen und die Wiederholbarkeit von sechs Aufträgen. | Offline-Wechsel ohne gleichzeitigen Betrieb der Quelle. |
-| Große Bestände | Salden, Teilansichten, standortbezogene Belegung und Fotoquote stimmen auch bei mehreren Tausend Einträgen. | Die Laufzeiten hängen vom Rechner ab. Der Test misst einzelne Abfragen, keine Zahl gleichzeitiger Nutzer. |
+| [Rechnerwechsel](Rechnerwechsel329.md) | Ein frischer Windows-Runner prüft das Rückspiel der Linux-Testkopie, neun Tabellen und die Wiederholbarkeit von sechs Aufträgen. Im zweiten Versuch muss das [Journal](Kontrolljournal330.md) sechs seit der Sicherung fehlende Aufträge ergänzen. | Offline-Wechsel ohne gleichzeitigen Betrieb der Quelle. |
+| [PostgreSQL](PGSpeicher330.md) | Parallele Aufträge und Quittungen, Wechsel der Schreibgeneration, [Replikation und Übergabe](PGWechsel330.md) auf einem eigenen temporären Cluster. | Zwei Prozesse auf demselben Linux-Rechner, ausschließlich synthetische Zähler. |
+| Große Bestände | [Mandate und Einzüge](Mandate330.md), Salden, Teilansichten, standortbezogene Belegung und Fotoquote stimmen auch bei mehreren Tausend Einträgen. | Die Laufzeiten hängen vom Rechner ab. Der Test misst einzelne Abfragen, keine Zahl gleichzeitiger Nutzer. |
 | Android | Gradle baut den verbundenen Piloten und seine Instrumentierungs-APK. Die Signaturen und die verpackten Webdateien werden geprüft. | Der Test läuft ohne Emulator. Die Bedienung auf einem Android-Gerät bleibt offen. |
 | iOS | Auf macOS 26 (standardmäßig Intel) kompiliert Xcode die App und das UI-Testziel für den Simulator. Die Paketkennung und die verpackten Webdateien werden geprüft. | Der Standardlauf startet die UI-Tests nicht. Eine signierte Ausgabe für ein Gerät ist ein eigener Arbeitsschritt. |
 
 Die drei Archivprüfungen verwenden einen Pfad mit Leerzeichen und Umlaut. Die Kopie muss die Privatlizenz, die Hinweise zu Drittkomponenten, die Einführung, den Starter, die Mitgliederansicht, die Produktseite mit Studiobild und die Start- und Architekturproben enthalten. Die [Architekturprobe](../scripts/architekturprobe.py) und die Fachtests prüfen pro Teststandort die Konkurrenz um den letzten Kursplatz. Nach dem Aktualisieren kann das zweite Mitglied der Warteliste beitreten. Eine Wiederholung nach Neustart darf keine zusätzliche Buchung erzeugen. Der getrennte Simulator verändert nur seinen eigenen Bestand. Die Archivprüfung kontrolliert außerdem den vollständigen Verbindungsabschluss bei abgewiesenen Anfragen im [lokalen Archivfenster](Tests.md).
 
-Die drei Archivprüfungen starten zusätzlich die [Verbundprobe](Verbund329.md) mit einem absichtlichen Prozessabbruch. Im Lastjob prüft die [Listenprobe](Listen327.md) parallel veränderte Belege und seitenweise Summen.
+Die drei Archivprüfungen starten zusätzlich die [Verbundprobe](Verbund329.md) und die [Journalprobe](Kontrolljournal330.md) mit absichtlichen Prozessabbrüchen. Im Lastjob prüft die [Listenprobe](Listen327.md) parallel veränderte Belege und seitenweise Summen.
 
 Die mobilen Prüfungen lesen die HTML-, CSS- und JavaScript-Dateien direkt aus der gebauten App und vergleichen sie mit der [lokalen Vorschau](../mobile/Vorschau/index.html). Fehlende, zusätzliche oder geänderte Dateien in der Mitgliederansicht führen zum Fehler. Die Testpakete verbleiben auf dem jeweiligen Runner. Der Workflow hat nur Lesezugriff auf die Projektinhalte. Die Rechnerwechselprobe verwendet ausschließlich automatisch erzeugte, öffentliche Beispieldaten als Jobausgaben. Es werden keine Installationspakete oder Datenarchive als Downloads bereitgestellt.
+
+Für die Bedienung gibt es zwei weitere Workflows. Der [Android-Emulator](Androidprobe330.md) und der [iPhone-Simulator](iOSprobe330.md) führen Tests an den gebauten App-Projekten aus. Der erfolgreiche Paketbau allein belegt diese Tests nicht. Ein virtueller Lauf ersetzt weder ein physisches Gerät noch eine Kamera- oder Netzwerkabnahme.
 
 ## Auslösen und Auswerten
 

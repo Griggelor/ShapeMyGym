@@ -21,3 +21,7 @@ Der lokale Aufruf erzeugt eine Demodatenbank in einem neuen temporären Ordner u
 Eine Gegenprobe verschiebt einen Cent zwischen zwei Rechnungen im selben Studio. Obwohl Gesamtsumme und Transportprüfsumme stimmen, muss der Vergleich vor der Wiederherstellung abbrechen. Getrennte Tests kürzen die Übertragung und verändern die Vergleichswerte.
 
 **Aussagegrenze.** Die Zeitangabe umfasst das lokale Einlesen, Prüfen, Wiederherstellen und Wiederholen am Ziel. Wartezeit auf den Runner und Übertragung sind darin nicht enthalten. Die Quelle läuft beim Rückspiel nicht mehr. Die Auftragsquittungen und der Prüfwert sind ein Vergleich für diesen Sicherungszeitpunkt. Für den laufenden Betrieb fehlen weiterhin ein fortgeschriebenes unabhängiges Journal, die Sperre eines weiterlaufenden Altsystems auf einem anderen Rechner sowie die Prüfung nach Strom- und Netzausfall.
+
+## Bestätigungen nach der Sicherung
+
+Bei der [Journalprobe](Kontrolljournal330.md) ist die Sicherung absichtlich veraltet. Ein getrennt gespeicherter Verlauf liefert die fehlenden Aufträge und Quittungen. Der Versuch prüft zusätzlich einen Prozessabbruch mitten in der Übernahme.

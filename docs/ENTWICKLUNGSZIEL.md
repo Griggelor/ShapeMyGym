@@ -1,6 +1,6 @@
 # ShapeMyGym · Entwicklungsziele
 
-**3.25.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
+**3.26.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
 
 ## Woran sich das Projekt messen lassen soll
 
@@ -16,9 +16,9 @@ Die [Funktionsübersicht](Funktionen.md) beschreibt den heutigen Umfang. Der [Sy
 
 Neue Funktionen mit synthetischen Daten für beide Standorte prüfen. Normalbetrieb, abgewiesene Eingaben, Wiederholung, Wiederanlauf und die passende Anleitung gehören zusammen. Die [aktuellen Prüfergebnisse](../STATUS.md) lassen sich von den Beispielen in den Fachkapiteln unterscheiden. Externe Nachweise separat dokumentieren.
 
-## Teilabnahmen 3.25.0
+## Teilabnahmen 3.26.0
 
-Die [Roadmap](../ROADMAP.md) hält die Ergebnisse zu Vertragswechsel, Profilkonflikten, Finanzlisten und lokaler Übernahme getrennt von den offenen Abnahmen fest. Die nächsten Versuche sollen sich zuerst auf die Wiederherstellung auf einem anderen Rechner, das unabhängige Kontrolljournal und die Gerätefreigaben konzentrieren.
+Die [Roadmap](../ROADMAP.md) hält die Ergebnisse zu Vertragswechsel, Profilkonflikten, Finanzlisten und lokaler Übernahme getrennt von den offenen Abnahmen fest. Das [separate Journal](Kontrolljournal330.md) erprobt die Nachführung auf einem Ersatzbestand. Im [Datenbanklabor](PGWechsel330.md) sollen nach dem geplanten Wechsel die Wiedereingliederung und später das Verhalten während einer Netztrennung geprüft werden.
 
 ## Schwerpunkte
 
@@ -30,7 +30,7 @@ Die [Roadmap](../ROADMAP.md) hält die Ergebnisse zu Vertragswechsel, Profilkonf
 ## Nächste Arbeit in der Reihenfolge des Betriebsrisikos
 
 1. **Modulgrenzen und Speicher.** Die bestehende Erfassung auf weitere Speicherorte und Gerätekonfigurationen ausdehnen. Zuständige Module, Konfigurationsquellen und Speicherorte maschinenlesbar führen. Abweichungen und unzulässige Zugriffe durch Modulprüfungen erkennen. Danach weitere Betreiber- und Gerätewerte zentral verwalten.
-2. **Last und Zusammenarbeit.** Die [automatischen Lastproben](ErweiterteTests.md) für Belege, Dokumente, Post und Fotoquoten um größere Mitglieder- und Mandatsbestände erweitern. Bei Änderungen zwischen zwei Seiten einen konsistenten Stand ermöglichen. Die [Buchungsprobe](../scripts/architekturprobe.py) mit alten und neuen Clients wiederholen. Die vollständigen Exporte erhalten.
+2. **Last und Zusammenarbeit.** Die [automatischen Lastproben](ErweiterteTests.md) für Belege, Dokumente, Post und Fotoquoten mit der [Mandatsprobe](Mandate330.md) verbinden und bei gleichzeitigen Geschäftsabläufen über mehrere Dienste wiederholen. Bei Änderungen zwischen zwei Seiten einen konsistenten Stand ermöglichen. Die [Buchungsprobe](../scripts/architekturprobe.py) mit alten und neuen Clients wiederholen. Die vollständigen Exporte erhalten.
 3. **Mitgliederzugang auf eigenen Geräten.** Vom Teamplatz getrennte Geräteberechtigungen und Widerruf, Anmeldung ohne Verwaltungsprofil, Testtransporte der nativen Projekte und Wiederherstellung laufender Buchungen ausarbeiten. Bestehende Offline-Ausgabe separat erhalten.
 4. **Fachliche Restpunkte.** Zuordnungen für unabhängige Gegenjournale, Übergabe an die Buchhaltung, Altfälle, Prüfung von Löschung und Rückspiel, Kalibrierung der Simulation sowie Tastatur- und Bildschirmleserzugang abarbeiten. Danach den gesamten Modulkatalog erneut prüfen.
 5. **Betriebsgrenzen.** Windows-Aufgabenplanung und Linux-Dienstbetrieb nach Kaltstart mit getrennten Konten, Startprotokoll, Kontrollplatz und Archivziel abnehmen. Unterbrechung während Vormerkung, Sicherung und Bestandsübernahme prüfen. Das Archiv bleibt lesend. Bei Platzmangel einen eigenen, kontrollierten Aufbewahrungsprozess mit nachvollziehbarer Entscheidung der Leitung ausarbeiten.

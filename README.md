@@ -1,6 +1,6 @@
 <p align="center"><img src="Marke/ShapeMyGym-Petrol.svg" alt="ShapeMyGym" width="344"></p>
 
-# ShapeMyGym 3.25.0
+# ShapeMyGym 3.26.0
 
 **Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wo bilden sich zur Stoßzeit Warteschlangen? Wie kommt die Meldung über ein defektes Laufband vom Mitglied zum Serviceteam? Mit ShapeMyGym kannst du solche Abläufe in zwei virtuellen Studios durchspielen.
 
@@ -10,11 +10,18 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 > **Private Nutzung ist kostenlos.** Für jede gewerbliche oder produktive Nutzung brauchst du vorab eine gesonderte kostenpflichtige Lizenz. Das gilt auch für den internen Test eines Fitnessstudios. [ShapeMyGym-Privatlizenz 1.0](LICENSE.md)
 >
-> **3.25.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
+> **3.26.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Neu in der Testausgabe 3.25.0
+## Neu in der Testausgabe 3.26.0
+
+- Nach einer älteren Sicherung holt der [Ersatzdienst im Test](docs/Kontrolljournal330.md) sechs fehlende Aufträge nach. Die Probe unterbricht einen Prozess an drei verschiedenen Stellen und prüft jede Quittung.
+- Die [Mandatsprobe](docs/Mandate330.md) prüft je Standort 2.000 zusätzliche Mitglieder und 4.000 Mandatsdatensätze. Der Beitragslauf liest frühere Lastschriftfehler in einer gemeinsamen Abfrage pro Standort.
+- Zwei [PostgreSQL-Prozesse](docs/PGWechsel330.md) erproben die Übergabe der Schreibrechte auf einem Testrechner. Der portable Server bleibt bei SQLite und braucht keine Datenbankinstallation.
+- Für den [Android-Piloten](docs/Androidprobe330.md) und die [iOS-App](docs/iOSprobe330.md) sind jetzt eigene Bedienprüfungen in virtuellen Geräten vorgesehen. Die separate Android-Offlineausgabe bleibt erhalten.
+
+## Seit 3.25.0
 
 - Die [Verwaltung](docs/Verwaltungsvertrag325.md) verwendet `/api/v1`. Bestehende Fenster können weiterhin `/api` verwenden. Der [Simulator](docs/Simulatorprobe325.md) lässt sich unabhängig unterbrechen und neu starten.
 - Die Studioleitung kann [Fotoquoten pro Standort und Mitglied](docs/Konfiguration326.md) ändern. [Finanzlisten](docs/Listen327.md) melden zwischenzeitlich geänderte Buchungen und beginnen mit aktuellen Summen von vorn.

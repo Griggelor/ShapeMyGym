@@ -40,6 +40,9 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Finanzlisten | `python -B scripts/listenprobe327.py` | Wiederholtes Blättern während Zahlung, Storno und Erstattung liefert vollständige Listen. |
 | [Rechnerwechsel](Rechnerwechsel329.md) | `python -B scripts/rechnerwechsel329.py` | Neue Installation aus dem Testabbild mit Vergleich vor und nach Wiederholung aller sechs Aufträge. |
 | Verbund | `python -B scripts/verbundprobe329.py` | Abbruch nach Buchung, parallele Tagesläufe, Eintritt, Wechsel und Rückkehr. |
+| [Kontrolljournal](Kontrolljournal330.md) | `python -B scripts/journalprobe330.py` | Sechs fehlende Aufträge, acht Quittungen, drei Prozessabbrüche und zwei Standorte. |
+| [Mandate](Mandate330.md) | `python -B scripts/mandatsprobe330.py` | Widerruf, neue Zustimmung, Wiederholung des Einzugs und vollständiger Export. |
+| [Datenbankwechsel](PGWechsel330.md) | GitHub-Job PostgreSQL unter Plattformen und Last | Die vier zusätzlichen Datenbanktests laufen mit einem isolierten Cluster. Die portable Ausgabe lässt diese Fälle aus. |
 | Laufzeit | `python -B scripts/dauerprobe329.py --seconds 18` | Kurze Funktionsprobe. Für die Abnahme den [durchgehenden Lauf](Dauerprobe329.md) gesondert starten. |
 | Produktseite | `python -B tests/browser/produktseite.py` | Chrome prüft den statischen Aufbau und die Bedienung in drei Fensterbreiten. |
 | Betrieb am Empfang | `python -B scripts/schichttest.py` | Die Schichtaufgaben werden in beiden Teststudios abgeschlossen. |

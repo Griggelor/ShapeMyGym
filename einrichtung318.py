@@ -133,7 +133,7 @@ def main():
     signals(stop)
     if os.name!='nt':os.umask(0o077)
     with wizard(args.root,args.devices) as httpd:
-        print('ShapeMyGym 3.25.0 · Einrichtung für 30 Minuten geöffnet. Strg+C beendet die Einrichtung.',flush=True)
+        print('ShapeMyGym 3.26.0 · Einrichtung für 30 Minuten geöffnet. Strg+C beendet die Einrichtung.',flush=True)
         ensure(webbrowser.open(httpd.url),'Browser nicht verfügbar. Lokales Desktopkonto verwenden.')
         while not stop.wait(.25):
             if httpd.setup.launch.is_set() or time.monotonic()>=httpd.setup.deadline:break

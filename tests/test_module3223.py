@@ -38,6 +38,41 @@ class Boundaries(unittest.TestCase):
             self.assertIn(path,self.report['files'])
         self.assertIn('contracts',self.report['files']['app/studio.py']['tables'])
 
+    def test_registered_storage_markers(self):
+        registry=self.report["registry"]["storage"]
+        self.assertEqual(registry["journal"],dict(owner="kontrolljournal330",scope="instance",keys={
+            "LAB":"journal330.lab","OWNER":"journal330.owner","POSITION":"journal330.position",
+            "TRANSITION":"journal330.transition"}))
+        for marker in ("remote.1.","edge.1.","journal330."):
+            self.assertEqual(registry["prefixes"].count(marker),1)
+            report=deepcopy(self.report)
+            report["registry"]["storage"]["prefixes"].remove(marker)
+            self.assertIn("Speicherpräfixe",scan.problems(report))
+        self.assertEqual(scan.problems(self.report),[])
+
+    def test_journal_schema_and_scope(self):
+        for table in ("head","events"):
+            report=deepcopy(self.report)
+            report["files"]["app/kontrolljournal330.py"]["tables"].remove(table)
+            self.assertTrue(scan.problems(report))
+        for field in ("owner","scope",*storage.JOURNAL_KEYS):
+            report=deepcopy(self.report)
+            journal=report["registry"]["storage"]["journal"]
+            if field in storage.JOURNAL_KEYS:
+                del journal["keys"][field]
+            else:
+                journal[field]="site"
+            self.assertTrue(scan.problems(report))
+
+    def test_unknown_journal_value_is_rejected_without_disclosure(self):
+        original=(ROOT/"app/kontrolljournal330.py").read_text(encoding="utf-8")
+        for source in (original.replace("journal330.owner","journal330.UnbekannterWert"),
+                       original+'\nEXTRA="journal330.UnbekannterWert"\n'):
+            report=deepcopy(self.report)
+            report["registry"]["storage"]["journal"]["keys"]=scan.journal_markers(source)
+            self.assertTrue(scan.problems(report))
+            self.assertNotIn("UnbekannterWert",scan.encoded(report))
+
     def test_only_names_and_positions(self):
         info=scan.collect_py("""import os
 VALUE = os.getenv('SHAPEMYGYM_TEST', 'Inhalt darf nicht erscheinen')
@@ -170,6 +205,20 @@ class Usage(unittest.TestCase):
         with self.assertRaises(AppError):storage.prefix('fremd.','Nord')
         self.assertEqual(storage.profile('Nord'),'facility.1.Nord')
         self.assertEqual(storage.prefix(storage.CASES,'Sued'),'altfall3222.Sued.')
+
+    def test_journal_markers_are_not_site_data(self):
+        before={site:self.group(site) for site in SITES}
+        for site in SITES:
+            for scope in (storage.JOURNAL,*storage.JOURNAL_KEYS.values()):
+                with self.assertRaises(AppError):
+                    storage.prefix(scope,site)
+            for scope in (storage.REMOTE,storage.EDGE):
+                self.assertEqual(storage.prefix(scope,site),scope+site+".")
+        self.c.executemany("INSERT INTO meta VALUES(?,?)",
+                           [(key,"interner Prüfwert") for key in storage.JOURNAL_KEYS.values()])
+        for site in SITES:
+            self.assertEqual(before[site],self.group(site))
+            self.assertNotIn("interner Prüfwert",str(self.req(_site=site)["storage"]))
 
     def test_exact_unicode_document_bytes(self):
         marker='Übungsbeleg € Nur Test'

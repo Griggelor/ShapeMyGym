@@ -23,10 +23,14 @@ def backup(path):
 class Service:
     def __init__(self,path,demo=True,simulator=False,*,profile=None):
         ensure(not simulator or demo,"Spielwelt nur mit Testdaten.")
+        self._init_service_context(path,simulator)
+        setup(self.path,demo,simulator=simulator,profile=profile)
+
+    def _init_service_context(self,path,simulator):
+        """Prozesszustand ohne Datenbanköffnung, auch für eine laufende Rückspielprüfung."""
         self.simulator=simulator
         self.backend=None
         self.path=Path(path).resolve()
-        setup(self.path,demo,simulator=simulator,profile=profile)
         self.sessions={}
         self.guard=threading.RLock()
         self.failures=[]

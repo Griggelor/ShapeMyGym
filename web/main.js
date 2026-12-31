@@ -6,7 +6,7 @@ let s,page,seq=0,connection;
 const linked=()=>connection?.mode==='manager';
 const buildText=sim=>linked()?
  'Manager '+E(connection.managerVersion)+' · Verbund mit Simulator '+E(connection.simulatorVersion):
- 'Manager 0.24.0 · '+(sim?'Labor 3.25.0':s?.partnerProfile?.mode==='sandbox'?'Anbietertest':'Lokaler Testbetrieb');
+ 'Manager 0.25.0 · '+(sim?'Labor 3.26.0':s?.partnerProfile?.mode==='sandbox'?'Anbietertest':'Lokaler Testbetrieb');
 const roles={admin:'Studioleitung',service:'Service',finance:'Finanzen',member:'Mitglied',tech:'Technik'};
 const labels={leitung:'Standorte',server:'Serverstatus',remote:'Ferndienst',home:'Übersicht',members:'Mitglieder',contracts:'Verträge & Tarife',access:'Zutritt',finance:'Finanzen',partners:'Firmenfitness',operations:'Studiobetrieb',tasks:'Aufgaben',courses:'Kurse & Termine',ai:'KI-Assistent',settings:'Einstellungen',portal:'Mein Studio',shop:'Mitglied werden',docs:'Meine Unterlagen'};
 const demoNames={admin:'Studioleitung',service:'Service',finanzen:'Finanzen',technik:'Technik',mitglied:'Mitglied · privat',gast:'Mitglied · Epassi',wellpass:'Mitglied · Wellpass',team2:'Service · zweites Studio'};
@@ -116,7 +116,7 @@ async function login(){
  <section class="hero"><div>${brand}<p class="brand-caption">Studioverwaltung</p></div>
  ${gymMark}
  <div class="sign-copy"><h1>Dein Studio.<br>Dein Überblick.</h1><p>Mitgliedschaften, Zutritt und Beiträge an einem Ort.</p></div></section>
- <section class="stack"><div class="row">${badge(init.server315?'Server 3.25.0 · Lokaler Test':init.partnerMode==='sandbox'?'Anbietertest · HTTPS':init.partnerMode?'Partner lokal':demo?'Demo mit Beispieldaten':'Eigener Testbestand','good')}</div><h2>${init.fresh?'Leitung einrichten':'Willkommen'}</h2>
+ <section class="stack"><div class="row">${badge(init.server315?'Server 3.26.0 · Lokaler Test':init.partnerMode==='sandbox'?'Anbietertest · HTTPS':init.partnerMode?'Partner lokal':demo?'Demo mit Beispieldaten':'Eigener Testbestand','good')}</div><h2>${init.fresh?'Leitung einrichten':'Willkommen'}</h2>
  <p class="muted">${init.fresh?'Lege für „admin“ ein Kennwort mit mindestens zehn Zeichen fest.':demo?'Wähle ein Testprofil oder dein eigenes Konto.':'Melde dich mit deinem lokalen Konto an.'}</p>
  <form id="login" class="stack">${demo?select('Testprofil','login',init.demo.map(u=>`<option value="${E(u.login)}">${E(demoNames[u.login]||u.login)}</option>`).join('')+'<option value="custom">Eigenes Konto</option>'):''}
  <div id="account" class="stack" ${demo?'style="display:none"':''}>${init.fresh?'':field('Benutzername','username','text','','autocomplete="username"')}${field('Kennwort','password','password','','autocomplete="'+(init.fresh?'new-password':'current-password')+'"')}${init.fresh?field('Kennwort wiederholen','again','password'):''}</div>
@@ -530,12 +530,12 @@ function draw(){
  $('root').innerHTML=`<div class="frame"><aside class="rail" id="navigation">
   <div class="row between">${window.gymBrand(s.brand)}<button type="button" class="mobile" data-act="menu" aria-label="Menü schließen">×</button></div>
   <nav aria-label="Hauptmenü">${menuLinks}</nav>
-  <footer>${!s.ctx.demo?act('Kennwort ändern','password'):''}${act(I('logout')+' Abmelden','logout')}<small>ShapeMyGym · ${s.server315?'Server 3.25.0 · Manager 0.24.0':buildText(s.simulator)}</small></footer>
+  <footer>${!s.ctx.demo?act('Kennwort ändern','password'):''}${act(I('logout')+' Abmelden','logout')}<small>ShapeMyGym · ${s.server315?'Server 3.26.0 · Manager 0.25.0':buildText(s.simulator)}</small></footer>
  </aside>
  <div class="work"><div class="bar row between">
   <div class="row"><button class="ghost mobile" aria-label="Menü" data-act="menu" aria-controls="navigation" aria-expanded="false">${I('menu')}</button>
    <div class="site-picker">${pin}<select aria-label="Standort" id="location" ${s.sites.length===1?'disabled':''}>${s.sites.map(o=>`<option value="${E(o)}" ${o===s.ctx.site?'selected':''}>${E(s.siteLabels?.[o]||(o===s.ctx.site?s.brand?.label||o:o))}</option>`).join('')}</select>${s.sites.length>1?I('chev'):''}</div>
-   ${badge(s.server315?'Server 3.25.0 · Lokaler Test':s.partnerProfile?(s.partnerProfile.mode==='sandbox'?'Anbietertest · HTTPS':'Partner lokal'):linked()?'Verbund · '+connection.slot:s.simulator?'Spielstand':s.mode==='demo'?'Demodaten':'Testbestand','warn')}
+   ${badge(s.server315?'Server 3.26.0 · Lokaler Test':s.partnerProfile?(s.partnerProfile.mode==='sandbox'?'Anbietertest · HTTPS':'Partner lokal'):linked()?'Verbund · '+connection.slot:s.simulator?'Spielstand':s.mode==='demo'?'Demodaten':'Testbestand','warn')}
   </div>
   <div class="row user"><button class="ghost sm" data-act="refresh" title="Aktualisieren" aria-label="Aktualisieren">${I('refresh')}</button>
    <div class="avatar">${initial(s.ctx.user)}</div><div class="bar-name"><strong>${E(s.ctx.user)}</strong><p class="small muted">${roles[r]}</p></div>

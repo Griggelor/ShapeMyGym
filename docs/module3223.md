@@ -1,4 +1,4 @@
-# ShapeMyGym 3.25.0 · Anwendungen und Speicher prüfen
+# ShapeMyGym 3.26.0 · Anwendungen und Speicher prüfen
 
 ## Was sich für die Studioleitung ändert
 
@@ -47,7 +47,17 @@ Bei einer beabsichtigten Änderung zuerst die betroffenen Grenzen und Berechtigu
 
 ## Speicherorte und Kompatibilität
 
-app/storage3223.py bündelt die Speicherpräfixe für aktuelle Profile, Profilhistorie, Quittungen, Betriebsdaten und Klärvermerke sowie die Fotoanzahlgrenzen. Die Fachmodule behalten die inhaltliche Prüfung. Die Schlüssel verwenden die Kennungen `Nord` und `Sued`. Alte Datenbestände getrennt aufbewahren. Die Tabellenstruktur bleibt erhalten. Die bestehenden Felder der Profilantwort der Version 1 bleiben abrufbar. Die neue Aufschlüsselung ergänzt die bisherigen Summen. Fehlende Zusatzangaben eines älteren Diensts blenden diese Darstellung aus.
+[Die zentrale Speicherverwaltung](../app/storage3223.py) bündelt die Speicherpräfixe für aktuelle Profile, Profilhistorie, Quittungen, Betriebsdaten und Klärvermerke sowie die Fotoanzahlgrenzen. Die Fachmodule behalten die inhaltliche Prüfung. Unter `registry.storage.prefixes` stehen auch die Präfixe für Ferndienst, Standortgeräte und das Kontrolljournal.
+
+| Präfix | Geltungsbereich | Inhalt |
+| --- | --- | --- |
+| `remote.1.` | Standort | Meldungen, Zuständigkeiten und Quittungen des Ferndiensts |
+| `edge.1.` | Standort | Status der Geräteanbindung, Alarme und ausstehende Bestätigungen |
+| `journal330.` | Gesamte Laborinstallation | Kennung des Übungsbestands, zuständige Instanz, letzter übernommener Auftrag und Übergabevermerk |
+
+Die ersten beiden Präfixe erhalten die Standortkennung, etwa `remote.1.Nord.` oder `edge.1.Sued.`. Im [Kontrolljournal](../app/kontrolljournal330.py) gelten die vier Schlüssel `journal330.lab`, `journal330.owner`, `journal330.position` und `journal330.transition` gemeinsam für beide Standorte. Sie liegen in der Tabelle `meta` des Übungsbestands. Eine separate Datenbank enthält den Journalstand in `head` und die Aufträge in `events`.
+
+Die Modulprüfung vergleicht die im Quelltext deklarierten Schlüsselnamen mit der zentralen Liste und prüft die beiden Journal-Tabellennamen. Unter `registry.storage.journal` stehen ausschließlich Zuständigkeit, Geltungsbereich und Schlüsselnamen. Gespeicherte Kennungen und Auftragsinhalte erscheinen weder im Verzeichnis noch in der Standortbelegung. Die sechs Inhaltsgruppen und die Felder der Profilantwort bleiben unverändert.
 
 Der getrennte Gerätezugang verwendet weiterhin die festgelegten v1-Aufrufe. Die Android-, iOS- und Vorschauverzeichnisse lassen sich über `sh linux-python.sh -B scripts/mobile_assets311.py --check` mit der Quelle vergleichen. Im Test werden ausschließlich lokale Übungsdaten verwendet.
 

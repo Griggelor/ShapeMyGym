@@ -99,7 +99,7 @@ def run(args,root,stop):
             private(root/LIVE,dict(port=httpd.server_port,start=httpd.secret,pid=os.getpid(),
                                    teamPort=httpd.service.team.port if httpd.service.team.enabled else None,
                                    teamRemote=args.bind!=netz318.LOCAL))
-            print('ShapeMyGym 3.25.0 · Lokale Testverwaltung auf '+httpd.addr+' · Ende mit Strg+C',flush=True)
+            print('ShapeMyGym 3.26.0 · Lokale Testverwaltung auf '+httpd.addr+' · Ende mit Strg+C',flush=True)
             args.started=True
             if args.open or args.portable:open_page(httpd.url)
             httpd.timeout=.25

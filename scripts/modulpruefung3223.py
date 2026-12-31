@@ -121,13 +121,32 @@ def collect_client(text,ext):
     return dict(assets=sorted(assets),calls=sorted(calls),locations=locations)
 
 
+def journal_markers(text):
+    """Nur registrierte Schlüsselnamen übernehmen, unbekannte Werte nicht ausgeben."""
+    markers={}
+    for node in ast.parse(text).body:
+        if not isinstance(node,ast.Assign) or not isinstance(node.value,ast.Constant):
+            continue
+        value=node.value.value
+        if not isinstance(value,str) or not value.startswith(storage3223.JOURNAL):
+            continue
+        for target in node.targets:
+            if isinstance(target,ast.Name):
+                name=target.id
+                markers[name]=value if storage3223.JOURNAL_KEYS.get(name)==value else None
+    return markers
+
+
 def inspect(root=ROOT):
     files={}
+    markers={}
     for path in sorted(source_paths(root)):
         name=path.relative_to(root).as_posix()
         if path.is_symlink() or root.resolve() not in path.resolve().parents:
             raise ValueError("Verknüpfte Quelle prüfen")
         text=path.read_text(encoding="utf-8-sig")
+        if name=="app/kontrolljournal330.py":
+            markers=journal_markers(text)
         info=collect_py(text) if path.suffix==".py" else collect_client(text,path.suffix)
         files[name]=dict(owner=owner(name),**{k:v for k,v in info.items() if v})
     registry=dict(
@@ -139,8 +158,8 @@ def inspect(root=ROOT):
                  storage=link_protocol.STORAGE,features=list(link_protocol.REQUIRED)),
         profiles=dict(version=settings322.FORMAT,fields=settings322.RULES),
         storage=dict(version=1,areas={k:dict(title=v[0],owner=v[1]) for k,v in storage3223.AREAS.items()},
-                     prefixes=[storage3223.PROFILE,storage3223.PROFILE_LOG,storage3223.PROFILE_ACK,
-                               storage3223.CASES,storage3223.OPS]))
+                     prefixes=[storage3223.PROFILE,*storage3223.SITE_PREFIXES,storage3223.JOURNAL],
+                     journal=dict(owner="kontrolljournal330",scope="instance",keys=markers)))
     return dict(format="shapemygym.module/1",counts=dict(Counter(i["owner"] for i in files.values())),
                 registry=registry,files=files)
 
@@ -163,6 +182,14 @@ def problems(report):
                 if call not in ops:
                     errors.append(name+" → "+call)
     reg=report["registry"]
+    storage=reg["storage"]
+    if storage.get("prefixes")!=[storage3223.PROFILE,*storage3223.SITE_PREFIXES,storage3223.JOURNAL]:
+        errors.append("Speicherpräfixe")
+    if storage.get("journal")!=dict(owner="kontrolljournal330",scope="instance",keys=storage3223.JOURNAL_KEYS):
+        errors.append("Kontrolljournal · Speicherschlüssel und Geltungsbereich")
+    tables=files.get("app/kontrolljournal330.py",{}).get("tables",())
+    if not {"head","events"}.issubset(tables):
+        errors.append("Kontrolljournal · Tabellen")
     for path,op in routes.items():
         if not path.startswith("/v1/") or not (op.startswith("member.") or op in
                 ("devices.signin","devices.activate","devices.logout","access.issue")):

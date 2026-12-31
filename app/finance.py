@@ -290,13 +290,19 @@ def _run(db,ctx):
             if period not in existing and _issue(db,c,period,False):
                 out['issued']+=1
     limits={}
+    failed_sepa=None
     for i in rows(db,'SELECT * FROM fin_invoices WHERE site=? AND paid+credit<amount',(site,)):
         if i['review'] or i['dispute'] or _busy(db,i['id']):
             continue
         m=_invoice_mandate(db,i,limits)
         n=_notice(db,i['id'])
-        previous=one(db,"SELECT id FROM fin_attempts WHERE invoice_id=? AND method='sepa' AND status IN ('returned','failed')",(i['id'],))
-        if m and (not previous or n) and (i['due']<=limit.isoformat() or n):
+        if m and failed_sepa is None:
+            # Der Lauf besucht jeden offenen Beleg genau einmal. Frühere Fehlschläge
+            # und Rückgaben nur einmal je Standort in derselben Transaktion lesen.
+            failed_sepa={row[0] for row in db.execute("""SELECT a.invoice_id FROM fin_attempts a
+                JOIN fin_invoices i ON i.id=a.invoice_id WHERE i.site=? AND i.paid+i.credit<i.amount
+                AND a.method='sepa' AND a.status IN ('returned','failed')""",(site,))}
+        if m and (i['id'] not in failed_sepa or n) and (i['due']<=limit.isoformat() or n):
             if not n:
                 _notify(db,i,'SEPA-Vorinformation',max(i['due'],limit.isoformat()),mid=m['id'])
                 out['notices']+=1

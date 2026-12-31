@@ -36,8 +36,8 @@ class IsolatedAndroidDemo(unittest.TestCase):
         app = root[1]
         self.assertEqual(app.get(ANDROID + "label"), "ShapeMyGym Demo")
         self.assertEqual(app.get(ANDROID + "icon"), "@drawable/club_mark")
-        self.assertEqual(root.get(ANDROID + "versionCode"), "32500")
-        self.assertEqual(root.get(ANDROID + "versionName"), "3.25.0")
+        self.assertEqual(root.get(ANDROID + "versionCode"), "32600")
+        self.assertEqual(root.get(ANDROID + "versionName"), "3.26.0")
         for name in ("debuggable", "allowBackup", "usesCleartextTraffic"):
             self.assertEqual(app.get(ANDROID + name), "false")
         self.assertEqual([x.tag for x in app.iter()], ["application", "activity", "intent-filter",

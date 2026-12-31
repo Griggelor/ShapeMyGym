@@ -19,6 +19,11 @@ CASES = "altfall3222."
 OPS = "ops.v1."
 REMOTE = "remote.1."
 EDGE = "edge.1."
+SITE_PREFIXES = (PROFILE_LOG, PROFILE_ACK, CASES, OPS, REMOTE, EDGE)
+# Die vier Fortschrittsfelder gehören zur gesamten Laborinstallation.
+# Der getrennte Kontrollspeicher führt die Tabellen head und events.
+JOURNAL = "journal330."
+JOURNAL_KEYS = {name: JOURNAL + name.lower() for name in ("LAB", "OWNER", "POSITION", "TRANSITION")}
 PHOTO = "photo1"
 PHOTO_SITE_LIMIT = 24
 PHOTO_MEMBER_LIMIT = 8
@@ -63,7 +68,7 @@ def profile(site):
 
 
 def prefix(scope,site):
-    ensure(scope in (PROFILE_LOG,PROFILE_ACK,CASES,OPS,REMOTE,EDGE) and site in SITES)
+    ensure(scope in SITE_PREFIXES and site in SITES)
     return scope+site+"."
 
 

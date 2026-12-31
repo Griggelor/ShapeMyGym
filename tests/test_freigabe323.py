@@ -32,7 +32,7 @@ class Freigabe(unittest.TestCase):
         buf=io.BytesIO()
         with zipfile.ZipFile(buf,"w") as archive:archive.writestr("assets/name.html","Probe-Verein")
         with self.assertRaises(ValueError):
-            check("mobile/ShapeMyGym_3.25.0_Offline.apk",buf.getvalue(),{"probeverein"},package=True)
+            check("mobile/ShapeMyGym_3.26.0_Offline.apk",buf.getvalue(),{"probeverein"},package=True)
         with self.assertRaises(ValueError):
             check("picture.png",buf.getvalue(),set())
 

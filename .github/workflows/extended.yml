@@ -14,6 +14,17 @@ name: Plattformen und Last
       - 'scripts/listenprobe327.py'
       - 'scripts/verbundprobe329.py'
       - 'scripts/rechnerwechsel329.py'
+      - 'scripts/journalprobe330.py'
+      - 'app/kontrolljournal330.py'
+      - 'tests/test_journal330.py'
+      - 'app/pgspeicher330.py'
+      - 'scripts/pgprobe330.py'
+      - 'scripts/pgwechsel330.py'
+      - 'tests/test_pgwechsel330.py'
+      - 'tests/test_pgspeicher330.py'
+      - 'scripts/mandatsprobe330.py'
+      - 'app/finance.py'
+      - 'tests/test_mandate330.py'
       - 'tests/test_rechnerwechsel329.py'
       - 'app/db.py'
       - 'restore.py'
@@ -37,6 +48,17 @@ name: Plattformen und Last
       - 'scripts/listenprobe327.py'
       - 'scripts/verbundprobe329.py'
       - 'scripts/rechnerwechsel329.py'
+      - 'scripts/journalprobe330.py'
+      - 'app/kontrolljournal330.py'
+      - 'tests/test_journal330.py'
+      - 'app/pgspeicher330.py'
+      - 'scripts/pgprobe330.py'
+      - 'scripts/pgwechsel330.py'
+      - 'tests/test_pgwechsel330.py'
+      - 'tests/test_pgspeicher330.py'
+      - 'scripts/mandatsprobe330.py'
+      - 'app/finance.py'
+      - 'tests/test_mandate330.py'
       - 'tests/test_rechnerwechsel329.py'
       - 'app/db.py'
       - 'restore.py'
@@ -94,6 +116,12 @@ jobs:
   load:
     outputs:
       snapshot: ${{ steps.uebergabe.outputs.snapshot }}
+      fort_snapshot: ${{ steps.fortschritt.outputs.snapshot }}
+      fort_checksum: ${{ steps.fortschritt.outputs.checksum }}
+      fort_stream: ${{ steps.fortschritt.outputs.stream }}
+      fort_streamsum: ${{ steps.fortschritt.outputs.streamsum }}
+      fort_ticket: ${{ steps.fortschritt.outputs.ticket }}
+      fort_receipts: ${{ steps.fortschritt.outputs.receipts }}
       checksum: ${{ steps.uebergabe.outputs.checksum }}
       journal: ${{ steps.uebergabe.outputs.journal }}
       receipts: ${{ steps.uebergabe.outputs.receipts }}
@@ -111,6 +139,11 @@ jobs:
       - name: Seitenwechsel während Zahlung, Storno und Erstattung
         run: python -B scripts/listenprobe327.py
 
+      - name: Mandatswechsel und Testeinzüge für große Mitgliederbestände
+        run: python -B scripts/mandatsprobe330.py
+      - name: Ältere Sicherung und getrenntes Journal vorbereiten
+        id: fortschritt
+        run: python -B scripts/journalprobe330.py --quelle
       - name: Frischen Übungsbestand für den Windows-Test vorbereiten
         id: uebergabe
         run: python -B scripts/rechnerwechsel329.py --quelle
@@ -134,6 +167,57 @@ jobs:
           PROBE_JOURNAL: ${{ needs.load.outputs.journal }}
           PROBE_RECEIPTS: ${{ needs.load.outputs.receipts }}
         run: python -B scripts/rechnerwechsel329.py --ziel
+
+      - name: Sechs bestätigte Aufträge seit der letzten Sicherung nachführen
+        env:
+          UEBUNG_SNAPSHOT: ${{ needs.load.outputs.fort_snapshot }}
+          UEBUNG_CHECKSUM: ${{ needs.load.outputs.fort_checksum }}
+          UEBUNG_STREAM: ${{ needs.load.outputs.fort_stream }}
+          UEBUNG_STREAMSUM: ${{ needs.load.outputs.fort_streamsum }}
+          UEBUNG_TICKET: ${{ needs.load.outputs.fort_ticket }}
+          UEBUNG_RECEIPTS: ${{ needs.load.outputs.fort_receipts }}
+        run: python -B scripts/journalprobe330.py --ziel
+
+  postgres:
+    name: PostgreSQL · Schreibwechsel und parallele Aufträge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Privaten Wegwerfcluster starten und Transaktionen prüfen
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: 'psycopg[binary]>=3.2,<4'
+          if ! command -v pg_config >/dev/null || [[ ! -x "$(pg_config --bindir)/initdb" ]]; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install -y --no-install-recommends postgresql libpq-dev
+          fi
+          export PATH="$(pg_config --bindir):$PATH"
+          export SMG_PG_LAB="$(mktemp -d)"
+          initdb -D "$SMG_PG_LAB/data" -U smg_labor --auth-local=trust --auth-host=reject --encoding=UTF8 --no-locale
+          cleanup() {
+            local dir rc=0
+            for dir in "$SMG_PG_LAB/standby/data" "$SMG_PG_LAB/data"; do
+              if [[ -f "$dir/postmaster.pid" ]]; then
+                pg_ctl -D "$dir" -m fast -w stop || rc=1
+              fi
+            done
+            return "$rc"
+          }
+          trap cleanup EXIT
+          pg_ctl -D "$SMG_PG_LAB/data" -l "$SMG_PG_LAB/server.log" \
+            -o "-k $SMG_PG_LAB -h '' -p 5432 -c wal_level=replica -c max_wal_senders=4 -c wal_keep_size=64MB" -w start
+          head -n 3 "$SMG_PG_LAB/data/postmaster.pid" > "$SMG_PG_LAB/pgwechsel330.start"
+          createdb -h "$SMG_PG_LAB" -U smg_labor smg_labor
+          python -B -m unittest -v tests.test_pgspeicher330
+          python -B scripts/pgprobe330.py
+          python -B -m unittest -v tests.test_pgwechsel330
+          python -B scripts/pgwechsel330.py
 
   android:
     name: Android · Pilot und Instrumentierungs-APK

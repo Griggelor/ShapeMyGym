@@ -1,6 +1,6 @@
 {
   "counts": {
-    "Backend": 103,
+    "Backend": 105,
     "Betriebsoberfläche": 19,
     "Gemeinsame Darstellung": 4,
     "Mitglieder-App": 30,
@@ -1288,16 +1288,17 @@
           216,
           252,
           274,
-          317,
-          330,
-          340,
-          347,
-          412,
-          415,
-          464,
-          477,
-          480,
-          505
+          302,
+          323,
+          336,
+          346,
+          353,
+          418,
+          421,
+          470,
+          483,
+          486,
+          511
         ],
         "one": [
           70,
@@ -1314,28 +1315,27 @@
           193,
           212,
           255,
-          298,
-          311,
-          313,
-          496,
+          317,
+          319,
           502,
-          521
+          508,
+          527
         ],
         "rows": [
           175,
           180,
           287,
           288,
-          293,
-          332,
-          355,
-          400,
-          401,
-          403,
-          405,
+          294,
+          338,
+          361,
           406,
-          461,
-          483
+          407,
+          409,
+          411,
+          412,
+          467,
+          489
         ]
       },
       "owner": "Backend",
@@ -1701,6 +1701,77 @@
         "access_events",
         "access_tickets",
         "contracts"
+      ]
+    },
+    "app/kontrolljournal330.py": {
+      "constants": [
+        "FIELDS",
+        "FORMAT",
+        "LAB",
+        "OWNER",
+        "POSITION",
+        "READ",
+        "TRANSITION"
+      ],
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.providers",
+        "app.server",
+        "app.verbund329",
+        "contextlib",
+        "functools",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "secrets"
+      ],
+      "locations": {
+        "execute": [
+          45,
+          57,
+          60,
+          66,
+          67,
+          73,
+          79,
+          93,
+          99,
+          127,
+          144,
+          145,
+          161,
+          165,
+          168,
+          170,
+          201,
+          203,
+          205,
+          216,
+          228,
+          239,
+          245,
+          247,
+          261,
+          287,
+          288,
+          289,
+          295,
+          298
+        ],
+        "executemany": [
+          159
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "audit",
+        "events",
+        "head",
+        "meta",
+        "sqlite_master",
+        "users"
       ]
     },
     "app/lab.py": {
@@ -2727,6 +2798,57 @@
       ],
       "owner": "Backend"
     },
+    "app/pgspeicher330.py": {
+      "constants": [
+        "_SCHEMA"
+      ],
+      "imports": [
+        "app.common",
+        "contextlib",
+        "dataclasses",
+        "os",
+        "pathlib",
+        "psycopg",
+        "re",
+        "secrets"
+      ],
+      "locations": {
+        "connect": [
+          110
+        ],
+        "environment": [
+          90
+        ],
+        "execute": [
+          113,
+          114,
+          115,
+          116,
+          117,
+          185,
+          186,
+          187,
+          190,
+          192,
+          197,
+          252,
+          255,
+          263,
+          266,
+          268,
+          282,
+          285
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "current_revision",
+        "nowait",
+        "previous",
+        "saved_revision",
+        "smg330"
+      ]
+    },
     "app/privacy.py": {
       "constants": [
         "BOOKINGS",
@@ -3145,30 +3267,30 @@
       "locations": {
         "backup": [
           19,
-          57
+          61
         ],
         "connect": [
           18,
-          37
+          41
         ],
         "execute": [
           20,
-          38,
-          41,
-          62,
-          79
+          42,
+          45,
+          66,
+          83
         ],
         "mkdir": [
           15
         ],
         "one": [
-          67,
-          68,
-          102,
-          132
+          71,
+          72,
+          106,
+          136
         ],
         "rows": [
-          74
+          78
         ]
       },
       "owner": "Backend",
@@ -3765,6 +3887,8 @@
         "AREAS",
         "CASES",
         "EDGE",
+        "JOURNAL",
+        "JOURNAL_KEYS",
         "OPS",
         "PHOTO",
         "PHOTO_MEMBER_LIMIT",
@@ -3773,7 +3897,8 @@
         "PROFILE",
         "PROFILE_ACK",
         "PROFILE_LOG",
-        "REMOTE"
+        "REMOTE",
+        "SITE_PREFIXES"
       ],
       "imports": [
         "app.common",
@@ -3788,17 +3913,17 @@
       ],
       "locations": {
         "execute": [
-          72,
-          85,
-          91,
-          107,
-          108,
-          109,
-          110,
-          154,
-          155,
+          77,
+          90,
+          96,
+          112,
+          113,
+          114,
+          115,
           159,
-          161
+          160,
+          164,
+          166
         ]
       },
       "owner": "Backend",
@@ -6344,7 +6469,7 @@
         "vertrag319.css",
         "vertrag319.js"
       ],
-      "version": "0.24.0"
+      "version": "0.25.0"
     },
     "member": {
       "entry": "web/member.html",
@@ -6454,12 +6579,25 @@
           "title": "Profilverlauf"
         }
       },
+      "journal": {
+        "keys": {
+          "LAB": "journal330.lab",
+          "OWNER": "journal330.owner",
+          "POSITION": "journal330.position",
+          "TRANSITION": "journal330.transition"
+        },
+        "owner": "kontrolljournal330",
+        "scope": "instance"
+      },
       "prefixes": [
         "facility.1.",
         "settings322.facility.",
         "facility.receipt.1.",
         "altfall3222.",
-        "ops.v1."
+        "ops.v1.",
+        "remote.1.",
+        "edge.1.",
+        "journal330."
       ],
       "version": 1
     },

@@ -10,7 +10,7 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "3.25.0"
+VERSION = "3.26.0"
 LIMIT = 5000
 KEEP_DAYS = 7
 _ACTIVE = threading.local()  # One synchronous request per server thread.

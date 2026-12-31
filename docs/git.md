@@ -43,13 +43,13 @@ Auf Systemen mit dem Befehlsnamen `python3` diesen anstelle von `python` verwend
 
 ```sh
 python3 -B scripts/handbook.py
-python3 -B scripts/release.py --begriffe ../pruefliste.txt --apk mobile/ShapeMyGym_3.25.0_Offline.apk
+python3 -B scripts/release.py --begriffe ../pruefliste.txt --apk mobile/ShapeMyGym_3.26.0_Offline.apk
 ```
 
 Für den allerersten Stand ersetzt dieser Aufruf den zweiten Befehl.
 
 ```sh
-python3 -B scripts/release.py --initial --begriffe ../pruefliste.txt --apk mobile/ShapeMyGym_3.25.0_Offline.apk
+python3 -B scripts/release.py --initial --begriffe ../pruefliste.txt --apk mobile/ShapeMyGym_3.26.0_Offline.apk
 ```
 
 Die portable Ausgabe enthält die aktuelle Dokumentation, die kontrollierten Laufzeitdateien, die Quellkopie als Git-Bundle sowie eine Prüfsummenliste. Die SHA-256-Liste erkennt Abweichungen zur gepackten Fassung. Sie ist keine digitale Signatur. Den erzeugten Ordner frisch entpacken und die Tests dort erneut ausführen. Für einen Versionsvergleich einen zweiten geprüften Quellstand separat bereitstellen. Die Standardprobe vergleicht zwei voneinander getrennte Instanzen derselben Fassung.

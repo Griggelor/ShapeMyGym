@@ -1,8 +1,8 @@
 # Android-Pilot für ShapeMyGym
 
-Stand 3.25.0 mit Manager 0.24.0. Das [Android-Projekt](../mobile/android/) enthält Java-Quellcode, Gradle-Dateien, die gemeinsame Mitgliederansicht, ein adaptives App-Symbol und einen Gerätetest. Der Paketname lautet `de.shapemygym.club.pilot`. Das Repository enthält den verbundenen Piloten als Quellprojekt ohne APK, Store-Signatur, Gradle-Wrapper oder eigene Zugangsdaten. Die separat gebaute [Offline-APK](host312.md) hat eine andere Paketkennung.
+Stand 3.26.0 mit Manager 0.25.0. Das [Android-Projekt](../mobile/android/) enthält Java-Quellcode, Gradle-Dateien, die gemeinsame Mitgliederansicht, ein adaptives App-Symbol und einen Gerätetest. Der Paketname lautet `de.shapemygym.club.pilot`. Das Repository enthält den verbundenen Piloten als Quellprojekt ohne APK, Store-Signatur, Gradle-Wrapper oder eigene Zugangsdaten. Die separat gebaute [Offline-APK](host312.md) hat eine andere Paketkennung.
 
-Die [Anleitung zu den Mobilprojekten](Mobil323.md) beschreibt den aktuellen Bau und seine Grenzen. Im [GitHub-Test](ErweiterteTests.md) ließen sich die Debug-APK und die Instrumentierungs-APK bauen. Beide Signaturen wurden geprüft. Die 18 Webdateien der App stimmen mit der Vorschau überein. Lint lässt sich separat aktivieren. Android-WebView, TLS über USB und Bedienung am Gerät bleiben offen. Die [Vorschau](../mobile/Vorschau/index.html) lässt sich direkt im Browser öffnen.
+Die [Anleitung zu den Mobilprojekten](Mobil323.md) beschreibt den aktuellen Bau und seine Grenzen. Der [GitHub-Test](ErweiterteTests.md) baut die Debug-APK und die Instrumentierungs-APK, prüft beide Signaturen und vergleicht die 18 Webdateien mit der Vorschau. Lint lässt sich separat aktivieren. Der [Emulator-Workflow](Androidprobe330.md) führt die Bedienprobe in einer Android-WebView aus. Der jeweilige Jobstatus zeigt, welche Prüfungen für den Stand erfolgreich waren. TLS über USB und die Bedienung am physischen Gerät stehen aus. Die [Vorschau](../mobile/Vorschau/index.html) lässt sich direkt im Browser öffnen.
 
 ## Bedienung
 
@@ -72,10 +72,10 @@ Ein isoliertes Android-Testgerät über USB oder einen lokalen Emulator auswähl
 adb devices
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w de.shapemygym.club.pilot.test/de.shapemygym.club.PilotInstrumentation
+adb shell am instrument -w -r de.shapemygym.club.pilot.test/de.shapemygym.club.PilotInstrumentation
 ```
 
-Die [Geräteprobe](../mobile/android/app/src/androidTest/java/de/shapemygym/club/PilotInstrumentation.java) startet ohne Zugangsdaten und ohne App-Server. Sie prüft Sichtschutz, Ablehnung von Port 65536, Offline-Demo, Seitenadresse und WebView-Einstellungen, Hinweisvorschau und Entfernen eines Beispielbildes, Umwandlung eines künstlichen Kamerabildes und Abweisung einer Datei-URL, Ausweis ohne verwendbaren Code, Zurück, Demo-Ende, Wechsel zur Anmeldeseite und Abbruch. Erwartet werden `ShapeMyGym Android-Pilot OK` und der Android-Ergebniscode `-1`. Ein Fehler benennt nur den Abschnitt und die Fehlerklasse.
+Die [Geräteprobe](../mobile/android/app/src/androidTest/java/de/shapemygym/club/PilotInstrumentation.java) startet ohne Zugangsdaten und ohne App-Server. Sie prüft Sichtschutz, Portgrenzen, Offline-Demo, Seitenadresse und WebView-Einstellungen, Hinweisvorschau, Fotoverarbeitung, Ausweis ohne verwendbaren Code und Zurück. Anschließend prüft sie die Trainingspause beim Fensterwechsel, das ausdrückliche Fortsetzen, den Abbruch eines Anmeldeentwurfs und einen frischen Demostart. Erwartet werden `ShapeMyGym Android-Pilot OK`, `smgStatus=ok` und der Android-Ergebniscode `-1`. Ein Fehler benennt den Abschnitt und die Fehlerklasse.
 
 ## Lokalen Manager über USB anbinden
 

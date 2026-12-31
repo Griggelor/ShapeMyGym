@@ -21,7 +21,7 @@ Die Spielwelt erhält das Logo aus dem Standortprofil im Manager. Die Simulation
 | --- | --- | --- |
 | Marke und echten Eingang gemeinsam prüfen | **08** und **09**, danach Mitglied im Manager | Das Profil und die bestätigte Nachricht einschließlich freigegebenem Bild landen im lokalen Testbestand. |
 | Oberfläche ohne Server ansehen | **29_App_Vorschau.cmd** oder `mobile/Vorschau/index.html` | Mit **Beispielbild testen** den Ablauf ohne Kamera ansehen. Keine Übertragung. |
-| Kamera am Android-Gerät erproben | `mobile/ShapeMyGym_3.25.0_Offline.apk` | Die Systemkamera soll ein kleines Vorschaubild zurückgeben. Die Android-Demo arbeitet ohne Manager und ohne Galerie. |
+| Kamera am Android-Gerät erproben | `mobile/ShapeMyGym_3.26.0_Offline.apk` | Die Systemkamera soll ein kleines Vorschaubild zurückgeben. Die Android-Demo arbeitet ohne Manager und ohne Galerie. |
 | Native Anbindung weiterentwickeln | `mobile/android` und `mobile/ios` | Projekte für die verbundene App. SDK-Bau, Signierung und Gerätetests stehen aus. |
 | Rechte, Wiederholung, Sicherung und Löschen automatisch prüfen | **34_Hinweis_pruefen.cmd** oder `sh linux-python.sh -B scripts/hinweis314.py` | Temporärer Testbestand mit separatem Server und Manager. Die laufende Studioinstanz bleibt unberührt. |
 

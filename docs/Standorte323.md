@@ -1,4 +1,4 @@
-# ShapeMyGym 3.25 · Standorte einrichten
+# ShapeMyGym 3.26 · Standorte einrichten
 
 Die Anmeldung zeigt ShapeMyGym als Softwaremarke. Die Studioleitung kann für zwei Standorte eigene Anzeigenamen einrichten. Die Standardnamen lauten **Studio Nord** und **Studio Süd**.
 

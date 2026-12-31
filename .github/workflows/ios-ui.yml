@@ -1,0 +1,51 @@
+name: iOS-Bedienprobe
+'on':
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/ios/**'
+      - 'mobile/Vorschau/**'
+      - 'scripts/ci_mobil.py'
+      - 'scripts/mobile_assets311.py'
+      - 'scripts/iosprobe330.py'
+      - 'tests/test_iosprobe330.py'
+      - '.github/workflows/ios-ui.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ios-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Offline-Demo, Bildvorschau, Portgrenzen und Rückkehr · iPhone
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Xcode und Auswertung prüfen
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          python3 -B -m unittest -v tests.test_iosprobe330
+      - name: Vier Bedienprüfungen im iPhone-Simulator
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -B scripts/iosprobe330.py device)
+          trap 'xcrun simctl shutdown "$device" >/dev/null 2>&1 || true' EXIT
+          xcodebuild -project mobile/ios/ShapeMyGym.xcodeproj -scheme ShapeMyGym \
+            -configuration Debug -destination "platform=iOS Simulator,id=$device" \
+            -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/SMG-UI" \
+            -resultBundlePath "$RUNNER_TEMP/SMG-UI.xcresult" test
+      - name: Vier Ergebnisse und tatsächlich getestetes App-Paket abgleichen
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/SMG-UI.xcresult" \
+            | python3 -B scripts/iosprobe330.py summary
+          python3 -B scripts/ci_mobil.py ios \
+            "$RUNNER_TEMP/SMG-UI/Build/Products/Debug-iphonesimulator/ShapeMyGym.app"

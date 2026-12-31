@@ -75,7 +75,7 @@ def location(prompt):
 def assist():
     if not sys.stdin.isatty():
         raise emergency.Stop('NOTFALL_OFFLINE')
-    print('ShapeMyGym 3.25.0  ·  Notfallhilfe für lokale Testdaten')
+    print('ShapeMyGym 3.26.0  ·  Notfallhilfe für lokale Testdaten')
     print('Den bisherigen Server samt Aufsicht zuerst beenden. Im Zweifel die Probe abbrechen.')
     print('1  Sicherung prüfen und optional einen neuen Ersatzserver anlegen')
     print('2  Ein gesperrtes Konto im Ersatzbestand freigeben')

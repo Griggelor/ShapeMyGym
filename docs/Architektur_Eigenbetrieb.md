@@ -1,10 +1,14 @@
 # ShapeMyGym · Architektur und Eigenbetrieb
 
-**Fortgeschriebener Plan für den Eigenbetrieb.** Die [Übersicht zu Modulen und Speicher](module3223.md) beschreibt den Stand von 3.25.0. Die folgenden Abnahmekriterien betreffen die weitere Entwicklung. Es gibt noch keinen Nachweis für automatischen Ausweichbetrieb oder gleichzeitig schreibende Server.
+**Fortgeschriebener Plan für den Eigenbetrieb.** Die [Übersicht zu Modulen und Speicher](module3223.md) beschreibt den Stand von 3.26.0. Die folgenden Abnahmekriterien betreffen die weitere Entwicklung. Es gibt noch keinen Nachweis für automatischen Ausweichbetrieb oder gleichzeitig schreibende Server.
 
 ### Geprüfte Teilfunktionen
 
 Der [Verwaltungsvertrag](Verwaltungsvertrag325.md) gilt für beide Prozessvarianten. Die [Simulatorprobe](Simulatorprobe325.md) prüft die Trennung im Fehlerfall. [Konfiguration](Konfiguration326.md), [Finanzlisten](Listen327.md) und [Standortzuordnung](Standortprobe326.md) behandeln gleichzeitig änderbare Bestände. Die [Verbundprobe](Verbund329.md) setzt für zwei Testprozesse einen gemeinsamen lokalen Katalog vor die Fachtransaktionen. Der reguläre Server verwendet diesen Prüfaufbau nicht. Die [Dauerprobe](Dauerprobe329.md) beobachtet einen einzelnen Server über einen zusammenhängenden Zeitraum.
+
+### Zwei verschiedene Arten der Wiederherstellung
+
+Das [Kontrolljournal](Kontrolljournal330.md) wiederholt Anwendungsaufträge aus dem normalen Fachcode auf einer älteren SQLite-Kopie. Die [PostgreSQL-Probe](PGWechsel330.md) repliziert dagegen Änderungen der Datenbank in einen zweiten Prozess und schaltet diesen nach dem Stoppen der ersten Instanz zum Schreiben frei. Die beiden Versuche sind voneinander getrennt. Das PostgreSQL-Labor kennt bisher nur Testeinheiten und Quittungen. Kein Manager startet dadurch automatisch einen Ersatzserver.
 
 ## Was bereits vorhanden ist
 
