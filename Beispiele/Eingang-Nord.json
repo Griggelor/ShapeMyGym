@@ -1,0 +1,36 @@
+{
+  "format": "shapemygym.stream/1",
+  "site": "Nord",
+  "events": [
+    {
+      "id": "00000000000000000000000000000139",
+      "at": "2026-12-27T06:02:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "feed"
+    },
+    {
+      "id": "0000000000000000000000000000013a",
+      "at": "2026-12-27T06:03:00Z",
+      "channel": "passage",
+      "event": "entry",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "feed"
+    },
+    {
+      "id": "0000000000000000000000000000013b",
+      "at": "2026-12-27T06:18:00Z",
+      "channel": "access",
+      "event": "denied",
+      "profile": "flex",
+      "alias": "ad0bca32113c94957e77e6b8",
+      "value": 0,
+      "source": "feed"
+    }
+  ]
+}

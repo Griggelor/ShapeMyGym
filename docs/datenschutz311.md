@@ -1,0 +1,46 @@
+# Meine Daten · Mitglieder-App 3.11
+
+Im Mitgliederportal mit dem Testkonto **mitglied** anmelden und die Mitglieder-App öffnen. Auf **Start → Meine Daten** zeigt die App die Anzahl deiner gespeicherten Einträge am angemeldeten Standort. Derselbe Weg steht nach der lokalen Gerätekopplung zur Verfügung. Die Offline-Vorschau erklärt, dass dafür eine Verbindung erforderlich ist.
+
+## Eigene Daten exportieren
+
+1. Einen oder mehrere Bereiche auswählen. Nach dem Öffnen sind alle Kästchen leer. Bereiche ohne Einträge bleiben deaktiviert.
+2. Beim Trainingsbuch optional den Abschlussmonat eintragen. Das Feld bezieht sich nur auf das Training. Ohne Monatsangabe umfasst die Auswahl alle abgeschlossenen Einheiten.
+3. **Export prüfen** öffnet die Zusammenfassung. **Auswahl ändern** kehrt ohne Abruf der Datensätze zurück. **JSON-Datei speichern** fordert die Daten aus dem aktuellen Bestand an. Die Datei enthält persönliche Angaben im Klartext. Einen privaten Speicherort wählen und nur mit Testdaten arbeiten.
+
+| Bereich | Felder in `ShapeMyGym-Daten.json` | Bedeutung |
+|---|---|---|
+| Profil | `profile` mit `name, email, birth` | Name, E-Mail, Geburtsdatum |
+| Verträge | `contracts[]` mit `title, start, end, visits` | Tarif, Vertragszeitraum und Restbesuche. Leeres Ende bedeutet unbefristet, −1 bedeutet unbegrenzte Besuche. |
+| Kursbuchungen | `bookings[]` mit `title, starts` | Gespeicherte eigene Buchungen einschließlich Warteliste. Ohne Stornos, Angaben zu Anderen oder eine Zusage für einen festen Platz. |
+| Trainingsbuch | `training[]` mit `started, finished, elapsed, entries` | Berliner Zeitstempel mit Versatz, aktive Sekunden und Einträge. Kraft enthält `reps, grams`, Ausdauer `seconds, meters`, beide enthalten `name, kind`. |
+
+Die Datei enthält zusätzlich Version, Standort, Erstellungszeit und gegebenenfalls den Trainingsmonat. Der Export deckt die ausgewählten App-Bereiche ab. Er umfasst beispielsweise keine Zahlungsunterlagen, externen Partnerdaten, Postfachinhalte oder aktiven Trainingseinheiten. Er ist keine vollständige Auskunft über alle Datenbestände. Die Übersicht und der tatsächliche Export lesen zu unterschiedlichen Zeitpunkten. Inzwischen können sich die Zahlen ändern.
+
+Die Grenze beträgt 1,5 MiB (1.572.864 Byte kompaktes UTF-8). Bei Überschreitung wird keine gekürzte Datei geschrieben. Bereiche getrennt und Trainingsmonate einzeln abrufen. Ist selbst ein einzelner Teil zu groß, muss das Studio den Fall separat prüfen.
+
+## Löschung beantragen
+
+**Löschung beantragen** betrifft die persönlichen Daten beim angezeigten Studio, unabhängig von der Exportauswahl. Den Hinweis lesen, das Kästchen aktivieren und **Antrag ans Studio senden** drücken. Die App eröffnet eine Anfrage im Manager. Beim Absenden bleiben Mitgliedskonto, Vertrag, Beiträge und Trainingsdaten unverändert. Es gibt keine automatische Löschung. Eine verbindliche Rechtsprüfung, Aufbewahrungskonzept und operative Löschung bleiben offen.
+
+Das Team öffnet im Manager den Posteingang und prüft das Anliegen **Nachfrage · Löschantrag**. Die App bindet den Vorgang an das ursprüngliche Mitglied. Im Manager die Zuordnung ausdrücklich prüfen und bestätigen, eine Aufgabe anlegen und den Sachverhalt separat bearbeiten. Die Rückmeldung läuft über [Entwurf, Prüfung und Freigabe](dialog39.md). Erst das Öffnen des Gesprächs quittiert eine neue Antwort. Interne Entwürfe, Notizen und Abschlussgründe werden dem Mitglied dabei nicht angezeigt.
+
+Unter **Meine Daten** lässt sich der jüngste Antrag aktualisieren. **Eingegangen** steht für den Eingang, **In Bearbeitung** für die zugeordnete Aufgabe, **Abgeschlossen** für das geschlossene Gespräch. Ein Abschluss belegt keine Löschung. Zwischen Eingang und Abschluss ist ein zweiter Antrag gesperrt. Ältere Vorgänge bleiben im Postfach.
+
+## Schnittstelle und Nachweise
+
+Die App verwendet die Mitglieder-API v1 und den angemeldeten Standort. Das gekoppelte Gerät verwendet POST unter `/v1/`. Alle drei Aufrufe erwarten `version: 1`.
+
+| Aufruf | Nutzdaten und Ergebnis |
+|---|---|
+| `member.privacy` · `/v1/privacy` | Keine weiteren Felder. Liefert Zähler und optional ID, Eingangszeit, Status und Lesestand des letzten Antrags. |
+| `member.exportData` · `/v1/exportData` | `sections` mit ein bis vier unterschiedlichen Bereichsschlüsseln und `confirmed: true`, optional `month` im Format JJJJ-MM bei Training. Die Auswahl steht unter `data`. |
+| `member.deletion` · `/v1/deletion` | `confirmed: true`, `request_id` und `previous` mit 0 oder der ID des zuletzt geschlossenen Antrags. Liefert Vorgangsnummer und Version. Bei identischer Wiederholung zusätzlich `duplicate: true`. |
+
+Der Manager schreibt Nachricht mit `requestType=deletion`, Postfachindex, letzten Antragsverweis, Beleg und Audit in einer Transaktion. Er prüft für den Status zusätzlich die Kontobindung und den Postfachindex. Ein gleicher Betreff allein zählt nicht. Bei einer Verbindungsunterbrechung über **Speicherstand prüfen** den Beleg mit `member.receipt` abrufen. Das Audit vermerkt die Erstellung der Auswahl bzw. die Antragsnummer. Es enthält keine Dateiinhalte und bescheinigt keinen erfolgreichen Speichervorgang auf dem Endgerät.
+
+### Wiederholbare Prüfungen
+
+- `sh linux-python.sh -B -m unittest tests.test_privacy311` lief mit 12 von 12 Testfällen erfolgreich. Getestet wurden unter anderem Nord und Sued mit gleicher E-Mail, Rollengrenzen, ein Jahreswechsel, die exakte Bytegrenze, vier gleichzeitige Aufträge, ein erzwungener Datenbankfehler, Wiederanlauf, Freigabe und ein gekoppelter lokaler HTTP-Client einschließlich Widerruf.
+- `sh linux-python.sh -B tests/browser/run.py --privacy` prüft 12 Gruppen. Unter Linux mit Qt WebEngine bestanden alle 12 bei 320, 395 und 1.400 Pixeln Breite. Die Probe erfasst den Download im Arbeitsspeicher, verwirft nach der Antragsspeicherung gezielt die erste Antwort und prüft den Wiederanlauf per Beleg.
+- Die Prüfungen belegen weder ein Speichern auf physischen Android- oder iOS-Geräten noch eine Store-Freigabe.

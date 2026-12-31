@@ -1,0 +1,56 @@
+{
+  "format": "studio.replay.1",
+  "start": {
+    "site": "Sued",
+    "day": "2026-12-01",
+    "profile": "studio39",
+    "code": "gate",
+    "seed": 42,
+    "remote": true
+  },
+  "choices": [
+    {
+      "minute": 6,
+      "event": "tailgate",
+      "action": "care"
+    },
+    {
+      "minute": 15,
+      "event": "denied",
+      "action": "care"
+    },
+    {
+      "minute": 35,
+      "event": "side_entry",
+      "action": "care"
+    },
+    {
+      "minute": 46,
+      "event": "wrong_site",
+      "action": "care"
+    }
+  ],
+  "expected": {
+    "visits": 5,
+    "granted": 5,
+    "denied": 0,
+    "errors": 0,
+    "solved": 4,
+    "on_time": 4,
+    "missed": 0,
+    "ratings": 4,
+    "replies": 0,
+    "reputation": 8,
+    "completed": 0,
+    "minutes": 0,
+    "wait": 0,
+    "base": "8eb7eb39bff401ac86acce31df2eece6a486bc72bf19ed89c3858b8b8eebc2e7",
+    "timeline": "df89d72addab78c4d7aa1d66225fcc5bb0f68667a85b0e5ff89db2041d5a540c",
+    "measured": 75,
+    "peopleMinutes": 308,
+    "blocked": 0,
+    "mails": 0,
+    "reports": 2,
+    "open": 0
+  }
+}

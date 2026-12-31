@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShapeMyGym · Lokaler Einwegeingang 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "site",
+    "events"
+  ],
+  "properties": {
+    "format": {
+      "const": "shapemygym.stream/1"
+    },
+    "site": {
+      "enum": [
+        "Nord",
+        "Sued"
+      ]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "alias": {
+            "type": "string",
+            "pattern": "^(?:[a-f0-9]{24})?$"
+          },
+          "profile": {
+            "enum": [
+              "unknown",
+              "monthly",
+              "flex",
+              "u18",
+              "ten",
+              "epassi",
+              "wellpass",
+              "day",
+              "week"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "channel": {
+            "enum": [
+              "access",
+              "passage",
+              "counter",
+              "epassi",
+              "wellpass",
+              "payment",
+              "sepa",
+              "finance",
+              "mail",
+              "equipment",
+              "case",
+              "courses",
+              "app",
+              "studio",
+              "world",
+              "other"
+            ]
+          },
+          "event": {
+            "type": "string"
+          },
+          "source": {
+            "const": "feed"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "alias",
+          "profile",
+          "value",
+          "channel",
+          "event",
+          "source"
+        ],
+        "oneOf": [
+          {
+            "title": "Zutritt · Kapri",
+            "properties": {
+              "channel": {
+                "const": "access"
+              },
+              "event": {
+                "enum": [
+                  "granted",
+                  "denied",
+                  "pending"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Durchgang & Sensor",
+            "properties": {
+              "channel": {
+                "const": "passage"
+              },
+              "event": {
+                "enum": [
+                  "entry",
+                  "exit",
+                  "pair",
+                  "uncertain",
+                  "alarm"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Personenzähler",
+            "properties": {
+              "channel": {
+                "const": "counter"
+              },
+              "event": {
+                "enum": [
+                  "count"
+                ]
+              },
+              "value": {}
+            }
+          },
+          {
+            "title": "Epassi / Hansefit",
+            "properties": {
+              "channel": {
+                "const": "epassi"
+              },
+              "event": {
+                "enum": [
+                  "ok",
+                  "denied",
+                  "pending",
+                  "failed"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Wellpass",
+            "properties": {
+              "channel": {
+                "const": "wellpass"
+              },
+              "event": {
+                "enum": [
+                  "ok",
+                  "denied",
+                  "pending",
+                  "failed"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Zahlungsdienst",
+            "properties": {
+              "channel": {
+                "const": "payment"
+              },
+              "event": {
+                "enum": [
+                  "paid",
+                  "returned",
+                  "refunded",
+                  "pending",
+                  "failed",
+                  "ok"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "SEPA",
+            "properties": {
+              "channel": {
+                "const": "sepa"
+              },
+              "event": {
+                "enum": [
+                  "debit",
+                  "returned",
+                  "notice",
+                  "mandate",
+                  "failed"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Finanzen & Mahnungen",
+            "properties": {
+              "channel": {
+                "const": "finance"
+              },
+              "event": {
+                "enum": [
+                  "draft",
+                  "notice",
+                  "settled",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Kundenpost",
+            "properties": {
+              "channel": {
+                "const": "mail"
+              },
+              "event": {
+                "enum": [
+                  "received",
+                  "reply",
+                  "closed"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Gerät & Wartung",
+            "properties": {
+              "channel": {
+                "const": "equipment"
+              },
+              "event": {
+                "enum": [
+                  "ok",
+                  "broken",
+                  "dirty",
+                  "held",
+                  "released",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Vorfälle",
+            "properties": {
+              "channel": {
+                "const": "case"
+              },
+              "event": {
+                "enum": [
+                  "opened",
+                  "reported",
+                  "review",
+                  "closed"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Kurse",
+            "properties": {
+              "channel": {
+                "const": "courses"
+              },
+              "event": {
+                "enum": [
+                  "book",
+                  "wait",
+                  "cancel",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Mitglieder-App",
+            "properties": {
+              "channel": {
+                "const": "app"
+              },
+              "event": {
+                "enum": [
+                  "message",
+                  "workout",
+                  "privacy",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Mitglied & Vertrag",
+            "properties": {
+              "channel": {
+                "const": "studio"
+              },
+              "event": {
+                "enum": [
+                  "new",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Spielwelt",
+            "properties": {
+              "channel": {
+                "const": "world"
+              },
+              "event": {
+                "enum": [
+                  "arrival",
+                  "locker",
+                  "cardio",
+                  "weights",
+                  "course",
+                  "exit",
+                  "alarm",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          },
+          {
+            "title": "Weitere Schnittstellen",
+            "properties": {
+              "channel": {
+                "const": "other"
+              },
+              "event": {
+                "enum": [
+                  "ok",
+                  "pending",
+                  "failed",
+                  "update"
+                ]
+              },
+              "value": {
+                "const": 0
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  }
+}

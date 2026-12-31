@@ -1,0 +1,143 @@
+/* Gleiche Spieluhr unter der Karte und in der Schichtansicht. */
+#mapControls{min-width:0;flex:1}
+.sim-remote,.sim-tempo,.sim-now,.sim-jumps,.sim-stats,.sim-steps,.sim-grid,.sim-mix-line,.sim-trace,.sim-filters{display:grid;align-items:center}
+.sim-remote{grid-template-columns:1fr auto minmax(88px,auto);gap:10px;color:var(--paper)}
+.sim-remote button{color:inherit;border:1px solid #576d87;background:transparent;min-height:37px;font-size:14px;padding:7px 10px}
+.sim-remote button:hover,.sim-remote .sim-tempo button.on,.sim-remote .sim-run{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+.sim-remote .sim-run.running{background:var(--yellow);border-color:var(--yellow)}
+.sim-remote .sim-run:hover{background:#fffcf4}
+.sim-remote button.sim-now{justify-self:start;grid-template-columns:auto auto;gap:0 10px;border:none;padding:0 6px;line-height:1;text-align:left}
+.sim-now>span{grid-row:span 2;color:var(--yellow)}.sim-now>span svg{width:24px;height:24px}
+.sim-now b{font:20px/1.1 Mono,monospace}.sim-now small{color:#bbd1e4;font-size:11px;white-space:nowrap;margin-top:3px}
+.sim-remote .sim-now:hover{color:white;background:#2c4667}
+.sim-tempo{grid-template-columns:repeat(4,1fr) auto;gap:4px}
+.sim-tempo small{color:#c3d6e8;margin:0 8px 0 3px}
+.sim-tempo button{min-width:35px;font:14px/1 Mono,monospace;padding:6px;min-height:33px}
+#runHint{display:block;width:100%;margin-bottom:10px;color:#21374e;background:var(--yellow);border-color:#d6ab52}
+.tariff-test{background:#e8eff4;color:#244a69;border-radius:6px;font:13px Mono,monospace}
+.tariff-test svg{width:16px;height:16px}
+.sim-head{padding-top:9px}
+.sim-grid{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:stretch;gap:18px}
+.sim-grid section,#simLog{padding:clamp(15px,1.5vw,25px)}
+.sim-grid p,#simLog p,.sim-grid .kv{font-size:14px}
+.sim-grid h2 svg,#simLog h2 svg{margin-right:4px}
+.sim-hub{background:linear-gradient(145deg,#192941 52%,#263e5c 100%);color:var(--paper);align-content:space-between}
+.sim-hub small,.sim-hub .mono{color:#c0d3e2}.sim-hub .mono{margin-left:auto}
+.sim-hub .sim-remote{border-top:1px solid #425771;padding:17px 0 4px;grid-template-columns:auto 1fr auto}
+.sim-hub .sim-tempo{justify-self:center}
+.sim-hub .sim-now b{font-size:clamp(20px,2.4vw,36px)}.sim-hub .sim-now small{font-size:13px}
+.sim-hub .sim-now svg{width:32px;height:32px}
+.sim-jumps,.sim-steps,.sim-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sim-jumps button{color:#f3f6f7;background:#314962;border:1px solid #5a7391;font-size:14px}
+.sim-jumps button:hover{background:#415f80}
+.sim-stats{border-top:1px solid #425771;padding-top:13px;gap:13px}
+.sim-stats b,.sim-stats small{display:block}.sim-stats b{font:700 29px/1.2 Space,sans-serif}
+.sim-stats>div:nth-child(3) b{color:var(--mint)}
+.sim-stats>div:nth-child(4) b,.sim-stats>div:nth-child(5) b{color:#ffb982}
+.sim-stats>div:last-child b{color:var(--yellow)}
+.sim-mix-line{grid-template-columns:1fr 1.1fr 61px;gap:13px;font-size:14px;padding:8px 0}
+.sim-mix-line+.sim-mix-line{border-top:1px solid #e6eaed}
+.sim-mix-line.labels{font-size:12px;color:var(--muted);padding:0 0 5px}
+.sim-mix-line>*:last-child{text-align:right}
+.sim-mix-line>div{display:grid;grid-template-columns:1fr 49px;align-items:center;text-align:right}
+.sim-mix-line>b{font:14px Mono,monospace}
+.sim-mix-line i{border-radius:3px;height:10px;background:#e8eef0;overflow:hidden}
+.sim-mix-line u{display:block;height:100%;background:#429a97}
+.sim-mix-line:nth-child(n+5) u{background:#f59b5e}
+.sim-mix-line:nth-child(n+8) u{background:#8675be}
+.sim-steps{border-radius:10px;background:#eff4f5;padding:12px 0;gap:0;overflow:hidden}
+.sim-steps span{position:relative;text-align:center;color:#506376;font-size:13px;font-weight:700}
+.sim-steps span.done{color:var(--green)}
+.sim-steps b{display:flex;align-items:center;justify-content:center;position:relative;z-index:1;margin:0 auto 5px;width:26px;height:26px;border-radius:50%;background:white;border:1px solid #bacbd5}
+.sim-steps .done b{background:var(--mint);border-color:var(--green)}
+.sim-steps .done svg{margin:0!important}
+.sim-steps span+span:before{content:'';position:absolute;left:-50%;width:100%;top:12px;height:2px;background:#b8cbd7}
+.sim-steps span.done:before{background:#209879}
+#modeBackend small{overflow-wrap:anywhere}
+#simLog{margin-top:18px;scroll-margin-top:12px}
+.sim-filters{grid-template-columns:minmax(0,1fr) minmax(145px,220px) auto;gap:10px}
+.sim-filters button{min-height:41px}
+.sim-trace{grid-template-columns:143px 94px 1fr auto;gap:16px;text-align:left;border:none;border-top:1px solid #dae2e6;border-radius:0;width:100%;padding:11px 1px;font-size:14px;overflow-wrap:anywhere}
+.sim-trace time{font:13px Mono,monospace}.sim-trace time b{font-weight:400;color:#167366}
+.sim-trace small{font-weight:400;line-height:1.55}.sim-trace b{margin-right:4px}
+.trace-raw{background:var(--ink);border-radius:8px;padding:12px;color:#c5f6e2;font:13px/1.45 Mono,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#modeForm input:not([type=checkbox]){min-width:0;scroll-margin-bottom:75px}
+#modeForm .row{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+#modeForm .fields{gap:10px}
+.legacy .sim-now svg{margin-right:0!important}
+@media(min-width:891px) and (max-width:1150px){
+ .top{gap:12px}nav button{font-size:13px;padding:10px 7px}.brand{font-size:22px}
+ .manager{font-size:13px;padding:8px}.brand svg{width:33px}
+ .sim-hub .sim-now>span,.sim-hub .sim-tempo small{display:none}
+ .sim-hub .sim-now{grid-template-columns:1fr!important}
+ .sim-tempo button{min-width:29px;font-size:13px}
+ .sim-remote{gap:6px}
+ .sim-mix-line{gap:8px;font-size:13px}
+}
+@media(min-width:891px) and (max-width:972px){nav button svg{display:none}.sim-hub .sim-remote{gap:5px}}
+@media(max-width:890px){.sim-grid{grid-template-columns:1fr}.sim-hub{gap:16px}.sim-stats{grid-template-columns:repeat(3,1fr)}.sim-head{padding-top:6px}}
+@media(max-width:705px){
+ nav button svg{display:none}
+ .sim-trace{grid-template-columns:1fr auto auto;gap:7px}
+ .sim-trace>span:nth-child(3){grid-column:1/-1;grid-row:2}
+ .sim-filters{grid-template-columns:1fr auto}.sim-filters input{grid-column:1/-1}
+ #simLog .row{row-gap:10px}
+}
+@media(max-width:589px){
+ .transport{display:grid;grid-template-columns:1fr auto auto;gap:5px}
+ .sim-remote{grid-template-columns:auto 1fr auto;gap:7px}
+ .sim-remote .sim-now>span,.sim-tempo small,.sim-remote .sim-run span{display:none}
+ .sim-tempo{justify-self:center;gap:3px;grid-template-columns:repeat(4,1fr)}
+ .sim-remote button.sim-now{grid-template-columns:1fr;padding:0 2px}
+ .sim-remote button.sim-run{padding:6px 9px}
+ .sim-remote .sim-run svg{margin:0!important}
+ .sim-tempo button{min-width:26px;padding:4px;font-size:13px}
+ .legacy .transport>*+*{margin:0}
+ .sim-now b{font-size:17px}.sim-now small{font-size:10px}
+ .sim-mix-line{grid-template-columns:1fr minmax(78px,.78fr) 56px;font-size:13px;gap:6px}
+ .sim-mix-line>div{grid-template-columns:1fr 42px}.sim-mix-line small{font-size:11px}
+ .sim-jumps button{padding:9px 2px;font-size:12px}
+ .sim-steps span,.sim-stats small{font-size:12px}
+ .sim-hub .sim-now small{font-size:11px}
+ .sim-hub .mono{display:none}
+ .sim-grid section,#simLog{padding:12px}.sim-grid{gap:13px}
+ .sim-hub{gap:13px}.sim-stats b{font-size:23px}
+ #simLog .row{row-gap:8px}
+ .sim-stats{gap:10px 2px}
+}
+@media(max-width:466px){
+ nav button{font-size:0;padding:7px 2px}
+ nav button:after{font-size:12px}
+ nav [data-cmd=game]:after{content:'Welt'}nav [data-cmd=simulation]:after{content:'Modus'}
+ nav [data-cmd=cases]:after{content:'Tests'}nav [data-cmd=log]:after{content:'Protokoll'}nav [data-cmd=config]:after{content:'Optionen'}
+ .sim-grid h2,#simLog h2{font-size:18px}
+ .sim-grid .row .tag{font-size:11px}
+ .sim-grid .row{row-gap:7px}
+ .legacy #simLog .row>*+*,.legacy .sim-grid .row>*+*{margin:4px 0 0 5px}
+ #modeForm label,#modeForm .fields label{font-size:12px}
+ .sim-hub .sim-tempo button{min-width:24px}
+}
+@media(max-width:385px){
+ #simSetup{display:none}
+ .sim-stats small,.sim-steps span{font-size:11px}
+ .sim-mix-line{font-size:12px;gap:4px}
+ .sim-trace{gap:5px;font-size:13px}.sim-trace time,.sim-trace .tag,.sim-trace .mono{font-size:11px}
+ .sim-remote{gap:4px}
+}
+@media(max-width:340px){.sim-remote .sim-tempo button{min-width:22px;font-size:12px}.sim-hub .sim-now small{font-size:10px}.brand svg{width:24px}.brand{font-size:19px}}
+
+#dialog{overflow:auto}
+#otherSite{margin-bottom:10px}
+#modeForm .save-settings{position:sticky;bottom:10px;background:var(--mint);outline:3px solid var(--paper);outline-offset:3px}
+#modeForm .save-settings:hover{background:#96f4d0}
+@media(min-width:891px) and (max-width:1080px),(max-width:345px){
+ .tariff-test{font-size:12px}.tariff-test svg{display:none}
+}
+
+@media(max-width:353px){
+ .legacy .tariff-test{margin-left:2px!important}
+ .tariff-test{font-size:11px}
+ .legacy #panel>div:first-child .link{margin-left:1px;padding:4px 3px}
+ .legacy #panel>div:first-child .link svg{margin-right:2px}
+ .legacy .sim-stats small{font-size:10px}
+}

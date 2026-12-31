@@ -1,0 +1,26 @@
+ShapeMyGym 3.24.0  |  Schnelleinstieg
+
+Die portable Ausgabe zuerst vollständig in einen neuen Ordner entpacken.
+Alle Beispiele sind für Testdaten bestimmt. Bestehende Datenordner getrennt lassen.
+
+Für eine einfache Testkopie aus 3.23.0 siehe docs/Migration323.md.
+Die Android-Demo wird als eigene App installiert.
+
+Windows 11 x64
+  Start_Windows.cmd          Verwaltung mit Demo
+  Start_Leer.cmd             Neue Einrichtung mit eigenen Studionamen
+  01_Simulator.cmd           Spielwelt und Übungsbestand
+  29_App_Vorschau.cmd        Lokale Mitgliederansicht
+  Selbsttest.cmd             Dateiprüfung und lokaler Start
+
+Linux x64
+  sh Start_Linux.sh          Verwaltung mit Demo
+  sh Start_Linux.sh --empty  Neue Einrichtung
+  sh Simulator.sh            Spielwelt
+  sh Test_Linux.sh           Selbsttest und Fachtests
+
+In der Demo Studioleitung wählen und Studio öffnen anklicken.
+Zum Beenden im Terminal Strg+C drücken. Die Startadresse ist vertraulich.
+
+Handbuch.html enthält die Anleitung des portablen Pakets.
+Im Quellprojekt steht der Einstieg in README.md und docs/Einstieg323.md.

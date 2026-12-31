@@ -1,0 +1,170 @@
+"""Verbundvertrag 1. Der Simulator besitzt das Testnetz, die Verwaltung nur den HTTP-Adapter."""
+from contextlib import contextmanager
+import http.client
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+from app import db, finance, providers, providers_wire as wire
+from app.common import AppError, one
+
+
+class AttachProvider(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.path = self.root / "Test mit Leerzeichen ä" / "spiel-1.partner.sqlite3"
+
+    def adapter(self):
+        adapter = providers.LinkedBackend()
+        self.addCleanup(adapter.close)
+        return adapter
+
+    def host(self, adapter):
+        host = providers.PartnerHost(self.path, adapter.callback_port)
+        self.addCleanup(host.close)
+        return host
+
+    def linked(self):
+        adapter = self.adapter()
+        host = self.host(adapter)
+        adapter.attach(host.port, host.key)
+        return adapter, host
+
+    def test_strict_ports_key_and_unbound_adapter(self):
+        a = self.adapter()
+        self.assertFalse(a.alive)
+        self.assertRaises(OSError, a.exchange, {})
+        self.assertRaises(OSError, a.snapshot)
+        self.assertEqual(a._hooks.server_address, (wire.ADDRESS, a.callback_port))
+        for port in (0, -1, 65536, 1.5, True, "1234", None):
+            self.assertRaises(ValueError, providers.PartnerHost, self.path, port)
+            self.assertRaises(ValueError, a.attach, port, "1" * 64)
+        self.assertFalse(self.path.exists())
+        for key in ("", "A" * 64, "f" * 63, 1, ["a"]):
+            self.assertRaises(ValueError, a.attach, 1234, key)
+        self.assertRaises(ValueError, a.attach, a.callback_port, "1" * 64)
+
+    def test_ready_is_authenticated_and_empty(self):
+        a = self.adapter()
+        host = self.host(a)
+        self.assertNotEqual(host.pid, os.getpid())
+        self.assertTrue(host.alive)
+        def probe(headers, body=b"{}"):
+            conn = http.client.HTTPConnection(wire.ADDRESS, host.port, timeout=3)
+            try:
+                conn.request("POST", "/v1/ready", body, {"Content-Type": "application/json", **headers})
+                result = conn.getresponse()
+                return result.status, result.read()
+            finally:
+                conn.close()
+        token = {"X-Test-Key": host.key}
+        for overrides in ({}, {"X-Test-Key": "x"}, dict(token, Origin="http://127.0.0.1")):
+            self.assertEqual(probe(overrides), (403, b""))
+        self.assertEqual(probe(token, b'{"name":"Test"}'), (400, b""))
+        code, result = probe(token)
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(result), {"v": 1, "callback": a.callback_port})
+
+    def test_different_callback_or_key_rejected_before_binding(self):
+        first, second = self.adapter(), self.adapter()
+        host = self.host(first)
+        self.assertRaises(ValueError, second.attach, host.port, host.key)
+        self.assertRaises(ValueError, first.attach, host.port, "0" * 64)
+        self.assertFalse(first.alive or second.alive)
+        self.assertRaises(OSError, first.snapshot)
+        first.attach(host.port, host.key)
+        self.assertTrue(first.alive)
+        self.assertRaises(ValueError, first.attach, host.port, host.key)
+        self.assertNotIn(host.key.encode(), first.snapshot())
+
+    def test_probe_rejects_bad_contract_and_unexpected_fields(self):
+        a, host = self.linked()
+        control = a._control
+        try:
+            expected = dict(v=1, callback=a.callback_port)
+            for result in (dict(expected, v=2), dict(expected, v=True), dict(expected, name="Test"), {}):
+                a._control = lambda *args: result
+                self.assertFalse(a.alive)
+        finally:
+            a._control = control
+        self.assertTrue(a.alive and host.alive)
+
+    def test_independent_lifetimes_and_no_local_fallback(self):
+        a, host = self.linked()
+        a.close()
+        self.assertTrue(host.alive)
+        self.assertFalse(a.alive)
+        self.assertRaises(ValueError, a.attach, host.port, host.key)
+        host.close()
+        self.assertFalse(host.alive)
+        b, current = self.linked()
+        self.assertNotEqual(current.key, host.key)
+        current.close()
+        self.assertFalse(b.alive)
+        with providers.use(b, "Nord"):
+            with self.assertRaises(AppError) as failure:
+                providers.return_delay("Nord", 12, 1, 0, False)
+            self.assertEqual(failure.exception.code, "PROVIDER_UNAVAILABLE")
+
+    def test_real_test_profiles_and_passage(self):
+        a, host = self.linked()
+        events = []
+        for site in ("Nord", "Sued"):
+            with providers.use(a, site, lambda _, item: events.append(item)):
+                for cid, network in ((5, "epassi"), (6, "wellpass")):
+                    c = dict(id=cid, member_id=cid, kind=network, site=site)
+                    providers.verify(c, "link")
+                    providers.verify(c, "checkin", 77)
+                    event = providers.admission(c, dict(id=1, issued=77), True, "normal", f"receipt-{cid}")
+                    self.assertEqual((event["site"], event["network"], event["status"]), (site, network, "ok"))
+        sample = dict(source="video", signal="normal", at="2026-12-27T09:00:00Z",
+                      reader="Eingang", direction="entry", deferred=False, count=2)
+        self.assertEqual(a.passage(sample)["status"], "reported")
+        self.assertEqual(a.passage(dict(sample, signal="late")), {"status": "late"})
+        self.assertNotIn(host.key, json.dumps(events))
+
+    def test_webhook_replay_by_next_manager_and_duplicate_receipt(self):
+        path = self.root / "spiel-1.verwaltung.sqlite3"
+        db.setup(path, simulator=True)
+        ctx = dict(site="Nord", demo=True, role="admin", user="admin", member_id=None)
+        events = []
+
+        @contextmanager
+        def manager(adapter, mode):
+            conn = db.connect(path)
+            try:
+                with providers.use(adapter, ctx["site"], lambda _, e: events.append(e), {"webhook": mode}):
+                    conn.execute("BEGIN IMMEDIATE")
+                    with conn:
+                        yield conn
+            finally:
+                conn.close()
+
+        a, host = self.linked()
+        with manager(a, "lost") as conn:
+            iid = one(conn, "SELECT id FROM fin_invoices WHERE contract_id=7")["id"]
+            attempt = finance.handle(conn, ctx, "pay", dict(method="card", invoice_id=iid,
+                                                           request_id="first-manager-test"))
+            self.assertEqual(attempt["status"], "unknown")
+            self.assertFalse(finance.is_paid(conn, 7))
+        a.close()
+        host.close()
+        b, next_host = self.linked()
+        with manager(b, "duplicate") as conn:
+            self.assertEqual(providers.replay_webhooks(conn, ctx), dict(checked=1, booked=1, pending=0))
+            self.assertEqual(providers.replay_webhooks(conn, ctx), dict(checked=0, booked=0, pending=0))
+            self.assertTrue(finance.is_paid(conn, 7))
+            refund = finance.handle(conn, ctx, "refund", dict(attempt_id=attempt["attempt_id"]))
+            self.assertEqual(refund["status"], "refunded")
+            finance.handle(conn, ctx, "release", dict(invoice_id=iid))
+            again = finance.handle(conn, ctx, "pay", dict(method="paypal", invoice_id=iid,
+                                                         request_id="next-manager-test"))
+            self.assertEqual(again["status"], "paid")
+            self.assertTrue(events[-1]["duplicate"])
+        self.assertNotIn(host.key, json.dumps(events))
+        self.assertNotIn(next_host.key, json.dumps(events))
+        self.assertFalse(b._hooks.receipts)

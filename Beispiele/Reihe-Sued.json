@@ -1,0 +1,175 @@
+{
+  "format": "studio.collection.1",
+  "name": "Zutritt 18",
+  "selected": 2,
+  "runs": [
+    {
+      "format": "studio.replay.1",
+      "start": {
+        "site": "Sued",
+        "day": "2026-12-01",
+        "profile": "studio39",
+        "code": "gate",
+        "seed": 42,
+        "remote": true
+      },
+      "choices": [
+        {
+          "minute": 6,
+          "event": "tailgate",
+          "action": "wait"
+        },
+        {
+          "minute": 15,
+          "event": "denied",
+          "action": "wait"
+        },
+        {
+          "minute": 35,
+          "event": "side_entry",
+          "action": "wait"
+        },
+        {
+          "minute": 46,
+          "event": "wrong_site",
+          "action": "wait"
+        }
+      ],
+      "expected": {
+        "visits": 5,
+        "granted": 5,
+        "denied": 0,
+        "errors": 0,
+        "solved": 0,
+        "on_time": 0,
+        "missed": 2,
+        "ratings": 2,
+        "replies": 0,
+        "reputation": -3,
+        "completed": 0,
+        "minutes": 0,
+        "wait": 0,
+        "base": "8eb7eb39bff401ac86acce31df2eece6a486bc72bf19ed89c3858b8b8eebc2e7",
+        "timeline": "bed21ca2f00567698b95acea14f1b5a897fbdd8c4231a2065c58a494290a1221",
+        "measured": 75,
+        "peopleMinutes": 378,
+        "blocked": 0,
+        "mails": 0,
+        "reports": 2,
+        "open": 2
+      }
+    },
+    {
+      "format": "studio.replay.1",
+      "start": {
+        "site": "Sued",
+        "day": "2026-12-01",
+        "profile": "studio39",
+        "code": "gate",
+        "seed": 42,
+        "remote": true
+      },
+      "choices": [
+        {
+          "minute": 6,
+          "event": "tailgate",
+          "action": "quick"
+        },
+        {
+          "minute": 15,
+          "event": "denied",
+          "action": "quick"
+        },
+        {
+          "minute": 35,
+          "event": "side_entry",
+          "action": "quick"
+        },
+        {
+          "minute": 46,
+          "event": "wrong_site",
+          "action": "quick"
+        }
+      ],
+      "expected": {
+        "visits": 5,
+        "granted": 5,
+        "denied": 0,
+        "errors": 0,
+        "solved": 4,
+        "on_time": 4,
+        "missed": 0,
+        "ratings": 4,
+        "replies": 0,
+        "reputation": 4,
+        "completed": 0,
+        "minutes": 0,
+        "wait": 0,
+        "base": "8eb7eb39bff401ac86acce31df2eece6a486bc72bf19ed89c3858b8b8eebc2e7",
+        "timeline": "f87521904201bb0933da94726f2fc4c0242c9a0408c7abf44823e7dca09d103b",
+        "measured": 75,
+        "peopleMinutes": 308,
+        "blocked": 0,
+        "mails": 0,
+        "reports": 2,
+        "open": 0
+      }
+    },
+    {
+      "format": "studio.replay.1",
+      "start": {
+        "site": "Sued",
+        "day": "2026-12-01",
+        "profile": "studio39",
+        "code": "gate",
+        "seed": 42,
+        "remote": true
+      },
+      "choices": [
+        {
+          "minute": 6,
+          "event": "tailgate",
+          "action": "care"
+        },
+        {
+          "minute": 18,
+          "event": "denied",
+          "action": "care"
+        },
+        {
+          "minute": 35,
+          "event": "side_entry",
+          "action": "care"
+        },
+        {
+          "minute": 46,
+          "event": "wrong_site",
+          "action": "care"
+        }
+      ],
+      "expected": {
+        "visits": 5,
+        "granted": 5,
+        "denied": 0,
+        "errors": 0,
+        "solved": 4,
+        "on_time": 4,
+        "missed": 0,
+        "ratings": 4,
+        "replies": 0,
+        "reputation": 8,
+        "completed": 0,
+        "minutes": 0,
+        "wait": 0,
+        "base": "8eb7eb39bff401ac86acce31df2eece6a486bc72bf19ed89c3858b8b8eebc2e7",
+        "timeline": "d19ddea22d71967efd4a9735271506387217ee7773034cc693be0a616b12a004",
+        "measured": 75,
+        "peopleMinutes": 308,
+        "blocked": 0,
+        "mails": 0,
+        "reports": 2,
+        "open": 0
+      }
+    }
+  ]
+}

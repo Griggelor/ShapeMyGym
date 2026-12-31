@@ -1,0 +1,393 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A03230000000000000000001 /* App.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = App.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000002 /* ClubFiles.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ClubFiles.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000003 /* ClubScreen.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ClubScreen.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000004 /* ManagerConnection.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ManagerConnection.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000005 /* ShareSheet.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ShareSheet.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000006 /* StartScreen.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = StartScreen.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000007 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000008 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000009 /* Club */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = Club;
+			sourceTree = "<group>";
+		};
+		A0323000000000000000000A /* ShapeMyGym.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = ShapeMyGym.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A0323000000000000000000D /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				A0323000000000000000000B /* Sources */,
+				A03230000000000000000021 /* UITests */,
+				A03230000000000000000007 /* Info.plist */,
+				A03230000000000000000008 /* Assets.xcassets */,
+				A03230000000000000000009 /* Club */,
+				A0323000000000000000000C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A0323000000000000000000B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A03230000000000000000001 /* App.swift */,
+				A03230000000000000000002 /* ClubFiles.swift */,
+				A03230000000000000000003 /* ClubScreen.swift */,
+				A03230000000000000000004 /* ManagerConnection.swift */,
+				A03230000000000000000005 /* ShareSheet.swift */,
+				A03230000000000000000006 /* StartScreen.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A0323000000000000000000C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A0323000000000000000000A /* ShapeMyGym.app */,
+				A03230000000000000000022 /* ShapeMyGymUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A0323000000000000000000E /* App.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000001 /* App.swift */;
+		};
+		A0323000000000000000000F /* ClubFiles.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000002 /* ClubFiles.swift */;
+		};
+		A03230000000000000000010 /* ClubScreen.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000003 /* ClubScreen.swift */;
+		};
+		A03230000000000000000011 /* ManagerConnection.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000004 /* ManagerConnection.swift */;
+		};
+		A03230000000000000000012 /* ShareSheet.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000005 /* ShareSheet.swift */;
+		};
+		A03230000000000000000013 /* StartScreen.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000006 /* StartScreen.swift */;
+		};
+		A03230000000000000000014 /* Sources phase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0323000000000000000000E /* App.swift in Sources */,
+				A0323000000000000000000F /* ClubFiles.swift in Sources */,
+				A03230000000000000000010 /* ClubScreen.swift in Sources */,
+				A03230000000000000000011 /* ManagerConnection.swift in Sources */,
+				A03230000000000000000012 /* ShareSheet.swift in Sources */,
+				A03230000000000000000013 /* StartScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A03230000000000000000015 /* Frameworks phase */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A03230000000000000000016 /* Assets.xcassets in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000008 /* Assets.xcassets */;
+		};
+		A03230000000000000000017 /* Club in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000009 /* Club */;
+		};
+		A03230000000000000000018 /* Resources phase */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A03230000000000000000016 /* Assets.xcassets in Resources */,
+				A03230000000000000000017 /* Club in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0323000000000000000001A /* ShapeMyGym */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A03230000000000000000019 /* Target configurations */;
+			buildPhases = (
+				A03230000000000000000014 /* Sources phase */,
+				A03230000000000000000015 /* Frameworks phase */,
+				A03230000000000000000018 /* Resources phase */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = ShapeMyGym;
+			productName = ShapeMyGym;
+			productReference = A0323000000000000000000A /* ShapeMyGym.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A0323000000000000000001C /* Project */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = A0323000000000000000001B /* Project configurations */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				en,
+				Base,
+			);
+			mainGroup = A0323000000000000000000D /* Main */;
+			productRefGroup = A0323000000000000000000C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A0323000000000000000001A /* ShapeMyGym */,
+				A03230000000000000000023 /* ShapeMyGymUITests */,
+			);
+		};
+		A0323000000000000000001D /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_COMPILATION_MODE = singlefile;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		A0323000000000000000001E /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				ONLY_ACTIVE_ARCH = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		A0323000000000000000001B /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0323000000000000000001D /* Project Debug */,
+				A0323000000000000000001E /* Project Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0323000000000000000001F /* Target Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 32400;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 3.24.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.shapemygym.labor.club;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A03230000000000000000020 /* Target Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 32400;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 3.24.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.shapemygym.labor.club;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A03230000000000000000019 /* Target configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0323000000000000000001F /* Target Debug */,
+				A03230000000000000000020 /* Target Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A03230000000000000000021 /* UITests */ = {
+			isa = PBXGroup;
+			children = (A03230000000000000000024,);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000022 /* ShapeMyGymUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ShapeMyGymUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A03230000000000000000023 /* ShapeMyGymUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A03230000000000000000026;
+			buildPhases = (A03230000000000000000027, A03230000000000000000028, A03230000000000000000029,);
+			buildRules = ();
+			dependencies = (A0323000000000000000002A,);
+			name = ShapeMyGymUITests;
+			productName = ShapeMyGymUITests;
+			productReference = A03230000000000000000022;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A03230000000000000000024 /* ClubUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ClubUITests.swift;
+			sourceTree = "<group>";
+		};
+		A03230000000000000000025 /* ClubUITests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = A03230000000000000000024;
+		};
+		A03230000000000000000026 /* UITests configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A0323000000000000000002C, A0323000000000000000002D,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A03230000000000000000027 /* Test Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A03230000000000000000025,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A03230000000000000000028 /* Test Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A03230000000000000000029 /* Test Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0323000000000000000002A /* App dependency */ = {
+			isa = PBXTargetDependency;
+			target = A0323000000000000000001A;
+			targetProxy = A0323000000000000000002B;
+		};
+		A0323000000000000000002B /* App proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A0323000000000000000001C;
+			proxyType = 1;
+			remoteGlobalIDString = A0323000000000000000001A;
+			remoteInfo = ShapeMyGym;
+		};
+		A0323000000000000000002C /* UITests Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.shapemygym.labor.club.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ShapeMyGym;
+			};
+			name = Debug;
+		};
+		A0323000000000000000002D /* UITests Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = de.shapemygym.labor.club.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ShapeMyGym;
+			};
+			name = Release;
+		};
+	};
+	rootObject = A0323000000000000000001C /* Project */;
+}

@@ -1,0 +1,53 @@
+/* Geräteakte, Prüfberichte und Fristen im Betriebsbereich */
+.asset-panel,.asset-reminder,.asset-entry,.asset-report,.asset-facts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.asset-panel{padding:15px 16px 9px;background:#f3f8f7;border:1px solid #dfece7;border-radius:12px}
+.asset-panel .link{display:flex;align-items:center;gap:4px;padding-inline:0}
+.asset-panel .link .ico,.asset-reminder button .ico{width:15px;height:15px}
+.asset-reminder{grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:13px;border:1px solid #efdfb9;border-radius:13px;background:#fffbf0;color:#7a511a;padding:14px 18px;font-size:14px}
+.asset-reminder.late{background:#fff5ee;color:#903825;border-color:#f5d6c6}
+.asset-reminder>span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#faeccc}
+.asset-reminder.late>span{background:#fce1d2}
+.asset-reminder button{display:flex;align-items:center;gap:5px}
+.asset-facts{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px 15px;margin:0}
+.asset-facts dt,.asset-entry>small{font-size:12px;color:#577177}
+.asset-facts dd{margin:0;font-size:14px;color:#143a3c;font-weight:600;overflow-wrap:anywhere}
+.asset-facts>*{min-width:0}
+.asset-entry{padding:17px 4px 20px;gap:7px;border-top:1px solid #dce5e5}
+.asset-entry h3{margin:0}
+.asset-entry p{margin:0;font-size:14px}
+.asset-entry .pre{white-space:pre-wrap}
+.asset-report .badge{justify-self:start}
+#asset-entries:empty{display:none}
+.reply-card,.reply-version{padding:14px 16px;border:1px solid #d6e5e3;border-radius:12px;background:#f3f8f7}
+.reply-card{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.reply-card h3{margin:0}
+.reply-text{white-space:pre-wrap;overflow:auto;max-height:250px;overflow-wrap:anywhere;font-size:14px;line-height:1.55;margin:0;padding:13px;border-radius:9px;background:white}
+.reply-version summary{overflow-wrap:anywhere;cursor:pointer;color:#11594c;font-size:14px}
+.reply-version[open] .reply-text{margin-top:12px}
+.smg-ops .reply-preview{color:#24665c;font-weight:600}
+#reply-body{min-height:180px;line-height:1.55}
+@media(max-width:600px){
+ .asset-reminder{grid-template-columns:28px minmax(0,1fr);padding:13px;gap:10px}
+ .asset-reminder>span{width:28px;height:28px}
+ .asset-reminder button{grid-column:2;justify-self:start}
+ .asset-panel{padding:12px}
+ .asset-facts{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}
+/* Auftrag und Rückmeldungen am gesperrten Trainingsplatz */
+.smg-ops .op-key.repair{background:#087682}
+.smg-ops .op-pin.repair{background:#e2f5f6;color:#146571}
+.rep-box{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;border:1px solid #bfdbdf;border-radius:12px;background:#f4fafb;padding:16px;overflow-wrap:anywhere}
+.rep-box.redo{border-color:#e8cdb7;background:#fff9f4}
+.rep-box h3,.rep-box p{margin:0}
+.rep-box .pre{white-space:pre-wrap;font-size:14px;max-height:160px;overflow:auto}
+.rep-box .op-buttons{margin:0}
+.rep-box .link{margin-left:auto;font-size:13px;color:#8f3829}
+.rep-road{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rep-road li{color:#5d737d;border-top:4px solid #d5e1e4;padding-top:5px;font-weight:600;font-size:13px}
+.rep-road .past{color:#11665a;border-color:#228575}
+.rep-road .next{color:#885112;border-color:#e7a446}
+@media(max-width:600px){
+ .rep-box{padding:11px}
+ .rep-box .link{margin-left:0}
+ .rep-road li{font-size:12px}
+}

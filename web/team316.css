@@ -1,0 +1,9 @@
+.team-bar{background:#102e34;color:white;padding:18px 5%}
+.team-bar>div,.team-body{max-width:1120px;margin:auto}
+.team-body{width:90%;padding:38px 0}
+.team-auth{max-width:440px;margin:6vh auto;padding:32px;width:92%}
+.team-auth code{display:block;overflow-wrap:anywhere;margin-top:8px;user-select:all;line-height:1.55}
+.team-auth summary{cursor:pointer;color:var(--accent);font-weight:600}
+.team-kicker{font-size:11px;letter-spacing:1.6px;color:#00725a;font-weight:700}
+.team-bar .brand{margin:0}
+@media(max-width:500px){.team-body{padding:22px 0}.team-bar span{font-size:12px}.team-auth{padding:22px}}

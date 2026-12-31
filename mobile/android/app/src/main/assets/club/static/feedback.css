@@ -1,0 +1,24 @@
+.fit-issue {grid-column:1/-1;display:grid;grid-template-columns:24px minmax(0,1fr) 28px;gap:12px;align-items:start;max-width:100%;margin:4px 0 12px;padding:14px 12px 14px 16px;border:1px solid #edc9bc;border-radius:12px;background:#fff5ee;color:#723226;overflow-wrap:anywhere;scroll-margin-block:100px}
+.fit-issue .issue-icon {display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#a03924;color:#fff;font-weight:800}
+.fit-issue p {font-size:14px;line-height:1.55;margin:3px 0 0;color:#693426}
+.fit-issue small {display:block;color:#895040;margin-top:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.fit-issue small:empty {display:none}
+.fit-issue button.ghost {border:0;min-height:28px;width:28px;height:28px;padding:0;font-size:21px;color:#7a2f1e}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {border-color:#b24a32;box-shadow:0 0 0 3px #a4352a1a}
+.diag-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.diag-search input {text-transform:uppercase;font-variant-numeric:tabular-nums}
+.diag-event {border-top:1px solid var(--line);padding:11px 0;overflow-wrap:anywhere}
+.diag-event summary {display:flex;align-items:center;gap:12px;cursor:pointer}
+.diag-event summary:after {margin-left:auto;content:'+';font-size:20px}
+.diag-event[open] summary:after {content:'−'}
+.diag-event small {display:block;font-size:12px;color:var(--muted)}
+.diag-event p {margin:8px 0;font:13px/1.6 Consolas,monospace}
+#diag-log {max-height:42vh;overflow:auto;overscroll-behavior:contain}
+@media(max-width:480px){.fit-issue{grid-template-columns:minmax(0,1fr) 28px;gap:4px;padding:12px}.fit-issue .issue-icon{display:none}.diag-search{gap:6px}.diag-event summary{flex-wrap:wrap;gap:6px}.diag-event summary:after{display:none}}
+.diag-event summary::-webkit-details-marker {display:none}
+.diag-event summary .badge {margin-right:8px}
+.diag-event summary {column-gap:4px}
+.diag-event summary span:not(.badge) {min-width:0}
+.diag-event[open] {background:var(--soft);padding:11px 12px;border-radius:10px}
+.diag-event p {overflow-wrap:anywhere}
+.diag-help {margin:8px 0;color:var(--ink);font-size:14px}

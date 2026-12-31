@@ -1,0 +1,117 @@
+/* Trainingsbuch der Mitgliedersicht */
+.wk-hero{position:relative;isolation:isolate;overflow:hidden;padding:21px 20px;margin-bottom:14px;background:#0b433e;color:#fff;border-radius:22px;box-shadow:0 6px 18px #204a4215}
+.wk-hero .wk-art{position:absolute;z-index:-1;right:5px;width:42%;max-width:185px;bottom:8%}
+.wk-hero.wk-live .wk-art{bottom:auto;top:3%;max-width:138px}
+.wk-hero small{color:#bcf9d6;font-weight:650;font-size:13px}
+.wk-hero h2{color:#fff;font-size:clamp(21px,5.9vw,29px);letter-spacing:-.8px;line-height:1.28;margin:5px 0 1px;max-width:66%}
+.wk-live h2{font-size:clamp(31px,8vw,40px);font-variant-numeric:tabular-nums;margin:4px 0;letter-spacing:-1px}
+.wk-hero p{color:#edfbf6;font-size:13px;text-shadow:0 1px 3px #093e40}
+.wk-hero .club-key{margin-top:19px}
+.wk-status:before{display:inline-block;content:"";width:8px;height:8px;margin-right:8px;border-radius:50%;background:#a5fac4;box-shadow:0 0 0 4px #a5fac41b}
+.wk-hero .wk-pause{color:#ffd685}
+.wk-pause:before{background:#ffbf69;box-shadow:0 0 0 4px #ffbf691b}
+.wk-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.wk-buttons button,.wk-hero button{padding:10px 6px;font-size:14px;border-radius:12px;gap:0}
+.wk-hero button{padding:10px 14px}
+.wk-buttons button .ico,.wk-hero button .ico{margin-right:5px;width:18px;height:18px}
+.wk-buttons .club-key{margin-top:0}
+.wk-buttons .wk-done{background:#166a60;color:#fff;border-color:#509d8d}
+.wk-buttons .wk-done:hover{background:#258072}
+.wk-plan .club-text{margin-top:11px;font-size:14px}
+.wk-plan small{margin-top:2px}
+button.wk-repeat{display:flex;width:100%;margin:10px 0 2px;color:var(--accent);border:0;font-size:13px;background:#edf7f3}
+button.wk-repeat:hover{background:#def4e8}
+.wk-entry,.club button.wk-entry{width:100%;padding:12px 0;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;text-align:left;gap:11px;border:none;border-radius:0;color:#123935;background:none;font-size:14px;line-height:1.45}
+.wk-entry+.wk-entry{border-top:1px solid #e6eeea}
+.club button.wk-entry+.wk-entry{border-top:1px solid #e6eeea}
+.club button.wk-entry:hover{background:#f5fbf7}
+.club .wk-entry>.ico{color:#327965;width:18px;height:18px}
+.wk-entry small{display:block;color:#546d67;margin-top:2px;font-size:12px;font-weight:500}
+.wk-entry b{font-weight:680}
+.wk-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#d9f6e5;color:#056350}
+.wk-symbol.cardio{background:#fff1dc;color:#99480c}
+.wk-entry .wk-symbol .ico{width:23px;height:23px}
+.wk-bottom{margin-top:6px;border-top:1px solid #e6eeea;padding-top:8px}
+.wk-bottom .club-link{color:#8e403b}
+.wk-bottom small{margin-right:10px}
+.wk-history details{margin-top:12px;border-top:1px solid #dfebe5;padding-top:11px}
+.wk-history summary{cursor:pointer;font-size:14px;line-height:1.65}
+.wk-history summary small{margin-left:17px}
+.wk-history summary::marker{color:#157764}
+.wk-history details.wk-details{border:0;padding:0}
+.wk-history .wk-details summary{color:#00634f;font-size:13px;font-weight:650;padding:7px 0}
+.wk-progress{margin-top:10px;padding:12px 14px;background:#f2f8f5;border-radius:14px}
+.wk-progress .club-line{margin-bottom:3px}
+.wk-progress .club-line b{margin-right:6px}
+.wk-progress>span{display:block;color:#1c433c;font-size:13px}
+.wk-progress>svg{display:block;margin:10px 0 7px}
+.wk-form,.wk-fields{display:grid;gap:15px}
+.wk-form label{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.wk-form input{font-size:16px}
+.wk-form small{color:#546d67}
+.wk-form button,.wk-form input{min-height:44px}
+.wk-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.wk-fields label:nth-child(3){grid-column:1/-1}
+.wk-choices small{display:block}
+.wk-choices button{padding:7px 12px;border-radius:16px;border:0;background:#e8f4ec;color:#06614f;font-size:13px;margin:6px 6px 0 0;overflow-wrap:anywhere}
+.wk-choices button:hover{background:#c9eed9}
+@media(min-width:560px){
+ .wk-hero{padding:24px}
+ .wk-hero .wk-art{right:7%}
+ .wk-hero.wk-live .wk-art{right:4%;top:0;max-width:145px}
+ .wk-hero.wk-live .wk-buttons{max-width:70%}
+}
+@media(max-width:370px){
+ .wk-hero{padding:15px}
+ .wk-hero .wk-art{right:2px;width:39%}
+ .wk-hero.wk-live .wk-art{width:35%}
+ .wk-buttons{gap:7px}
+ .wk-buttons button{padding:9px 3px;font-size:13px}
+ .wk-hero p{font-size:12px}
+ .wk-buttons button .ico{margin-right:4px;width:16px}
+ .wk-fields{gap:10px}
+ .wk-progress{padding:10px}
+}
+/* Zeitraum, Übungsverlauf und persönliche Vorlagen. */
+.wk-switch,.wk-range,.wk-metric{display:flex;gap:4px;padding:4px;border-radius:15px;background:#e1eee8;margin-bottom:12px}
+.wk-switch button,.wk-range button,.wk-metric button{flex:1;background:transparent;color:#345d56;font-size:13px;border:0;padding:5px;border-radius:12px;line-height:1.2}
+.wk-switch button[aria-pressed=true]{background:#0d4943;color:white}
+.wk-range,.wk-metric{margin:0 0 11px;background:transparent;padding:0;gap:6px}
+.wk-range button,.wk-metric button{border:1px solid #d5e5dc;font-size:12px;background:white}
+.wk-range button[aria-pressed=true],.wk-metric button[aria-pressed=true]{border-color:#208365;color:#07543b;background:#ddf6e8}
+.wk-report{border-radius:21px;padding:18px 19px;background:#0b433e;margin-bottom:14px;color:#f6fff8;box-shadow:0 6px 18px #204a4215}
+.wk-report small{color:#c4f1d8;line-height:1.4}
+.wk-delta{font-weight:630;color:#0b433e;background:#b9f4d0;padding:5px 9px;border-radius:16px;font-size:11px;line-height:1.25}
+.wk-report h2{color:#fff;font-size:28px;letter-spacing:-.9px;line-height:1.2;margin:7px 0 3px}
+.wk-report p{font-size:13px}
+.wk-bars{display:flex;gap:5px;align-items:flex-end;justify-content:space-between;margin-top:12px;padding:9px 0;border-top:1px solid #2a625b;border-bottom:1px solid #2a625b}
+.wk-bars>div{flex:1;display:grid;justify-items:center;gap:6px;font-size:12px;color:#f4fffb}
+.wk-bars b{font-weight:650}
+.wk-bars i{display:block;width:90%;max-width:38px;background:#80e1b5;border-radius:5px}
+.wk-bars>div:last-child i{background:#ffbb74}
+.wk-report .wk-chart-note{color:#c4f1d8;font-size:12px;margin-top:9px}
+.wk-exercise{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;margin:12px 0}
+.wk-exercise select{font-size:15px;font-weight:600;min-height:44px;width:100%;text-overflow:ellipsis}
+.wk-metric button{padding:5px 2px}
+.wk-label{margin:14px 0 1px}
+.wk-label strong{font-size:23px;line-height:1.2;color:#123935;letter-spacing:-.8px}
+.wk-label .club-tag{white-space:normal;flex-shrink:1}
+.wk-line{width:100%;display:block;margin-top:5px;cursor:pointer}
+.wk-point{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:5px;background:#f3f8f6;padding:10px 6px;text-align:center;border-radius:15px;margin-top:10px}
+.wk-point b{font-size:14px}
+.wk-point small{font-size:11.5px;line-height:1.5}
+.wk-point button{padding:0;border-radius:50%;border:1px solid #d5e6de;background:white;color:#0b694d}
+.wk-point button:disabled{opacity:.42}
+.wk-template{border-color:#bde6d4}
+.wk-template>small{margin:5px 0}
+.wk-template summary{font-weight:650;font-size:13px;cursor:pointer;color:#046444;padding-top:10px;border-top:1px solid #e6eeea}
+.wk-history .wk-repeat .ico{margin-right:5px;width:17px}
+@media(max-width:370px){
+ .wk-report,.wk-curve{padding:14px}
+ .wk-report h2{font-size:24px}
+ .wk-report small,.wk-report .wk-chart-note,.wk-delta{font-size:11px}
+ .wk-range,.wk-metric{gap:4px}
+ .wk-point{grid-template-columns:40px minmax(0,1fr) 40px;gap:2px}
+ .wk-label strong{font-size:20px}
+ .wk-curve .wk-metric button{font-size:11px}
+}

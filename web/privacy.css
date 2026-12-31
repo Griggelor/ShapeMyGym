@@ -1,0 +1,44 @@
+/* Mitglieder-App – persönliche Datenauswahl */
+#pd-selection{overflow:hidden;padding:0}
+.pd-card{position:relative;overflow:hidden;padding:18px 38% 18px 18px;background:#0a403f;color:white;min-height:110px}
+.club .pd-card h2{color:white;font-size:20px;line-height:1.13}
+.club .pd-card p{color:#d8f6e5;font-size:13px;font-weight:450;margin-top:8px;max-width:235px}
+.pd-art{position:absolute;height:auto;max-height:131px;width:39%;max-width:156px;right:2%;top:50%;transform:translateY(-50%)}
+.pd-heading,.pd-choice{display:flex;flex-direction:row;align-items:center;justify-content:space-between;margin:0 16px}
+.pd-heading{padding:16px 0 7px;font-size:14px}
+.pd-heading output,.pd-number{font-variant-numeric:tabular-nums;font-size:12px;font-weight:620;color:#47665e}
+.pd-choice{padding:12px 0;gap:0;cursor:pointer;color:#143936;font-size:14px}
+.pd-choice+.pd-choice{border-top:1px solid #e8efeb}
+.club .pd-choice .club-glyph{margin-right:11px;min-width:36px;min-height:37px;border-radius:11px}
+.pd-choice:nth-of-type(2) .club-glyph{background:#e8e9ff;color:#4e4e93}
+.pd-choice:nth-of-type(3) .club-glyph{background:#ffefdb;color:#974d13}
+.pd-choice:nth-of-type(4) .club-glyph{background:#e2f2ff;color:#125a7f}
+.pd-choice span:nth-child(2){flex:1}
+.pd-choice small{margin-top:2px;line-height:1.36}
+.pd-number{margin:0 11px 0 7px;font-size:13px}
+.pd-choice input[type=checkbox]{width:21px;height:21px}
+#pd-filter{margin:4px 16px 0;padding:12px 14px;border-radius:12px;background:#f1f7f3}
+#pd-filter small{margin-top:6px}
+#pd-selection button{margin:9px 16px 16px;width:calc(100% - 32px);border-radius:12px}
+#pd-selection button:disabled{background:#e5efeb;color:#516b64;opacity:1;border-color:#e5efeb}
+#pd-selection button svg{margin-right:7px}
+.pd-request .club-line{flex-wrap:wrap}
+.club .pd-request p{margin:7px 0 0;color:#465d57;font-size:13px}
+.club .pd-request button{border:0;margin:6px 0 -5px;padding:4px 0;color:var(--accent);justify-content:space-between;width:100%;text-align:left}
+.club .pd-request button+button{border-top:1px solid #e8efeb;border-radius:0}
+.club .pd-request button:hover{background:transparent;text-decoration:underline}
+.club .pd-back{margin-top:-6px}
+.pd-back svg{transform:rotate(180deg);margin-right:6px}
+.pd-confirm ul,.pd-confirm label.check{background:#edf6f1;color:#123935;font-weight:550;padding:14px 14px 14px 32px;border-radius:12px;margin:12px 0}
+.pd-confirm ul li+li{margin-top:5px}
+.pd-confirm label.check{padding-left:14px;cursor:pointer}
+.pd-confirm label input{margin-right:9px}
+.pd-confirm button{min-height:44px;width:100%;margin-top:12px}
+.pd-confirm p{font-size:14px;line-height:1.5;margin:0 0 12px}
+@media(max-width:360px){
+ .pd-card{padding:14px 36% 14px 13px;min-height:96px}
+ .club .pd-card h2{font-size:17px}
+ .pd-choice,.pd-heading{margin:0 11px}
+ .club .pd-choice .club-glyph{margin-right:7px;min-width:31px;min-height:33px}
+ .pd-number{margin:0 7px}
+}

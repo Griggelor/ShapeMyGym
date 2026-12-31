@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "mode": "sandbox",
+  "sites": {
+    "Nord": ["mollie", "wellpass"],
+    "Sued": []
+  }
+}

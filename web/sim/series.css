@@ -1,0 +1,55 @@
+/* Zeitstrahl für Schichtserien */
+.seriesEntry{background:#ffdf80;border:2px solid var(--ink);box-shadow:0 2px var(--ink)}
+#seriesRoot,.seriesSide,.seriesBody,.seriesSetup{display:grid;min-width:0;gap:18px}
+#seriesRoot{grid-template-columns:minmax(0,1fr)}
+.seriesSetup,.seriesBody{padding:18px 22px}
+.seriesSetup{gap:9px}
+.seriesSetup .kv{margin:0;padding:5px 0}
+.seriesStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.seriesStats>div{background:#e8f0f6;border-radius:9px;padding:8px 13px;overflow-wrap:anywhere}
+.seriesStats>div:first-child{background:#d4f7e6}
+.seriesStats>div:last-child{background:#ffeade}
+.seriesStats b{font:700 23px Space;display:block}
+.seriesStats span{font-size:13px}
+.seriesTimeline{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.seriesTimeline li{display:grid;grid-template-columns:76px 40px minmax(0,1fr) auto;gap:12px;padding:9px 13px;border-radius:9px;align-items:center}
+.seriesTimeline li:nth-child(odd){background:#f1f5f6}
+.seriesTimeline li.seriesNext{background:#fff1c8;box-shadow:inset 0 0 0 1px #e6ba56}
+.seriesTimeline li time{font:13px Mono;letter-spacing:-.3px}
+.seriesTimeline li i{display:grid;place-items:center;position:relative;background:#bce1ff;height:40px;border:1.75px solid var(--ink);border-radius:8px;box-shadow:0 2px var(--ink)}
+.seriesTimeline i.type-scene{background:#ffd2b4}
+.seriesTimeline i.type-group{background:#abebd4}
+.seriesTimeline li:not(:last-child) i:after{content:'';position:absolute;top:calc(100% + 3px);width:2px;height:20px;background:#a2b3c2}
+.seriesTimeline li small{display:block;color:#435469;font:11px/1.35 Mono;text-transform:uppercase;letter-spacing:.55px}
+.seriesTimeline li b{font:700 16px Space;overflow-wrap:anywhere}
+.seriesTimeline li .tag{font-size:12px}
+.seriesMetrics>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(39px,1fr);align-items:center;gap:7px;padding:5px 7px;font-size:14px}
+.seriesMetrics>div>:first-child{grid-column:span 3}
+.seriesMetrics>div:not(:first-child) b,.seriesMetrics>div:first-child b:not(:first-child){text-align:right;font-size:12px}
+.seriesMetrics>div:nth-child(odd){background:#ecf2f6}
+.seriesHistory button{grid-template-columns:1fr 1fr auto}
+@media(max-width:860px){
+ .seriesSide{display:contents}
+ .seriesSetup{order:2}
+ .seriesList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .seriesList .questTile>svg{display:none}
+}
+@media(max-width:675px){
+ #seriesRoot,.seriesBody{gap:13px}
+ .seriesBody,.seriesSetup{padding:13px}
+ .seriesStats{grid-template-columns:repeat(2,1fr);gap:7px}
+ .seriesStats>div{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 9px}
+ .seriesStats span{font-size:12px}
+ .seriesStats b{font-size:18px}
+ .seriesHero h2{font-size:18px}
+ .seriesTimeline li{grid-template-columns:32px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 9px;padding:9px}
+ .seriesTimeline li i{grid-row:1/3;grid-column:1;height:32px}
+ .seriesTimeline li:not(:last-child) i:after{display:none}
+ .seriesTimeline li time{grid-row:1;grid-column:2;font-size:12px}
+ .seriesTimeline li div{grid-row:2;grid-column:2/-1}
+ .seriesTimeline li .tag{grid-row:1;grid-column:3;font-size:10px;padding:3px 6px}
+ .seriesTimeline li small{font-size:10px}
+ .seriesMetrics>div{grid-auto-columns:minmax(26px,1fr);font-size:12px;gap:3px}
+ .seriesMetrics>div:first-child b:not(:first-child){font-size:10px;overflow-wrap:anywhere}
+ .seriesHistory button{grid-template-columns:1fr 1fr}
+}

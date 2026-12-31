@@ -1,0 +1,68 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f6;color:#122f38;font:15px/1.48 "Segoe UI",system-ui,Arial,sans-serif}
+header,main{max-width:1070px;margin:auto;padding:0 27px}
+header,.bar,#live,dl div,.ackrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:92px;border-bottom:1px solid #d6e5e0}
+header img{width:154px}
+header span,.flag{display:inline-block;font-size:13px;font-weight:650;border-radius:20px;padding:4px 12px;color:#8a4418;background:#ffecd9}
+h1,h2,p,dd,dl{margin:0}
+.bar{margin:31px 0 23px}
+h1{font-size:36px;letter-spacing:-.98px;line-height:1.28}
+.over{font-size:12px;letter-spacing:1.3px;font-weight:750;color:#006953;text-transform:uppercase;margin-bottom:5px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+button{color:#152f38;background:white;border:1px solid #c8d8d6;border-radius:10px;font:650 14px/1.4 "Segoe UI",Arial,sans-serif;cursor:pointer;padding:12px 16px}
+button:hover{background:#e5f7ef}
+button:focus-visible{outline:3px solid #217c9a;outline-offset:3px}
+button.primary,[aria-pressed=true]{color:white;background:#007355;border-color:#007355}
+button.primary:hover,[aria-pressed=true]:hover{background:#07553e}
+#banner{padding:14px;border-radius:12px;margin:12px 0;background:#fce5d8;color:#872c12;font-weight:650}
+#live{padding:29px;background:#0b373b;color:white;justify-content:flex-start;gap:24px;border:0}
+#live p,#live span{color:#daeee9;margin-top:3px}
+#live h2{font-size:25px;line-height:1.25}
+.right{margin-left:auto;border-left:1px solid #ffffff50;padding-left:28px;min-width:145px}
+.right strong{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+#live.danger{background:#803821}
+#live.watch{background:#62431f}
+#live.danger p,#live.watch p,#live.danger span,#live.watch span{color:#ffebdc}
+.signal{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#aef1d520;display:grid;place-items:center}
+.signal span{width:16px;height:16px;border-radius:50%;background:#7deec2;box-shadow:0 0 0 7px #92f8db25}
+#live .signal span{margin:0}
+.danger .signal span,.watch .signal span{background:#ffc58c;box-shadow:0 0 0 7px #ffc58c40}
+.columns{display:grid;grid-template-columns:1.2fr 1fr;gap:19px;margin:19px 0}
+section{padding:24px 26px;background:#fff;border:1px solid #dbe7e2;border-radius:17px}
+h2{font-size:19px;letter-spacing:-.4px}
+#action,#history,dl{margin-top:14px}
+#action,.quiet,dt,footer{color:#4a636e}
+dl div{padding:9px 0;font-size:14px}
+dl div+div,.item+.item{border-top:1px solid #e1ebe8}
+dd{font-weight:650;text-align:right}
+.item{display:grid;align-items:center;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;padding:14px 0;font-size:14px}
+.item span,small{display:block;color:#56717a;font-size:13px}
+.flag{color:#046048;background:#e2f7ed}
+#current{margin-top:14px}
+#current p{margin:4px 0}
+.ackrow{margin-top:16px;flex-wrap:wrap}
+footer{padding:23px 4px 32px;font-size:13px}
+[hidden]{display:none}
+@media(max-width:820px){
+.columns{grid-template-columns:1fr}
+.item{grid-template-columns:1fr 1fr}
+.right{min-width:130px}
+#live{gap:15px}
+.signal{display:none}
+}
+@media(max-width:640px){
+ header,main{padding:0 16px}
+ header{height:70px}header img{width:126px}
+ .bar{margin:20px 0 16px;display:block}
+ h1{font-size:28px;margin-bottom:14px}
+ #live,section{padding:18px}
+ #live{display:block}
+ #live h2{font-size:23px}
+ .right{margin:14px 0 0;border:0;padding:13px 0 0;border-top:1px solid #ffffff50}
+ .right strong{display:inline;margin-left:12px;font-size:17px}
+ button{padding:11px 12px;font-size:13px}
+ .ackrow button{width:100%}
+ dl div{font-size:13px}
+ .item{font-size:13px}
+}

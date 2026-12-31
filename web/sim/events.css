@@ -1,0 +1,105 @@
+.evRoot,.evMain,.evRail,.evPane,#evSide{display:grid;align-content:start;min-width:0}
+.evRoot,#evSide,.evRail{gap:16px}
+.evRoot{padding-bottom:30px}
+.evRoot .pageTop{padding:9px 0 0;margin:0}
+.evRoot .pageTop h1{font-size:clamp(25px,2.2vw,36px);line-height:1.2}
+.evRoot p,.evRoot small{color:#516276;font-size:14px;line-height:1.42;font-weight:400}
+.evRoot small,.evTick small,.evOrder small{display:block;font-size:12px;margin-top:3px}
+.evRoot h2{font-size:20px}
+.evRoot .eyebrow{font-size:12px;margin-bottom:5px}
+.evRoot h3{font-size:17px}
+.evLayout,.evModes,.evTabs,.evPicks,.evOptions,.evNumbers,.evShortcuts,.evDelay{display:grid;gap:12px;min-width:0}
+.evLayout{grid-template-columns:minmax(0,1.9fr) minmax(345px,1fr);align-items:start;gap:18px}
+.evModes,.evNumbers{grid-template-columns:repeat(4,minmax(0,1fr))}
+.evModes button{background:var(--paper);font:700 17px Space;padding:16px;justify-content:flex-start;border:2px solid #aebcc6;text-align:left;white-space:normal;gap:14px}
+.evModes button:first-child i{background:#9df0ce}
+.evModes button:nth-child(2) i{background:#b3d5ff}
+.evModes button:nth-child(3) i{background:#ffe192}
+.evModes button:nth-child(4) i{background:#ffb1a3}
+.evModes button:hover{border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.evModes button.selected{border-color:var(--ink);background:var(--ink);color:#fff}
+.evModes button.selected small{color:#ddedf4}
+.evModes small{font-family:DM,sans-serif}
+.evModes i{display:grid;place-items:center;min-width:42px;width:42px;height:42px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);box-shadow:0 2px var(--ink)}
+.evModes svg{width:24px;height:24px}
+.evTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:2px solid var(--ink);overflow:hidden}
+.evTabs button{border:0;border-radius:0;padding:16px 3px;background:#e6edf1;font-size:15px;white-space:normal}
+.evTabs button+button{border-left:1px solid #abb8c0}
+.evTabs button.on,.evDelay button.on{background:#ffdc72;color:var(--ink)}
+.evTabs button:hover{background:#e8f4eb}
+.evPane,.evRail{padding:clamp(14px,1.5vw,25px)}
+.evPane{gap:20px}
+.evRail{gap:12px}
+.evRail>small{margin-top:-3px}
+.evPane hr,.evRail hr{width:100%;margin:2px 0}
+.evPane .row,.evRail .row,.evRoot .pageTop .row{flex-wrap:wrap}
+.evApply,.evExplain,.evOrder{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.evApply{background:#e5f4ee;padding:12px 14px;border:1px solid #b2dad0;border-radius:9px;flex-wrap:wrap}
+.evApply b{font-size:16px}
+.evExplain{border-radius:8px;align-items:flex-start;color:#314c75;background:#edf3f7;padding:15px}
+.evExplain p{margin-top:5px}
+.evOptions,.evPicks,.evShortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.evShort{grid-template-columns:repeat(3,minmax(0,1fr))}
+.evTimes{align-self:end;grid-column:span 2}
+.evPicks{gap:7px;margin-top:9px}
+.evPick,.evTick{display:flex;align-items:center;cursor:pointer;gap:0;font-size:14px}
+.evTick{padding:5px 1px}
+.evPick{border:1px solid #c9d4db;padding:10px;border-radius:8px;background:#fff}
+.evPick:hover{border-color:#359984;background:#ecfffa}
+.evPick i{font-size:11px;color:#8f3027;font-style:normal;margin-left:auto}
+.evPick input,.evTick input{flex-shrink:0;margin:0 9px 0 0}
+.evPick input:checked+span{color:#00604f}
+.evDelay{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.evDelay button{font-size:12px;padding:8px 0}
+.evOrder{padding:10px 0;border-bottom:1px solid #dfe5e7;font-size:14px}
+.evOrder small{font:12px Mono}
+.evOrder .tag{font-size:11px}
+.evJournal{max-height:353px;overflow:auto}
+.evShortcuts{gap:6px}
+.evRoot select,.evRoot input[type=number]{font-weight:400;font-size:14px}
+.evRoot .evPreset{display:grid;grid-template-columns:auto 1fr}
+@media(min-width:891px) and (max-width:1390px){
+ .top nav button{gap:4px;padding-inline:7px;font-size:13px}
+ .top nav button svg{height:16px;width:16px}
+ .top{gap:1vw}
+}
+@media(min-width:891px) and (max-width:1170px){.top nav button svg{display:none}.top nav button{padding-inline:6px}.top .manager{font-size:13px;padding:8px 6px}}
+@media(max-width:1090px){
+ .evModes button{padding:13px;gap:9px;font-size:15px}
+ .evModes i{min-width:34px;width:34px;height:34px}
+ .evLayout{gap:12px;grid-template-columns:minmax(0,1.7fr) minmax(292px,1fr)}
+ .evTabs button{font-size:13px}
+ .evRoot .sm{font-size:12px}
+ .evNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .evTimes{grid-column:auto}
+}
+@media(max-width:890px){
+ .top nav button svg{display:none}
+ .evLayout{grid-template-columns:1fr}
+ .evModes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .evMain{order:2}
+ #evSide{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .evRoot .pageTop{align-items:flex-start;flex-direction:column;gap:10px}
+}
+@media(max-width:675px){
+ #evSide{grid-template-columns:1fr}
+ .evRoot .pageTop{display:grid;gap:12px}
+ .evRoot .pageTop .row{gap:5px}
+ .evRoot .sm{font-size:12px;padding:8px 7px}
+ .evPicks{grid-template-columns:1fr}
+ .evPane,.evRail{padding:13px}
+ .evModes{gap:7px}
+ .evModes button{padding:10px 7px;font-size:14px;gap:8px}
+ .evModes i{width:28px;height:28px;min-width:28px}
+ .evModes svg{width:18px;height:18px}
+ .evRoot small{font-size:12px}
+ .evOptions .evTick{align-items:flex-start;font-size:13px}
+ .evRoot .evDelay button{padding:8px 0}
+}
+@media(max-width:466px){
+ .top nav [data-cmd=events]:after{content:'Events'}
+ .top nav button:after{font-size:clamp(10px,2.7vw,12px);letter-spacing:-.3px}
+ .top nav button{padding-inline:1px}
+}
+
+.evMain{scroll-margin-top:100px}

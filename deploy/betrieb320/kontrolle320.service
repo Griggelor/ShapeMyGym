@@ -1,0 +1,40 @@
+[Unit]
+Description=ShapeMyGym 3.20 · Unabhängige Kontrollstelle mit Prozessüberwachung
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=4
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=shapemygymcontrol
+Group=shapemygymcontrol
+WorkingDirectory=/opt/shapemygym
+UMask=0077
+ReadWritePaths=/var/lib/kontrolle318
+Environment=SHAPEMYGYM_CONTROL_NOTIFY=1
+ExecStart=/bin/sh /opt/shapemygym/linux-python.sh -B geraet318.py --devices /var/lib/kontrolle318 --device Kontrolle --headless
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=10
+WatchdogSec=30
+WatchdogSignal=SIGKILL
+TimeoutStartSec=60
+TimeoutStopSec=40
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

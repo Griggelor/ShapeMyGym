@@ -1,0 +1,287 @@
+/* Studioansicht. Platz für die Karte, unabhängig von der Länge der Gästeliste. */
+.wrap{max-width:1980px;padding-inline:clamp(12px,1.65vw,34px)}
+.top{height:65px;gap:clamp(8px,2.4vw,47px)}
+.toolbar{min-height:61px}
+nav button{padding-inline:clamp(8px,1vw,17px)}
+.layout{--rail:clamp(348px,25.3vw,432px);gap:16px}
+#game aside{align-self:stretch}
+#game .scene canvas{position:static;height:auto}
+#game .map{display:block;align-self:start}
+#game:not(.expanded) aside{min-height:0}
+#tabs button{font-size:13px;gap:3px;height:44px}
+#tabs.hasLife button{display:grid;grid-template-columns:1fr;justify-items:center;gap:1px;height:53px}
+#tabs.hasLife button svg{margin:0;width:17px;height:17px;display:block}
+#gymQuick{display:flex;align-items:center;margin-left:12px}
+#gymQuick button{margin-left:7px;border-color:#acbfc8;padding:6px 11px;font-size:13px}
+#gymQuick button:last-child{background:#ffdf80;color:#142744;border-color:#d6a542}
+#gymQuick button:hover{border-color:var(--ink);background:#fff8df}
+#gymQuick svg,.gymFoot svg{width:16px;height:16px}
+#world{touch-action:pan-y}
+.gymRoot,.gymPanel,.gymStart,.gymSolo,.gymPlan,.stationList,.balances,.gymActions,.gymRegulars{display:grid;gap:13px;min-width:0;align-content:start}
+.gymPanel{grid-template-columns:minmax(0,1fr)}
+.gymRoot h2{font-size:21px}
+.gymRoot h3{font-size:17px}
+.gymRoot .small{font-size:13px}
+.gymRoot .row .link{margin:0;padding:2px}
+.gymCounts,.gymWave,.stationBlock,.gymSwitcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.gymCounts{border-radius:8px;background:#edf3f4;padding:11px 1px;text-align:center;gap:0}
+.gymCounts>div+div{border-left:1px solid #c1cfd1}
+.gymCounts b,.gymWave b,.chartDetails b,.balanceSummary b{font:700 19px/1.1 Space;letter-spacing:-.6px;display:block;white-space:nowrap}
+.gymCounts small,.gymWave small,.chartDetails small,.balanceSummary small{font-size:12px;display:block;margin-top:3px}
+.gymSwitcher{grid-template-columns:repeat(2,minmax(0,1fr));border:1.5px solid var(--ink);gap:0;border-radius:8px;overflow:hidden}
+.gymSwitcher button{border:0;border-radius:0;font-size:14px;padding-block:9px}
+.gymSwitcher button.active{background:var(--ink);color:var(--paper)}
+.gymStart{justify-items:center;text-align:center;gap:10px;padding:13px 10px 15px;background:#fff3d4;border:1px solid #dbbd71;border-radius:11px}
+.gymStart p{font-size:14px;max-width:290px;color:#425271}
+.gymStart .primary{max-width:295px;padding-block:11px}
+.gymArt{display:flex;justify-content:center;align-items:flex-end;color:var(--ink);height:45px}
+.gymArt .gymTile{background:#7ce6bc;width:36px;height:37px;padding:4px;border:2px solid;border-radius:6px;box-shadow:0 2px var(--ink)}
+.gymArt .gymTile:first-child{transform:rotate(-9deg)}
+.gymArt .gymTile:last-child{background:#efa5a2;transform:rotate(9deg)}
+.gymArt .gymTile:nth-child(2){width:43px;height:43px;position:relative;z-index:1;background:#ffbc5f}
+.gymSolo{gap:4px;padding-top:5px}
+.gymSolo .item{border-radius:9px}
+.gymRoot .gymSolo h2{font-size:17px}
+.gymHero,.gymNow,.gymRegulars>div,.gymRank,.gymNet{display:flex;align-items:center}
+.gymHero{padding:10px 12px;border-radius:10px;border:1px solid #9dcac4;background:#ddf4ec}
+.gymHero .avatar,.stationTitle .gymTile,.gymRegulars .avatar{margin-right:12px}
+.gymHero .avatar{height:62px;width:62px}
+.gymHero .who p{font-size:13px}
+.gymNow{justify-content:space-between}
+.gymNow h3{margin-top:4px}
+.gymNow .sm{font-size:12px;white-space:nowrap}
+.gymNow .eyebrow{font-size:11px}
+.gymFoot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-bottom:3px}
+.gymFoot button{font-size:12px;padding:8px 7px}
+.gymActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gymActions button{font-size:12px;padding:9px 3px}
+.gymActions button:first-child{grid-column:1/-1;background:#d9f6e8;border-color:#76b499}
+.gymActions button:hover{border-color:var(--ink)}
+.gymRow{display:grid;grid-template-columns:39px minmax(0,1fr) max-content;gap:10px;text-align:left;width:100%;border:0;border-bottom:1px solid #dfe5e7;padding:8px 4px;border-radius:0}
+.gymRow:hover{border-radius:7px}
+.gymRow .avatar{height:39px;width:39px;border-radius:7px;border-width:1.5px}
+.gymRow b,.gymRow small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gymRow small{font-weight:400;font-size:12px;margin-top:4px}
+.gymMood{color:var(--green);background:#ddf6e8;font:13px Mono;padding:4px 6px;border-radius:6px}
+.gymMood.low,.machineCell.broken,.stationTitle.broken,.stray{color:#8f3027;background:#ffe4d5}
+.gymGauge>div{display:flex;justify-content:space-between;font-weight:700;font-size:14px;align-items:center}
+.gymGauge b{font:14px Mono;white-space:nowrap;margin-left:6px}
+.gymGauge>i,.timeBands span{display:block;height:11px;margin-top:6px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;background:#eff4f5}
+.gymGauge em,.timeBands i{display:block;height:100%;background:repeating-linear-gradient(120deg,#55d4b0 0 9px,#86ebc2 9px 15px)}
+.gymGauge.low em{background:#ff926f}
+.gymGauge.gold em{background:#ffbd53}
+.gymWhy{margin-top:-6px}
+.gymPlan{gap:9px;padding-block:11px;border-block:1px solid #d8dfe3}
+.planLine{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.planLine button{padding:6px;font-size:12px;justify-content:start;text-align:left;border-radius:6px}
+.planLine i{font:12px Mono;margin-right:4px}
+.planLine .active{background:#ffde72;border-color:#cd9f3c}
+.planLine .done{background:#ddf4ec;color:#23614d}
+.stationList{gap:8px}
+.stationBlock{margin-bottom:5px}
+.machineCell,.gymWave button{display:grid;justify-items:center;gap:4px;padding:9px 1px}
+.gymWave button{padding:16px 3px}
+.gymWave b{font-size:26px}
+.machineCell{font-size:12px;border:1.5px solid #b2c2ca}
+.machineCell small{font-weight:400;font-size:12px}
+.machineCell .gymTile{width:28px;height:25px}
+.stationTitle .gymTile{height:47px;width:52px}
+.machineCell.free{background:#e2f6ec}
+.machineCell.dirty,.stationTitle.dirty{background:#fff1b7;border-color:#d8aa4d}
+.machineCell.busy,.stationTitle.busy{background:#ffe5ca;border-color:#e8a55e}
+.machineCell:hover{border-color:var(--ink);box-shadow:0 2px var(--ink)}
+/* Langzeitbilanz */
+.seasonRoot{gap:18px;padding-bottom:15px}
+.seasonRoot .pageTop{padding:7px 0 0}
+.balanceSummary{background:var(--ink);color:var(--paper);display:grid;grid-template-columns:repeat(6,1fr);padding:19px 0}
+.balanceSummary>div{text-align:center;border-right:1px solid #50607a}
+.balanceSummary>div:last-child{border:0;color:var(--mint)}
+.balanceSummary b{font-size:clamp(20px,1.9vw,31px)}
+.balanceSummary small,.gymRank small{color:#c6d6e5;font-size:13px}
+.balanceGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);gap:18px}
+.balances{padding:clamp(15px,1.6vw,27px);gap:17px}
+.balances hr{width:100%}
+.gymPlot{display:flex;align-items:flex-end;padding:0 4px;border-bottom:2px solid #bed0d4;background:repeating-linear-gradient(transparent 0 33px,#dce5e8 33px 34px);height:146px}
+.gymPlot button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:transparent;gap:4px;margin:0 2px;padding:0 0 4px;border:0;border-radius:4px;flex:1;max-width:60px;font:13px Mono}
+.gymPlot i{width:82%;background:#76d9b6;border:1.5px solid #192941;border-radius:3px 3px 0 0;display:flex;align-items:flex-end;overflow:hidden}
+.gymPlot em{width:100%;background:#425d98}
+.gymPlot button:hover,.gymPlot button.chosen{background:#ffeda9}
+.gymPlot button.chosen i{border:2px solid #132541}
+.gymPlot button span,.gymPlot button small{margin:3px 0}
+.chartKey i{display:inline-block;width:10px;height:10px;background:#76d9b6;margin-right:5px}
+.chartKey small+small i{background:#425d98}
+.chartDetails,.timeBands>div{display:grid;gap:10px;align-items:center}
+.chartDetails{background:#edf4f6;padding:14px;border-radius:9px;grid-template-columns:repeat(5,auto);text-align:center}
+.timeBands{display:grid;gap:10px}
+.timeBands>div{grid-template-columns:88px 1fr 37px 150px;font-size:14px}
+.timeBands span{margin:0;height:12px}
+.gymRank{background:var(--ink);color:white;padding:14px 21px;border-radius:10px}
+.gymRank svg{width:42px;height:42px;color:var(--yellow);margin-right:20px}
+.gymRegulars .avatar{width:44px;height:44px}
+.gymNet{background:#ddf4ec;color:#105842;padding:12px 15px;justify-content:space-between;border-radius:8px}
+.gymNet strong{font:700 22px Space}
+.gymReview{font-size:14px;border-top:1px solid #d3dddf;padding-top:10px}
+.gymReview p{margin:4px 0}
+@media(min-width:891px){
+ #game:not(.expanded) .layout:first-child{grid-template-rows:minmax(0,auto)}
+ #game:not(.expanded) aside{position:relative;align-self:stretch}
+ #game:not(.expanded) #panel{position:absolute;top:55px;left:0;right:0;bottom:0;overflow:auto;display:block;scrollbar-width:thin}
+ #game:not(.expanded) #panel>*+*{margin-top:12px}
+ .gymList{max-height:clamp(150px,calc(44vw - 290px),630px);overflow:auto;scrollbar-width:thin}
+ .gymRow:last-child{border:0}
+}
+@media(max-width:1220px){
+ #gymQuick button:first-child,.metric .mlabel{display:none}
+ .layout{--rail:320px;gap:12px}
+ .gymPanel{gap:10px}
+ nav button{font-size:14px;padding-inline:7px}
+ .top{gap:12px}
+}
+@media(max-width:1070px){
+ .top nav button svg{display:none}
+ .layout{--rail:294px}
+ #gymQuick{margin-left:0}
+ .gymRoot h2{font-size:18px}
+ .gymFoot button{font-size:11px}
+ .gymFoot button svg{display:none}
+}
+@media(max-width:890px){
+ .wrap{padding-inline:12px}
+ .top{height:auto}
+ .toolbar{min-height:52px}
+ .top nav button svg{display:inline}
+ .balanceGrid{grid-template-columns:1fr}
+ .balanceSummary{grid-template-columns:repeat(3,1fr);gap:13px 0}
+ .gymList{max-height:360px;overflow:auto}
+ .content{display:block}
+ #panel>*+*{margin-top:11px}
+ #gymQuick button{font-size:12px;padding:6px}
+ .gymWave button{font-size:13px}
+}
+@media(max-width:675px){
+ .top nav button svg,#gymQuick button svg,#metrics .metric:nth-child(n+3){display:none}
+ nav button{font-size:11px;letter-spacing:-.15px;padding-inline:3px}
+ .top nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+ .toolbar{gap:5px}
+ .toolbar .mini{display:none}
+ #gymQuick button{margin-left:1px}
+ .gymPlot button{font-size:11px;margin:0 1px}
+ .chartDetails{grid-template-columns:repeat(2,1fr)}
+ .chartDetails h3{grid-column:1/-1}
+ .timeBands>div{grid-template-columns:73px 1fr 24px;font-size:12px}
+ .timeBands small{grid-column:2/-1;margin-top:-7px}
+ .balanceSummary b{font-size:17px}
+ .balanceSummary small{font-size:11px}
+ #tabs.hasLife button{font-size:12px;height:44px}
+}
+@media(max-width:465px){
+ #metrics .metric:nth-child(n+2){display:none}
+ #metrics .metric:first-child em{display:inline}
+ .legacy .toolbar>.pill{margin-left:3px}
+ .seasonRoot .gymPlot{padding:0}
+ .seasonRoot .gymPlot small{font-size:11px}
+ .gymRoot .gymFoot button{font-size:11px}
+ .gymRoot .gymFoot button svg{display:none}
+ .seasonRoot .pageTop{padding-top:2px}
+ .seasonRoot .gymGauge>div{font-size:13px}
+ .seasonRoot h2{font-size:18px}
+}
+body.largeView .wrap,:fullscreen .wrap{max-width:none;padding-inline:10px}
+body.largeView .top,:fullscreen .top{height:52px}
+body.largeView .toolbar,:fullscreen .toolbar{min-height:49px}
+@media(max-width:890px){body.largeView .top,:fullscreen .top{height:auto}}
+@media(min-width:891px){body.largeView #game:not(.expanded),:fullscreen #game:not(.expanded){max-width:calc((100vh - 232px)*1.65 + 414px);margin:auto}}
+
+@media(max-width:466px){
+ .top nav button{font-size:0;padding:7px 2px;gap:0;white-space:nowrap;flex:1 0 auto}
+ .top nav [data-cmd=season]:after{content:'Bilanz'}
+ .top nav button:after{font-size:clamp(10px,2.88vw,12px);white-space:nowrap}
+ .top nav{overflow-y:hidden}
+}
+.gymPlan .link{font-size:13px}
+.journeyStep,.gymBottleneck button{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;text-align:left;padding:10px 8px;font-size:14px}
+.journeyStep{border-bottom:1px solid #dfe5e7}
+.journeyStep strong,.gymBottleneck strong{font:13px Mono;background:#e1e9ee;padding:5px;border-radius:4px;white-space:nowrap}
+.journeyStep:first-child{background:#e2f6ec;border-radius:7px}
+.journeyStep small,.gymBottleneck small{display:block;color:#546a79;margin-top:3px;font-size:12px}
+.gymBottleneck{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))}
+.gymBottleneck button{grid-template-columns:32px 1fr auto;border-color:#c4cfd5;padding:11px 15px}
+.gymBottleneck button:hover{border-color:var(--ink);background:#fff3d4}
+.gymBottleneck .gymTile{width:28px;height:26px;color:#425d98}
+.gymBottleneck strong{background:#fff0c1}
+@media(max-width:480px){.gymBottleneck button{gap:7px;padding:8px}.gymBottleneck{grid-template-columns:1fr}}
+/* Ausbau. Die kleine Reihe entspricht den realen Stellplätzen auf der Karte. */
+.floorTools,.floorPosition,.floorStats{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.floorTools .link,.floorQueue .link{font-size:13px}
+.floorTools svg,.floorQueue svg,.floorPosition svg,.buildBudget svg{width:16px;height:16px}
+.buildBudget,.builderRoom{display:grid;gap:8px;min-width:0;border-radius:10px}
+.buildBudget{background:var(--ink);color:var(--paper);padding:11px 15px}
+.buildBudget .eyebrow,.buildBudget small{color:#dbe5ed}
+.buildBudget strong{font:700 27px/1 Space;color:var(--mint)}
+.buildBudget .link{font-size:13px;color:var(--mint)}
+.buildBudget .link:hover{color:var(--paper);background:#334760}
+.builderRoom{padding:10px 12px;border:1.5px solid #bdcbcf;background:#f1f7f5}
+.builderRoom.weights{background:#f1f5f9}
+.builderRoom.course{background:#fff4e0}
+.floorRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.floorPlace{display:grid;justify-items:center;justify-content:stretch;min-width:0;gap:2px;padding:7px 1px 5px;border:1px solid #95b8aa;background:#def6e9}
+.floorPlace .gymTile,.floorPlace svg{width:23px;height:21px;margin:0}
+.floorPlace small{font-size:11px;color:inherit;font-weight:600;white-space:nowrap}
+.floorPlace.busy{background:#ffe5ca;border-color:#e8a55e}
+.floorPlace.dirty,.floorPlace.broken{background:#ffcfbf;border-color:#c85445}
+.floorPlace.extension{box-shadow:inset 0 0 0 2px var(--yellow);border-color:#b08222}
+.floorPlace.future{border:1.5px dashed #839ca8;background:#ffffffa8;color:#496180}
+.floorPlace:hover{border-color:var(--ink);background:var(--paper);box-shadow:0 2px var(--ink)}
+.floorQueue small,.floorBuy small{font-size:12px}
+.floorBuy{display:grid;gap:5px;align-items:center;grid-template-columns:minmax(0,1fr) max-content;border-top:1px solid #19335430;padding-top:9px}
+.floorBuy b,.floorBuy small{display:block}
+.floorBuy b{font-size:14px}
+.floorBuy button.sm{font-size:12px;padding:8px 7px}
+.floorBuy button:disabled{opacity:.55}
+.floorPosition{justify-content:flex-start;gap:0}
+.floorPosition .sm{font-size:12px;padding:7px;margin-left:6px}
+.floorPosition small{margin-right:auto}
+.floorStats b,.floorStats small{display:block}
+.floorStats b{font:700 22px/1.35 Space}
+.stationBlock.more{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:891px) and (max-width:1070px), (max-width:365px){
+ .floorTools button.link,.floorQueue .link,.floorQueue small,.floorBuy small{font-size:11px}
+ .floorTools .link svg,.floorQueue .link svg{display:none}
+ .builderRoom{padding:9px}
+ .floorBuy{grid-template-columns:1fr}
+ .floorPlace small{font-size:10px}
+}
+@media(max-width:675px){
+ .floorStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px}
+ .floorStats b{font-size:17px}
+ .floorStats small{font-size:12px}
+ .floorStats button{grid-column:1/-1}
+}
+/* Belegung und Wartevergleich */
+.gymPanel .gymSwitcher{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gymPanel .gymSwitcher button{padding-inline:1px;font-size:13px;letter-spacing:-.25px}
+.waitView{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.waitMap{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:11px;padding:12px}
+.waitMap .spread{font-size:16px;margin:0 0 8px}
+.waitMap .spread span{font:12px Mono,monospace;color:var(--mint)}
+.waitMap small{display:block;color:#cadcea;font-size:11.5px}
+.waitMap>small{margin:8px 0 0;text-align:center}
+.waitLane{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:7px;align-items:center;padding:5px 0;border-top:1px solid #ffffff21;font-size:13px}
+.waitLane strong{font-size:12px;text-align:right}
+.waitSlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(23px,1fr));gap:3px}
+.waitSlot{min-width:0;font:700 16px DM,sans-serif;line-height:1;height:30px;padding:2px;color:var(--ink);border:0;border-radius:4px;background:#a5bbd1}
+.waitSlot.free{background:var(--mint)}
+.waitSlot.fault{background:#ff9486}
+.waitSlot.wait{background:#ffda70}
+.waitSlot:hover,.waitSlot:focus-visible{outline:2px solid #fff;outline-offset:0}
+.waitGuest{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 5px;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:14px}
+.waitGuest strong{text-align:right}
+.waitGuest span{white-space:normal;overflow-wrap:anywhere}
+.waitGuest small{display:block;font-size:12px}
+.waitTrack,.waitTrack i{display:block;height:5px;background:#d9e3eb;border-radius:5px;overflow:hidden}
+.waitTrack{margin-top:5px}
+.waitTrack i{background:#019f8c}
+.waitTrack .late{background:#d46822}
+.waitDelta{border-radius:9px;background:#e6faf2;border-left:4px solid #08795e;padding:9px 11px;font-size:13px;line-height:1.55}
+.waitDelta p{margin:4px 0}
+.waitDelta small{font-size:12px}

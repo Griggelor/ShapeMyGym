@@ -1,0 +1,101 @@
+name: ShapeMyGym
+'on': [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  checks:
+    name: Quellen, Web und Mobilprojekte
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Öffentliche Dateien, Dokumentation und Modulgrenzen
+        run: |
+          set -euo pipefail
+          python scripts/freigabe323.py
+          python scripts/modulpruefung3223.py
+          python scripts/mobile_assets311.py --check
+          python -m unittest -v tests.test_handbook323 tests.test_wordmark324 tests.test_produkt324
+          for js in web/*.js web/sim/*.js tests/browser/*.js scripts/adler.mjs; do node --check "$js"; done
+      - name: Android-Demo lokal bauen und prüfen
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: cryptography
+          python mobile/android-offline/check_host.py
+          python mobile/android-offline/build_demo.py --out "$RUNNER_TEMP/Demo.apk"
+          python scripts/check_apk312.py --own-build "$RUNNER_TEMP/Demo.apk"
+          java mobile/android-offline/VerifyDemo.java "$RUNNER_TEMP/Demo.apk"
+          jarsigner -verify "$RUNNER_TEMP/Demo.apk"
+      - name: Java-Regeln der Mitglieder-App prüfen
+        working-directory: mobile/android
+        run: |
+          set -euo pipefail
+          out=$(mktemp -d)
+          javac -source 17 -target 17 -proc:none -d "$out" app/src/main/java/de/shapemygym/club/PilotPolicy.java checks/PilotCheck.java
+          java -cp "$out" de.shapemygym.club.PilotCheck
+  offline-tests:
+    name: Fachtests · ${{ matrix.os }} · ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Bibliothek für die Sicherungsproben
+        run: 'python -m pip install --only-binary=:all: cryptography'
+      - name: Sicherung und Testzertifikate verfügbar
+        run: python -c "import sqlite3; from app import server_backup as b; from scripts.teamprofil316 import executable; assert all(hasattr(sqlite3.Connection, n) for n in ('serialize', 'deserialize')); assert b.available() and executable()"
+      - name: Start und Anmeldung
+        run: python scripts/check_portable.py
+      - name: Fachtests mit Wegwerfdatenbanken
+        run: python -m unittest discover -s tests -v
+  simulation:
+    name: Spielwelt, Wiederanlauf und Zwilling
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: 'python -m pip install --only-binary=:all: cryptography'
+      - run: python -m app.sim_cases
+      - run: python scripts/schichttest.py
+      - run: python scripts/spielmonat.py
+      - run: python scripts/serverprobe315.py --seconds 65
+      - run: python scripts/twinprobe313.py
+  browser:
+    name: Browser · Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: 'python -m pip install --only-binary=:all: cryptography'
+      - name: Oberflächen in isolierten Profilen
+        run: python tests/browser/headless.py --all

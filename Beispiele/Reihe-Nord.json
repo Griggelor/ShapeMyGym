@@ -1,0 +1,160 @@
+{
+  "format": "studio.collection.1",
+  "name": "Betreuung 27",
+  "selected": 2,
+  "runs": [
+    {
+      "format": "studio.replay.1",
+      "start": {
+        "site": "Nord",
+        "day": "2026-12-01",
+        "profile": "studio39",
+        "code": "rush",
+        "seed": 42,
+        "remote": false
+      },
+      "choices": [
+        {
+          "minute": 11,
+          "event": "machine",
+          "action": "care"
+        },
+        {
+          "minute": 30,
+          "event": "queue",
+          "action": "wait"
+        },
+        {
+          "minute": 52,
+          "event": "heat",
+          "action": "wait"
+        }
+      ],
+      "expected": {
+        "visits": 10,
+        "granted": 10,
+        "denied": 0,
+        "errors": 0,
+        "solved": 1,
+        "on_time": 1,
+        "missed": 2,
+        "ratings": 3,
+        "replies": 0,
+        "reputation": 0,
+        "completed": 7,
+        "minutes": 410,
+        "wait": 114,
+        "base": "f50f1a50a4f327557c05516f38c0440a23fe125781b40ee31c427a7f172ab01e",
+        "timeline": "59cc1704fa852f5b3e923dbfe7981f5e196413e7c68b88ae11b0ecffbd29a287",
+        "measured": 120,
+        "peopleMinutes": 784,
+        "blocked": 112,
+        "mails": 1,
+        "reports": 0,
+        "open": 0
+      }
+    },
+    {
+      "format": "studio.replay.1",
+      "start": {
+        "site": "Nord",
+        "day": "2026-12-01",
+        "profile": "studio39",
+        "code": "rush",
+        "seed": 42,
+        "remote": false
+      },
+      "choices": [
+        {
+          "minute": 11,
+          "event": "machine",
+          "action": "care"
+        },
+        {
+          "minute": 30,
+          "event": "queue",
+          "action": "quick"
+        },
+        {
+          "minute": 52,
+          "event": "heat",
+          "action": "quick"
+        }
+      ],
+      "expected": {
+        "visits": 10,
+        "granted": 10,
+        "denied": 0,
+        "errors": 0,
+        "solved": 3,
+        "on_time": 3,
+        "missed": 0,
+        "ratings": 3,
+        "replies": 0,
+        "reputation": 4,
+        "completed": 7,
+        "minutes": 410,
+        "wait": 114,
+        "base": "f50f1a50a4f327557c05516f38c0440a23fe125781b40ee31c427a7f172ab01e",
+        "timeline": "1d93066c9960f4acab95848c6bd165c0456c146ec56e07252a01ec5960709b0d",
+        "measured": 120,
+        "peopleMinutes": 784,
+        "blocked": 112,
+        "mails": 1,
+        "reports": 0,
+        "open": 0
+      }
+    },
+    {
+      "format": "studio.replay.1",
+      "start": {
+        "site": "Nord",
+        "day": "2026-12-01",
+        "profile": "studio39",
+        "code": "rush",
+        "seed": 42,
+        "remote": false
+      },
+      "choices": [
+        {
+          "minute": 11,
+          "event": "machine",
+          "action": "care"
+        },
+        {
+          "minute": 33,
+          "event": "queue",
+          "action": "care"
+        },
+        {
+          "minute": 52,
+          "event": "heat",
+          "action": "care"
+        }
+      ],
+      "expected": {
+        "visits": 10,
+        "granted": 10,
+        "denied": 0,
+        "errors": 0,
+        "solved": 3,
+        "on_time": 3,
+        "missed": 0,
+        "ratings": 3,
+        "replies": 0,
+        "reputation": 6,
+        "completed": 8,
+        "minutes": 420,
+        "wait": 70,
+        "base": "f50f1a50a4f327557c05516f38c0440a23fe125781b40ee31c427a7f172ab01e",
+        "timeline": "9eb02f22486e664cd1514313416c1f545b64c26c17bde4778575810011d5ca08",
+        "measured": 120,
+        "peopleMinutes": 825,
+        "blocked": 112,
+        "mails": 1,
+        "reports": 0,
+        "open": 0
+      }
+    }
+  ]
+}

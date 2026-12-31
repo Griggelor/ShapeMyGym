@@ -1,0 +1,7 @@
+[Unit]
+Description=ShapeMyGym 3.16 · Lokaler Zwei-Standorte-Test
+Wants=shapemygym316.service shapemygym316-alarm.service shapemygym316-leser@Nord.service shapemygym316-leser@Sued.service
+After=shapemygym316.service shapemygym316-alarm.service shapemygym316-leser@Nord.service shapemygym316-leser@Sued.service
+
+[Install]
+WantedBy=multi-user.target

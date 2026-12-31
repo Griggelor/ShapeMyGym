@@ -1,0 +1,13 @@
+.alt322 {overflow-wrap:anywhere;min-width:0}
+.alt322 .alt-list {display:grid;gap:6px}
+.alt322 .alt-list button {display:grid;text-align:left;grid-template-columns:1fr 1.6fr 2fr;gap:8px;align-items:center}
+.alt322 .alt-list button span:last-child {text-align:right}
+.alt322 .alt-body {white-space:pre-wrap;line-height:1.55;padding:10px 0}
+.alt322 summary {cursor:pointer;font-weight:650}
+.alt322 .alt-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.alt322 #alt-close {border-top:1px solid currentColor;padding-top:16px}
+.alt322 input[type=checkbox] {width:20px;flex-shrink:0}
+@media (max-width:560px){
+ .alt322 .alt-fields,.alt322 .alt-list button {grid-template-columns:minmax(0,1fr)}
+ .alt322 .alt-list button span:last-child {text-align:left}
+}

@@ -1,0 +1,6340 @@
+{
+  "counts": {
+    "Backend": 100,
+    "Betriebsoberfläche": 19,
+    "Gemeinsame Darstellung": 4,
+    "Mitglieder-App": 30,
+    "Studio und Labor": 54,
+    "Testpartner": 3,
+    "Verwaltung": 30
+  },
+  "files": {
+    "alarm316.py": {
+      "imports": [
+        "app.alarm316",
+        "app.alarm316_receiver",
+        "app.common",
+        "argparse",
+        "os",
+        "pathlib",
+        "signal",
+        "sys",
+        "threading",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          16
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/__init__.py": {
+      "owner": "Backend"
+    },
+    "app/abgleich321.py": {
+      "constants": [
+        "BLOCKER_LABELS",
+        "FIELD_LABELS",
+        "GROUP_LABELS",
+        "METRICS",
+        "METRIC_LABELS",
+        "_ERRORS",
+        "_FIELDS",
+        "_MAX",
+        "_QUERIES",
+        "_REVIEW"
+      ],
+      "imports": [
+        "app.altfaelle3222",
+        "app.common",
+        "app.mollie_api",
+        "app.settings322",
+        "collections",
+        "datetime",
+        "re",
+        "sqlite3"
+      ],
+      "locations": {
+        "execute": [
+          178
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "access_links",
+        "access_reports",
+        "audit",
+        "contracts",
+        "docs",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "fin_mail",
+        "fin_mandates",
+        "members",
+        "meta",
+        "participants",
+        "tariffs",
+        "tasks"
+      ]
+    },
+    "app/access.py": {
+      "constants": [
+        "BILLING",
+        "COLUMNS",
+        "FRONT",
+        "MONITOR",
+        "PARTNERS",
+        "READERS",
+        "SCENARIOS",
+        "SCHEMA",
+        "SINGLE",
+        "TIMEOUT",
+        "VALIDITY",
+        "WINDOW"
+      ],
+      "imports": [
+        "__future__",
+        "app.aggregator_lab",
+        "app.common",
+        "app.diagnostics",
+        "app.finance",
+        "app.kapri_api",
+        "app.providers",
+        "app.vendor.qrencoder",
+        "app.wellpass_api",
+        "base64",
+        "csv",
+        "datetime",
+        "hashlib",
+        "io",
+        "json",
+        "re",
+        "secrets",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          58,
+          83,
+          88,
+          123,
+          124,
+          142,
+          158,
+          159,
+          250,
+          294,
+          323,
+          353,
+          358,
+          379,
+          381,
+          382,
+          441,
+          541
+        ],
+        "one": [
+          66,
+          98,
+          149,
+          225,
+          262,
+          272,
+          281,
+          284,
+          295,
+          301,
+          326,
+          329,
+          373,
+          431,
+          466,
+          483
+        ],
+        "rows": [
+          473,
+          478,
+          480,
+          491,
+          494
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "access_links",
+        "access_proofs",
+        "access_reports",
+        "access_tickets",
+        "contracts"
+      ]
+    },
+    "app/aggregator_api.py": {
+      "constants": [
+        "DEADLINE",
+        "MEDIA",
+        "MEMBER",
+        "VISIT"
+      ],
+      "imports": [
+        "time"
+      ],
+      "owner": "Backend"
+    },
+    "app/aggregator_lab.py": {
+      "imports": [
+        "app.aggregator_api",
+        "app.providers_local",
+        "app.providers_wire"
+      ],
+      "owner": "Testpartner"
+    },
+    "app/ai.py": {
+      "constants": [
+        "BASE",
+        "CONFIG",
+        "NAMES",
+        "ROLES",
+        "SOURCE",
+        "SUGGEST",
+        "TASK",
+        "_MODEL_FAILURES"
+      ],
+      "imports": [
+        "__future__",
+        "app.access",
+        "app.common",
+        "app.diagnostics",
+        "app.finance",
+        "hashlib",
+        "http.client",
+        "json",
+        "re",
+        "secrets",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          79,
+          83,
+          144,
+          253,
+          279,
+          281,
+          283,
+          285,
+          286,
+          298,
+          300,
+          310,
+          438,
+          477,
+          510,
+          605,
+          608,
+          609,
+          618,
+          621
+        ],
+        "one": [
+          87,
+          94,
+          151,
+          168,
+          242,
+          262,
+          274,
+          305,
+          308,
+          504,
+          533,
+          588,
+          637
+        ],
+        "rows": [
+          326,
+          328,
+          330,
+          332,
+          334
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "ai_cases",
+        "ai_config",
+        "ai_keys",
+        "ai_log",
+        "ai_reports",
+        "contracts",
+        "members",
+        "meta",
+        "tasks",
+        "users"
+      ]
+    },
+    "app/alarm316.py": {
+      "constants": [
+        "BATCH",
+        "LAG",
+        "LIVE",
+        "PERIOD",
+        "PREFIX",
+        "QUEUE"
+      ],
+      "imports": [
+        "app.common",
+        "contextlib",
+        "datetime",
+        "hmac",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "stat",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          35,
+          40,
+          43,
+          131,
+          142
+        ],
+        "executemany": [
+          148
+        ],
+        "one": [
+          36
+        ],
+        "open": [
+          58
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/alarm316_receiver.py": {
+      "constants": [
+        "HEAD",
+        "HEADER",
+        "ROOT",
+        "STATES"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "app.remote315",
+        "contextlib",
+        "hmac",
+        "http.client",
+        "http.server",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "sqlite3",
+        "tempfile",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "NamedTemporaryFile": [
+          321
+        ],
+        "connect": [
+          93
+        ],
+        "execute": [
+          76,
+          77,
+          81,
+          82,
+          83,
+          84,
+          85,
+          96,
+          102,
+          110,
+          111,
+          125,
+          127,
+          142,
+          151,
+          168,
+          171
+        ],
+        "mkdir": [
+          301,
+          304
+        ],
+        "read_bytes": [
+          313,
+          314,
+          315
+        ],
+        "read_text": [
+          52
+        ],
+        "replace": [
+          327
+        ],
+        "unlink": [
+          329,
+          338
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "binding",
+        "notice"
+      ]
+    },
+    "app/altfaelle3222.py": {
+      "constants": [
+        "ACTION",
+        "BROKEN",
+        "FIELDS",
+        "PAGE",
+        "STALE",
+        "_QUERY"
+      ],
+      "imports": [
+        "app.common",
+        "app.parteien321",
+        "app.storage3223",
+        "app.vertrag319",
+        "collections",
+        "datetime",
+        "json",
+        "re",
+        "sqlite3"
+      ],
+      "locations": {
+        "execute": [
+          56,
+          74,
+          75,
+          135,
+          222,
+          231,
+          255
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "audit",
+        "contracts",
+        "docs",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "members",
+        "meta",
+        "participants",
+        "users"
+      ]
+    },
+    "app/analysis.py": {
+      "imports": [
+        "app.common",
+        "app.occupancy",
+        "app.operations",
+        "app.reports",
+        "datetime",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          166,
+          218,
+          315
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "fin_invoices",
+        "fin_ledger",
+        "meta"
+      ]
+    },
+    "app/anlauf320.py": {
+      "constants": [
+        "CHECKS",
+        "FRESH",
+        "INVALID",
+        "SIGNAL"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.archiv317",
+        "app.aufsicht317",
+        "app.betrieb317",
+        "app.common",
+        "app.monitor317",
+        "app.server_backup",
+        "app.zentrale318",
+        "contextlib",
+        "http.client",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "socket",
+        "sqlite3",
+        "time"
+      ],
+      "locations": {
+        "connect": [
+          53
+        ],
+        "environment": [
+          182,
+          183
+        ],
+        "execute": [
+          54,
+          55,
+          69,
+          71,
+          77,
+          78,
+          79,
+          80,
+          88
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "binding",
+        "meta",
+        "notice",
+        "users"
+      ],
+      "variables": [
+        "NOTIFY_SOCKET",
+        "WATCHDOG_PID"
+      ]
+    },
+    "app/app319.py": {
+      "constants": [
+        "EXPIRED",
+        "GRANT",
+        "LOGIN",
+        "MAX_REPLY",
+        "PREFIX",
+        "ROUTES",
+        "TOKEN"
+      ],
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.errors",
+        "app.mobile",
+        "app.netz318",
+        "contextlib",
+        "json",
+        "re",
+        "secrets",
+        "time"
+      ],
+      "locations": {
+        "one": [
+          31
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "users"
+      ]
+    },
+    "app/archiv317.py": {
+      "constants": [
+        "INFO",
+        "MIN_FREE",
+        "TAG",
+        "UTC"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "app.server_backup",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "shutil",
+        "tempfile"
+      ],
+      "locations": {
+        "NamedTemporaryFile": [
+          28
+        ],
+        "execute": [
+          108,
+          110
+        ],
+        "read_text": [
+          43
+        ],
+        "replace": [
+          35
+        ],
+        "unlink": [
+          36
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta",
+        "users"
+      ]
+    },
+    "app/archiv320.py": {
+      "constants": [
+        "CODES",
+        "LIMIT",
+        "MIN_FREE",
+        "_AMOUNTS",
+        "_BAD",
+        "_KEYS",
+        "_SAFE"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.archiv317",
+        "app.common",
+        "app.recovery317",
+        "app.server_backup",
+        "collections",
+        "datetime",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "sqlite3",
+        "stat",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          245,
+          355
+        ],
+        "environment": [
+          182,
+          183
+        ],
+        "unlink": [
+          236
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/aufgaben321.py": {
+      "constants": [
+        "FILTERS",
+        "PAGE_SIZE",
+        "PREVIEW"
+      ],
+      "imports": [
+        "app.common",
+        "app.leitung319",
+        "app.operations",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          79
+        ],
+        "one": [
+          16,
+          87
+        ],
+        "rows": [
+          24,
+          92
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "tasks"
+      ]
+    },
+    "app/aufsicht317.py": {
+      "constants": [
+        "FILE",
+        "NAMES",
+        "REASONS",
+        "ROOT",
+        "STATES"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.alarm316_receiver",
+        "app.anlauf320",
+        "app.common",
+        "app.edge316_client",
+        "contextlib",
+        "http.client",
+        "math",
+        "os",
+        "pathlib",
+        "server315",
+        "signal",
+        "subprocess",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "unlink": [
+          242
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/backup_openssl.py": {
+      "constants": [
+        "_GET_TAG",
+        "_SET_TAG",
+        "_TAG"
+      ],
+      "imports": [
+        "ctypes",
+        "functools",
+        "os",
+        "pathlib",
+        "secrets",
+        "sys"
+      ],
+      "owner": "Backend"
+    },
+    "app/betrieb317.py": {
+      "constants": [
+        "SIGNAL"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.anlauf320",
+        "app.archiv317",
+        "app.aufsicht317",
+        "app.common",
+        "app.monitor317",
+        "app.recovery317",
+        "app.zentrale318",
+        "datetime",
+        "time"
+      ],
+      "owner": "Backend"
+    },
+    "app/branding.py": {
+      "constants": [
+        "FIELDS",
+        "FORMAT",
+        "MAX_SOURCE",
+        "SIDE"
+      ],
+      "imports": [
+        "app.common",
+        "app.facility",
+        "base64",
+        "hashlib",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          77,
+          78
+        ],
+        "one": [
+          22,
+          70
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/common.py": {
+      "constants": [
+        "SITES",
+        "TZ"
+      ],
+      "imports": [
+        "calendar",
+        "contextlib",
+        "datetime",
+        "json",
+        "math",
+        "pathlib",
+        "re",
+        "threading",
+        "zoneinfo"
+      ],
+      "locations": {
+        "execute": [
+          94,
+          98,
+          101
+        ],
+        "one": [
+          141
+        ],
+        "open": [
+          12
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "audit"
+      ]
+    },
+    "app/daemon315.py": {
+      "constants": [
+        "CHECK_SECONDS",
+        "DAILY",
+        "MIN_FREE"
+      ],
+      "imports": [
+        "app.ai",
+        "app.alarm316",
+        "app.app319",
+        "app.betrieb317",
+        "app.common",
+        "app.diagnostics",
+        "app.edge316",
+        "app.errors",
+        "app.finance",
+        "app.netz318",
+        "app.partner_manager",
+        "app.remote315",
+        "app.server",
+        "app.server_backup",
+        "app.team316",
+        "contextlib",
+        "json",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "shutil",
+        "sqlite3",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "connect": [
+          166
+        ],
+        "execute": [
+          71,
+          75,
+          111,
+          116,
+          168,
+          254,
+          255,
+          279,
+          348,
+          349
+        ],
+        "mkdir": [
+          431,
+          432,
+          441
+        ],
+        "one": [
+          61,
+          67,
+          231,
+          233,
+          238,
+          247,
+          249,
+          251,
+          284,
+          329,
+          414,
+          418,
+          419,
+          420
+        ],
+        "open": [
+          449
+        ],
+        "read_text": [
+          416
+        ],
+        "rows": [
+          314
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_mandates",
+        "fin_rules",
+        "meta",
+        "users"
+      ]
+    },
+    "app/db.py": {
+      "constants": [
+        "DEFAULTS",
+        "NAMES",
+        "ROOT",
+        "SQL"
+      ],
+      "imports": [
+        "app.access",
+        "app.ai",
+        "app.common",
+        "app.finance",
+        "app.settings322",
+        "app.storage3223",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "os",
+        "pathlib",
+        "secrets",
+        "sqlite3"
+      ],
+      "locations": {
+        "connect": [
+          12,
+          90,
+          141
+        ],
+        "environment": [
+          9
+        ],
+        "execute": [
+          14,
+          15,
+          52,
+          53,
+          58,
+          63,
+          68,
+          72,
+          73,
+          74,
+          77,
+          91,
+          92,
+          93,
+          110,
+          114,
+          119,
+          142,
+          144,
+          145,
+          148,
+          153,
+          159,
+          160
+        ],
+        "mkdir": [
+          140
+        ],
+        "one": [
+          149,
+          155,
+          156,
+          161,
+          164
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "audit",
+        "bookings",
+        "contracts",
+        "coupons",
+        "courses",
+        "docs",
+        "imports",
+        "leads",
+        "members",
+        "meta",
+        "notes",
+        "participants",
+        "plans",
+        "sqlite_master",
+        "tariffs",
+        "tasks",
+        "users"
+      ],
+      "variables": [
+        "SHAPEMYGYM_DB"
+      ]
+    },
+    "app/diagnostics.py": {
+      "constants": [
+        "CLIENT_CODES",
+        "CODES",
+        "COMPONENTS",
+        "ERROR_TYPES",
+        "FIELDS",
+        "KEEP_DAYS",
+        "LIMIT",
+        "MODULES",
+        "OPS",
+        "SCRIPTS",
+        "STEPS",
+        "VERSION",
+        "_ACTIVE"
+      ],
+      "imports": [
+        "app.common",
+        "contextlib",
+        "datetime",
+        "functools",
+        "json",
+        "pathlib",
+        "re",
+        "secrets",
+        "sqlite3",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "connect": [
+          112
+        ],
+        "execute": [
+          113,
+          114,
+          115,
+          116,
+          126,
+          128,
+          144
+        ],
+        "mkdir": [
+          111
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "events"
+      ]
+    },
+    "app/edge316.py": {
+      "constants": [
+        "CONTACT",
+        "DOORS",
+        "ID",
+        "MAX_BYTES",
+        "PATH",
+        "PULSE",
+        "QR",
+        "STALE",
+        "TIMEOUT"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.remote315",
+        "contextlib",
+        "hashlib",
+        "hmac",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "stat",
+        "tempfile",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "NamedTemporaryFile": [
+          54
+        ],
+        "execute": [
+          102,
+          183,
+          193,
+          202,
+          228,
+          255,
+          258,
+          269,
+          274,
+          276
+        ],
+        "one": [
+          176,
+          185,
+          200,
+          247,
+          267
+        ],
+        "open": [
+          71
+        ],
+        "replace": [
+          60
+        ],
+        "unlink": [
+          62,
+          66
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "access_tickets",
+        "meta"
+      ]
+    },
+    "app/edge316_client.py": {
+      "constants": [
+        "INDEX",
+        "PULSE_DURATION",
+        "ROOT"
+      ],
+      "imports": [
+        "app.common",
+        "app.edge316",
+        "app.server",
+        "contextlib",
+        "hmac",
+        "http.client",
+        "http.server",
+        "pathlib",
+        "restore",
+        "secrets",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "read_bytes": [
+          206,
+          207,
+          208
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/erneuerung318.py": {
+      "constants": [
+        "ACTIVE",
+        "DAY",
+        "ERROR",
+        "JOURNAL",
+        "SETS"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.archiv317",
+        "app.common",
+        "app.netz318",
+        "app.team316",
+        "app.wechsel320",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "scripts.teamprofil316",
+        "shutil",
+        "ssl",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "mkdir": [
+          317
+        ],
+        "open": [
+          49,
+          81
+        ],
+        "read_bytes": [
+          146
+        ],
+        "read_text": [
+          136
+        ],
+        "rename": [
+          225
+        ],
+        "rmtree": [
+          280
+        ],
+        "unlink": [
+          281
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/errors.py": {
+      "imports": [
+        "app.common",
+        "app.diagnostics",
+        "sqlite3"
+      ],
+      "owner": "Backend"
+    },
+    "app/facility.py": {
+      "imports": [
+        "app.common",
+        "app.settings322",
+        "app.storage3223",
+        "hashlib",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          32,
+          82
+        ],
+        "one": [
+          13,
+          73
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/finance.py": {
+      "constants": [
+        "HOLD",
+        "MANUAL",
+        "METHODS",
+        "RESULTS",
+        "SQL",
+        "STAFF",
+        "SUB"
+      ],
+      "imports": [
+        "app.common",
+        "app.parteien321",
+        "app.providers",
+        "app.vertrag319",
+        "csv",
+        "datetime",
+        "io",
+        "re",
+        "secrets"
+      ],
+      "locations": {
+        "execute": [
+          58,
+          96,
+          107,
+          119,
+          136,
+          138,
+          141,
+          174,
+          209,
+          214,
+          216,
+          252,
+          274,
+          317,
+          330,
+          340,
+          347,
+          412,
+          415,
+          464,
+          477,
+          480,
+          505
+        ],
+        "one": [
+          70,
+          81,
+          92,
+          104,
+          126,
+          131,
+          140,
+          144,
+          147,
+          162,
+          185,
+          193,
+          212,
+          255,
+          298,
+          311,
+          313,
+          496,
+          502,
+          521
+        ],
+        "rows": [
+          175,
+          180,
+          287,
+          288,
+          293,
+          332,
+          355,
+          400,
+          401,
+          403,
+          405,
+          406,
+          461,
+          483
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "fin_mail",
+        "fin_mandates",
+        "fin_rules",
+        "meta"
+      ]
+    },
+    "app/finance_mollie.py": {
+      "constants": [
+        "LIMIT",
+        "REVIEW",
+        "SCHEMA"
+      ],
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "argparse",
+        "http.client",
+        "json",
+        "os",
+        "re",
+        "sys",
+        "urllib"
+      ],
+      "locations": {
+        "environment": [
+          200
+        ],
+        "open": [
+          76
+        ]
+      },
+      "owner": "Backend",
+      "variables": [
+        "SHAPEMYGYM_MOLLIE_TEST_KEY"
+      ]
+    },
+    "app/finanz319.py": {
+      "constants": [
+        "_CODES",
+        "_FORMAT",
+        "_LIMIT",
+        "_MAX",
+        "_REASON",
+        "_STALE"
+      ],
+      "imports": [
+        "app.common",
+        "app.finance",
+        "collections",
+        "csv",
+        "datetime",
+        "hashlib",
+        "io",
+        "json",
+        "re",
+        "scripts"
+      ],
+      "locations": {
+        "execute": [
+          47,
+          54,
+          57,
+          58,
+          107,
+          146,
+          184,
+          199,
+          211,
+          269
+        ],
+        "one": [
+          64,
+          66,
+          97
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "fin_mail",
+        "meta"
+      ]
+    },
+    "app/finanzlisten3221.py": {
+      "constants": [
+        "ATTEMPT",
+        "ATTEMPTS",
+        "FIELDS",
+        "LIMIT",
+        "MESSAGES"
+      ],
+      "imports": [
+        "app.common",
+        "app.finance"
+      ],
+      "locations": {
+        "execute": [
+          61,
+          68,
+          70,
+          142
+        ],
+        "one": [
+          33,
+          37,
+          42,
+          47,
+          92,
+          105
+        ],
+        "rows": [
+          50,
+          64,
+          66,
+          113,
+          121,
+          129,
+          138,
+          139
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_mail",
+        "fin_mandates",
+        "members",
+        "meta"
+      ]
+    },
+    "app/geraet318.py": {
+      "constants": [
+        "BASE",
+        "HEADER",
+        "NEXT",
+        "PARTS",
+        "PROFILE_ERROR",
+        "RECORD",
+        "ROLES",
+        "SIZE"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.archiv317",
+        "app.common",
+        "app.erneuerung318",
+        "app.netz318",
+        "app.server_backup",
+        "app.team316",
+        "app.wechsel320",
+        "app.zentrale318",
+        "base64",
+        "datetime",
+        "http.client",
+        "json",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          260
+        ],
+        "mkdir": [
+          262
+        ],
+        "read_bytes": [
+          273
+        ],
+        "read_text": [
+          97
+        ],
+        "rename": [
+          277
+        ],
+        "unlink": [
+          219
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/incidents.py": {
+      "constants": [
+        "DAYS",
+        "FIELDS",
+        "INBOX",
+        "PREFIX"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.facility",
+        "app.finance",
+        "app.studio",
+        "bisect",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          47,
+          51,
+          54,
+          67,
+          99,
+          173,
+          259,
+          265
+        ],
+        "one": [
+          34,
+          62,
+          121,
+          230,
+          254,
+          267
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "contracts",
+        "fin_invoices",
+        "members",
+        "meta",
+        "participants",
+        "tariffs",
+        "users"
+      ]
+    },
+    "app/intake.py": {
+      "imports": [
+        "app.common",
+        "contextlib",
+        "datetime",
+        "email",
+        "email.errors",
+        "email.parser",
+        "hashlib",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "stat"
+      ],
+      "locations": {
+        "mkdir": [
+          178
+        ],
+        "open": [
+          150,
+          233
+        ],
+        "read_bytes": [
+          197
+        ],
+        "rename": [
+          221,
+          256
+        ],
+        "replace": [
+          154
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/kapri_api.py": {
+      "constants": [
+        "ACK",
+        "BATCH",
+        "EVENTS",
+        "FINGER",
+        "INPUT",
+        "KEEP_ALIVE",
+        "KEYBOARD",
+        "MAX_BYTES",
+        "MIFARE",
+        "POSITIONS",
+        "TTL",
+        "UART",
+        "_FIXTURES",
+        "_FIXTURE_CLOUD"
+      ],
+      "imports": [
+        "app.common",
+        "contextlib",
+        "dataclasses",
+        "datetime",
+        "http.server",
+        "json",
+        "re",
+        "secrets",
+        "threading",
+        "time"
+      ],
+      "owner": "Backend"
+    },
+    "app/kapri_probe.py": {
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.db",
+        "app.kapri_api",
+        "app.providers",
+        "contextlib",
+        "datetime",
+        "http.client",
+        "json",
+        "pathlib",
+        "secrets",
+        "tempfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          95
+        ],
+        "connect": [
+          103,
+          122,
+          191
+        ],
+        "execute": [
+          104,
+          106,
+          112,
+          114,
+          123,
+          192,
+          193
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "access_tickets",
+        "contracts"
+      ]
+    },
+    "app/lab.py": {
+      "constants": [
+        "OFFLINE"
+      ],
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.lab_store",
+        "app.manager_node",
+        "app.sim_build",
+        "app.sim_campaign",
+        "app.sim_engine",
+        "app.sim_events",
+        "app.sim_life",
+        "app.sim_replay",
+        "app.sim_season",
+        "app.sim_shifts",
+        "app.sim_training",
+        "app.simulator",
+        "app.twin",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "queue",
+        "random",
+        "re",
+        "subprocess",
+        "sys",
+        "threading"
+      ],
+      "locations": {
+        "backup": [
+          590
+        ],
+        "connect": [
+          501,
+          560,
+          605,
+          628,
+          640
+        ],
+        "execute": [
+          507,
+          526
+        ],
+        "one": [
+          553,
+          641
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "pending"
+      ]
+    },
+    "app/lab_bridge322.py": {
+      "imports": [
+        "app.lab",
+        "app.providers",
+        "app.sim_engine",
+        "app.simulator",
+        "app.twin"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/lab_store.py": {
+      "constants": [
+        "LIMIT",
+        "SIGNATURE"
+      ],
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.simulator",
+        "base64",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sqlite3",
+        "tempfile",
+        "zipfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          98
+        ],
+        "backup": [
+          101
+        ],
+        "connect": [
+          36,
+          100,
+          108
+        ],
+        "execute": [
+          38,
+          39,
+          67,
+          72,
+          75,
+          78,
+          89,
+          90,
+          92,
+          93,
+          94,
+          95,
+          102
+        ],
+        "executescript": [
+          52
+        ],
+        "mkdir": [
+          28,
+          113
+        ],
+        "one": [
+          41,
+          42,
+          43,
+          76,
+          82,
+          83,
+          86
+        ],
+        "read_bytes": [
+          104
+        ],
+        "replace": [
+          121
+        ],
+        "unlink": [
+          123
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "audit",
+        "meta",
+        "pending",
+        "startup",
+        "undo"
+      ]
+    },
+    "app/leitung319.py": {
+      "constants": [
+        "PAGE_SIZE"
+      ],
+      "imports": [
+        "app.common",
+        "app.facility",
+        "app.operations",
+        "app.remote315",
+        "datetime",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          66,
+          69,
+          76,
+          86,
+          90,
+          116,
+          135,
+          179,
+          192
+        ],
+        "one": [
+          82,
+          144,
+          155,
+          186
+        ],
+        "rows": [
+          13,
+          77,
+          141
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "members",
+        "meta",
+        "tasks",
+        "users"
+      ]
+    },
+    "app/link_manager.py": {
+      "imports": [
+        "app.common",
+        "app.diagnostics",
+        "app.errors",
+        "app.link_protocol",
+        "app.link_trial",
+        "app.manager_node",
+        "app.providers",
+        "app.server",
+        "contextlib",
+        "pathlib",
+        "restore",
+        "socket",
+        "threading"
+      ],
+      "locations": {
+        "connect": [
+          57,
+          68
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/link_protocol.py": {
+      "constants": [
+        "ADDRESS",
+        "BACKUP_BYTES",
+        "BUILD",
+        "MANAGER_VERSION",
+        "MAX_REPLY",
+        "MAX_REQUEST",
+        "MISMATCH",
+        "NAME",
+        "OFFLINE",
+        "REQUIRED",
+        "SIM_VERSION",
+        "SLOT",
+        "STORAGE",
+        "SUPPORT",
+        "TOKEN",
+        "V",
+        "WEBKEY"
+      ],
+      "imports": [
+        "app.common",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "socket"
+      ],
+      "locations": {
+        "read_bytes": [
+          67
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/link_server.py": {
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.lab",
+        "app.lab_store",
+        "app.link_protocol",
+        "app.link_trial",
+        "app.providers",
+        "app.server",
+        "app.simulator",
+        "contextlib",
+        "datetime",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "select",
+        "socket",
+        "socketserver",
+        "threading"
+      ],
+      "locations": {
+        "connect": [
+          110,
+          288
+        ],
+        "one": [
+          111,
+          289
+        ],
+        "open": [
+          75
+        ],
+        "replace": [
+          77
+        ],
+        "unlink": [
+          79,
+          126
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "pending"
+      ]
+    },
+    "app/link_trial.py": {
+      "imports": [
+        "app.common",
+        "app.lab",
+        "app.lab_store",
+        "app.manager_node",
+        "app.providers",
+        "pathlib",
+        "tempfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          32
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/manager_node.py": {
+      "constants": [
+        "PUBLIC"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.finance",
+        "app.incidents",
+        "app.lab_store",
+        "app.providers",
+        "app.server",
+        "app.sim_actions",
+        "app.sim_billing",
+        "app.sim_engine",
+        "app.simulator",
+        "app.studio",
+        "base64",
+        "contextlib",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sys"
+      ],
+      "locations": {
+        "connect": [
+          26
+        ],
+        "execute": [
+          35,
+          55,
+          123,
+          152
+        ],
+        "one": [
+          60,
+          90,
+          125
+        ],
+        "rows": [
+          135,
+          148,
+          149,
+          151
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "access_events",
+        "access_reports",
+        "contracts",
+        "fin_invoices",
+        "fin_ledger",
+        "fin_mail",
+        "members",
+        "meta",
+        "tasks"
+      ]
+    },
+    "app/mandate_api.py": {
+      "constants": [
+        "ROUTE",
+        "SAMPLES",
+        "STATES"
+      ],
+      "imports": [
+        "app.common",
+        "app.providers_state",
+        "app.providers_wire",
+        "datetime",
+        "re"
+      ],
+      "owner": "Backend"
+    },
+    "app/member.py": {
+      "constants": [
+        "LIMIT",
+        "TOPICS"
+      ],
+      "imports": [
+        "app.access",
+        "app.branding",
+        "app.common",
+        "app.finance",
+        "app.message_photo",
+        "app.operations",
+        "app.settings322",
+        "app.studio",
+        "datetime",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          86,
+          200
+        ],
+        "one": [
+          25,
+          114
+        ],
+        "rows": [
+          17,
+          34,
+          116
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "bookings",
+        "contracts",
+        "courses",
+        "meta",
+        "plans",
+        "tasks"
+      ]
+    },
+    "app/member_calendar.py": {
+      "imports": [
+        "app.common",
+        "app.member",
+        "datetime",
+        "hashlib"
+      ],
+      "owner": "Backend"
+    },
+    "app/member_session.py": {
+      "imports": [
+        "app.common",
+        "app.operations",
+        "re",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          31
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_tickets",
+        "contracts"
+      ]
+    },
+    "app/message_photo.py": {
+      "imports": [
+        "app.common",
+        "app.operations",
+        "app.storage3223",
+        "base64",
+        "binascii",
+        "struct",
+        "zlib"
+      ],
+      "locations": {
+        "execute": [
+          50,
+          91
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/mobile.py": {
+      "constants": [
+        "ROUTES"
+      ],
+      "imports": [
+        "app.common",
+        "app.errors",
+        "app.server",
+        "app.webassets3223",
+        "hashlib",
+        "http.server",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "socketserver",
+        "ssl",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "environment": [
+          34
+        ]
+      },
+      "owner": "Backend",
+      "variables": [
+        "SHAPEMYGYM_APP_CERT",
+        "SHAPEMYGYM_APP_KEY"
+      ]
+    },
+    "app/mollie_api.py": {
+      "constants": [
+        "MAX_NUMBER",
+        "METHODS",
+        "PAYMENTS",
+        "PAYMENT_STATES",
+        "REFUND_STATES"
+      ],
+      "imports": [
+        "dataclasses",
+        "datetime",
+        "http.client",
+        "re",
+        "urllib.parse"
+      ],
+      "owner": "Backend"
+    },
+    "app/mollie_journal.py": {
+      "constants": [
+        "CREDIT_REVIEW",
+        "REFUND_REVIEW",
+        "RETURN_REVIEW"
+      ],
+      "imports": [
+        "app.common",
+        "app.finance",
+        "json"
+      ],
+      "locations": {
+        "execute": [
+          30,
+          67,
+          72,
+          73
+        ],
+        "one": [
+          16,
+          26,
+          45
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "meta"
+      ]
+    },
+    "app/monitor317.py": {
+      "constants": [
+        "DOWN",
+        "ESCALATE",
+        "FAULTS",
+        "LAG",
+        "PERIOD",
+        "PORT",
+        "REMOTE",
+        "ROOT",
+        "SIGNAL",
+        "UP"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.alarm316_receiver",
+        "app.anlauf320",
+        "app.aufsicht317",
+        "app.betrieb317",
+        "app.common",
+        "app.netz318",
+        "app.team316",
+        "contextlib",
+        "hashlib",
+        "hmac",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "sqlite3",
+        "ssl",
+        "tempfile",
+        "threading",
+        "time",
+        "types"
+      ],
+      "locations": {
+        "NamedTemporaryFile": [
+          40
+        ],
+        "connect": [
+          215
+        ],
+        "environment": [
+          308
+        ],
+        "execute": [
+          199,
+          202,
+          203,
+          204,
+          205,
+          206,
+          217,
+          222,
+          232,
+          233,
+          235,
+          237,
+          248,
+          256
+        ],
+        "mkdir": [
+          285
+        ],
+        "read_bytes": [
+          127,
+          299,
+          301
+        ],
+        "replace": [
+          46
+        ],
+        "unlink": [
+          48,
+          163,
+          321
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "incident"
+      ],
+      "variables": [
+        "SHAPEMYGYM_CONTROL_NOTIFY"
+      ]
+    },
+    "app/netz318.py": {
+      "constants": [
+        "LOCAL",
+        "MAX_PEERS",
+        "PRIVATE"
+      ],
+      "imports": [
+        "app.common",
+        "contextlib",
+        "hashlib",
+        "hmac",
+        "http.client",
+        "ipaddress",
+        "socket",
+        "ssl"
+      ],
+      "owner": "Backend"
+    },
+    "app/notfall318.py": {
+      "constants": [
+        "MARKER",
+        "MESSAGES",
+        "STALE_SECONDS"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "app.db",
+        "app.recovery317",
+        "app.server_backup",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "shutil",
+        "sqlite3",
+        "tempfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          132,
+          234
+        ],
+        "connect": [
+          96,
+          266
+        ],
+        "execute": [
+          77,
+          97,
+          98,
+          100,
+          104,
+          105,
+          106,
+          108,
+          109,
+          111,
+          114,
+          116,
+          118,
+          177,
+          267,
+          271,
+          272,
+          274,
+          278,
+          283
+        ],
+        "mkdir": [
+          128,
+          168,
+          184,
+          191
+        ],
+        "rename": [
+          198
+        ],
+        "rmtree": [
+          143
+        ],
+        "unlink": [
+          147,
+          194
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_links",
+        "ai_keys",
+        "audit",
+        "meta",
+        "users"
+      ]
+    },
+    "app/occupancy.py": {
+      "imports": [
+        "app.common",
+        "datetime",
+        "re"
+      ],
+      "owner": "Backend"
+    },
+    "app/operations.py": {
+      "constants": [
+        "CATEGORIES",
+        "EDIT",
+        "LIMIT",
+        "MAIL",
+        "ROLES",
+        "ROOT",
+        "STATUSES"
+      ],
+      "imports": [
+        "app.common",
+        "app.message_photo",
+        "app.occupancy",
+        "app.storage3223",
+        "datetime",
+        "email",
+        "email.errors",
+        "email.parser",
+        "hashlib",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          46,
+          54,
+          99,
+          107,
+          403,
+          476,
+          519,
+          762,
+          795
+        ],
+        "one": [
+          41,
+          105,
+          183,
+          276
+        ],
+        "rows": [
+          734,
+          784
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "bookings",
+        "courses",
+        "members",
+        "meta",
+        "tasks"
+      ]
+    },
+    "app/parteien321.py": {
+      "constants": [
+        "REASONS",
+        "_ACTION",
+        "_BROKEN",
+        "_FIELDS",
+        "_NAMES"
+      ],
+      "imports": [
+        "app.common",
+        "app.providers",
+        "app.studio",
+        "app.vertrag319",
+        "bisect",
+        "collections",
+        "datetime"
+      ],
+      "locations": {
+        "execute": [
+          36,
+          46,
+          212
+        ],
+        "one": [
+          18,
+          21,
+          94,
+          104,
+          114
+        ],
+        "rows": [
+          117,
+          118,
+          120,
+          121,
+          123,
+          125,
+          127
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "audit",
+        "docs",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "fin_mail",
+        "fin_mandates",
+        "meta",
+        "participants"
+      ]
+    },
+    "app/partner_manager.py": {
+      "constants": [
+        "ISSUES",
+        "OFF",
+        "RESTRICTED",
+        "SETTLED"
+      ],
+      "imports": [
+        "app.access",
+        "app.aggregator_lab",
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.finance",
+        "app.mandate_api",
+        "app.mollie_api",
+        "app.mollie_journal",
+        "app.partner_profile",
+        "app.partner_webhook",
+        "app.providers",
+        "app.providers_wire",
+        "app.server",
+        "app.wellpass_api",
+        "app.wellpass_manager",
+        "contextlib",
+        "http.client",
+        "re",
+        "threading"
+      ],
+      "locations": {
+        "connect": [
+          50,
+          194
+        ],
+        "execute": [
+          72,
+          74,
+          86,
+          131,
+          195,
+          278,
+          281,
+          294,
+          317,
+          340,
+          345
+        ],
+        "one": [
+          51,
+          141,
+          151,
+          187,
+          196,
+          249
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_links",
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_mandates",
+        "meta"
+      ]
+    },
+    "app/partner_profile.py": {
+      "constants": [
+        "HOSTS",
+        "MAX_RESPONSE",
+        "MISMATCH"
+      ],
+      "imports": [
+        "app.common",
+        "app.diagnostics",
+        "app.mandate_api",
+        "app.mollie_api",
+        "app.providers",
+        "app.providers_wire",
+        "app.wellpass_api",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "ssl",
+        "urllib.parse"
+      ],
+      "locations": {
+        "environment": [
+          123,
+          130
+        ],
+        "read_bytes": [
+          22
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/partner_webhook.py": {
+      "imports": [
+        "app.common",
+        "app.mollie_api",
+        "http.client",
+        "http.server",
+        "re",
+        "socketserver",
+        "threading",
+        "urllib.parse"
+      ],
+      "owner": "Backend"
+    },
+    "app/passage.py": {
+      "constants": [
+        "READERS",
+        "SIGNALS"
+      ],
+      "imports": [
+        "datetime",
+        "re"
+      ],
+      "owner": "Backend"
+    },
+    "app/privacy.py": {
+      "constants": [
+        "BOOKINGS",
+        "CONTRACTS",
+        "MAX_BYTES",
+        "SECTIONS",
+        "TOO_BIG"
+      ],
+      "imports": [
+        "app.common",
+        "app.member",
+        "app.operations",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          29,
+          31,
+          51
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/providers.py": {
+      "constants": [
+        "_CTX",
+        "_MISMATCH",
+        "_OFFLINE"
+      ],
+      "imports": [
+        "app.access",
+        "app.aggregator_lab",
+        "app.common",
+        "app.diagnostics",
+        "app.finance",
+        "app.providers_http",
+        "app.providers_local",
+        "app.providers_wire",
+        "contextlib",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "queue",
+        "re",
+        "subprocess",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          367
+        ],
+        "one": [
+          365,
+          421,
+          429,
+          433
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "access_reports",
+        "fin_attempts",
+        "fin_invoices",
+        "meta"
+      ]
+    },
+    "app/providers_http.py": {
+      "imports": [
+        "app.common",
+        "app.diagnostics",
+        "app.mandate_api",
+        "app.mollie_api",
+        "app.providers_local",
+        "app.providers_state",
+        "app.providers_wire",
+        "app.wellpass_api",
+        "http.client",
+        "http.server",
+        "json",
+        "re",
+        "secrets",
+        "threading"
+      ],
+      "owner": "Backend"
+    },
+    "app/providers_local.py": {
+      "constants": [
+        "ENDPOINT",
+        "FAULTS",
+        "METHODS",
+        "NETWORKS",
+        "VERSION"
+      ],
+      "imports": [
+        "app.aggregator_lab",
+        "app.common",
+        "app.mandate_api",
+        "app.passage",
+        "app.providers_state",
+        "app.providers_wire",
+        "app.wellpass_local",
+        "contextlib",
+        "hashlib",
+        "http.client",
+        "http.server",
+        "json",
+        "re",
+        "secrets",
+        "socketserver",
+        "sqlite3",
+        "sys",
+        "threading"
+      ],
+      "locations": {
+        "execute": [
+          103
+        ]
+      },
+      "owner": "Testpartner"
+    },
+    "app/providers_state.py": {
+      "constants": [
+        "APPLICATION_ID",
+        "MAX_SNAPSHOT",
+        "SCHEMA"
+      ],
+      "imports": [
+        "app.common",
+        "app.providers_wire",
+        "contextlib",
+        "json",
+        "pathlib",
+        "sqlite3"
+      ],
+      "locations": {
+        "connect": [
+          21,
+          102
+        ],
+        "execute": [
+          23,
+          26,
+          27,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          38,
+          46,
+          48,
+          49,
+          55,
+          56,
+          69,
+          74,
+          90,
+          103,
+          105,
+          108,
+          110,
+          127,
+          133
+        ],
+        "mkdir": [
+          19
+        ],
+        "read_bytes": [
+          56
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_events",
+        "access_links",
+        "fin_attempts",
+        "fin_invoices",
+        "journal",
+        "meta",
+        "sqlite_master"
+      ]
+    },
+    "app/providers_wire.py": {
+      "constants": [
+        "ACCOUNTS",
+        "ADDRESS",
+        "DELIVERIES",
+        "DENIALS",
+        "HOOK_PATH",
+        "METHODS",
+        "PAYMENTS",
+        "PAYMENT_ID",
+        "REDIRECT",
+        "TEST_RETURN",
+        "TEST_WEBHOOK",
+        "WEBHOOK"
+      ],
+      "imports": [
+        "hashlib",
+        "json"
+      ],
+      "owner": "Backend"
+    },
+    "app/recovery317.py": {
+      "constants": [
+        "EXTRA",
+        "LIMIT",
+        "MESSAGES",
+        "REPORT"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "app.daemon315",
+        "app.server_backup",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "sqlite3",
+        "tempfile",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "NamedTemporaryFile": [
+          106
+        ],
+        "TemporaryDirectory": [
+          264,
+          270
+        ],
+        "connect": [
+          183
+        ],
+        "execute": [
+          135,
+          141,
+          194,
+          196,
+          199
+        ],
+        "mkdir": [
+          247
+        ],
+        "open": [
+          125,
+          251
+        ],
+        "replace": [
+          111
+        ],
+        "unlink": [
+          115,
+          168,
+          280
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_proofs",
+        "access_tickets",
+        "ai_cases",
+        "ai_keys",
+        "audit",
+        "fin_rules",
+        "journal",
+        "meta",
+        "users"
+      ]
+    },
+    "app/remote315.py": {
+      "constants": [
+        "FIELDS",
+        "KINDS",
+        "LABEL",
+        "MAX_OPEN",
+        "OUTCOMES",
+        "RECENT",
+        "ROLES"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "hashlib",
+        "json",
+        "re",
+        "secrets"
+      ],
+      "locations": {
+        "execute": [
+          62,
+          76,
+          258
+        ],
+        "one": [
+          36,
+          57,
+          215
+        ],
+        "rows": [
+          41
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta",
+        "users"
+      ]
+    },
+    "app/reports.py": {
+      "constants": [
+        "ERROR",
+        "FORMAT"
+      ],
+      "imports": [
+        "app.common",
+        "app.operations",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          33,
+          123
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/scheduler.py": {
+      "constants": [
+        "INTERVAL",
+        "LOG"
+      ],
+      "imports": [
+        "app.common",
+        "app.diagnostics",
+        "app.errors",
+        "app.finance",
+        "contextlib",
+        "logging",
+        "pathlib",
+        "sqlite3",
+        "threading"
+      ],
+      "locations": {
+        "connect": [
+          23
+        ],
+        "execute": [
+          27,
+          29
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/server.py": {
+      "imports": [
+        "app.access",
+        "app.ai",
+        "app.altfaelle3222",
+        "app.analysis",
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.facility",
+        "app.finance",
+        "app.finanz319",
+        "app.finanzlisten3221",
+        "app.incidents",
+        "app.kapri_probe",
+        "app.lab_bridge322",
+        "app.leitung319",
+        "app.member",
+        "app.member_calendar",
+        "app.member_session",
+        "app.mobile",
+        "app.operations",
+        "app.privacy",
+        "app.settings322",
+        "app.studio",
+        "app.vertrag319",
+        "app.webassets3223",
+        "app.workout",
+        "contextlib",
+        "http.server",
+        "json",
+        "pathlib",
+        "re",
+        "secrets",
+        "socketserver",
+        "sqlite3",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "backup": [
+          19,
+          57
+        ],
+        "connect": [
+          18,
+          37
+        ],
+        "execute": [
+          20,
+          38,
+          41,
+          62,
+          79
+        ],
+        "mkdir": [
+          15
+        ],
+        "one": [
+          67,
+          68,
+          102,
+          132
+        ],
+        "rows": [
+          74
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta",
+        "users"
+      ]
+    },
+    "app/server_backup.py": {
+      "constants": [
+        "_FILES",
+        "_FORMAT",
+        "_HEADER",
+        "_HELPER",
+        "_KEY_MAGIC",
+        "_MAGIC",
+        "_MAX_ARCHIVE",
+        "_MAX_DB",
+        "_MESSAGES",
+        "_WINDOWS_PACKAGE"
+      ],
+      "imports": [
+        "__future__",
+        "app.backup_openssl",
+        "app.common",
+        "app.operations",
+        "app.providers_state",
+        "contextlib",
+        "cryptography.exceptions",
+        "cryptography.hazmat.primitives.ciphers.aead",
+        "datetime",
+        "hashlib",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "sqlite3",
+        "stat",
+        "struct",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          432
+        ],
+        "backup": [
+          309
+        ],
+        "connect": [
+          246,
+          303,
+          439
+        ],
+        "environment": [
+          99,
+          104
+        ],
+        "execute": [
+          247,
+          248,
+          249,
+          254,
+          258,
+          259,
+          260,
+          261,
+          265,
+          267,
+          304,
+          305,
+          306,
+          307,
+          324,
+          325,
+          332,
+          333,
+          339,
+          398,
+          411,
+          412,
+          413,
+          414,
+          415,
+          416,
+          417,
+          419
+        ],
+        "mkstemp": [
+          226
+        ],
+        "open": [
+          174,
+          209,
+          436
+        ],
+        "rename": [
+          443
+        ],
+        "unlink": [
+          234
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_proofs",
+        "access_tickets",
+        "ai_cases",
+        "ai_keys",
+        "audit",
+        "fin_rules",
+        "journal",
+        "meta"
+      ],
+      "variables": [
+        "SHAPEMYGYM_BACKUP_PYTHON"
+      ]
+    },
+    "app/settings322.py": {
+      "constants": [
+        "DEFAULT_LABELS",
+        "FORMAT",
+        "LIMIT",
+        "MAX_REVISION",
+        "RULES"
+      ],
+      "imports": [
+        "app.common",
+        "app.storage3223",
+        "json",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          90,
+          103,
+          119,
+          124,
+          127
+        ],
+        "one": [
+          77
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/sim_actions.py": {
+      "constants": [
+        "ACTIONS",
+        "PAYMENTS",
+        "VISITS"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.finance",
+        "app.studio",
+        "re",
+        "secrets",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          69,
+          172
+        ],
+        "one": [
+          24,
+          85,
+          106,
+          121,
+          134,
+          180,
+          187,
+          198,
+          211,
+          216,
+          227,
+          248
+        ],
+        "rows": [
+          34,
+          65
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "access_events",
+        "access_links",
+        "access_proofs",
+        "access_tickets",
+        "bookings",
+        "contracts",
+        "courses",
+        "fin_attempts",
+        "fin_invoices",
+        "members",
+        "meta",
+        "tariffs",
+        "users"
+      ]
+    },
+    "app/sim_billing.py": {
+      "imports": [
+        "app.common",
+        "app.finance",
+        "app.providers",
+        "app.sim_actions",
+        "app.studio",
+        "contextlib",
+        "datetime",
+        "secrets"
+      ],
+      "locations": {
+        "execute": [
+          22,
+          26,
+          29,
+          145,
+          174,
+          184,
+          208,
+          209
+        ],
+        "one": [
+          15,
+          35,
+          56,
+          85
+        ],
+        "rows": [
+          146,
+          185
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_ledger",
+        "fin_mail",
+        "fin_mandates",
+        "meta",
+        "tariffs"
+      ]
+    },
+    "app/sim_build.py": {
+      "constants": [
+        "ALL",
+        "BASE",
+        "EXTRA",
+        "OPENING",
+        "PRICES",
+        "ROOMS"
+      ],
+      "imports": [
+        "app.common"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_campaign.py": {
+      "constants": [
+        "CHAPTERS",
+        "HISTORY",
+        "MAX_TIME",
+        "RANKS"
+      ],
+      "imports": [
+        "app.common",
+        "app.sim_build",
+        "datetime"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_capture.py": {
+      "imports": [
+        "app.common",
+        "app.sim_life",
+        "app.sim_replay"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_cases.py": {
+      "constants": [
+        "_CASES"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.lab",
+        "app.server",
+        "argparse",
+        "concurrent.futures",
+        "datetime",
+        "json",
+        "pathlib",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          161
+        ],
+        "execute": [
+          167
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/sim_custom.py": {
+      "constants": [
+        "_ACTIONS",
+        "_BLOCKS",
+        "_CONTRACT",
+        "_DEFAULTS",
+        "_EXPECT",
+        "_FLAGS",
+        "_LIMIT",
+        "_MEMBER",
+        "_NUMBERED",
+        "_OPTIONS",
+        "_VISITS"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.lab",
+        "app.server",
+        "app.simulator",
+        "contextlib",
+        "pathlib",
+        "tempfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          169
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/sim_engine.py": {
+      "constants": [
+        "CAP",
+        "FAMILY",
+        "FIRST",
+        "GIVEN",
+        "MINUTES",
+        "MIX",
+        "OPTIONS"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.finance",
+        "app.providers",
+        "app.sim_actions",
+        "app.sim_billing",
+        "app.simulator",
+        "app.twin",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "json",
+        "random",
+        "re",
+        "threading"
+      ],
+      "locations": {
+        "connect": [
+          477,
+          498,
+          506
+        ],
+        "execute": [
+          83,
+          86,
+          478,
+          499,
+          508
+        ],
+        "one": [
+          57,
+          92,
+          105,
+          107,
+          458
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "access_events",
+        "contracts",
+        "fin_attempts",
+        "fin_invoices",
+        "fin_mail",
+        "meta"
+      ]
+    },
+    "app/sim_events.py": {
+      "constants": [
+        "CATALOG",
+        "FAULTS",
+        "LETTERS",
+        "LIFE",
+        "PLAY",
+        "SWITCHES"
+      ],
+      "imports": [
+        "app.common",
+        "app.sim_build",
+        "app.sim_engine",
+        "app.sim_life",
+        "app.sim_training",
+        "app.twin",
+        "datetime",
+        "hashlib",
+        "json",
+        "random"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_life.py": {
+      "constants": [
+        "BOARD_SIZE",
+        "DETAILS",
+        "EXTRA",
+        "FEED_SIZE",
+        "HIDDEN",
+        "MAX_OPEN",
+        "NAMES",
+        "ON_SITE",
+        "RANKS",
+        "REMOTE",
+        "SCENES",
+        "SOCIAL"
+      ],
+      "imports": [
+        "app.common",
+        "app.passage",
+        "datetime",
+        "hashlib",
+        "typing"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_replay.py": {
+      "constants": [
+        "DAY",
+        "ERROR",
+        "FORMAT",
+        "LIMIT",
+        "METRICS"
+      ],
+      "imports": [
+        "app.common",
+        "app.lab",
+        "app.lab_store",
+        "app.sim_life",
+        "app.sim_shifts",
+        "hashlib",
+        "json",
+        "pathlib",
+        "re",
+        "tempfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          187
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/sim_season.py": {
+      "constants": [
+        "BANDS",
+        "COST",
+        "EMPTY_PROFILE",
+        "HISTORY",
+        "MAX_PROFILES",
+        "MILESTONES",
+        "RECENT",
+        "TITLES",
+        "WEEKS"
+      ],
+      "imports": [
+        "datetime",
+        "hashlib"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_shifts.py": {
+      "constants": [
+        "PLANS"
+      ],
+      "imports": [
+        "app.common",
+        "app.sim_capture",
+        "app.sim_engine",
+        "app.sim_events",
+        "app.sim_life",
+        "datetime",
+        "hashlib",
+        "json",
+        "random"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/sim_training.py": {
+      "constants": [
+        "ALL_MATS",
+        "AREAS",
+        "NEGATIVE",
+        "PHASES",
+        "STATIONS",
+        "TRAIN"
+      ],
+      "imports": [
+        "app.common",
+        "app.sim_build",
+        "app.sim_life",
+        "app.sim_season",
+        "app.simulator",
+        "hashlib",
+        "random"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "app/simulator.py": {
+      "constants": [
+        "CHOICES",
+        "DEFAULT",
+        "LIMITS",
+        "PARTNER",
+        "ROOMS",
+        "SWITCHES",
+        "VISIT"
+      ],
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.sim_actions",
+        "app.sim_cases",
+        "app.sim_custom",
+        "app.twin",
+        "contextlib",
+        "hashlib",
+        "json",
+        "re",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          46
+        ],
+        "one": [
+          42,
+          201
+        ],
+        "rows": [
+          95
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "access_events",
+        "audit",
+        "members",
+        "meta"
+      ]
+    },
+    "app/storage3223.py": {
+      "constants": [
+        "AREAS",
+        "CASES",
+        "OPS",
+        "PHOTO",
+        "PHOTO_MEMBER_LIMIT",
+        "PHOTO_SITE_LIMIT",
+        "PROFILE",
+        "PROFILE_ACK",
+        "PROFILE_LOG"
+      ],
+      "imports": [
+        "app.common"
+      ],
+      "locations": {
+        "execute": [
+          40,
+          48,
+          54,
+          69,
+          70,
+          71,
+          72
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "audit",
+        "docs",
+        "meta"
+      ]
+    },
+    "app/studio.py": {
+      "constants": [
+        "KINDS",
+        "STAFF",
+        "TERMS"
+      ],
+      "imports": [
+        "app.access",
+        "app.ai",
+        "app.aufgaben321",
+        "app.branding",
+        "app.common",
+        "app.db",
+        "app.facility",
+        "app.finance",
+        "app.finanzlisten3221",
+        "app.leitung319",
+        "app.operations",
+        "app.settings322",
+        "app.vertrag319",
+        "csv",
+        "datetime",
+        "hashlib",
+        "io",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          56,
+          145,
+          148,
+          195,
+          196,
+          201,
+          209,
+          258,
+          341,
+          408,
+          419,
+          424,
+          432,
+          435,
+          447,
+          455,
+          456,
+          458,
+          465,
+          467,
+          478,
+          483,
+          490
+        ],
+        "one": [
+          22,
+          23,
+          156,
+          162,
+          164,
+          183,
+          190,
+          240,
+          323,
+          406,
+          422,
+          461
+        ],
+        "rows": [
+          21,
+          44,
+          50,
+          54,
+          74,
+          328
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "bookings",
+        "contracts",
+        "coupons",
+        "courses",
+        "docs",
+        "fin_invoices",
+        "imports",
+        "leads",
+        "members",
+        "meta",
+        "notes",
+        "participants",
+        "plans",
+        "tariffs",
+        "tasks",
+        "users"
+      ]
+    },
+    "app/team316.py": {
+      "constants": [
+        "BIND",
+        "ERROR",
+        "HOST",
+        "LIFETIME",
+        "OPS",
+        "ROUTES",
+        "SIZE"
+      ],
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.netz318",
+        "app.remote315",
+        "app.wechsel320",
+        "collections",
+        "hashlib",
+        "http.server",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "socket",
+        "socketserver",
+        "ssl",
+        "stat",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "execute": [
+          139,
+          143,
+          144
+        ],
+        "one": [
+          82,
+          86,
+          124
+        ],
+        "read_bytes": [
+          68,
+          167
+        ],
+        "read_text": [
+          39,
+          56
+        ],
+        "rows": [
+          97
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta",
+        "users"
+      ]
+    },
+    "app/testcert316.py": {
+      "constants": [
+        "ERROR",
+        "ROOT"
+      ],
+      "imports": [
+        "app.common",
+        "app.team316",
+        "contextlib",
+        "ctypes",
+        "json",
+        "os",
+        "pathlib",
+        "secrets",
+        "sys",
+        "tempfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          178
+        ],
+        "mkdir": [
+          176,
+          180,
+          186
+        ],
+        "open": [
+          23
+        ],
+        "rename": [
+          199
+        ],
+        "write_text": [
+          195,
+          197
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/twin.py": {
+      "constants": [
+        "BACKUP",
+        "CHANNELS",
+        "FIXED",
+        "FLAGS",
+        "FORMAT",
+        "LIMIT",
+        "OPS",
+        "PROFILES",
+        "TAP"
+      ],
+      "imports": [
+        "app.common",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "scripts.twin_compare",
+        "secrets",
+        "threading"
+      ],
+      "locations": {
+        "open": [
+          257
+        ],
+        "read_bytes": [
+          251,
+          345
+        ],
+        "unlink": [
+          262,
+          381
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "app/uebernahme321.py": {
+      "constants": [
+        "ERRORS",
+        "MODES"
+      ],
+      "imports": [
+        "app.abgleich321",
+        "app.alarm316",
+        "app.archiv320",
+        "app.common",
+        "app.recovery317",
+        "app.server_backup",
+        "contextlib",
+        "dataclasses",
+        "errno",
+        "hashlib",
+        "pathlib",
+        "shutil",
+        "sqlite3",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          178
+        ],
+        "connect": [
+          192
+        ],
+        "execute": [
+          111,
+          131,
+          193,
+          194,
+          197
+        ],
+        "unlink": [
+          114
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "journal",
+        "users"
+      ]
+    },
+    "app/uebernahmeprobe321.py": {
+      "imports": [
+        "app.common",
+        "app.daemon315",
+        "app.server_backup",
+        "app.uebernahme321",
+        "datetime",
+        "pathlib",
+        "secrets",
+        "tempfile",
+        "time"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          75
+        ],
+        "mkdir": [
+          16,
+          18
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/vendor/qrencoder.py": {
+      "constants": [
+        "EXP_TABLE",
+        "G15",
+        "G15_MASK",
+        "G18",
+        "H",
+        "L",
+        "LOG_TABLE",
+        "M",
+        "PAD0",
+        "PAD1",
+        "PATTERN000",
+        "PATTERN001",
+        "PATTERN010",
+        "PATTERN011",
+        "PATTERN100",
+        "PATTERN101",
+        "PATTERN110",
+        "PATTERN111",
+        "PATTERN_POSITION_TABLE",
+        "Q",
+        "RS_BLOCK_TABLE"
+      ],
+      "imports": [
+        "itertools",
+        "re"
+      ],
+      "owner": "Backend"
+    },
+    "app/vertrag319.py": {
+      "constants": [
+        "_CHANGED",
+        "_FIELDS",
+        "_PREVIEW_KEY",
+        "_REVIEW_TASK"
+      ],
+      "imports": [
+        "app.common",
+        "app.finance",
+        "app.parteien321",
+        "app.studio",
+        "datetime",
+        "hashlib",
+        "hmac",
+        "json",
+        "re",
+        "secrets"
+      ],
+      "locations": {
+        "execute": [
+          41,
+          64,
+          80,
+          136,
+          141,
+          144
+        ],
+        "one": [
+          36,
+          167,
+          205
+        ],
+        "rows": [
+          93,
+          111,
+          187
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "contracts",
+        "fin_invoices",
+        "members",
+        "meta",
+        "participants",
+        "tasks"
+      ]
+    },
+    "app/webassets3223.py": {
+      "constants": [
+        "LAB",
+        "MANAGER",
+        "MEMBER",
+        "SHARED",
+        "TYPES"
+      ],
+      "imports": [
+        "pathlib"
+      ],
+      "locations": {
+        "read_bytes": [
+          33
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/wechsel320.py": {
+      "constants": [
+        "CLOSED",
+        "INVALID",
+        "MARK",
+        "MAX_HOURS",
+        "MISMATCH",
+        "PREFIX"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "app.erneuerung318",
+        "app.team316",
+        "app.zentrale318",
+        "hashlib",
+        "json",
+        "os",
+        "re",
+        "restore",
+        "secrets",
+        "shutil",
+        "time"
+      ],
+      "locations": {
+        "mkdir": [
+          128
+        ],
+        "rmtree": [
+          149
+        ],
+        "unlink": [
+          150
+        ]
+      },
+      "owner": "Backend"
+    },
+    "app/wellpass_api.py": {
+      "constants": [
+        "ACCOUNTS",
+        "_ACCOUNT",
+        "_DEFAULT",
+        "_DENIALS",
+        "_ERRORS",
+        "_MEMBERSHIP"
+      ],
+      "imports": [
+        "app.common",
+        "datetime",
+        "http.client",
+        "re",
+        "urllib.parse"
+      ],
+      "owner": "Backend"
+    },
+    "app/wellpass_local.py": {
+      "constants": [
+        "MISSING",
+        "OPTIONS"
+      ],
+      "imports": [
+        "app.common",
+        "app.providers_local",
+        "app.providers_state",
+        "app.providers_wire",
+        "datetime",
+        "re",
+        "time",
+        "urllib.parse"
+      ],
+      "locations": {
+        "execute": [
+          136
+        ]
+      },
+      "owner": "Testpartner",
+      "tables": [
+        "journal"
+      ]
+    },
+    "app/wellpass_manager.py": {
+      "imports": [
+        "app.access",
+        "app.common",
+        "app.providers_wire",
+        "app.wellpass_api"
+      ],
+      "locations": {
+        "execute": [
+          32,
+          34,
+          46,
+          72,
+          73,
+          107
+        ],
+        "one": [
+          29,
+          35,
+          64,
+          69,
+          124
+        ],
+        "rows": [
+          82
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_links",
+        "contracts",
+        "meta"
+      ]
+    },
+    "app/workout.py": {
+      "constants": [
+        "MAX_ENTRIES",
+        "MAX_EXERCISES",
+        "PAGE"
+      ],
+      "imports": [
+        "app.common",
+        "app.operations",
+        "datetime",
+        "json",
+        "re",
+        "unicodedata"
+      ],
+      "locations": {
+        "execute": [
+          129
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "meta"
+      ]
+    },
+    "app/zentrale318.py": {
+      "constants": [
+        "CONFIG",
+        "DEFAULT",
+        "DEFAULTS",
+        "DEVICES",
+        "LOCAL",
+        "MIN_FREE",
+        "ROOT",
+        "SIGNAL"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.archiv317",
+        "app.common",
+        "app.erneuerung318",
+        "app.netz318",
+        "app.server_backup",
+        "contextlib",
+        "datetime",
+        "errno",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "secrets",
+        "shutil",
+        "socket",
+        "time"
+      ],
+      "locations": {
+        "mkdir": [
+          32
+        ]
+      },
+      "owner": "Backend"
+    },
+    "archiv317.py": {
+      "constants": [
+        "DEFAULT"
+      ],
+      "imports": [
+        "app.archiv317",
+        "app.common",
+        "argparse",
+        "json",
+        "pathlib",
+        "sys"
+      ],
+      "owner": "Backend"
+    },
+    "archiv320.py": {
+      "constants": [
+        "LIMIT",
+        "LOCAL",
+        "ROOT"
+      ],
+      "imports": [
+        "app.archiv320",
+        "app.common",
+        "app.server",
+        "app.zentrale318",
+        "argparse",
+        "contextlib",
+        "json",
+        "pathlib",
+        "re",
+        "secrets",
+        "signal",
+        "sys",
+        "threading",
+        "time",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          152
+        ],
+        "read_bytes": [
+          133
+        ]
+      },
+      "owner": "Backend"
+    },
+    "betrieb316.py": {
+      "constants": [
+        "DEFAULT",
+        "ROOT"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.aufsicht317",
+        "app.common",
+        "app.edge316",
+        "app.edge316_client",
+        "app.netz318",
+        "app.server_backup",
+        "argparse",
+        "contextlib",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "restore",
+        "scripts.teamprofil316",
+        "signal",
+        "subprocess",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "mkdir": [
+          84
+        ]
+      },
+      "owner": "Backend"
+    },
+    "betrieb317.py": {
+      "constants": [
+        "CHECK_EVERY",
+        "DEFAULT",
+        "ROOT"
+      ],
+      "imports": [
+        "app.archiv317",
+        "app.betrieb317",
+        "app.common",
+        "app.monitor317",
+        "app.netz318",
+        "app.recovery317",
+        "argparse",
+        "betrieb316",
+        "contextlib",
+        "os",
+        "pathlib",
+        "scripts.teamprofil316",
+        "signal",
+        "subprocess",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "unlink": [
+          96
+        ]
+      },
+      "owner": "Backend"
+    },
+    "einrichtung318.py": {
+      "constants": [
+        "WEB"
+      ],
+      "imports": [
+        "app.common",
+        "app.erneuerung318",
+        "app.geraet318",
+        "app.server",
+        "app.server_backup",
+        "app.wechsel320",
+        "app.zentrale318",
+        "argparse",
+        "contextlib",
+        "os",
+        "pathlib",
+        "re",
+        "secrets",
+        "sys",
+        "threading",
+        "time",
+        "webbrowser",
+        "zentrale318"
+      ],
+      "locations": {
+        "open": [
+          137
+        ],
+        "read_bytes": [
+          115,
+          116,
+          118
+        ]
+      },
+      "owner": "Backend"
+    },
+    "geraet318.py": {
+      "imports": [
+        "app.common",
+        "app.geraet318",
+        "app.zentrale318",
+        "argparse",
+        "os",
+        "pathlib",
+        "sys"
+      ],
+      "owner": "Backend"
+    },
+    "labor_restore.py": {
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.lab_store",
+        "app.providers_state",
+        "app.simulator",
+        "contextlib",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "restore",
+        "secrets",
+        "sqlite3",
+        "tempfile",
+        "zipfile"
+      ],
+      "locations": {
+        "TemporaryDirectory": [
+          20,
+          103
+        ],
+        "backup": [
+          83
+        ],
+        "connect": [
+          23,
+          41,
+          80,
+          84
+        ],
+        "execute": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          44,
+          45,
+          46,
+          47,
+          48,
+          50,
+          85,
+          86,
+          87,
+          88,
+          90,
+          91
+        ],
+        "mkdir": [
+          102,
+          105
+        ],
+        "replace": [
+          117,
+          119,
+          121
+        ],
+        "write_bytes": [
+          70
+        ]
+      },
+      "owner": "Studio und Labor",
+      "tables": [
+        "access_proofs",
+        "access_tickets",
+        "ai_cases",
+        "ai_keys",
+        "audit",
+        "fin_rules",
+        "meta",
+        "pending"
+      ]
+    },
+    "mcp_stdio.py": {
+      "constants": [
+        "ERRORS",
+        "LIMIT",
+        "PROTOCOLS"
+      ],
+      "imports": [
+        "app.ai",
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "json",
+        "os",
+        "pathlib",
+        "restore",
+        "sqlite3",
+        "sys"
+      ],
+      "locations": {
+        "connect": [
+          114
+        ],
+        "environment": [
+          95
+        ],
+        "execute": [
+          66
+        ]
+      },
+      "owner": "Backend",
+      "variables": [
+        "SHAPEMYGYM_MCP_TOKEN"
+      ]
+    },
+    "melder316.py": {
+      "constants": [
+        "BATCH",
+        "INTERVAL",
+        "PACKAGE",
+        "SYSTEM",
+        "UNITS"
+      ],
+      "imports": [
+        "app.alarm316",
+        "app.alarm316_receiver",
+        "app.common",
+        "app.remote315",
+        "argparse",
+        "contextlib",
+        "hashlib",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "restore",
+        "signal",
+        "sqlite3",
+        "ssl",
+        "sys",
+        "threading",
+        "time",
+        "urllib.parse"
+      ],
+      "locations": {
+        "connect": [
+          112
+        ],
+        "execute": [
+          113,
+          114,
+          119,
+          133
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "delivery"
+      ]
+    },
+    "mitglieder319.py": {
+      "constants": [
+        "DEVICES",
+        "NETWORK",
+        "WEB"
+      ],
+      "imports": [
+        "app.app319",
+        "app.common",
+        "app.geraet318",
+        "app.mobile",
+        "app.netz318",
+        "app.server",
+        "app.team316",
+        "app.zentrale318",
+        "argparse",
+        "contextlib",
+        "getpass",
+        "pathlib",
+        "re",
+        "secrets",
+        "signal",
+        "ssl",
+        "sys",
+        "threading",
+        "time",
+        "warnings",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          183
+        ],
+        "read_bytes": [
+          132,
+          133,
+          134
+        ]
+      },
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android-offline/OfflineActivity.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android/app/src/main/java/de/shapemygym/club/AppServer.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android/app/src/main/java/de/shapemygym/club/ClubBridge.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android/app/src/main/java/de/shapemygym/club/ClubPage.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android/app/src/main/java/de/shapemygym/club/MainActivity.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android/app/src/main/java/de/shapemygym/club/PhotoInput.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/android/app/src/main/java/de/shapemygym/club/PilotPolicy.java": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/ios/Sources/App.swift": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/ios/Sources/ClubFiles.swift": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/ios/Sources/ClubScreen.swift": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/ios/Sources/ManagerConnection.swift": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/ios/Sources/ShareSheet.swift": {
+      "owner": "Mitglieder-App"
+    },
+    "mobile/ios/Sources/StartScreen.swift": {
+      "owner": "Mitglieder-App"
+    },
+    "monitor317.py": {
+      "imports": [
+        "app.alarm316",
+        "app.common",
+        "app.monitor317",
+        "app.netz318",
+        "argparse",
+        "os",
+        "pathlib",
+        "signal",
+        "sys",
+        "threading",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          17
+        ]
+      },
+      "owner": "Backend"
+    },
+    "notfall318.py": {
+      "imports": [
+        "app.common",
+        "app.notfall318",
+        "argparse",
+        "getpass",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "warnings"
+      ],
+      "owner": "Backend"
+    },
+    "restore.py": {
+      "constants": [
+        "DATABASES"
+      ],
+      "imports": [
+        "__future__",
+        "app.access",
+        "app.ai",
+        "app.altfaelle3222",
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.finance",
+        "app.settings322",
+        "contextlib",
+        "fcntl",
+        "functools",
+        "json",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "sqlite3",
+        "tempfile"
+      ],
+      "locations": {
+        "backup": [
+          169
+        ],
+        "connect": [
+          84,
+          142,
+          168,
+          182,
+          220
+        ],
+        "execute": [
+          79,
+          92,
+          94,
+          96,
+          97,
+          105,
+          107,
+          143,
+          148,
+          170,
+          186,
+          187,
+          189,
+          221,
+          222,
+          224,
+          225,
+          226,
+          227,
+          228,
+          231,
+          235,
+          236,
+          241,
+          242
+        ],
+        "executescript": [
+          85
+        ],
+        "mkdir": [
+          40,
+          120,
+          163
+        ],
+        "mkstemp": [
+          164
+        ],
+        "open": [
+          43
+        ],
+        "rename": [
+          195
+        ],
+        "replace": [
+          249
+        ],
+        "unlink": [
+          175,
+          197,
+          252
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "access_proofs",
+        "access_tickets",
+        "ai_cases",
+        "ai_keys",
+        "audit",
+        "fin_rules",
+        "meta",
+        "sqlite_master",
+        "users"
+      ]
+    },
+    "rueckspiel317.py": {
+      "constants": [
+        "DEFAULT"
+      ],
+      "imports": [
+        "app.recovery317",
+        "argparse",
+        "json",
+        "pathlib",
+        "sys"
+      ],
+      "owner": "Backend"
+    },
+    "server315.py": {
+      "constants": [
+        "LIVE",
+        "ROOT"
+      ],
+      "imports": [
+        "app.common",
+        "app.daemon315",
+        "app.netz318",
+        "app.server_backup",
+        "argparse",
+        "http.client",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "signal",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "threading",
+        "time",
+        "webbrowser"
+      ],
+      "locations": {
+        "NamedTemporaryFile": [
+          25
+        ],
+        "environment": [
+          82
+        ],
+        "mkdir": [
+          84
+        ],
+        "open": [
+          38
+        ],
+        "read_bytes": [
+          45
+        ],
+        "replace": [
+          31
+        ],
+        "unlink": [
+          33,
+          115
+        ]
+      },
+      "owner": "Backend",
+      "variables": [
+        "SHAPEMYGYM_WATCH_RESTART"
+      ]
+    },
+    "standort316.py": {
+      "imports": [
+        "app.common",
+        "app.edge316",
+        "app.edge316_client",
+        "argparse",
+        "os",
+        "pathlib",
+        "signal",
+        "sys",
+        "threading",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          16
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "studio.py": {
+      "imports": [
+        "app.common",
+        "app.db",
+        "app.diagnostics",
+        "app.errors",
+        "app.lab_store",
+        "app.link_manager",
+        "app.link_protocol",
+        "app.link_server",
+        "app.partner_manager",
+        "app.partner_profile",
+        "app.scheduler",
+        "app.server",
+        "argparse",
+        "contextlib",
+        "os",
+        "pathlib",
+        "restore",
+        "signal",
+        "sys",
+        "threading",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          138,
+          159
+        ]
+      },
+      "owner": "Backend"
+    },
+    "team316.py": {
+      "constants": [
+        "WEB"
+      ],
+      "imports": [
+        "app.common",
+        "app.netz318",
+        "app.server",
+        "app.team316",
+        "argparse",
+        "contextlib",
+        "os",
+        "pathlib",
+        "secrets",
+        "signal",
+        "ssl",
+        "sys",
+        "threading",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          82
+        ],
+        "read_bytes": [
+          63,
+          65,
+          67
+        ]
+      },
+      "owner": "Backend"
+    },
+    "uebernahme321.py": {
+      "constants": [
+        "PAGES"
+      ],
+      "imports": [
+        "app.abgleich321",
+        "app.common",
+        "app.uebernahme321",
+        "app.uebernahmeprobe321",
+        "app.zentrale318",
+        "archiv320",
+        "argparse",
+        "contextlib",
+        "json",
+        "pathlib",
+        "signal",
+        "sys",
+        "time",
+        "webbrowser"
+      ],
+      "locations": {
+        "open": [
+          66
+        ]
+      },
+      "owner": "Backend"
+    },
+    "web/access.js": {
+      "owner": "Gemeinsame Darstellung"
+    },
+    "web/ai.css": {
+      "owner": "Verwaltung"
+    },
+    "web/ai.js": {
+      "calls": [
+        "ai.*"
+      ],
+      "locations": {
+        "dynamicCall": [
+          18
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/alarm316.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/alarm316.js": {
+      "locations": {
+        "dynamicCall": [
+          98
+        ],
+        "sessionStorage": [
+          4,
+          5
+        ]
+      },
+      "owner": "Betriebsoberfläche"
+    },
+    "web/altfaelle3222.css": {
+      "owner": "Verwaltung"
+    },
+    "web/altfaelle3222.js": {
+      "calls": [
+        "vertrag.legacy*"
+      ],
+      "locations": {
+        "dynamicCall": [
+          20,
+          75
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/analysis.css": {
+      "owner": "Verwaltung"
+    },
+    "web/analysis.js": {
+      "calls": [
+        "ops.hours",
+        "ops.publishReport",
+        "ops.report"
+      ],
+      "locations": {
+        "dynamicCall": [
+          336
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/app319.css": {
+      "owner": "Mitglieder-App"
+    },
+    "web/app319.html": {
+      "assets": [
+        "app319.css",
+        "app319.js",
+        "member.css",
+        "shell.js",
+        "style.css"
+      ],
+      "owner": "Mitglieder-App"
+    },
+    "web/app319.js": {
+      "calls": [
+        "/v1/*",
+        "/v1/check"
+      ],
+      "locations": {
+        "dynamicCall": [
+          53
+        ],
+        "sessionStorage": [
+          3
+        ]
+      },
+      "owner": "Mitglieder-App"
+    },
+    "web/archiv320.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/archiv320.html": {
+      "assets": [
+        "/archiv.css",
+        "/archiv.js"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/archiv320.js": {
+      "calls": [
+        "/review"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/assets37.css": {
+      "owner": "Verwaltung"
+    },
+    "web/aufgaben321.css": {
+      "owner": "Verwaltung"
+    },
+    "web/aufgaben321.js": {
+      "calls": [
+        "/api"
+      ],
+      "locations": {
+        "sessionStorage": [
+          54
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/devices.js": {
+      "calls": [
+        "devices.*",
+        "devices.list"
+      ],
+      "locations": {
+        "dynamicCall": [
+          59
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/edge316.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/edge316.js": {
+      "locations": {
+        "dynamicCall": [
+          28
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/einrichtung318.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/einrichtung318.html": {
+      "assets": [
+        "/start.css",
+        "/start.js"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/einrichtung318.js": {
+      "calls": [
+        "/setup",
+        "check",
+        "install",
+        "launch",
+        "prepare",
+        "preview",
+        "save",
+        "state"
+      ],
+      "locations": {
+        "dynamicCall": [
+          12,
+          124,
+          192,
+          201
+        ]
+      },
+      "owner": "Betriebsoberfläche"
+    },
+    "web/feedback.css": {
+      "owner": "Gemeinsame Darstellung"
+    },
+    "web/finance.js": {
+      "calls": [
+        "finance.*",
+        "finance.export",
+        "finance.mandateCheck",
+        "finanz.page"
+      ],
+      "locations": {
+        "dynamicCall": [
+          6,
+          271,
+          315
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/finanz319.css": {
+      "owner": "Verwaltung"
+    },
+    "web/finanz319.js": {
+      "calls": [
+        "finanz.close",
+        "finanz.compare",
+        "finanz.export",
+        "finanz.refund",
+        "finanz.summary"
+      ],
+      "locations": {
+        "dynamicCall": [
+          166
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/incidents.css": {
+      "owner": "Verwaltung"
+    },
+    "web/incidents.js": {
+      "calls": [
+        "incidents.*"
+      ],
+      "locations": {
+        "dynamicCall": [
+          228
+        ],
+        "sessionStorage": [
+          190,
+          192
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/index.html": {
+      "assets": [
+        "access.js",
+        "ai.css",
+        "ai.js",
+        "altfaelle3222.css",
+        "altfaelle3222.js",
+        "analysis.css",
+        "analysis.js",
+        "assets37.css",
+        "aufgaben321.css",
+        "aufgaben321.js",
+        "devices.js",
+        "feedback.css",
+        "finance.js",
+        "finanz319.css",
+        "finanz319.js",
+        "incidents.css",
+        "incidents.js",
+        "leitung319.css",
+        "leitung319.js",
+        "main.js",
+        "operations.css",
+        "operations.js",
+        "reception.js",
+        "remote315.css",
+        "remote315.js",
+        "server315.css",
+        "server315.js",
+        "settings322.css",
+        "settings322.js",
+        "shell.js",
+        "style.css",
+        "vertrag319.css",
+        "vertrag319.js"
+      ],
+      "owner": "Verwaltung"
+    },
+    "web/interval.css": {
+      "owner": "Mitglieder-App"
+    },
+    "web/interval.js": {
+      "calls": [
+        "logWorkout",
+        "receipt",
+        "workout"
+      ],
+      "owner": "Mitglieder-App"
+    },
+    "web/leitung319.css": {
+      "owner": "Verwaltung"
+    },
+    "web/leitung319.js": {
+      "calls": [
+        "leitung.board"
+      ],
+      "locations": {
+        "dynamicCall": [
+          112
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/mail39.css": {
+      "owner": "Mitglieder-App"
+    },
+    "web/mail39.js": {
+      "calls": [
+        "followup",
+        "inbox",
+        "read"
+      ],
+      "owner": "Mitglieder-App"
+    },
+    "web/main.js": {
+      "calls": [
+        "backup",
+        "info",
+        "link.status",
+        "login",
+        "logout",
+        "register",
+        "state",
+        "studio.*",
+        "studio.brandPreview",
+        "studio.brandSet",
+        "studio.import",
+        "studio.password"
+      ],
+      "locations": {
+        "dynamicCall": [
+          51,
+          148,
+          440,
+          472,
+          570
+        ],
+        "sessionStorage": [
+          101,
+          102,
+          104,
+          105,
+          552,
+          577,
+          578,
+          580,
+          581
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/member.css": {
+      "owner": "Mitglieder-App"
+    },
+    "web/member.html": {
+      "assets": [
+        "access.js",
+        "feedback.css",
+        "interval.css",
+        "interval.js",
+        "mail39.css",
+        "mail39.js",
+        "member.css",
+        "member.js",
+        "privacy.css",
+        "privacy.js",
+        "recovery.js",
+        "shell.js",
+        "style.css",
+        "workout.css",
+        "workout.js"
+      ],
+      "owner": "Mitglieder-App"
+    },
+    "web/member.js": {
+      "calls": [
+        "access.issue",
+        "booking",
+        "calendar",
+        "home",
+        "inbox",
+        "logout",
+        "message"
+      ],
+      "locations": {
+        "dynamicCall": [
+          563
+        ]
+      },
+      "owner": "Mitglieder-App"
+    },
+    "web/monitor317.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/monitor317.html": {
+      "assets": [
+        "/monitor317.css",
+        "/monitor317.js"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/monitor317.js": {
+      "locations": {
+        "dynamicCall": [
+          86
+        ],
+        "sessionStorage": [
+          4,
+          5
+        ]
+      },
+      "owner": "Betriebsoberfläche"
+    },
+    "web/native311.js": {
+      "locations": {
+        "dynamicCall": [
+          53
+        ]
+      },
+      "owner": "Mitglieder-App"
+    },
+    "web/operations.css": {
+      "owner": "Verwaltung"
+    },
+    "web/operations.js": {
+      "calls": [
+        "ops.*",
+        "ops.analysis",
+        "ops.dossier",
+        "ops.drafts",
+        "ops.photo",
+        "ops.view"
+      ],
+      "locations": {
+        "dynamicCall": [
+          39,
+          576
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/privacy.css": {
+      "owner": "Mitglieder-App"
+    },
+    "web/privacy.js": {
+      "calls": [
+        "deletion",
+        "exportData",
+        "privacy"
+      ],
+      "locations": {
+        "dynamicCall": [
+          66
+        ]
+      },
+      "owner": "Mitglieder-App"
+    },
+    "web/reception.js": {
+      "calls": [
+        "access.*",
+        "access.checkin",
+        "access.import",
+        "access.issue",
+        "access.kapriProbe",
+        "access.link",
+        "access.preview",
+        "access.resolve",
+        "access.settle",
+        "access.wpExpiring",
+        "access.wpRecover"
+      ],
+      "locations": {
+        "dynamicCall": [
+          64,
+          230
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/recovery.js": {
+      "calls": [
+        "member.*"
+      ],
+      "locations": {
+        "dynamicCall": [
+          9,
+          13,
+          79,
+          80
+        ],
+        "sessionStorage": [
+          7
+        ]
+      },
+      "owner": "Mitglieder-App"
+    },
+    "web/remote315.css": {
+      "owner": "Verwaltung"
+    },
+    "web/remote315.js": {
+      "calls": [
+        "remote.*",
+        "remote.board"
+      ],
+      "locations": {
+        "dynamicCall": [
+          47,
+          49,
+          147
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/server315.css": {
+      "owner": "Verwaltung"
+    },
+    "web/server315.js": {
+      "calls": [
+        "server.backup",
+        "server.status",
+        "team.*",
+        "team.list"
+      ],
+      "locations": {
+        "dynamicCall": [
+          129
+        ]
+      },
+      "owner": "Verwaltung"
+    },
+    "web/settings322.css": {
+      "owner": "Verwaltung"
+    },
+    "web/settings322.js": {
+      "calls": [
+        "studio.profileCatalog",
+        "studio.profilePreview",
+        "studio.profileSet"
+      ],
+      "owner": "Verwaltung"
+    },
+    "web/shell.js": {
+      "calls": [
+        "/api",
+        "/v1/*",
+        "client.report",
+        "diagnostics"
+      ],
+      "locations": {
+        "dynamicCall": [
+          84,
+          87,
+          138,
+          146
+        ],
+        "sessionStorage": [
+          6
+        ]
+      },
+      "owner": "Gemeinsame Darstellung"
+    },
+    "web/sim/campaign.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/campaign.js": {
+      "calls": [
+        "sim.life"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "web/sim/editor.js": {
+      "calls": [
+        "sim.custom"
+      ],
+      "locations": {
+        "dynamicCall": [
+          36
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/events.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/events.js": {
+      "calls": [
+        "sim.state"
+      ],
+      "locations": {
+        "dynamicCall": [
+          143
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/game.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/game.js": {
+      "calls": [
+        "/api",
+        "info",
+        "link.status",
+        "login",
+        "sim.action",
+        "sim.case",
+        "sim.catalog",
+        "sim.config",
+        "sim.custom_catalog",
+        "sim.state"
+      ],
+      "locations": {
+        "dynamicCall": [
+          413,
+          414
+        ],
+        "sessionStorage": [
+          6,
+          7,
+          8,
+          494,
+          510
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/index.html": {
+      "assets": [
+        "sim/campaign.css",
+        "sim/campaign.js",
+        "sim/editor.js",
+        "sim/events.css",
+        "sim/events.js",
+        "sim/game.css",
+        "sim/game.js",
+        "sim/life.css",
+        "sim/life.js",
+        "sim/link.js",
+        "sim/play.css",
+        "sim/play.js",
+        "sim/replay.css",
+        "sim/replay.js",
+        "sim/series.css",
+        "sim/series.js",
+        "sim/training.css",
+        "sim/training.js",
+        "sim/ui.js",
+        "sim/variants.js",
+        "sim/wait.js",
+        "sim/world.js"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "web/sim/life.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/life.js": {
+      "calls": [
+        "sim.life"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "web/sim/link.js": {
+      "locations": {
+        "sessionStorage": [
+          97
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/play.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/play.js": {
+      "calls": [
+        "sim.play",
+        "sim.trace"
+      ],
+      "locations": {
+        "dynamicCall": [
+          278
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/replay.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/replay.js": {
+      "calls": [
+        "sim.rehearsal"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "web/sim/series.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/series.js": {
+      "calls": [
+        "sim.life"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "web/sim/training.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/training.js": {
+      "locations": {
+        "dynamicCall": [
+          108,
+          241,
+          245,
+          272,
+          275,
+          276
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/twin.css": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/twin.html": {
+      "assets": [
+        "twin.css",
+        "twin.js"
+      ],
+      "owner": "Studio und Labor"
+    },
+    "web/sim/twin.js": {
+      "calls": [
+        "/api",
+        "configure",
+        "example",
+        "login",
+        "sim.twin",
+        "view"
+      ],
+      "locations": {
+        "dynamicCall": [
+          17,
+          22,
+          134,
+          175
+        ],
+        "sessionStorage": [
+          5,
+          6
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/ui.js": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/variants.js": {
+      "locations": {
+        "dynamicCall": [
+          63,
+          163,
+          247
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/sim/wait.js": {
+      "owner": "Studio und Labor"
+    },
+    "web/sim/world.js": {
+      "locations": {
+        "dynamicCall": [
+          968
+        ]
+      },
+      "owner": "Studio und Labor"
+    },
+    "web/style.css": {
+      "owner": "Gemeinsame Darstellung"
+    },
+    "web/team316.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/team316.html": {
+      "assets": [
+        "remote315.css",
+        "remote315.js",
+        "shell.js",
+        "style.css",
+        "team316.css",
+        "team316.js",
+        "teamalarm316.css",
+        "teamalarm316.js"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/team316.js": {
+      "calls": [
+        "login",
+        "logout",
+        "team.device",
+        "team.me"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/teamalarm316.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/teamalarm316.js": {
+      "calls": [
+        "remote.board"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/uebernahme321.css": {
+      "owner": "Betriebsoberfläche"
+    },
+    "web/uebernahme321.html": {
+      "assets": [
+        "/vergleich.css",
+        "/vergleich.js"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/uebernahme321.js": {
+      "calls": [
+        "/review",
+        "/texte.json"
+      ],
+      "owner": "Betriebsoberfläche"
+    },
+    "web/vertrag319.css": {
+      "owner": "Verwaltung"
+    },
+    "web/vertrag319.js": {
+      "calls": [
+        "vertrag.apply",
+        "vertrag.parties",
+        "vertrag.preview"
+      ],
+      "owner": "Verwaltung"
+    },
+    "web/workout.css": {
+      "owner": "Mitglieder-App"
+    },
+    "web/workout.js": {
+      "calls": [
+        "logWorkout",
+        "progress",
+        "workout"
+      ],
+      "owner": "Mitglieder-App"
+    },
+    "wechsel320.py": {
+      "imports": [
+        "app.common",
+        "app.erneuerung318",
+        "app.wechsel320",
+        "app.zentrale318",
+        "argparse",
+        "json",
+        "pathlib",
+        "sys"
+      ],
+      "owner": "Backend"
+    },
+    "zentrale318.py": {
+      "imports": [
+        "app.anlauf320",
+        "app.common",
+        "app.erneuerung318",
+        "app.zentrale318",
+        "argparse",
+        "betrieb317",
+        "datetime",
+        "json",
+        "os",
+        "pathlib",
+        "restore",
+        "signal",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "locations": {
+        "unlink": [
+          52,
+          66
+        ]
+      },
+      "owner": "Backend"
+    }
+  },
+  "format": "shapemygym.module/1",
+  "registry": {
+    "diagnostics": {
+      "operationNames": [
+        "access.checkin",
+        "access.import",
+        "access.issue",
+        "access.kapri",
+        "access.kapriProbe",
+        "access.link",
+        "access.preview",
+        "access.resolve",
+        "access.scan",
+        "access.settle",
+        "access.wpBenefit",
+        "access.wpExpiring",
+        "access.wpLookup",
+        "access.wpRecover",
+        "access.wpRfid",
+        "ai.configure",
+        "ai.infer",
+        "ai.issue",
+        "ai.propose",
+        "ai.read",
+        "ai.review",
+        "ai.revoke",
+        "ai.stop",
+        "backup",
+        "client.report",
+        "devices.account",
+        "devices.activate",
+        "devices.block",
+        "devices.list",
+        "devices.logout",
+        "devices.open",
+        "devices.pair",
+        "devices.revoke",
+        "devices.signin",
+        "diagnostics",
+        "finance.cancel",
+        "finance.dispatch",
+        "finance.dispute",
+        "finance.export",
+        "finance.finish",
+        "finance.mandate",
+        "finance.mandateCheck",
+        "finance.pay",
+        "finance.probe",
+        "finance.refresh",
+        "finance.refund",
+        "finance.release",
+        "finance.return",
+        "finance.revoke_mandate",
+        "finance.rules",
+        "finance.run",
+        "finance.sepa_notice",
+        "finance.start",
+        "finance.webhook",
+        "finanz.close",
+        "finanz.compare",
+        "finanz.export",
+        "finanz.hold",
+        "finanz.manual",
+        "finanz.page",
+        "finanz.refund",
+        "finanz.summary",
+        "incidents.ask",
+        "incidents.bill",
+        "incidents.close",
+        "incidents.reply",
+        "info",
+        "leitung.board",
+        "leitung.create",
+        "leitung.update",
+        "link.attach",
+        "link.command",
+        "link.detach",
+        "link.status",
+        "login",
+        "logout",
+        "mcp.request",
+        "mcp.startup",
+        "member.binding",
+        "member.booking",
+        "member.calendar",
+        "member.deletion",
+        "member.exportData",
+        "member.followup",
+        "member.home",
+        "member.inbox",
+        "member.lockTickets",
+        "member.logWorkout",
+        "member.message",
+        "member.privacy",
+        "member.progress",
+        "member.read",
+        "member.receipt",
+        "member.workout",
+        "mollie.request",
+        "ops.analysis",
+        "ops.asset",
+        "ops.assign",
+        "ops.close",
+        "ops.complete",
+        "ops.devices",
+        "ops.dossier",
+        "ops.draft",
+        "ops.drafts",
+        "ops.hours",
+        "ops.mail",
+        "ops.occupancy",
+        "ops.photo",
+        "ops.plan",
+        "ops.postReply",
+        "ops.publishReport",
+        "ops.release",
+        "ops.removePhoto",
+        "ops.repair",
+        "ops.report",
+        "ops.serviceLink",
+        "ops.signal",
+        "ops.stopPlan",
+        "ops.triage",
+        "ops.view",
+        "register",
+        "remote.ack",
+        "remote.board",
+        "remote.close",
+        "remote.handover",
+        "remote.report",
+        "remote.roster",
+        "restore",
+        "scheduler",
+        "server.backup",
+        "server.status",
+        "setup",
+        "sim.action",
+        "sim.case",
+        "sim.catalog",
+        "sim.config",
+        "sim.custom",
+        "sim.custom_catalog",
+        "sim.life",
+        "sim.play",
+        "sim.rehearsal",
+        "sim.state",
+        "sim.tick",
+        "sim.trace",
+        "sim.twin",
+        "startup",
+        "state",
+        "studio.book",
+        "studio.brandPreview",
+        "studio.brandRead",
+        "studio.brandSet",
+        "studio.change",
+        "studio.contract",
+        "studio.convert",
+        "studio.coupon",
+        "studio.course",
+        "studio.import",
+        "studio.lead",
+        "studio.member",
+        "studio.note",
+        "studio.password",
+        "studio.plan",
+        "studio.profileCatalog",
+        "studio.profilePreview",
+        "studio.profileRead",
+        "studio.profileSet",
+        "studio.switch",
+        "studio.tariff",
+        "studio.task",
+        "studio.task_claim",
+        "studio.task_page",
+        "studio.task_toggle",
+        "studio.toggle_tariff",
+        "studio.toggle_user",
+        "studio.unbook",
+        "studio.user",
+        "team.grant",
+        "team.list",
+        "team.revoke",
+        "unknown",
+        "vertrag.apply",
+        "vertrag.legacyDetail",
+        "vertrag.legacyList",
+        "vertrag.legacySave",
+        "vertrag.parties",
+        "vertrag.preview"
+      ]
+    },
+    "lab": {
+      "entry": "web/sim/index.html",
+      "features": [
+        "access.v1",
+        "finance.v1",
+        "incidents.v1",
+        "clock.v1",
+        "transactions.v1",
+        "partners.v1",
+        "backup.v1",
+        "studio.v1",
+        "trial.v1"
+      ],
+      "files": [
+        "sim/DMMono_400Regular.ttf",
+        "sim/DMSans_400Regular.ttf",
+        "sim/DMSans_700Bold.ttf",
+        "sim/SpaceGrotesk_700Bold.ttf",
+        "sim/campaign.css",
+        "sim/campaign.js",
+        "sim/editor.js",
+        "sim/events.css",
+        "sim/events.js",
+        "sim/game.css",
+        "sim/game.js",
+        "sim/index.html",
+        "sim/life.css",
+        "sim/life.js",
+        "sim/link.js",
+        "sim/play.css",
+        "sim/play.js",
+        "sim/replay.css",
+        "sim/replay.js",
+        "sim/series.css",
+        "sim/series.js",
+        "sim/training.css",
+        "sim/training.js",
+        "sim/twin.css",
+        "sim/twin.html",
+        "sim/twin.js",
+        "sim/ui.js",
+        "sim/variants.js",
+        "sim/wait.js",
+        "sim/world.js"
+      ],
+      "storage": 1,
+      "version": 1
+    },
+    "manager": {
+      "entry": "web/index.html",
+      "files": [
+        "access.js",
+        "ai.css",
+        "ai.js",
+        "altfaelle3222.css",
+        "altfaelle3222.js",
+        "analysis.css",
+        "analysis.js",
+        "assets37.css",
+        "aufgaben321.css",
+        "aufgaben321.js",
+        "devices.js",
+        "feedback.css",
+        "finance.js",
+        "finanz319.css",
+        "finanz319.js",
+        "incidents.css",
+        "incidents.js",
+        "index.html",
+        "leitung319.css",
+        "leitung319.js",
+        "main.js",
+        "operations.css",
+        "operations.js",
+        "reception.js",
+        "remote315.css",
+        "remote315.js",
+        "server315.css",
+        "server315.js",
+        "settings322.css",
+        "settings322.js",
+        "shell.js",
+        "style.css",
+        "vertrag319.css",
+        "vertrag319.js"
+      ],
+      "version": "0.23.0"
+    },
+    "member": {
+      "entry": "web/member.html",
+      "files": [
+        "access.js",
+        "feedback.css",
+        "interval.css",
+        "interval.js",
+        "mail39.css",
+        "mail39.js",
+        "member.css",
+        "member.html",
+        "member.js",
+        "privacy.css",
+        "privacy.js",
+        "recovery.js",
+        "shell.js",
+        "style.css",
+        "workout.css",
+        "workout.js"
+      ],
+      "routes": {
+        "/v1/booking": "member.booking",
+        "/v1/calendar": "member.calendar",
+        "/v1/deletion": "member.deletion",
+        "/v1/exportData": "member.exportData",
+        "/v1/followup": "member.followup",
+        "/v1/home": "member.home",
+        "/v1/inbox": "member.inbox",
+        "/v1/link": "devices.activate",
+        "/v1/logWorkout": "member.logWorkout",
+        "/v1/logout": "devices.logout",
+        "/v1/message": "member.message",
+        "/v1/privacy": "member.privacy",
+        "/v1/progress": "member.progress",
+        "/v1/read": "member.read",
+        "/v1/receipt": "member.receipt",
+        "/v1/signin": "devices.signin",
+        "/v1/ticket": "access.issue",
+        "/v1/workout": "member.workout"
+      },
+      "version": 1
+    },
+    "profiles": {
+      "fields": {
+        "days": {
+          "default": 2,
+          "kind": "integer",
+          "maximum": 30,
+          "minimum": 1,
+          "purpose": "Neue Namensauskünfte",
+          "title": "Antwortfrist",
+          "unit": "Tage"
+        },
+        "label": {
+          "default": null,
+          "kind": "text",
+          "maximum": 40,
+          "minimum": 1,
+          "purpose": "Name in der Verwaltung",
+          "title": "Anzeigename",
+          "unit": "Zeichen"
+        },
+        "unstaffed": {
+          "default": false,
+          "kind": "boolean",
+          "purpose": "Hinweise zu Empfang und Ferndienst",
+          "title": "Betriebsart",
+          "unit": ""
+        },
+        "window": {
+          "default": 45,
+          "kind": "integer",
+          "maximum": 300,
+          "minimum": 1,
+          "purpose": "Neue Zutrittsmeldungen im Testverbund",
+          "title": "Suchfenster",
+          "unit": "s"
+        }
+      },
+      "version": "shapemygym.standort/1"
+    },
+    "storage": {
+      "areas": {
+        "audit": {
+          "owner": "common",
+          "title": "Journaltexte"
+        },
+        "cases": {
+          "owner": "altfaelle3222",
+          "title": "Klärvermerke"
+        },
+        "documents": {
+          "owner": "studio",
+          "title": "Vertragstexte"
+        },
+        "mail": {
+          "owner": "operations",
+          "title": "Posteingänge"
+        },
+        "photos": {
+          "owner": "message_photo",
+          "title": "Hinweisfotos"
+        },
+        "settings": {
+          "owner": "settings322",
+          "title": "Profilverlauf"
+        }
+      },
+      "prefixes": [
+        "facility.1.",
+        "settings322.facility.",
+        "facility.receipt.1.",
+        "altfall3222.",
+        "ops.v1."
+      ],
+      "version": 1
+    },
+    "testSeat": {
+      "entry": "mitglieder319.py",
+      "prefix": "/v1/app/",
+      "routes": {
+        "/v1/booking": "member.booking",
+        "/v1/calendar": "member.calendar",
+        "/v1/check": "devices.check",
+        "/v1/deletion": "member.deletion",
+        "/v1/exportData": "member.exportData",
+        "/v1/followup": "member.followup",
+        "/v1/home": "member.home",
+        "/v1/inbox": "member.inbox",
+        "/v1/link": "devices.activate",
+        "/v1/logWorkout": "member.logWorkout",
+        "/v1/logout": "devices.logout",
+        "/v1/message": "member.message",
+        "/v1/privacy": "member.privacy",
+        "/v1/progress": "member.progress",
+        "/v1/read": "member.read",
+        "/v1/receipt": "member.receipt",
+        "/v1/signin": "devices.signin",
+        "/v1/ticket": "access.issue",
+        "/v1/workout": "member.workout"
+      },
+      "version": 1
+    }
+  }
+}

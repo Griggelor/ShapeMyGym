@@ -1,0 +1,16 @@
+{
+  "format": "shapemygym.input/1",
+  "site": "Sued",
+  "eventId": "probe37-03-zaehler",
+  "type": "occupancy",
+  "data": {
+    "samples": [
+      {
+        "start": "2026-12-01T05:30+01:00",
+        "minutes": 10,
+        "people": 3,
+        "capacity": 30
+      }
+    ]
+  }
+}

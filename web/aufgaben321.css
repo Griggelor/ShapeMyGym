@@ -1,0 +1,19 @@
+#aufgaben321 {scroll-margin-top:94px}
+.a321-filter {display:grid;grid-template-columns:minmax(170px,1fr) minmax(180px,2fr) auto auto;gap:12px;align-items:end}
+.a321-filter>* {min-width:0}
+.a321-pages {border-block:1px solid var(--line);padding:11px 0;color:var(--muted)}
+.a321-pages strong {color:var(--ink)}
+.a321-pages,.a321-pages .row {font-variant-numeric:tabular-nums}
+.a321-result[aria-busy=true] {min-height:120px}
+.a321-result .task-row {grid-template-columns:auto minmax(0,1fr) auto 112px}
+.a321-result .task-row [data-act="task_claim"] {justify-self:end}
+@media (max-width:1020px) {
+ .a321-filter {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px) {
+ .a321-result .task-row {grid-template-columns:auto minmax(0,1fr) auto}
+ .a321-result .task-row [data-act="task_claim"] {grid-column:2/4;justify-self:start}
+ .a321-pages .row {justify-content:space-between;width:100%}
+ .a321-filter {gap:8px}
+ .a321-filter label {grid-column:1/-1}
+}

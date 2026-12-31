@@ -1,0 +1,23 @@
+{
+  "name": "ShapeMyGym_3.24.0_Offline.apk",
+  "sha256": "666eb564a67fffd3d88d5f766d39f87bfa29a92f6296a1529a51a413a3cf62bf",
+  "bytes": 306589,
+  "package": "de.shapemygym.club.offline",
+  "permissions": [],
+  "minSdk": 28,
+  "targetSdk": 34,
+  "webSha256": "5cb5efe14372c507c53e4c5b1e17e94a4610b2d7b16fd4ef756e8c1eb429b854",
+  "entries": 8,
+  "version": "3.24.0",
+  "versionCode": 32400,
+  "certificateSha256": "408b8c78c583a8a2f093205abdbea1cdfe1ccc345d66419b8c888573ed785876",
+  "nativeInstallationTested": false,
+  "deviceTested": false,
+  "sdkApksignerTested": false,
+  "verification": [
+    "JDK jarsigner (v1)",
+    "VerifyDemo.java (v1, v2)",
+    "check_host.py",
+    "check_apk312.py"
+  ]
+}

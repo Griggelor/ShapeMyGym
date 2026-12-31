@@ -1,0 +1,139 @@
+/* Studio-Liga. Die Karte behält die Steuerung aus dem freien Spiel. */
+.top nav button{white-space:nowrap}
+@media(min-width:891px) and (max-width:1510px){
+ .top nav button{gap:4px;padding-inline:7px;font-size:13px}
+ .top nav button svg{height:16px;width:16px}
+ .top{gap:1vw}
+}
+@media(min-width:891px) and (max-width:1240px){.top nav button svg{display:none}.top nav button{padding-inline:6px}}
+@media(min-width:891px) and (max-width:1040px){
+ .top nav button{padding-inline:3px;font-size:12px}
+ .top .manager svg{display:none}.top .manager{padding:7px 5px}
+ .top .brand{font-size:20px}.top .brand svg{width:30px}
+}
+@media(max-width:890px){.top nav{overflow-x:auto;justify-content:space-between}.top nav button{flex-shrink:0}}
+@media(max-width:466px){.top nav [data-cmd=campaign]:after{content:'Liga'}}
+#questRibbon{display:flex;width:100%;margin-bottom:13px;align-items:center;justify-content:space-between;background:#ffefb9;border:2px solid var(--ink);border-radius:11px;padding:8px 14px;box-shadow:0 3px #20334b2b}
+#questRibbon:hover{background:#ffdf80}
+#questRibbon>span{display:flex;align-items:center}
+#questRibbon b{font:700 15px Space}
+#questRibbon>span>b{margin-inline:8px}
+#questRibbon .questTopTarget{font-size:14px;font-weight:400}
+#questRibbon .questSprite{height:23px;width:23px}
+#questRoot{display:grid;gap:19px;max-width:1490px;margin:0 auto 36px}
+.questTitle,.questHeading,.questTime,.questNow,.questGoalLine{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.questTitle h1{font-size:clamp(28px,2.4vw,36px);margin-top:5px}
+.questTools,.questActions{display:flex;align-items:center;flex-wrap:wrap;margin:-4px}
+.questTools>button,.questActions>button{margin:4px}
+.questTitle{padding-top:8px}
+.questHero{display:grid;grid-template-columns:1fr .8fr 1.16fr;align-items:center;background:#223857;color:#fff;position:relative;min-height:145px}
+.questHero>div{padding:18px 0 18px 26px;z-index:1}
+.questHero h2{color:#ffdc76;font-size:clamp(26px,2.3vw,37px);line-height:1.24;margin:6px 0 4px;letter-spacing:-.8px}
+.questHero small,.questHeading small,.questTile small{font:12px/1.3 Mono,monospace;text-transform:uppercase;letter-spacing:.8px}
+.questHero small{color:#a7f1e4}.questHero span{font-size:14px;color:#e0eaf8}
+.questShelf{margin-right:20px}
+.questShelf strong{font:700 34px Space}
+.questShelf i{font:17px Space;color:#cad9e8}
+.questShelf div{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:8px}
+.questShelf div i{height:21px;background:#3e5878;border-radius:3px;box-shadow:inset 0 -3px #0002}
+.questShelf div i.won{background:#ffdb58}
+.questScene{display:block;width:100%;height:auto;max-height:174px;justify-self:end}
+.questHero:after{position:absolute;content:'';top:0;bottom:0;right:30%;width:10%;background:linear-gradient(90deg,#223857,transparent);pointer-events:none}
+.questGrid{display:grid;align-items:start;gap:19px;grid-template-columns:minmax(320px, .87fr) minmax(0,2fr)}
+.questList,.questDetails,.questGoals{display:grid;gap:12px}
+.questList>small{padding:2px 6px}
+.questTile{display:grid;grid-template-columns:auto 1fr auto;gap:14px;text-align:left;padding:14px 15px;border-radius:12px;border:2px solid #bacad3;background:var(--paper);box-shadow:0 3px #20334b20}
+.questTile span{min-width:0}
+.questTile strong{display:block;font:700 clamp(16px,1.3vw,20px)/1.22 Space;letter-spacing:-.55px;margin-top:4px}
+.questTile small{font-size:11px}
+.questTile.selected,.questTile:hover{border-color:var(--ink);box-shadow:0 4px var(--ink)}
+.questTile.selected{background:#fff0be}
+.questTile>i{padding:10px;border:2px solid var(--ink);border-radius:10px;display:grid;place-items:center}
+.questTile .questSprite{display:block;width:29px;height:29px;margin:0!important}
+.questStars{display:inline-grid;grid-template-columns:repeat(3,19px);gap:2px;align-items:center}
+.questStars svg{margin:0!important}
+.questMain{scroll-margin-top:12px}
+.questHeading{padding:22px 24px;border-bottom:2px solid var(--ink);gap:18px}
+.questHeading>div:first-child{flex:1 1 270px}
+.questHeading h2{font-size:clamp(23px,2.1vw,30px);margin:7px 0}
+.questHeading p{max-width:52ch;color:#374554}
+.questHeading .questActions{display:grid;gap:3px}
+.questDetails{padding:18px 24px 23px;gap:18px}
+.questNow{background:#edf1f6;padding:11px 14px;gap:9px;border-radius:9px}
+.questNow strong{font:700 17px Space}
+.questNow small{font:13px Mono}
+.questGoals{gap:14px}
+.questGoal{display:grid;gap:13px;grid-template-columns:38px minmax(0,1fr);align-items:center}
+.questGoal i{display:grid;place-items:center;min-height:38px;background:#e8edf1;border-radius:9px;font:14px Mono}
+.questGoal.solved i{background:#bff4da;color:#006349}
+.questGoalLine{gap:5px;font-weight:700}
+.questGoalLine b{font:14px Mono;letter-spacing:-.45px}
+.questMeter{background:#dce7ec;border-radius:4px;overflow:hidden;height:9px;margin-top:7px}
+.questMeter span{display:block;height:100%;background:#ff9657;box-shadow:inset 0 -2px #0002}
+.solved .questMeter span{background:#34c394}
+.questHelp{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 14px;border:1px solid #acd9d1;border-radius:9px;background:#e3f7ef;font-size:14px}
+.questHelp b{color:#00694e}
+.questTime{border-top:1px solid var(--line);padding-top:14px;gap:10px}
+.questTime b{font-family:Mono;font-weight:400;font-size:14px}
+.questFoot{font-size:12px}
+.questHistory{padding:19px 24px}
+.questHistory>div:first-child{margin-bottom:15px}
+.questHistory button{display:grid;width:100%;grid-template-columns:1fr 1fr auto auto;gap:18px;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;padding:12px}
+.questHistory small,.questHistory b{display:block}
+@media(max-width:1100px){
+ .questHero{grid-template-columns:1fr .7fr 1fr;min-height:0}
+ .questHero>div{padding:15px 0 15px 18px}
+ .questHero:after{right:28%;width:10%}
+ .questTile{padding:12px 11px;gap:10px}
+ .questHeading,.questDetails{padding:15px 17px}
+ .questHeading .questActions{display:flex}
+ .questScene{height:100%;max-height:none;object-fit:cover}
+ .questShelf div{gap:2px}
+}
+@media(max-width:860px){
+ .questGrid{grid-template-columns:1fr;gap:15px}
+ .questList{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+ .questList>small{grid-column:1/-1}
+ .questTile{display:flex;flex-direction:column;text-align:center;padding:11px 5px;gap:0;justify-content:flex-start}
+ .questTile>i{padding:6px;border-radius:7px;margin-bottom:5px}
+ .questTile .questSprite{width:22px;height:22px}
+ .questTile strong{font-size:14px;margin-bottom:8px}
+ .questTile small{font-size:10px;letter-spacing:0}
+ .questTile .questStars{margin-top:auto}
+ .questHero{grid-template-columns:1fr .68fr .96fr}.questHero span{font-size:12px}
+ .questShelf strong{font-size:28px}.questShelf i{font-size:14px}.questShelf div i{height:14px}
+ .questHeading p{font-size:14px}
+}
+@media(max-width:675px){
+ #questRoot{gap:13px}
+ .questTitle{gap:12px}
+ .questHero{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+ .questHero>div{padding:10px 0 0 14px}
+ .questHero h2{font-size:22px;margin:3px 0 0}
+ .questHero span{display:none}
+ .questHero .questShelf{padding:4px 0 12px 14px}
+ .questShelf strong{font-size:21px}.questShelf i{font-size:12px}
+ .questShelf div{margin-top:3px}
+ .questScene{grid-column:2;grid-row:1/3;height:auto}
+ .questHero:after{right:40%;width:10%}
+ .questList{display:flex;overflow-x:auto;padding-bottom:7px}
+ .questTile{min-width:124px;flex-shrink:0;margin-right:8px}
+ .questList>small{display:none}
+ .questTile small{display:none}.questTile strong{white-space:normal;overflow-wrap:anywhere;line-height:1.16}
+ .questHeading{gap:12px;padding:15px}
+ .questHeading .questActions{display:flex}
+ .questDetails{padding:14px;gap:13px}
+ .questHelp{grid-template-columns:auto;gap:4px}
+ .questHistory{padding:14px}
+ .questHistory button{grid-template-columns:1fr 1fr auto;gap:8px;padding:10px 0;font-size:13px}
+ .questHistory button>svg{display:none}
+ .questHistory button small{font-size:11px}
+ .questGoal{grid-template-columns:29px minmax(0,1fr);gap:9px}
+ .questGoal i{min-height:29px}
+ .questGoalLine{font-size:14px}
+ #questRibbon{padding:6px}
+ #questRibbon .questTopTarget{display:none}
+ #questRibbon b{font-size:13px}
+ #questRibbon .questStars{display:none}
+}
+@media(max-width:370px){.questStars{grid-template-columns:repeat(3,14px)}.questStars svg{height:14px;width:14px}.questHero h2{font-size:19px}.questTools .sm{padding:7px 5px}}

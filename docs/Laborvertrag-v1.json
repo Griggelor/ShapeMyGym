@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "storage": 1,
+  "features": [
+    "access.v1", "finance.v1", "incidents.v1", "clock.v1", "transactions.v1",
+    "partners.v1", "backup.v1", "studio.v1", "trial.v1"
+  ],
+  "optionalManagerFeatures": ["kapri.eui64.v1", "operations.v1"],
+  "transport": {
+    "address": "127.0.0.1",
+    "protocol": "TCP",
+    "framing": "UTF-8 JSON object + LF",
+    "limitsBytes": {"hello": 4096, "request": 3145728, "reply": 33554432, "snapshot": 377487360}
+  },
+  "profileFields": ["v", "storage", "features"],
+  "linkFieldsWithProfile": ["key", "slot", "port", "simulatorVersion"],
+  "attachFieldsWithProfile": ["type", "key", "slot", "location", "managerVersion", "webPort", "webKey", "callback"],
+  "welcomeFieldsWithProfile": ["type", "slot", "generation", "clock", "ticket", "simulatorVersion", "webPort", "webKey", "partnerPort", "partnerKey"],
+  "handshake": ["attach", "welcome", "ready", "rpc:receipt", "answer", "online"],
+  "rpcFields": ["v", "type", "seq", "verb", "data", "op", "support"],
+  "answerFields": ["v", "type", "seq"],
+  "successFields": ["result", "events"],
+  "errorFields": ["message", "code", "field", "line", "status"],
+  "verbs": [
+    "abort", "commit", "receipt", "session_count", "snapshot", "begin", "public",
+    "dispatch", "access", "sense", "incident", "people", "roster", "pilot", "candidate",
+    "perform", "enroll", "daily", "replay", "settle", "task", "done", "lead", "mail",
+    "react", "checks", "trial.prepare", "trial.connect", "trial.call", "trial.suspend", "trial.end"
+  ],
+  "commandHeader": ["v", "type", "ticket"],
+  "commandBody": ["op", "data", "session", "support"],
+  "partnerApi": "Partner-Labor.openapi.json"
+}

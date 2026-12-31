@@ -1,0 +1,4 @@
+[Service]
+ReadWritePaths=-/mnt/shapemygym-zweitkopie
+ExecStart=
+ExecStart=/bin/sh /opt/shapemygym/linux-python.sh -B zentrale318.py --root /var/lib/shapemygym318 --resume-only --wait-seconds 90 --notify --mirror /mnt/shapemygym-zweitkopie/Archive

@@ -1,0 +1,34 @@
+[Unit]
+Description=ShapeMyGym 3.15 lokaler Testdienst
+After=local-fs.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=shapemygym
+Group=shapemygym
+WorkingDirectory=/opt/shapemygym
+StateDirectory=shapemygym
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/bin/sh /opt/shapemygym/linux-python.sh -B server315.py --root /var/lib/shapemygym --port 18735 --auto-backup
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=5
+TimeoutStopSec=45
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

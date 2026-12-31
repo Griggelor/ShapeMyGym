@@ -1,0 +1,406 @@
+{
+  "format": "shapemygym.stream/1",
+  "site": "Nord",
+  "events": [
+    {
+      "id": "875b0578b5171003a16762726d5b31e3",
+      "at": "2026-12-27T06:02:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "679cdbcb1aa8db539107dc099b8fffff",
+      "at": "2026-12-27T06:03:00Z",
+      "channel": "passage",
+      "event": "entry",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "f09423f944d5e792aa66a259fbe20ba9",
+      "at": "2026-12-27T06:18:00Z",
+      "channel": "access",
+      "event": "denied",
+      "profile": "flex",
+      "alias": "ad0bca32113c94957e77e6b8",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "cc851aae73e75d036e73963b6e5702ee",
+      "at": "2026-12-27T06:21:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "ten",
+      "alias": "bb8130ac6c59cfc3aec578f5",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "49910a0843dcd531b0c86ec5a3568279",
+      "at": "2026-12-27T06:22:00Z",
+      "channel": "passage",
+      "event": "entry",
+      "profile": "ten",
+      "alias": "bb8130ac6c59cfc3aec578f5",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "56930639e753a45da17d921149228451",
+      "at": "2026-12-27T06:34:00Z",
+      "channel": "counter",
+      "event": "count",
+      "profile": "unknown",
+      "alias": "",
+      "value": 2,
+      "source": "demo"
+    },
+    {
+      "id": "d6730d15ed9945e2207f784df12ac95a",
+      "at": "2026-12-27T06:40:00Z",
+      "channel": "equipment",
+      "event": "dirty",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "45d35ade73fa1896a8631f8b265e6e3c",
+      "at": "2026-12-27T06:42:00Z",
+      "channel": "mail",
+      "event": "received",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "3087b9d5145b2b3a9da91517a58f3ee6",
+      "at": "2026-12-27T06:50:00Z",
+      "channel": "payment",
+      "event": "returned",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "cc506284b6879b0cdcbc92c81f17b45f",
+      "at": "2026-12-27T07:25:00Z",
+      "channel": "finance",
+      "event": "draft",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "7cab1945293f5dc44d1d3bf4fa02e263",
+      "at": "2026-12-27T08:12:00Z",
+      "channel": "passage",
+      "event": "exit",
+      "profile": "ten",
+      "alias": "bb8130ac6c59cfc3aec578f5",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "935c7d137f21d7bbcf60e0f5c9635c6a",
+      "at": "2026-12-27T09:11:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "epassi",
+      "alias": "202082709bc3238f892c8bc3",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "30b3cbd695d8a7b0a35251c48e941caf",
+      "at": "2026-12-27T09:12:00Z",
+      "channel": "epassi",
+      "event": "ok",
+      "profile": "epassi",
+      "alias": "202082709bc3238f892c8bc3",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "532e9a9aa478eb51168bed9e93ea2bb4",
+      "at": "2026-12-27T10:00:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "day",
+      "alias": "8a59bbed6a7ec54eefd74478",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "b5091bc304219e39f3e2927bef98b023",
+      "at": "2026-12-27T10:30:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "05994fbd1ce1016bf2a7dea894f547fa",
+      "at": "2026-12-27T11:12:00Z",
+      "channel": "equipment",
+      "event": "released",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "a59d8f389bf90eb96c17af81e5fca533",
+      "at": "2026-12-27T12:42:00Z",
+      "channel": "sepa",
+      "event": "notice",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "eed8cfece8cfe6c43985c20f625ca1bf",
+      "at": "2026-12-27T13:35:00Z",
+      "channel": "courses",
+      "event": "wait",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "b29b5e5b8d5195d0254233cdb9a7ded3",
+      "at": "2026-12-27T14:43:00Z",
+      "channel": "app",
+      "event": "message",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "0845f27381cb83b5e3d7f2f13b835534",
+      "at": "2026-12-27T15:22:00Z",
+      "channel": "access",
+      "event": "pending",
+      "profile": "wellpass",
+      "alias": "06866e9c79eba506dfeffccd",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "3e6fdfa982cc48a10854e4c5d6394926",
+      "at": "2026-12-27T15:23:00Z",
+      "channel": "wellpass",
+      "event": "pending",
+      "profile": "wellpass",
+      "alias": "06866e9c79eba506dfeffccd",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "1ab7484bef78aa6424b7b98c71222cab",
+      "at": "2026-12-27T15:35:00Z",
+      "channel": "counter",
+      "event": "count",
+      "profile": "unknown",
+      "alias": "",
+      "value": 8,
+      "source": "demo"
+    },
+    {
+      "id": "ffc2ba76502772c13e939be106c0860d",
+      "at": "2026-12-27T16:12:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "ten",
+      "alias": "bb8130ac6c59cfc3aec578f5",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "e2d2736998f9c572a9ab5d95235461f7",
+      "at": "2026-12-27T16:13:00Z",
+      "channel": "passage",
+      "event": "entry",
+      "profile": "ten",
+      "alias": "bb8130ac6c59cfc3aec578f5",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "ad8872c0c4f838f829891dc8b469ee1d",
+      "at": "2026-12-27T16:21:00Z",
+      "channel": "world",
+      "event": "weights",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "2c63738a07c2240b333e47ee351868b2",
+      "at": "2026-12-27T16:40:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "a8dd13b50d42eef0ca7e6748693b70d9",
+      "at": "2026-12-27T16:40:00Z",
+      "channel": "passage",
+      "event": "pair",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "726c51cbd7d319bf5218fd24050af54e",
+      "at": "2026-12-27T16:41:00Z",
+      "channel": "case",
+      "event": "opened",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "e57014d99a9e239254c81cd31a742952",
+      "at": "2026-12-27T16:42:00Z",
+      "channel": "counter",
+      "event": "count",
+      "profile": "unknown",
+      "alias": "",
+      "value": 12,
+      "source": "demo"
+    },
+    {
+      "id": "28e9bc70167943b4ccf8d19227aee34f",
+      "at": "2026-12-27T16:48:00Z",
+      "channel": "case",
+      "event": "review",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "9815c542a5f78cf5db4b57da73abb2d7",
+      "at": "2026-12-27T17:02:00Z",
+      "channel": "world",
+      "event": "cardio",
+      "profile": "ten",
+      "alias": "bb8130ac6c59cfc3aec578f5",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "0ee8f4a0cb62e87ec933ab82cfa24f6b",
+      "at": "2026-12-27T17:26:00Z",
+      "channel": "equipment",
+      "event": "broken",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "271d081541ef09c80d03392518b96748",
+      "at": "2026-12-27T17:31:00Z",
+      "channel": "mail",
+      "event": "received",
+      "profile": "unknown",
+      "alias": "",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "217f81b1a9866455891c22391de8bd41",
+      "at": "2026-12-27T17:52:00Z",
+      "channel": "access",
+      "event": "denied",
+      "profile": "u18",
+      "alias": "ae799e57a2a6f3964818f5cb",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "673b1c25f0f7b7de31578efc2cfde6bd",
+      "at": "2026-12-27T18:01:00Z",
+      "channel": "counter",
+      "event": "count",
+      "profile": "unknown",
+      "alias": "",
+      "value": 16,
+      "source": "demo"
+    },
+    {
+      "id": "5fdb1df043d01e1492a2a74a4bd55c10",
+      "at": "2026-12-27T19:11:00Z",
+      "channel": "access",
+      "event": "granted",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "316cfeeedea5538caebe4b2e071fb9d0",
+      "at": "2026-12-27T19:11:00Z",
+      "channel": "passage",
+      "event": "entry",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "aed06fd1f17a2898764e38d187dc8952",
+      "at": "2026-12-27T19:20:00Z",
+      "channel": "world",
+      "event": "locker",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "71b8c117dfbe2af30c9785a2c869136c",
+      "at": "2026-12-27T19:55:00Z",
+      "channel": "passage",
+      "event": "exit",
+      "profile": "monthly",
+      "alias": "e4e2790a56140759bc27f80a",
+      "value": 0,
+      "source": "demo"
+    },
+    {
+      "id": "db1403a485370e0fb7434c22509690ba",
+      "at": "2026-12-27T20:00:00Z",
+      "channel": "counter",
+      "event": "count",
+      "profile": "unknown",
+      "alias": "",
+      "value": 6,
+      "source": "demo"
+    }
+  ]
+}

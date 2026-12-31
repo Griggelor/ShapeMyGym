@@ -1,0 +1,42 @@
+/* ShapeMyGym · Lokaler Ferndienst */
+#rd-root{gap:22px}
+.rd-summary{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 24px;border-radius:var(--radius);background:var(--dark);color:white}
+.rd-summary>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.rd-summary>div>div{display:flex;min-width:0;flex-direction:column;justify-content:space-between;gap:4px;padding-right:24px;border-right:1px solid #ffffff36}
+.rd-summary>div>div:last-child{border:0}
+.rd-summary b{font-size:29px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.07}
+.rd-summary>div span{font-size:13px;color:#dcf0ea}
+.rd-summary .rd-create{background:#a8fcc7;color:#102a31;border-color:transparent}
+.rd-summary .rd-create:hover{background:#d7ffe9}
+.rd-columns{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(255px,1fr);align-items:start;gap:20px}
+.rd-case{display:grid;gap:12px;padding:18px 20px}
+.rd-case .mono{color:var(--muted);font-size:12px}
+.rd-case h3{font-size:18px}
+.rd-case.rd-escalated{border-left:4px solid #bc531d}
+.rd-detail{font-size:13.5px;line-height:1.65;color:var(--muted)}
+.rd-detail strong{color:var(--ink)}
+.rd-detail b{font-weight:600;color:#894804}
+.rd-plan{display:grid;gap:10px;margin-block:0}
+@supports not (inset:0){.rd-plan{margin-top:15px}}
+.rd-plan>div{padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px}
+.rd-plan dt{font-size:13px;color:var(--muted)}
+.rd-plan dd{font-weight:600;margin:0}
+.rd-plan .rd-missing{color:var(--red)}
+.rd-quiet{text-align:center;padding:36px 20px}
+.rd-quiet p{font-size:13.5px;color:var(--muted);margin:7px 0 0}
+#rd-edit p{font-size:13.5px;color:var(--muted)}
+.rd-history{margin:0;padding:0 0 0 20px}
+.rd-history li{margin-bottom:13px;padding-left:4px;overflow-wrap:anywhere}
+.rd-history li::marker{font-size:12px;color:var(--green)}
+.rd-history li:last-child{margin-bottom:0}
+@media(max-width:1050px){.rd-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:610px){
+ .rd-summary{padding:18px 13px}
+ .rd-summary>div{width:100%;gap:7px}
+ .rd-summary>div>div{padding-right:7px;justify-content:flex-start}
+ .rd-summary b{font-size:23px}
+ .rd-summary span{font-size:12px}
+ .rd-summary .rd-create{width:100%}
+ .rd-case{padding:13px}
+ .rd-case h3{font-size:16px}
+}

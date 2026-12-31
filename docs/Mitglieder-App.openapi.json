@@ -1,0 +1,3635 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ShapeMyGym · Lokale Mitglieder-App",
+    "version": "1.3.0",
+    "description": "Lokale Vorschau im Manager 0.13.0 für synthetische Testkonten. Nur über 127.0.0.1 am dynamischen App-Port erreichbar. Host und Origin müssen exakt passen. JSON-Objekte in UTF-8 mit eindeutiger Inhaltslänge von 1 bis 32768 Byte und ohne Transfer-Encoding senden. Für /v1/message sind bis zu 344064 Byte zugelassen. Nur die Fotoabfrage mit id und photo=true liefert Bilddaten. Ein individuell konfigurierter Studioauftritt ergänzt die Startseite um brand. Keine Cookies, Authorization, X-Session oder X-Start. Konto und Standort folgen der Sitzung. Keine Steuerfelder wie op, _site oder member_id übergeben. Ganzzahlen benötigen JSON-Ganzzahlschreibweise ohne Dezimalpunkt oder Exponent. Außer bei link, signin, ticket und logout ist version als Ganzzahl 1 erforderlich. Bei unklarer Rückmeldung zuerst Stand neu laden. Keine Produktivfreigabe. Bei konfiguriertem Zertifikat gilt ausschließlich HTTPS. Die Adresse einschließlich Port wird vom Portal mitgeteilt."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "variables": {
+        "port": {
+          "default": "0",
+          "description": "0 ist ein Platzhalter. Durch den App-Port aus der Kopplungsadresse des Portals ersetzen."
+        }
+      }
+    },
+    {
+      "url": "https://127.0.0.1:{port}",
+      "variables": {
+        "port": {
+          "default": "0",
+          "description": "0 ist ein Platzhalter. Durch den App-Port aus der Kopplungsadresse des Portals ersetzen."
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "DeviceKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Kopplung"
+    },
+    {
+      "name": "Studio"
+    },
+    {
+      "name": "Kurse"
+    },
+    {
+      "name": "Postfach"
+    },
+    {
+      "name": "Training"
+    },
+    {
+      "name": "Meine Daten"
+    }
+  ],
+  "paths": {
+    "/v1/link": {
+      "post": {
+        "operationId": "link",
+        "tags": [
+          "Kopplung"
+        ],
+        "summary": "Einmalcode gegen Gerätesitzung tauschen",
+        "description": "Ohne X-Device. Code und Adresse im lokalen Portal anfordern. Den Schlüssel der Antwort nur im App-Fenster verwenden.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Activation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/logout": {
+      "post": {
+        "operationId": "logout",
+        "tags": [
+          "Kopplung"
+        ],
+        "summary": "Diese Gerätesitzung beenden",
+        "description": "Leeres JSON-Objekt senden. Die Sitzung im Mitgliederportal bleibt bestehen.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/home": {
+      "post": {
+        "operationId": "home",
+        "tags": [
+          "Studio"
+        ],
+        "summary": "Persönliche Startseite abrufen",
+        "description": "Eigene Verträge, Zutritte, aktueller Freitextplan, Kursübersicht und die erste Postfachseite.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Home"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/ticket": {
+      "post": {
+        "operationId": "ticket",
+        "tags": [
+          "Studio"
+        ],
+        "summary": "Kurzlebigen Testausweis anfordern",
+        "description": "contract_id ist die ID eines eigenen Vertrags aus passes. Jede Anfrage erzeugt einen neuen QR-Code. Einmalig nutzbar, nicht speichern oder protokollieren.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/booking": {
+      "post": {
+        "operationId": "booking",
+        "tags": [
+          "Kurse"
+        ],
+        "summary": "Kurs buchen, Warteliste wählen oder absagen",
+        "description": "id und revision aus courses. book bei freiem Platz, wait bei vollem Kurs, cancel bei bestehender Anmeldung.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/calendar": {
+      "post": {
+        "operationId": "calendar",
+        "tags": [
+          "Kurse"
+        ],
+        "summary": "Bestätigten Kurs als Kalendertext abrufen",
+        "description": "Nur bei festem Platz und aktueller Kursrevision.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/message": {
+      "post": {
+        "operationId": "message",
+        "tags": [
+          "Postfach"
+        ],
+        "summary": "Anfrage beim Studio einreichen",
+        "description": "Nur synthetische Daten. Es wird keine externe E-Mail verschickt.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/inbox": {
+      "post": {
+        "operationId": "inbox",
+        "tags": [
+          "Postfach"
+        ],
+        "summary": "Eigene Nachrichten oder einen Verlauf abrufen",
+        "description": "Ohne id bis zu 30 eigene Meldungen, neueste zuerst. Für ältere Meldungen next als before senden. Nur der Abruf mit id liefert history.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mailbox"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/read": {
+      "post": {
+        "operationId": "read",
+        "tags": [
+          "Postfach"
+        ],
+        "summary": "Freigegebene Antwort als gelesen markieren",
+        "description": "id und revision der aktuellen Antwort aus dem eigenen Postfach verwenden.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/followup": {
+      "post": {
+        "operationId": "followup",
+        "tags": [
+          "Postfach"
+        ],
+        "summary": "Auf eine gelesene Antwort zurückschreiben",
+        "description": "Nur für laufende Vorgänge mit geöffneter, aktueller Antwort. Die zugehörige Aufgabe wird wieder geöffnet.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowupReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/workout": {
+      "post": {
+        "operationId": "workout",
+        "tags": [
+          "Training"
+        ],
+        "summary": "Aktive Einheit und Trainingsverlauf abrufen",
+        "description": "Maximal sechs Abschlüsse pro Seite. Für ältere Einheiten next als before senden. Die Revision gilt für das gesamte persönliche Trainingsbuch. withTemplate=true ergänzt die noch offenen Vorschläge einer verwendeten Vorlage in active.template.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workout"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/logWorkout": {
+      "post": {
+        "operationId": "logWorkout",
+        "tags": [
+          "Training"
+        ],
+        "summary": "Training beginnen, bearbeiten oder abschließen",
+        "description": "Bei start keine id senden. Danach id der aktiven Einheit und aktuelle revision verwenden. edit und remove benötigen die number des Eintrags. Bei pause sind Eingaben bis resume gesperrt. Maximal 60 Einträge. finish erfordert einen Eintrag. finish, discard und remove erfordern confirmed=true. Bei start ist template_id einer eigenen abgeschlossenen Einheit optional. Bei add kann suggestion auf die number eines offenen Vorschlags der gewählten Übungsart verweisen. Jeder Eintrag wird einzeln bestätigt.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogWorkout"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/progress": {
+      "post": {
+        "operationId": "progress",
+        "tags": [
+          "Training"
+        ],
+        "summary": "Abgeschlossene Einheiten und persönliche Übungsverläufe",
+        "description": "7, 28 oder 84 Berliner Kalendertage einschließlich heute, gezählt am Abschlusstag. daily enthält Einheiten und Aktivsekunden, previous das vorherige gleich lange Datumsfenster. exercises listet bis zu 120 Übungen, häufigste zuerst. exercise entspricht dem gewünschten key, ohne Auswahl ist der erste aktiv. points enthält nur Tage mit Einträgen dieser Übung. Pro Tag summierte Sätze oder Abschnitte, Wiederholungen und maximales Einzelgewicht in Gramm bzw. summierte Sekunden und eingetragene Meter.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/receipt": {
+      "post": {
+        "operationId": "receipt",
+        "tags": [
+          "Studio"
+        ],
+        "summary": "Gespeicherten Vorgang im eigenen Mitgliedskonto prüfen",
+        "description": "Bei abgebrochener Verbindung mit der ursprünglichen, unverwechselbaren Kennung abfragen. Unconfirmed bedeutet, dass noch keine Quittung vorliegt. Ein in Bearbeitung befindlicher Vorgang kann später bestätigt werden. Ausschließlich identisch mit derselben Kennung wiederholen.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/signin": {
+      "post": {
+        "operationId": "signin",
+        "tags": [
+          "Kopplung"
+        ],
+        "summary": "Registriertes Testmitglied direkt anmelden",
+        "description": "Nur HTTPS. Ohne X-Device. Keine Demo- oder Personalzugänge. Eigenständige Sitzung für höchstens eine Stunde. Die Portalabmeldung beendet sie nicht.",
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://127.0.0.1:{port}",
+            "variables": {
+              "port": {
+                "default": "0",
+                "description": "0 ist ein Platzhalter. Durch den App-Port aus der Kopplungsadresse des Portals ersetzen."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/v1/privacy": {
+      "post": {
+        "operationId": "privacy",
+        "tags": [
+          "Meine Daten"
+        ],
+        "summary": "Umfang eigener Daten und letzten Antrag abrufen",
+        "description": "Zählt die eigenen Bereiche am gebundenen Standort.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Privacy"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/exportData": {
+      "post": {
+        "operationId": "exportData",
+        "tags": [
+          "Meine Daten"
+        ],
+        "summary": "Bestätigte Datenauswahl exportieren",
+        "description": "Maximal 1,5 MiB. Der optionale Monat gilt nur für den Abschlusszeitpunkt im Trainingsbuch. Keine automatische Ablage.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalData"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    },
+    "/v1/deletion": {
+      "post": {
+        "operationId": "deletion",
+        "tags": [
+          "Meine Daten"
+        ],
+        "summary": "Löschantrag zur Prüfung einreichen",
+        "description": "Keine automatische Löschung. previous ist anfangs 0, danach die ID des letzten abgeschlossenen Antrags. Gleiche Vorgangskennung für die identische Wiederholung verwenden.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolgreicher Aufruf.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "default": {
+            "$ref": "#/components/responses/Errordefault"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "DeviceKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Device",
+        "description": "Schlüssel der Kopplungsantwort device. Maximal 3600 Sekunden gültig."
+      }
+    },
+    "parameters": {
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "description": "Genau die lokale App-Adresse einschließlich des vergebenen Ports ohne abschließenden Schrägstrich.",
+        "schema": {
+          "type": "string",
+          "pattern": "^https?://127\\.0\\.0\\.1:[1-9][0-9]{0,4}$"
+        }
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Ungültige Eingabe, veraltete Revision oder fachliche Ablehnung.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "Sitzung fehlt, wurde widerrufen oder ist abgelaufen.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "Herkunft oder Berechtigung ungültig.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "Inhaltslänge fehlt, überschreitet das Limit oder ist ungültig. Maximal 344064 Byte für /v1/message, sonst 32768 Byte.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "JSON als Medientyp erforderlich.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Nach fünf ungültigen Kopplungen innerhalb einer Minute warten.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      },
+      "Errordefault": {
+        "description": "Weitere Fehler mit Diagnosekennung.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Failure"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Identifier": {
+        "type": "integer",
+        "minimum": 1,
+        "exclusiveMaximum": 1000000000000000000
+      },
+      "Revision": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "Version": {
+        "type": "integer",
+        "const": 1
+      },
+      "RequestId": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9._:-]{8,100}$",
+        "minLength": 8,
+        "maxLength": 100,
+        "description": "Neue Kennung je Vorgang. Ein identischer Auftrag mit derselben Kennung im selben Konto und Standort liefert die ursprüngliche Quittung mit duplicate=true. Bei geänderten Eingaben eine neue Kennung verwenden."
+      },
+      "Failure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "code",
+          "ref",
+          "logged"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "logged": {
+            "type": "boolean"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "field": {
+            "type": "string"
+          }
+        }
+      },
+      "Activation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "Einmaliger Kopplungscode aus dem Mitgliederportal. 180 Sekunden gültig. Führende Nullen erhalten."
+          }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "device",
+          "ttl"
+        ],
+        "properties": {
+          "device": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z_-]{43}$",
+            "description": "Vertraulicher Schlüssel für X-Device. Nicht protokollieren."
+          },
+          "ttl": {
+            "type": "integer",
+            "const": 3600,
+            "description": "Maximale Gültigkeit in Sekunden. Widerruf, Ende der übergeordneten Sitzung oder Neustart können sie verkürzen."
+          }
+        }
+      },
+      "Empty": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "V1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          }
+        }
+      },
+      "TicketRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contract_id"
+        ],
+        "properties": {
+          "contract_id": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ttl",
+          "qr"
+        ],
+        "properties": {
+          "ttl": {
+            "type": "integer",
+            "const": 60
+          },
+          "qr": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[01]{29}$"
+            },
+            "maxItems": 29,
+            "minItems": 29
+          }
+        }
+      },
+      "Pass": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "network",
+          "start",
+          "end",
+          "visits",
+          "hours",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "title": {
+            "type": "string"
+          },
+          "network": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "visits": {
+            "type": "integer",
+            "minimum": -1
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Course": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "starts",
+          "coach",
+          "capacity",
+          "booked",
+          "revision",
+          "position",
+          "waiting"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "title": {
+            "type": "string"
+          },
+          "starts": {
+            "type": "string",
+            "description": "Berliner Ortszeit im Format JJJJ-MM-TTThh:mm."
+          },
+          "coach": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "booked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "0 ohne Reservierung. Ein Wert über der Kapazität zeigt einen Wartelistenplatz."
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Home": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "site",
+          "at",
+          "firstName",
+          "passes",
+          "visits",
+          "plan",
+          "courses",
+          "mailbox"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "site": {
+            "type": "string",
+            "enum": [
+              "Nord",
+              "Sued"
+            ]
+          },
+          "at": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "passes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pass"
+            }
+          },
+          "visits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "day",
+                "visits"
+              ],
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "visits": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "maxItems": 7
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Plan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Course"
+            }
+          },
+          "mailbox": {
+            "$ref": "#/components/schemas/Mailbox"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/StudioBrand"
+          }
+        }
+      },
+      "Plan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body",
+          "created"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string"
+          }
+        }
+      },
+      "CourseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "id",
+          "revision"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "BookingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "id",
+          "revision",
+          "intent"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "book",
+              "wait",
+              "cancel"
+            ]
+          }
+        }
+      },
+      "BookingReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "revision",
+          "intent"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "book",
+              "wait",
+              "cancel"
+            ]
+          },
+          "duplicate": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "Calendar": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Privater iCalendar-Text mit Kursbeginn in UTC. Kein Endzeitpunkt und kein automatischer Abgleich bei Absage."
+          }
+        }
+      },
+      "MessageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "body",
+          "subject",
+          "topic"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "\\S"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "device",
+              "course",
+              "payment",
+              "complaint",
+              "other"
+            ]
+          },
+          "photo": {
+            "$ref": "#/components/schemas/HintRGB"
+          }
+        },
+        "dependentSchemas": {
+          "photo": {
+            "properties": {
+              "topic": {
+                "enum": [
+                  "other",
+                  "device",
+                  "complaint"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "MessageReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "PageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "unreadOnly": {
+            "type": "boolean",
+            "description": "Nur noch ungeöffnete, freigegebene Antworten im eigenen Postfach, vor der Seitenauswahl gefiltert."
+          }
+        }
+      },
+      "ConversationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "id"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "photo": {
+            "type": "boolean",
+            "const": true,
+            "description": "Für genau diesen eigenen Hinweis das Bild mit abrufen."
+          }
+        }
+      },
+      "InboxRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PageRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ConversationRequest"
+          }
+        ]
+      },
+      "Reply": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body",
+          "at"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "subject",
+          "received",
+          "state",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "received": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "new",
+              "assigned",
+              "closed"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "reply": {
+            "$ref": "#/components/schemas/Reply"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "waiting": {
+            "type": "boolean"
+          },
+          "lastAt": {
+            "type": "string"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reply",
+                "body",
+                "at"
+              ],
+              "properties": {
+                "reply": {
+                  "$ref": "#/components/schemas/Reply"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "photo": {
+            "type": "boolean",
+            "const": true,
+            "description": "Für diesen Hinweis ist ein Foto verfügbar."
+          }
+        }
+      },
+      "Mailbox": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "next"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "maxItems": 30
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Identifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 320000,
+            "pattern": "^data:image/png;base64,[a-zA-Z0-9+/]+=*$",
+            "description": "PNG nur nach gezielter Einzelabfrage mit id und photo=true. Kein Bild bei Listenabfragen."
+          },
+          "unreadTotal": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Gesamtzahl, falls weitere ungelesene Antworten außerhalb der ersten Seite liegen."
+          }
+        }
+      },
+      "ReadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "id",
+          "revision"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "FollowupRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "id",
+          "revision",
+          "body"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "\\S"
+          }
+        }
+      },
+      "ReadReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duplicate": {
+            "type": "boolean",
+            "const": true
+          },
+          "alreadyRead": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "FollowupReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duplicate": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "StrengthEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "kind",
+          "name",
+          "reps",
+          "grams"
+        ],
+        "properties": {
+          "number": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "grams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        }
+      },
+      "CardioEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "kind",
+          "name",
+          "seconds",
+          "meters"
+        ],
+        "properties": {
+          "number": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cardio"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        }
+      },
+      "Entry": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StrengthEntry"
+          },
+          {
+            "$ref": "#/components/schemas/CardioEntry"
+          }
+        ]
+      },
+      "ActiveSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "started",
+          "elapsed",
+          "entries",
+          "paused"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "started": {
+            "type": "string"
+          },
+          "elapsed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zuletzt bestätigte Aktivzeit des Managers in Sekunden, ohne Pausen."
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "maxItems": 60
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "template": {
+            "$ref": "#/components/schemas/WorkoutTemplate"
+          }
+        }
+      },
+      "PreviousStrength": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "sets",
+          "reps",
+          "maxGrams",
+          "id",
+          "finished"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxGrams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "finished": {
+            "type": "string"
+          }
+        }
+      },
+      "StrengthTotal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "sets",
+          "reps",
+          "maxGrams",
+          "previous"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "maxGrams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousStrength"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PreviousCardio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "sets",
+          "seconds",
+          "meters",
+          "id",
+          "finished"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cardio"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "finished": {
+            "type": "string"
+          }
+        }
+      },
+      "CardioTotal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "sets",
+          "seconds",
+          "meters",
+          "previous"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cardio"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousCardio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "started",
+          "elapsed",
+          "entries",
+          "finished",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "started": {
+            "type": "string"
+          },
+          "elapsed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Zuletzt bestätigte Aktivzeit des Managers in Sekunden, ohne Pausen."
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "maxItems": 60
+          },
+          "finished": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/StrengthTotal"
+                },
+                {
+                  "$ref": "#/components/schemas/CardioTotal"
+                }
+              ]
+            },
+            "maxItems": 60,
+            "minItems": 1
+          }
+        }
+      },
+      "Workout": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "revision",
+          "at",
+          "active",
+          "total",
+          "history",
+          "next"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "at": {
+            "type": "string"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActiveSession"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            },
+            "maxItems": 6
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Identifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Start": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "step"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "start"
+            ]
+          },
+          "template_id": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        }
+      },
+      "PauseOrResume": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "resume"
+            ]
+          }
+        }
+      },
+      "FinishOrDiscard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step",
+          "confirmed"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "finish",
+              "discard"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "Remove": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step",
+          "number",
+          "confirmed"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "remove"
+            ]
+          },
+          "number": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "AddStrength": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step",
+          "kind",
+          "name",
+          "reps"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "add"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "grams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        }
+      },
+      "AddCardio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step",
+          "kind",
+          "name",
+          "seconds"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "add"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cardio"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        }
+      },
+      "EditStrength": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step",
+          "number",
+          "kind",
+          "name",
+          "reps"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "edit"
+            ]
+          },
+          "number": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "grams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        }
+      },
+      "EditCardio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id",
+          "revision",
+          "id",
+          "step",
+          "number",
+          "kind",
+          "name",
+          "seconds"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "edit"
+            ]
+          },
+          "number": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cardio"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "description": "Mindestens ein Buchstabe oder eine Zahl. Keine Steuerzeichen."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400
+          },
+          "meters": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          }
+        }
+      },
+      "LogWorkout": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Start"
+          },
+          {
+            "$ref": "#/components/schemas/PauseOrResume"
+          },
+          {
+            "$ref": "#/components/schemas/AddStrength"
+          },
+          {
+            "$ref": "#/components/schemas/AddCardio"
+          },
+          {
+            "$ref": "#/components/schemas/EditStrength"
+          },
+          {
+            "$ref": "#/components/schemas/EditCardio"
+          },
+          {
+            "$ref": "#/components/schemas/Remove"
+          },
+          {
+            "$ref": "#/components/schemas/FinishOrDiscard"
+          }
+        ]
+      },
+      "WorkoutReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "revision",
+          "step"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "step": {
+            "type": "string",
+            "enum": [
+              "start",
+              "pause",
+              "resume",
+              "add",
+              "edit",
+              "remove",
+              "finish",
+              "discard"
+            ]
+          },
+          "duplicate": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "WorkoutRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "withTemplate": {
+            "type": "boolean",
+            "description": "Bei true die noch offenen Vorschläge der aktiven Einheit mitliefern."
+          }
+        }
+      },
+      "WorkoutTemplate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "finished",
+          "total",
+          "pending"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "finished": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "maxItems": 60
+          }
+        }
+      },
+      "ProgressRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "days"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "days": {
+            "type": "integer",
+            "enum": [
+              7,
+              28,
+              84
+            ]
+          },
+          "exercise": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "ProgressDay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "count",
+          "elapsed"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "elapsed": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ProgressExercise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "kind",
+          "name",
+          "sessions",
+          "latest"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "cardio"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "latest": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ProgressPoint": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "count",
+              "sets",
+              "reps",
+              "maxGrams"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sets": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxGrams": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "count",
+              "sets",
+              "seconds",
+              "meters"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sets": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "seconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "meters": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        ]
+      },
+      "Progress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "revision",
+          "at",
+          "days",
+          "daily",
+          "previous",
+          "exercises",
+          "truncated",
+          "selected",
+          "points"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "at": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer",
+            "enum": [
+              7,
+              28,
+              84
+            ]
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgressDay"
+            },
+            "maxItems": 84,
+            "minItems": 7
+          },
+          "previous": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "elapsed"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "elapsed": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgressExercise"
+            },
+            "maxItems": 120
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgressPoint"
+            },
+            "maxItems": 84
+          }
+        }
+      },
+      "ReceiptQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "request_id"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          }
+        }
+      },
+      "ReceiptStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "status"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "unconfirmed"
+            ]
+          }
+        }
+      },
+      "SignIn": {
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]{3,48}$"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "format": "password",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "label": {
+            "type": "string",
+            "description": "Nach Entfernen äußerer Leerzeichen 1 bis 36 Zeichen, Buchstaben einschließlich deutscher Umlaute und ß, Ziffern, Leerzeichen, ()_.-."
+          }
+        },
+        "required": [
+          "login",
+          "password",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "Privacy": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "site": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contracts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bookings": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "training": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "profile",
+              "contracts",
+              "bookings",
+              "training"
+            ],
+            "additionalProperties": false
+          },
+          "request": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/components/schemas/Identifier"
+                  },
+                  "received": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "new",
+                      "assigned",
+                      "closed"
+                    ]
+                  },
+                  "unread": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "received",
+                  "state",
+                  "unread"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "site",
+          "at",
+          "counts",
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "ExportRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "sections": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "enum": [
+                "profile",
+                "contracts",
+                "bookings",
+                "training"
+              ]
+            }
+          },
+          "confirmed": {
+            "const": true
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          }
+        },
+        "required": [
+          "version",
+          "sections",
+          "confirmed"
+        ],
+        "additionalProperties": false,
+        "dependentSchemas": {
+          "month": {
+            "properties": {
+              "sections": {
+                "contains": {
+                  "const": "training"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PersonalData": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "site": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "birth": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "birth"
+                ],
+                "additionalProperties": false
+              },
+              "contracts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "string"
+                    },
+                    "end": {
+                      "type": "string"
+                    },
+                    "visits": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "start",
+                    "end",
+                    "visits"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "bookings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "starts": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "starts"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "training": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "started": {
+                      "type": "string"
+                    },
+                    "finished": {
+                      "type": "string"
+                    },
+                    "elapsed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "const": "strength"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "reps": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "grams": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "name",
+                              "reps",
+                              "grams"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "const": "cardio"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "seconds": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "meters": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "name",
+                              "seconds",
+                              "meters"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "started",
+                    "finished",
+                    "elapsed",
+                    "entries"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "month": {
+            "type": "string",
+            "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          }
+        },
+        "required": [
+          "version",
+          "site",
+          "at",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "DeletionRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "confirmed": {
+            "const": true
+          },
+          "previous": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/RequestId"
+          }
+        },
+        "required": [
+          "version",
+          "confirmed",
+          "previous",
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "DeletionReceipt": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "duplicate": {
+            "const": true
+          }
+        },
+        "required": [
+          "version",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "StudioBrand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "site",
+          "operator",
+          "name",
+          "accent",
+          "logo",
+          "label",
+          "revision"
+        ],
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "shapemygym.brand/1"
+          },
+          "site": {
+            "type": "string",
+            "enum": [
+              "Nord",
+              "Sued"
+            ]
+          },
+          "operator": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#[0-9A-F]{6}$"
+          },
+          "logo": {
+            "type": "string",
+            "description": "Logo je Standort mit 96 × 96 RGBA-Pixeln in Base64. Leer bei Verwendung des Standardsymbols.",
+            "pattern": "^(?:[a-zA-Z0-9+/]{49152})?$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "HintRGB": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "width",
+          "height",
+          "rgb"
+        ],
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 320
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 320
+          },
+          "rgb": {
+            "type": "string",
+            "description": "Zeilenweise RGB888 ohne Dateikopf oder Metadaten. Genau width × height × 4 Base64-Zeichen, bevorzugt URL-sicher.",
+            "minLength": 4,
+            "maxLength": 307200,
+            "pattern": "^(?:[A-Za-z0-9_-]+|[A-Za-z0-9+/]+)$"
+          }
+        },
+        "description": "Für Hinweise an Geräten, in Räumen oder am Eingang. Keine Aufnahmen von Personen oder Ausweisen. Nur synthetische Testbilder.",
+        "anyOf": [
+          {
+            "properties": {
+              "width": {
+                "maximum": 240
+              }
+            }
+          },
+          {
+            "properties": {
+              "height": {
+                "maximum": 240
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

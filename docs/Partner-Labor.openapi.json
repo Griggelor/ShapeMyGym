@@ -1,0 +1,2017 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ShapeMyGym · Lokale HTTP-Testprofile",
+    "version": "3.24.0",
+    "description": "Testvertrag des lokalen Partnerdienstes. Kein Produktivzugang. Eigene Steuerbefehle und Herstellerformate sind getrennt. Das Aggregator-Profil simuliert die Studioseite der Magicline-Vorgaben, ohne eine Epassi-Direktverbindung. Siehe protokolle34.md."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "variables": {
+        "port": {
+          "default": "0",
+          "description": "Dynamischer Partnerport der Testinstanz. 0 ist ein Platzhalter."
+        }
+      }
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Money": {
+        "type": "object",
+        "required": [
+          "value",
+          "currency"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]+[.][0-9]{2}$"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR"
+            ]
+          }
+        }
+      },
+      "Metadata": {
+        "type": "object",
+        "required": [
+          "reference",
+          "invoice"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "invoice": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "resource",
+          "id",
+          "status",
+          "amount",
+          "mode",
+          "method",
+          "metadata"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^tr_[a-f0-9]{22}$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "test"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "amountRefunded": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "amountChargedBack": {
+            "$ref": "#/components/schemas/Money"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "required": [
+          "description",
+          "metadata",
+          "amount",
+          "webhookUrl"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "webhookUrl": {
+            "type": "string"
+          }
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "method",
+              "redirectUrl"
+            ],
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": [
+                  "creditcard",
+                  "paypal"
+                ]
+              },
+              "redirectUrl": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "sequenceType",
+              "customerId",
+              "mandateId"
+            ],
+            "properties": {
+              "sequenceType": {
+                "type": "string",
+                "enum": [
+                  "recurring"
+                ]
+              },
+              "customerId": {
+                "type": "string"
+              },
+              "mandateId": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Registration": {
+        "type": "object",
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "gender",
+          "membership"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "membership": {
+            "type": "object",
+            "required": [
+              "membershipType",
+              "membershipId",
+              "startOfContract",
+              "verificationTAN"
+            ],
+            "properties": {
+              "membershipType": {
+                "type": "string"
+              },
+              "membershipId": {
+                "type": "string"
+              },
+              "startOfContract": {
+                "type": "string"
+              },
+              "verificationTAN": {
+                "type": "string",
+                "pattern": "^[0-9]{9}$"
+              }
+            }
+          }
+        }
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "rfid": {
+            "type": "string",
+            "pattern": "^0x(?:[a-fA-F0-9]{2}){1,64}$"
+          },
+          "tagFormat": {
+            "type": "string",
+            "enum": [
+              "MIFARE",
+              "HITAG1",
+              "LEGIC"
+            ]
+          }
+        },
+        "required": [
+          "rfid"
+        ]
+      },
+      "Account": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "membership": {
+            "type": "object",
+            "properties": {
+              "membershipType": {
+                "type": "string",
+                "enum": [
+                  "CORPORATE_FITNESS"
+                ]
+              },
+              "membershipId": {
+                "type": "string"
+              },
+              "startOfContract": {
+                "type": "string",
+                "format": "date"
+              },
+              "corporateFitness": {
+                "type": "object",
+                "properties": {
+                  "startTimestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endTimestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "required": [
+              "membershipType",
+              "membershipId",
+              "startOfContract"
+            ]
+          }
+        },
+        "required": [
+          "accountId",
+          "firstName",
+          "lastName",
+          "email",
+          "gender",
+          "membership"
+        ]
+      },
+      "Mandate": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "enum": [
+              "mandate"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "test"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "valid",
+              "invalid"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "creditcard",
+              "directdebit",
+              "paypal"
+            ]
+          },
+          "details": {
+            "type": "object"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "signatureDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "mandateReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "_links": {
+            "type": "object"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "customer-present",
+                "customer-not-present"
+              ]
+            }
+          }
+        },
+        "required": [
+          "resource",
+          "mode",
+          "id",
+          "status",
+          "method",
+          "details",
+          "customerId",
+          "signatureDate",
+          "mandateReference",
+          "createdAt",
+          "_links"
+        ]
+      },
+      "Refund": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "refund"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "pending",
+              "processing",
+              "refunded",
+              "failed",
+              "canceled"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "test"
+            ]
+          }
+        },
+        "required": [
+          "paymentId",
+          "id",
+          "amount",
+          "createdAt",
+          "resource",
+          "status",
+          "mode"
+        ]
+      },
+      "Chargeback": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "chargeback"
+            ]
+          },
+          "reversedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "paymentId",
+          "id",
+          "amount",
+          "createdAt",
+          "resource"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "wellpass": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      },
+      "callback": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Test-Key"
+      },
+      "mollie": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "aggregator": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "paths": {
+    "/api/v2/accounts": {
+      "post": {
+        "operationId": "createWellpassTestAccount",
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Vorhanden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "errorCode"
+                  ],
+                  "properties": {
+                    "errorCode": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registration"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/accounts/{accountId}/admissions": {
+      "post": {
+        "operationId": "checkWellpassAdmission",
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zutritt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "firstAdmission"
+                  ],
+                  "properties": {
+                    "firstAdmission": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Abgelehnt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "errorCode"
+                  ],
+                  "properties": {
+                    "errorCode": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Konto unbekannt"
+          },
+          "500": {
+            "description": "Ausfall"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/payments": {
+      "post": {
+        "operationId": "createTestPayment",
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Testzahlung angelegt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Order"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,100}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/payments/{paymentId}": {
+      "get": {
+        "operationId": "getTestPayment",
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfter Zustand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unbekannt"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paymentId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^tr_[a-f0-9]{22}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/payments/{paymentId}/refunds": {
+      "post": {
+        "operationId": "refundTestPayment",
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Vollständige Erstattung",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "paymentId",
+                    "status",
+                    "amount"
+                  ],
+                  "properties": {
+                    "paymentId": {
+                      "type": "string",
+                      "pattern": "^tr_[a-f0-9]{22}$"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "$ref": "#/components/schemas/Money"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "properties": {
+                  "amount": {
+                    "$ref": "#/components/schemas/Money"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "paymentId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^tr_[a-f0-9]{22}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,100}$"
+            }
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listRefunds",
+        "tags": [
+          "mollie"
+        ],
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "_embedded": {
+                      "type": "object",
+                      "properties": {
+                        "refunds": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Refund"
+                          }
+                        }
+                      },
+                      "required": [
+                        "refunds"
+                      ]
+                    },
+                    "_links": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "_embedded",
+                    "_links"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/payments/webhook": {
+      "servers": [
+        {
+          "url": "http://127.0.0.1:{port}",
+          "variables": {
+            "port": {
+              "default": "0",
+              "description": "Separater dynamischer Callback-Port der Verwaltung."
+            }
+          }
+        }
+      ],
+      "post": {
+        "operationId": "receiveClassicTestWebhook",
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ID empfangen, GET erforderlich"
+          },
+          "400": {
+            "description": "Zuordnung abgewiesen"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^tr_[a-f0-9]{22}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Nur die Spielwelt empfängt hier die klassische Meldung des lokalen Partners. Geschützter interner Empfangsport."
+      }
+    },
+    "/v1/passage": {
+      "post": {
+        "summary": "Interne Durchgangsprobe im lokalen Partnerprozess",
+        "operationId": "simulatePassage",
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "source",
+                  "reader",
+                  "at",
+                  "count",
+                  "direction",
+                  "signal",
+                  "deferred"
+                ],
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "sensor",
+                      "video"
+                    ]
+                  },
+                  "reader": {
+                    "type": "string",
+                    "enum": [
+                      "Eingang",
+                      "Zweitleser"
+                    ]
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "entry",
+                      "unknown"
+                    ]
+                  },
+                  "signal": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "uncertain",
+                      "late",
+                      "offline",
+                      "missed"
+                    ]
+                  },
+                  "deferred": {
+                    "type": "boolean",
+                    "description": "Nur bei late nach 10 Spielminuten wahr."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Anonyme Messung oder Signalstatus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status"
+                      ],
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "late",
+                            "missed",
+                            "offline"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "source",
+                        "reader",
+                        "at",
+                        "count",
+                        "direction",
+                        "status",
+                        "confidence"
+                      ],
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "sensor",
+                            "video"
+                          ]
+                        },
+                        "reader": {
+                          "type": "string",
+                          "enum": [
+                            "Eingang",
+                            "Zweitleser"
+                          ]
+                        },
+                        "at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 100
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "entry",
+                            "unknown"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "reported",
+                            "uncertain"
+                          ]
+                        },
+                        "confidence": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Format abgewiesen"
+          },
+          "403": {
+            "description": "Testkanal nicht legitimiert"
+          }
+        }
+      }
+    },
+    "/v1/ready": {
+      "post": {
+        "summary": "Bereitschaft und Rückrufport im lokalen Testprofil prüfen",
+        "operationId": "partnerReady",
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bereit für den verbundenen Manager",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "v",
+                    "callback"
+                  ],
+                  "properties": {
+                    "v": {
+                      "type": "integer",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "callback": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 65535
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ein leeres JSON-Objekt wird erwartet"
+          },
+          "403": {
+            "description": "Anfrage nicht zugelassen"
+          }
+        }
+      }
+    },
+    "/api/v2/accounts/membership/{membershipId}": {
+      "get": {
+        "operationId": "lookupMembership",
+        "tags": [
+          "wellpass"
+        ],
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/accounts/{accountId}/rfids": {
+      "get": {
+        "operationId": "getCards",
+        "tags": [
+          "wellpass"
+        ],
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Card"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "addCard",
+        "tags": [
+          "wellpass"
+        ],
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Card"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Card"
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceCards",
+        "tags": [
+          "wellpass"
+        ],
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Erfolgreich"
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rfids": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Card"
+                    }
+                  }
+                },
+                "required": [
+                  "rfids"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/accounts/corporate-fitness": {
+      "get": {
+        "operationId": "expiringMemberships",
+        "tags": [
+          "wellpass"
+        ],
+        "security": [
+          {
+            "wellpass": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "endDateFrom",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "endDateTo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      }
+    },
+    "/member-validation": {
+      "post": {
+        "operationId": "validateMember",
+        "tags": [
+          "aggregator"
+        ],
+        "security": [
+          {
+            "aggregator": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "aggregatorId": {
+                      "type": "string"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "aggregatorId",
+                    "firstName",
+                    "lastName"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          },
+          "500": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aggregatorId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "aggregatorId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkin-validation": {
+      "post": {
+        "operationId": "validateCheckin",
+        "tags": [
+          "aggregator"
+        ],
+        "security": [
+          {
+            "aggregator": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich"
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          },
+          "500": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aggregatorId": {
+                    "type": "string"
+                  },
+                  "customerId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "format": "int64"
+                  }
+                },
+                "required": [
+                  "aggregatorId",
+                  "customerId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/customers/{customerId}/mandates/{mandateId}": {
+      "get": {
+        "operationId": "checkMandate",
+        "tags": [
+          "mollie"
+        ],
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mandate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          },
+          "410": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mandateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/payments/{paymentId}/refunds/{refundId}": {
+      "get": {
+        "operationId": "readRefund",
+        "tags": [
+          "mollie"
+        ],
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refundId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/payments/{paymentId}/chargebacks": {
+      "get": {
+        "operationId": "listChargebacks",
+        "tags": [
+          "mollie"
+        ],
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "_embedded": {
+                      "type": "object",
+                      "properties": {
+                        "chargebacks": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Chargeback"
+                          }
+                        }
+                      },
+                      "required": [
+                        "chargebacks"
+                      ]
+                    },
+                    "_links": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "_embedded",
+                    "_links"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v2/payments/{paymentId}/chargebacks/{chargebackId}": {
+      "get": {
+        "operationId": "readChargeback",
+        "tags": [
+          "mollie"
+        ],
+        "security": [
+          {
+            "mollie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chargeback"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chargebackId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/wpBenefit": {
+      "post": {
+        "operationId": "labWpbenefit",
+        "tags": [
+          "Interne Simulationssteuerung"
+        ],
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "type": "string",
+                    "enum": [
+                      "Nord",
+                      "Sued"
+                    ]
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "expired",
+                      "future",
+                      "plus1",
+                      "network",
+                      "ending",
+                      "appProof"
+                    ]
+                  }
+                },
+                "required": [
+                  "site",
+                  "accountId",
+                  "scenario"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Die sechs Leistungszustände gelten für verknüpfte Testkonten. Nur dynamische Testkonten erlauben appProof als kurzlebigen Nachweis."
+      }
+    },
+    "/v1/aggregator": {
+      "post": {
+        "operationId": "labAggregator",
+        "tags": [
+          "Interne Simulationssteuerung"
+        ],
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "type": "string",
+                    "enum": [
+                      "Nord",
+                      "Sued"
+                    ]
+                  },
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "link",
+                      "admission"
+                    ]
+                  },
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "epassi"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object"
+                  },
+                  "v": {
+                    "type": "integer",
+                    "enum": [
+                      1
+                    ]
+                  }
+                },
+                "required": [
+                  "site",
+                  "op",
+                  "provider",
+                  "id",
+                  "data",
+                  "v"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mandate": {
+      "post": {
+        "operationId": "labMandate",
+        "tags": [
+          "Interne Simulationssteuerung"
+        ],
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "type": "string",
+                    "enum": [
+                      "Nord",
+                      "Sued"
+                    ]
+                  },
+                  "txn": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "site",
+                  "txn"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/correction": {
+      "post": {
+        "operationId": "labCorrection",
+        "tags": [
+          "Interne Simulationssteuerung"
+        ],
+        "security": [
+          {
+            "callback": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolgreich",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Abgelehnt oder nicht eindeutig"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "site": {
+                    "type": "string",
+                    "enum": [
+                      "Nord",
+                      "Sued"
+                    ]
+                  },
+                  "txn": {
+                    "type": "string"
+                  },
+                  "invoice": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "format": "int64"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "card",
+                      "paypal"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "format": "int64"
+                  },
+                  "correction": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "format": "int64"
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "refunded",
+                      "returned",
+                      "reversed"
+                    ]
+                  }
+                },
+                "required": [
+                  "site",
+                  "txn",
+                  "invoice",
+                  "method",
+                  "amount",
+                  "correction",
+                  "target"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payments/webhook/{site}": {
+      "servers": [
+        {
+          "url": "http://127.0.0.1:{port}",
+          "variables": {
+            "port": {
+              "default": "0",
+              "description": "Dedizierter lokaler Empfangsport des Managers im Partnerprofil. 0 ist ein Platzhalter."
+            }
+          }
+        }
+      ],
+      "post": {
+        "operationId": "receiveManagerPaymentWebhook",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Zuordnung bekannt und Meldung verarbeitet"
+          },
+          "400": {
+            "description": "Formular oder Kopfzeile ungültig"
+          },
+          "404": {
+            "description": "Zahlung an diesem Standort unbekannt"
+          },
+          "503": {
+            "description": "Abgleich nicht möglich"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^tr_[a-zA-Z0-9_-]{1,128}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "description": "Der eigenständige Manager nimmt pro Standort eine Zahlungskennung entgegen. Keine Statuswerte. Ein Abgleich bekannter Zahlungen verwendet separate authentifizierte Abrufe. Nur lokal oder hinter einem separat eingerichteten HTTPS-Eingang. Höchstens 512 Byte.",
+        "tags": [
+          "Manager im Partnerprofil"
+        ],
+        "parameters": [
+          {
+            "name": "site",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Nord",
+                "Sued"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

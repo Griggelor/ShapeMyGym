@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShapeMyGym Club</string>
+    <string name="brand">ShapeMyGym</string>
+    <string name="eyebrow">MITGLIEDER-APP  ·  PILOT</string>
+    <string name="title">Dein Studio für unterwegs.</string>
+    <string name="intro">Starte mit Beispieldaten oder verbinde dich mit dem App-Server deines lokalen Teststudios.</string>
+    <string name="demo">Demo starten</string>
+    <string name="local">Lokaler Test</string>
+    <string name="test_hint">Für den USB-Test müssen Port und Zertifikat vorbereitet sein. Verwende nur Testdaten.</string>
+    <string name="port">App-Port</string>
+    <string name="invalid_port">Bitte einen Port von 1024 bis 65535 eingeben.</string>
+    <string name="connect">Verbinden</string>
+    <string name="quit">Zur Startseite?</string>
+    <string name="quit_detail">Die lokale Sitzung und ungespeicherte Eingaben gehen verloren.</string>
+    <string name="quit_action">Zur Startseite</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="save_ok">Datei gespeichert.</string>
+    <string name="save_cancel">Speichern abgebrochen.</string>
+    <string name="save_failed">Datei konnte nicht vollständig gespeichert werden. Speicherort und Zugriffsrechte prüfen.</string>
+    <string name="unavailable">App-Ansicht konnte nicht geladen werden. Bitte das App-Paket und Android System WebView prüfen.</string>
+    <string name="expired">Die Sitzung ist abgelaufen. Bitte erneut anmelden.</string>
+</resources>

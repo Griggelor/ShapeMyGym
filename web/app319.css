@@ -1,0 +1,13 @@
+.club.app319{max-width:528px;margin:clamp(0px,5vh,52px) auto 0;padding-bottom:24px}
+.app319 .club-hero{min-height:0;padding:24px;background:linear-gradient(116deg,#092f37,#00664f)}
+.app319 h1{margin-top:10px;margin-bottom:4px;color:#fff}
+.app319 .club-box{padding:22px}
+.app319 #status{color:#48635e}
+.app319 #pair:not([hidden]){display:grid;gap:16px;margin-top:22px}
+.app319 #pair input{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:.11em}
+.app319 #notice{color:#962834;margin-top:14px}
+.app319 .club-hint{margin-inline:5px;font-size:13px}
+.app319 details{margin-top:12px}
+.app319 summary{cursor:pointer;color:#00664f;padding-block:10px;font-weight:650}
+.app319 details small{margin-top:10px}
+.app319 code{font-size:13px;overflow-wrap:anywhere}

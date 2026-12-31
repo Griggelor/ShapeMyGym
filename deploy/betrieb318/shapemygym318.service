@@ -1,0 +1,37 @@
+[Unit]
+Description=ShapeMyGym 3.18 · Zentrale mit Wartungsfenster
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/var/lib/shapemygym318/zentrale318.json
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=shapemygym
+Group=shapemygym
+WorkingDirectory=/opt/shapemygym
+StateDirectory=shapemygym318
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/bin/sh /opt/shapemygym/linux-python.sh -B zentrale318.py --root /var/lib/shapemygym318
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+# Für ein freigegebenes privates Testnetz zusätzlich die einzelnen Gegenstellen zulassen.
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

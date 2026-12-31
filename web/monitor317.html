@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontrollstelle · ShapeMyGym</title>
+<link rel="stylesheet" href="/monitor317.css">
+<script defer src="/monitor317.js"></script>
+</head>
+<body>
+<header><img alt="ShapeMyGym" src="/marke.svg"><span>Testbetrieb</span></header>
+<main>
+<div class="bar"><div><div class="over">Serverüberwachung</div><h1>Kontrollstelle</h1></div>
+<div class="controls"><button id="tone" aria-pressed="false">Ton einschalten</button><button id="reload">Aktualisieren</button></div></div>
+<div id="banner" role="alert" hidden></div>
+<section id="live" class="watch">
+<div class="signal" aria-hidden="true"><span></span></div>
+<div><h2 id="summary" role="status">Prüfung startet</h2><p id="reason">Verbindung wird aufgebaut.</p></div>
+<div class="right"><span>Letzte Probe</span><strong id="checked">–</strong></div>
+</section>
+<div class="columns">
+<section><h2>Aktueller Stand</h2>
+<p id="action">Der Dienst prüft den Verbund auch bei geschlossenem Fenster.</p>
+<div id="current" aria-live="polite"></div></section>
+<section><h2>Prüfweg</h2>
+<dl>
+<div><dt>Letzter Erfolg</dt><dd id="good">–</dd></div>
+<div><dt>Fehlproben in Folge</dt><dd id="bad">–</dd></div>
+<div><dt>Verbindung</dt><dd>TLS 1.3 · beidseitig</dd></div>
+</dl></section>
+</div>
+<section class="past"><h2>Behobene Störungen</h2><div id="history"></div></section>
+<footer>Berliner Zeit · Meldung nach drei Fehlproben, Entwarnung nach zwei Erfolgen. Eine Bestätigung beendet nur das Signal an diesem Prüfplatz. Kein Notruf und keine automatische Weiterleitung.</footer>
+</main>
+</body></html>

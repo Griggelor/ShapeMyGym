@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "trennzeichen": ";",
+  "kodierung": "utf-8-sig",
+  "datum": "TT.MM.JJJJ",
+  "einheit": "euro_komma",
+  "vorzeichen": "haben_minus_soll",
+  "spalten": {
+    "standort": "Filiale",
+    "buchungstag": "Tag",
+    "referenz": "Posten",
+    "beleg": "Rechnung",
+    "vorgang": "Art",
+    "betrag_cent": "Wert",
+    "gebuehr_cent": "Kosten",
+    "waehrung": "ISO"
+  },
+  "standorte": {"N": "Nord", "S": "Sued"},
+  "vorgaenge": {
+    "Anforderung": "beitrag",
+    "Eingang": "zahlung",
+    "Korrektur": "gutschrift",
+    "Auszahlung": "erstattung",
+    "Rückgabe": "rueckbuchung",
+    "Aufhebung": "aufhebung"
+  }
+}

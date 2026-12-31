@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShapeMyGym · Übernahmeprüfung</title>
+<link rel="stylesheet" href="/vergleich.css">
+<script defer src="/vergleich.js"></script>
+</head>
+<body>
+<header><div class="wrap line"><img alt="ShapeMyGym" src="/marke.svg"><span>Datensicherung</span>
+<button id="close" disabled>Fenster beenden</button></div></header>
+<main class="wrap">
+<div class="line"><div><p class="eyebrow" id="mode">Studioleitung · 3.24.0</p>
+<h1>Übernahme prüfen</h1></div><div class="line buttons">
+<button id="save" hidden>Bericht speichern</button>
+<button id="run" class="primary" disabled>Prüfung starten</button>
+<button id="cancel" hidden>Prüfung abbrechen</button></div></div>
+<p class="intro" id="intro">Die Prüfung liest verschlüsselte Archive und arbeitet mit einer temporären Kopie.</p>
+<section id="status" role="status" class="summary"><h2 id="title">Ansicht wird geladen …</h2><p id="subtitle"></p></section>
+<div id="result" hidden>
+<div class="line" id="times"></div>
+<div class="sites" id="sites"></div>
+<section class="panel" id="detail">
+<div class="line"><h2 id="where">Standort</h2><div class="line tabs" role="group" aria-label="Ansicht">
+<button id="numbers" aria-pressed="true">Kennzahlen</button><button id="rows" aria-pressed="false">Einzelvergleich</button></div></div>
+<div id="table"></div>
+</section>
+<section class="panel" id="notes"><h2>Vor der Übernahme</h2><div id="actions"></div></section>
+</div>
+<footer>Die Prüfung verändert keine Originaldaten. Eine Übernahme erfordert eine eigene Entscheidung der Studioleitung.</footer>
+</main>
+</body></html>

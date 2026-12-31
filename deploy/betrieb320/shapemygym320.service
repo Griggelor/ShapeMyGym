@@ -1,0 +1,40 @@
+[Unit]
+Description=ShapeMyGym 3.20 · Zentrale mit geprüftem Wiederanlauf
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=4
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=shapemygym
+Group=shapemygym
+WorkingDirectory=/opt/shapemygym
+UMask=0077
+# Vorher mit 49 und 50 unter diesem Benutzer einrichten. Kein leeres Ersatzprofil.
+ReadWritePaths=/var/lib/shapemygym318
+ExecStart=/bin/sh /opt/shapemygym/linux-python.sh -B zentrale318.py --root /var/lib/shapemygym318 --resume-only --wait-seconds 90 --notify
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=10
+WatchdogSec=180
+WatchdogSignal=SIGKILL
+TimeoutStartSec=300
+TimeoutStopSec=150
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

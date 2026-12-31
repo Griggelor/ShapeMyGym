@@ -1,0 +1,18 @@
+ShapeMyGym | Review vor jeder Übergabe
+
+[ ] Standortwechsel im Manager, in der Spielwelt und in der App mit zwei Marken prüfen.
+[ ] Fotos nur auf Einzelabruf. Abbruch, Doppelklick, Fremdzugriff, Quoten und Löschen prüfen.
+[ ] Fotodaten aus Listen, Diagnosen, Vergleich und Zwilling heraushalten. Rücksicherung und Grenzen dokumentieren.
+
+[ ] Können alle fünf Rollen ihre Aufgaben ausführen? Fremde Standorte und andere Mitglieder sperren.
+[ ] Doppelklick, Wiederholung, parallele Leser, Webhook-Duplikat und Zeitablauf prüfen.
+[ ] Ein offener oder unklarer Versuch blockiert die betroffene Folgeaktion.
+[ ] Preise und Termine bleiben nach Tarifwechsel und Archivierung nachvollziehbar.
+[ ] Zahlungsjournal, Teilzahlung, Rückgabe, Erstattung und Gutschrift stimmen in Cent.
+[ ] Partnerbesuch und private Forderung bleiben getrennt. Kein Ersatzverbrauch privater Karten.
+[ ] Vorschläge nach Rechte-, Daten- oder Standortwechsel erneut verifizieren.
+[ ] Eingaben im UI maskieren, Dateien auf Formelinhalte und Ausgaben auf Geheimnisse prüfen.
+[ ] Keine Abhängigkeit von Internet, Administratorrechten oder einem global installierten Python unter Windows.
+[ ] Wiederherstellung auf frischer Kopie testen und frühere Token sperren.
+[ ] Änderungen am Schema sind versioniert und besitzen einen geprüften Rückweg.
+[ ] Fachtests, Browser, Paketinhalt, native Prüfpunkte, Abweichungen und nächste Schritte dokumentieren.

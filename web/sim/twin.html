@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShapeMyGym · Digitaler Zwilling</title>
+<link rel="stylesheet" href="twin.css"><script defer src="twin.js"></script>
+<header><nav><strong><svg class="smg-lockup" viewBox="0 45 3200 620" role="img" aria-label="ShapeMyGym"><g transform="translate(6 7) scale(.93)"><path fill="var(--eagle-accent, #5cf5bd)" fill-rule="evenodd" d="M143 155 A276 276 0 0 1 591 416 C588 182 354 58 164 190Z M50 331 C5 527 164 669 327 658 Q462 649 548 533 C358 731 40 581 78 352Z"/><path fill="currentColor" fill-rule="evenodd" d="M370 409 C431 370 451 397 469 412 Q478 375 438 362 C413 341 378 350 339 372 L311 362 L324 378 C246 344 122 163 113 92 Q79 136 120 217 Q87 188 57 124 Q34 185 105 251 Q74 239 22 183 Q13 244 92 286 Q49 280 19 252 Q22 303 104 326 L48 315 Q64 351 139 362 L91 360 Q115 395 190 400 L146 409 Q179 437 255 440 C225 464 176 468 129 471 Q128 497 171 493 L121 506 Q131 534 178 515 L136 542 Q156 565 196 535 L165 566 Q190 587 222 549 L211 582 Q243 593 265 544 L265 578 Q297 578 296 501 Q328 494 350 471 L327 500 Q391 530 452 532 L422 509 Q478 538 514 522 L481 501 Q551 528 579 503 L540 485 Q601 502 634 464 L587 466 Q648 445 671 385 C579 457 436 437 370 409Z M392 365 L424 367 Q411 381 392 365Z"/></g><path fill="currentColor" fill-rule="evenodd" d="M941 194 L823 194 Q735 194 722 281 Q713 345 777 362 L836 377 Q857 382 855 399 Q851 428 819 428 L694 428 L684 494 L811 494 Q908 494 921 401 Q930 339 867 320 L808 304 Q786 298 789 281 Q792 259 819 259 L931 259 Z M970 194 L1038 194 L1024 288 Q1050 261 1092 261 Q1161 261 1148 346 L1127 494 L1059 494 L1079 354 Q1084 322 1056 322 Q1019 322 1012 368 L994 494 L926 494 Z M1320 267 L1387 267 L1354 494 L1288 494 L1291 473 Q1268 499 1231 499 Q1144 499 1162 380 Q1179 261 1267 261 Q1303 261 1317 288 Z M1230 380 Q1221 439 1258 439 Q1296 439 1305 380 Q1313 321 1275 321 Q1238 321 1230 380 Z M1413 267 L1479 267 L1476 288 Q1503 261 1540 261 Q1624 261 1607 380 Q1589 499 1501 499 Q1466 499 1451 475 L1438 566 L1370 566 Z M1464 380 Q1455 439 1493 439 Q1530 439 1539 380 Q1547 321 1510 321 Q1472 321 1464 380 Z M1825 402 L1687 402 Q1685 442 1737 442 Q1772 442 1810 429 L1802 485 Q1764 499 1721 499 Q1606 499 1623 381 Q1641 261 1749 261 Q1849 261 1834 366 Q1831 387 1825 402 Z M1694 356 L1770 356 Q1773 315 1739 315 Q1705 315 1694 356 Z"/><path fill="var(--eagle-accent, #5cf5bd)" fill-rule="evenodd" d="M1843 494 L1887 194 L1958 194 L2005 343 L2095 194 L2166 194 L2122 494 L2053 494 L2077 329 L2011 439 L1970 439 L1936 329 L1912 494 Z M2168 267 L2242 267 L2260 404 L2320 267 L2391 267 L2277 497 Q2243 566 2180 566 L2140 566 L2148 507 L2180 507 Q2200 507 2214 484 Z"/><path fill="currentColor" fill-rule="evenodd" d="M2631 195 L2537 195 Q2404 195 2382 346 Q2361 495 2492 495 L2596 495 L2621 321 L2506 321 L2497 382 L2541 382 L2534 430 L2503 430 Q2443 430 2455 346 Q2468 260 2532 260 L2622 260 Z M2644 267 L2718 267 L2736 404 L2796 267 L2867 267 L2753 497 Q2719 566 2656 566 L2616 566 L2624 507 L2656 507 Q2676 507 2690 484 Z M2879 267 L2944 267 L2941 288 Q2966 261 3003 261 Q3045 261 3053 292 Q3085 261 3122 261 Q3180 261 3168 342 L3146 494 L3078 494 L3099 351 Q3103 322 3081 322 Q3055 322 3050 359 L3030 494 L2962 494 L2983 351 Q2987 322 2965 322 Q2939 322 2934 359 L2914 494 L2846 494 Z"/></svg></strong><small>STUDIOLABOR</small><select id="site" aria-label="Standort"><option value="Nord">Studio Nord</option><option value="Sued">Studio Süd</option></select><b id="status">Verbinde …</b></nav></header>
+<main>
+<section class="bar"><div><small>BEOBACHTUNG & TEST</small><h1>Digitaler Zwilling</h1></div>
+<div class="tools"><button id="options">Kanäle & Eingang</button><button id="files">Archiv & Sicherung</button><button id="power" class="go" disabled>Spiegelung starten</button></div></section>
+<div id="feedback" role="status"></div><div id="lost" role="alert"></div>
+<div id="start" hidden><h2>Ein ganzer Studiotag zum Ausprobieren</h2>Am späten Nachmittag passieren zwei Personen gemeinsam den Eingang. Folge den Signalen vom Leser bis zur Fallprüfung.
+<div class="tools"><button class="go" id="sample">Beispieltag laden</button><button id="manual">Datei öffnen</button></div></div>
+<section class="bar filters">
+<div class="tools"><select id="source" aria-label="Quelle"><option value="all">Alle Quellen</option><option value="lab">Spielwelt & Manager</option><option value="feed">Externer Eingang</option><option value="demo">Beispieltag</option></select><select id="channel" aria-label="Kanal"><option value="all">Alle Kanäle</option></select></div>
+<small id="count"></small></section>
+<section class="kpi" id="metrics"></section>
+<section class="layout">
+<article>
+<div class="bar"><h2>Verlauf</h2><b id="time"></b></div>
+<div id="chart" aria-label="Ereignisse pro Stunde im angezeigten Tag"></div><div class="bar scale"><span>00 Uhr</span><span>06</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+<input type="range" min="0" max="0" value="0" id="position" aria-label="Zeitpunkt wählen">
+<div class="bar"><div class="tools"><button id="home" title="Zum Anfang">|◀</button><button id="play" class="go">▶ Abspielen</button><button id="next" title="Ein Ereignis weiter">▶|</button><select id="speed" aria-label="Tempo"><option value="1200">1×</option><option value="600">2×</option><option value="300">4×</option><option value="150">8×</option></select></div><button id="live">Zum Ende</button></div>
+<p id="progress"></p>
+<div id="focus"></div>
+</article>
+<article class="log"><div class="bar"><h2>Ereignisse</h2><small>NEUESTE ZUERST</small></div>
+<div id="history"></div><button id="more" hidden>Ältere anzeigen</button></article>
+</section>
+<article class="compare"><div class="bar"><div><small>GETRENNTE TESTDATENBANKEN</small><h2>Zwei Manager im Vergleich</h2></div><div class="tools"><button id="report" hidden>Bericht speichern</button><button id="compare" class="go">Vergleich starten</button></div></div>
+<p>Bis zu 24 Zutrittsversuche mit bekanntem Testtarif bis zur Abspielposition. Beide Versionen erhalten dieselben Testverträge und Uhrzeiten. Die Quelle bleibt unverändert.</p><div id="result"></div></article>
+<footer>ShapeMyGym 3.24.0 · Lokales Labor · Uhrzeiten in Berlin · Keine Türbefehle oder Zahlungsauslösungen</footer>
+</main>
+<dialog id="settings"><div class="bar"><h2>Spiegelung einrichten</h2><button class="close">Schließen</button></div><p>Die Auswahl gilt je Standort für neue Signale. Speichern entzieht einem bestehenden Eingang den Schlüssel. Die Aufzeichnung bleibt nach einem Neustart aus.</p>
+<div class="tools"><button id="all">Alle</button><button id="none">Keine</button><button id="door">Nur Eingang & Zähler</button></div>
+<div id="checks"></div><button id="save" class="go">Auswahl speichern</button>
+<hr><h2>Externer Eingang</h2><p>Nur vorbereitete Testsignale über einen lokalen Adapter senden. Niemals einen Leser auf diese Adresse umstellen. Den Schlüssel wie ein Passwort schützen.</p><code id="url"></code>
+<div class="tools"><button id="issue">Schlüssel erzeugen</button><button id="revoke">Zugang entziehen</button></div><code id="key"></code><p id="keyhint"></p><div class="msg"></div></dialog>
+<dialog id="archive"><div class="bar"><h2>Archiv & Sicherung</h2><button class="close">Schließen</button></div>
+<p>Der Export enthält alle Ereignisse des Standorts. Die Sicherung enthält zusätzlich die Kanalauswahl und eine Prüfsumme. Zugangsschlüssel und Managerdaten bleiben außen vor.</p>
+<div class="tools"><button id="export">Ereignisse exportieren</button><button class="go" id="backup">Zwilling sichern</button></div>
+<hr><h2>Einlesen & prüfen</h2><p>Eine Ereignisdatei ergänzt das Archiv. Beim Wiederherstellen einer Sicherung wird der Inhalt ersetzt. Vorher die Spiegelung anhalten.</p>
+<div class="tools"><button id="open">JSON wählen</button><input hidden type="file" id="file" accept=".json,application/json"><button id="demo">Beispieltag prüfen</button></div>
+<hr><div class="tools"><button id="undo">Vorigen Stand holen</button><button id="clear" class="danger">Archiv leeren</button><button id="purge" class="danger">Restlos löschen</button></div>
+<p>Leeren und Wiederherstellen hinterlegen jeweils einen Rücksprung. Restloses Löschen entfernt auch diesen. Exporte und Sicherungen auf dem Gerät bleiben erhalten.</p><div class="msg"></div>
+</dialog>
+<dialog id="check"><h2 id="checktitle"></h2><p id="summary"></p><div class="tools"><button class="close">Abbrechen</button><button id="confirm" class="go">Übernehmen</button></div><div class="msg"></div></dialog>
+</html>

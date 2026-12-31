@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShapeMyGym · Einrichtung</title>
+<link rel="stylesheet" href="/start.css">
+<script defer src="/start.js"></script>
+</head>
+<body>
+<header><div class="top wrap"><img src="/marke.svg" alt="ShapeMyGym"><span>Einrichtung</span><strong>Testbetrieb · 3.24.0</strong></div></header>
+<main class="wrap">
+<nav aria-label="Einrichtung">
+<button data-go="setup" aria-current="page">Zentrale</button>
+<button data-go="issue">Profil ausgeben</button>
+<button data-go="receive">Gerät verbinden</button>
+<button data-go="recover">Notfall</button>
+</nav>
+<div id="banner" role="status" hidden></div>
+<section id="setup">
+<div class="intro"><h1>Zentrale einrichten</h1><p>Lege fest, auf welchen Rechnern dein Team mit ShapeMyGym arbeitet.</p></div>
+<div class="grid">
+<form id="settings" class="card">
+<fieldset><legend>Verbindung wählen</legend>
+<div class="choice">
+<label class="mode"><input type="radio" name="mode" value="local" checked><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></svg>
+<b>Nur dieser Rechner</b><small>Alles vor Ort ausprobieren</small></label>
+<label class="mode"><input type="radio" name="mode" value="net"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></svg>
+<b>Privates Netz</b><small>Weitere Rechner zulassen</small></label></div>
+</fieldset>
+<div id="network" hidden>
+<label>IPv4-Adresse der Zentrale<input name="bind" inputmode="decimal" maxlength="15" placeholder="z. B. 192.168.10.20"></label>
+<label>Zugelassene Geräte <small>bis zu 8 Adressen, getrennt durch Kommas</small><input name="peers" maxlength="160" placeholder="192.168.10.21, 192.168.10.22"></label>
+<label class="line"><input type="checkbox" name="agree"><span>Ich gebe Teamzugang und Kontrollstelle für diese Adressen frei. Die Verwaltung bleibt lokal.</span></label>
+</div>
+<div class="pair">
+<label>Port für das Team<input name="team" type="number" min="1024" max="65535" required value="18736"></label>
+<label>Port für die Kontrollstelle<input name="monitor" type="number" min="1024" max="65535" required value="18737"></label>
+</div>
+<label class="line"><input name="maintenance" type="checkbox"><span><b>Automatischen Neustart zulassen</b><small>Bei fälligem Zertifikatswechsel zwischen 03:00 und 03:15 Uhr. Danach externe Geräte neu koppeln und das Team freigeben.</small></span></label>
+<div class="actions"><button type="button" id="check">Einstellungen prüfen</button><button type="submit" class="primary">Speichern</button></div>
+</form>
+<aside>
+<div class="dark card"><span class="over">Dein Verbund</span><h2>2 Studios</h2><p>Studio Nord und Studio Süd</p><div class="chips"><span id="mode">Lokal</span><span>TLS 1.3</span></div></div>
+<div class="card"><h2>Startstatus</h2>
+<dl><div><dt>Einstellungen</dt><dd id="saved">Wird geprüft</dd></div><div><dt>Zertifikate</dt><dd id="cert">–</dd></div><div><dt>Zentrale</dt><dd id="live">–</dd></div></dl>
+<p id="advice">Für den ersten Test die Einstellungen speichern. Nur erfundene Daten verwenden.</p>
+<button class="primary wide" type="button" id="launch" disabled>Zentrale starten</button></div>
+</aside>
+</div>
+</section>
+<section id="issue" hidden>
+<div class="intro"><h1>Geräteprofil ausgeben</h1><p>Pro Rechner ein eigenes Profil auswählen. Die Übergabe enthält keine Konten oder Studiobestände.</p></div>
+<div class="grid">
+<div class="card"><h2>Profil für den Zielrechner</h2>
+<label>Aufgabe<select id="device"><option value="Team-01">Teamplatz 01</option><option value="Team-02">Teamplatz 02</option><option value="Kontrolle">Unabhängige Kontrollstelle</option></select></label>
+<label id="exportKind" hidden>Ausgabe<select id="generation"><option value="next">Vorgemerktes Folgeprofil</option><option value="active">Derzeit aktives Profil</option></select></label>
+<p id="issueHelp"></p>
+<button id="export" class="primary">Übergabedatei erstellen</button>
+<div id="pass" hidden>
+<h3>Datei und Code getrennt übergeben</h3><p id="issuedFingerprint"></p>
+<a id="download" download>Verschlüsselte Datei speichern</a>
+<label>Übergabecode<input readonly id="key" autocomplete="off"></label>
+<small>Der Code wird nur hier angezeigt. Privat übertragen. Er wird beim Verlassen dieser Ansicht ausgeblendet.</small>
+<button id="clear">Code ausblenden</button>
+</div></div>
+<aside><div class="card" id="rotation">
+<h2>Profilwechsel</h2>
+<p id="phase" role="status"></p>
+<div id="preparation">
+<label>Frist für Ausgabe und Übernahme<select id="hours"><option value="1">1 Stunde</option><option value="24" selected>24 Stunden</option><option value="72">72 Stunden</option></select></label>
+<small>Die Frist endet spätestens mit dem bisherigen Zertifikat. Solange ein Wechsel vorgemerkt ist, wartet die automatische Erneuerung.</small>
+<button id="prepare">Wechsel vorbereiten</button></div>
+<div id="decision" hidden>
+<label>Vormerkung<select id="choice"><option value="commit">Nach Stopp einsetzen</option><option value="cancel">Vormerkung verwerfen</option></select></label>
+<label class="line"><input id="confirmChange" type="checkbox"><span id="consequence"></span></label>
+<button class="primary" id="decide" disabled>Wechsel bestätigen</button>
+</div>
+<button id="refreshChange">Stand aktualisieren</button>
+</div><div class="card"><h2>Am zweiten Rechner</h2><ol><li>Ein neues Paket ohne Serverdaten entpacken.</li><li>Starter 49 und „Gerät verbinden“ öffnen.</li><li>Datei und Code eingeben. Die Gerätekennung mit der Zentrale vergleichen.</li><li>Nach der Übernahme Starter 51 öffnen. Teamplätze in der Verwaltung separat freigeben.</li></ol><p>Bei einem Folgeprofil zuerst vormerken. Nach dem Wechsel in der Zentrale die Übernahme auf dem Gerät abschließen.</p></div></aside></div>
+</section>
+<section id="receive" hidden>
+<div class="intro"><h1>Gerät verbinden</h1><p>Hier übernimmt ein Teamplatz oder die Kontrollstelle ein eigenes Profil der Zentrale.</p></div>
+<div class="grid"><form class="card" id="receiveForm">
+<h2>Übergabe prüfen</h2><label>Verschlüsselte Datei<input type="file" id="upload" accept=".studioprofil" required></label>
+<label>Übergabecode<input id="code" type="password" maxlength="43" autocomplete="off" required></label>
+<button type="submit" id="preview">Profil prüfen</button>
+<div id="review" hidden>
+<h3 id="recipient"></h3><p id="details"></p>
+<label class="line"><input type="checkbox" id="accept"><span id="acceptText"></span></label>
+<button type="button" id="install" disabled class="primary">Profil übernehmen</button>
+</div></form>
+<aside class="card"><h2>Auf diesem Gerät</h2><div id="devices"></div><div id="drafts"></div>
+<p>Nach einem Zertifikatswechsel das bisherige Fenster beenden, ein aktuelles Profil übernehmen und Starter 51 erneut öffnen.</p></aside></div>
+</section>
+<section id="recover" hidden>
+<div class="intro"><h1>Wiederanlauf im Notfall</h1><p>Vor der Übernahme beide Studios prüfen. Die laufende Zentrale bleibt bis zur Entscheidung der Leitung unverändert.</p></div>
+<div class="grid"><div class="card"><h2>Vom Archiv zum Ersatzserver</h2>
+<ol><li><b>Quelle sichern.</b> Alle bisherigen Dienste stoppen. Archiv, Schlüssel und ursprüngliche Profilkennung getrennt bereitlegen.</li>
+<li><b>Probe starten.</b> Starter 52 öffnen. Quellordner und neuen Zielordner angeben. Zeitpunkt, offene Fälle und Zahlungen für beide Studios vergleichen.</li>
+<li><b>Übernahme bestätigen.</b> Die Referenz aus der Probe angeben. Ein neues Leitungskennwort setzen. Bei einer Warnung zuerst die fehlenden Änderungen klären.</li>
+<li><b>Ersatz starten.</b> Starter 49 mit dem neuen Zielordner ausführen. Konten einzeln aktivieren, Geräte neu zuordnen und die neue Sicherung prüfen.</li></ol></div>
+<aside class="card"><h2>Wichtig für die Leitung</h2><p>Das bisherige System ausgeschaltet lassen, solange der Ersatz aktiv ist. Eine automatische Umschaltung ist ausgeschlossen.</p><p>Die Befehle und die Rückkehr zum alten Bestand stehen im Handbuch unter „Notfallwechsel“.</p></aside></div>
+</section>
+<footer>ShapeMyGym 3.24.0 · Lokale Einrichtung für 30 Minuten · Kein öffentlicher Server</footer>
+</main>
+</body></html>

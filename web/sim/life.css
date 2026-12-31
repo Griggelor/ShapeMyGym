@@ -1,0 +1,203 @@
+/* Schicht und Bewertungsboard. Die Bedienung bleibt auch im schmalen
+   Kartenfenster von der laufenden Spielzeit getrennt. */
+.lifePixel{width:26px;height:24px;flex-shrink:0}
+#lifeBar{display:grid;grid-template-columns:1.04fr .86fr 1.1fr 1.32fr;gap:2px;border-top:3px solid var(--ink);background:var(--ink)}
+#lifeBar button{border:0;border-radius:0;font:700 14px/1.3 DM,sans-serif;gap:9px;padding:8px 4px;background:#fffbef;text-align:left}
+#lifeBar button>span{display:block}
+#lifeBar button:last-child{background:#ffefb6}
+#lifeBar button:hover,#lifeBar button.lifeHot:hover{background:#d6f7e9}
+#lifeBar button.lifeHot{background:#ffbfa2}
+#lifeBar small{display:block;margin-top:1px;color:#40506a;font-size:12px}
+#lifeBar b{font:15px/1 Mono,monospace}
+#lifeBar small b{font-size:13px}
+#lifeBar .lifeHot small{color:#6e2d17}
+#lifeBar .lifeHot .lifePixel{transform-origin:50% 85%}
+#lifeBar .lifeShort{display:none}
+#lifeBar :focus-visible{outline-offset:-3px}
+.expanded.hasLife .map{max-width:max(320px,calc((100vh - 135px)*1.65))}
+#tabs.hasLife button{padding:5px 3px;letter-spacing:-.3px;gap:4px}
+#tabs.hasLife svg{width:16px}
+#tabs.hasLife [data-cmd="life:shift"]:not(.on){color:#772e16;background:#ffdebe}
+#tabs.hasLife [data-cmd="life:shift"]:hover{background:#fff1b7}
+#lifeMode{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:15px 20px;margin-top:18px;background:#fff7d9}
+#lifeMode h2 .lifePixel{margin-right:6px}
+#lifeShift{gap:12px}
+#lifeShift>.row{gap:3px}
+#lifeShift .link{padding:4px 2px}
+#lifeShift .message{padding:8px 11px}
+.lifeMeters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lifeMeter{font-size:12px;font-weight:700;color:var(--muted)}
+.lifeMeter b{display:block;font:700 20px/1.28 Space,sans-serif;letter-spacing:-.7px;color:var(--ink)}
+.lifeMeter>div{border:1.5px solid var(--ink);height:9px;border-radius:3px;background:#f3f5f6;overflow:hidden;margin-top:3px}
+.lifeMeter i{display:block;height:100%;background:#75cfe1}
+.lifeMeter .mood{background:var(--mint)}.lifeMeter .load{background:#ffbd58}.lifeMeter .heavy{background:#f96b55}
+.lifeCase{gap:8px;background:#f2f6f7;border:1.5px solid #becbd4;border-radius:11px;padding:12px;overflow-wrap:anywhere}
+.lifeCase h3,.lifeCalm h3{font-size:19px}
+.lifeCase .eyebrow{letter-spacing:.1px}
+.lifeCase .row{gap:4px}
+.lifeLate{font-size:13px;color:var(--red)}
+.lifeDuo{margin-top:13px;padding:10px 12px;background:#1a293f80;border-radius:8px;font-size:14px}
+.lifeDuo p{margin-top:3px}
+.lifeBadges .tag{font-size:12px;padding:4px 6px}
+.legacy .lifeBadges .tag+.tag{margin-left:3px}
+.lifeCase p,.lifeCalm p,.lifeFeed p,#lifeRules p{font-size:14px;line-height:1.46}
+.lifeCase .lifeChoice{width:100%;padding:10px 24px 10px 11px;display:grid;justify-content:start;gap:4px;text-align:left;position:relative;font-size:14px;line-height:1.27}
+.lifeChoice b{display:block}
+.lifeChoice small{font-weight:400;font-size:12px}
+.lifeChoice:after{content:'›';font:22px Space;position:absolute;right:9px;top:50%;transform:translateY(-50%)}
+.lifeChoice:first-of-type{background:#d8f8e9;border-color:#639e89}
+.lifeChoice:first-of-type:hover{background:#a6f1d7;border-color:var(--ink)}
+.lifeChoice:last-of-type:hover{background:#fff2c7}
+.lifeCalm{text-align:center;background:#f1f7f5;border:1px solid #c7d9d4;border-radius:10px;padding:19px 14px}
+.lifeCalm .lifePixel{width:39px;height:36px;margin-bottom:9px}
+.lifeCalm p{margin:8px auto 0;max-width:390px}
+.lifeCalm button{margin:13px 0 3px}
+.lifeQueue{width:100%;justify-content:space-between;text-align:left;font-size:14px}
+.lifeQueue b{display:block;font-size:15px}
+.lifeQueue small{font-size:12px;color:#426583;display:block;margin-bottom:4px}
+#lifeCatalog{display:grid;gap:7px}
+#lifeRules .lifeToggle,#lifeRules hr+label,#lifeRules .lifeSetup>label{display:flex;align-items:center;font-size:15px}
+#lifeRules input[type=checkbox]{margin:0 6px 0 0}
+.lifeSetup{padding:14px;background:#e6f8f2;border:1px solid #8cc4b8;border-radius:10px;gap:8px}
+.lifeSetup p,.lifeSetup small{color:#2c555a}
+#lifeRemoteRules{gap:9px}
+#lifeRemoteRules .cols{align-items:end}
+#lifeRules,#lifeRemoteRules,.lifeSetup,.lifeStation,#lifeShift{grid-template-columns:minmax(0,1fr)}
+.lifeSaveRow{position:sticky;bottom:0;background:var(--paper);padding:10px 0;border-top:1px solid var(--line)}
+#lifeSave{width:100%}
+#lifeShift .lifeStation{background:radial-gradient(#9ecbef28 .8px,transparent 1px) 0 0/10px 10px,linear-gradient(125deg,#1b2b45,#274564);border-radius:11px;padding:12px;gap:7px;color:var(--paper)}
+.lifeStation h3 svg{color:var(--mint);margin-right:3px}
+.lifeStation .row{gap:4px}
+.lifeStation button{color:var(--ink)}
+.lifeStation .link,.lifeStation small{color:#dbf0ff}
+.lifeStation .link:hover{background:#345379}
+#lifeReport{padding:8px 10px;background:#112139;border-radius:6px;border-left:3px solid var(--mint);font-size:14px}
+#lifeReport small,#lifeReportList small{display:block;font:12px/1.5 Mono,monospace;margin-top:3px}
+#lifeShift .lifeSummary{padding:11px}
+.lifeSummary h3{font-size:16px}
+.lifeSummary p{margin:4px auto 0}
+.lifeFeed{padding:13px 0}
+.lifeFeed+.lifeFeed{border-top:1px solid var(--line)}
+.lifeFeed h3{margin:6px 0}
+.lifeFeed .tag{font:12px Mono,monospace}
+.lifeRank{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:13px}
+.lifeRank .lifePixel{width:52px;height:48px}
+.lifeRank h2{margin-top:3px;font-size:23px}
+.lifeGoals>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;font-size:14px;line-height:1.32}
+.lifeGoals>div+div{margin-top:10px}
+.lifeGoals .achieved{color:var(--green)}
+.lifeGoals .achieved svg{fill:#b7f4df}
+.lifeBoard{display:grid;grid-template-columns:minmax(295px,30%) minmax(0,1fr);align-items:start;gap:20px}
+.lifeBoard>.stack{gap:18px}
+.lifeHero,.lifeProfile{padding:clamp(16px,1.8vw,27px);gap:17px}
+.lifeProfile{background:#fff8df}
+.lifeHero{color:var(--paper);background:radial-gradient(#a6cee62b .8px,transparent 1px) 0 0/12px 12px,linear-gradient(150deg,#253251 0%,#1d334f 50%,#284569 100%)}
+.lifeScore{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.lifeScore .lifePixel{width:78px;height:72px;filter:drop-shadow(0 4px 0 #111e37)}
+.lifeScore>div{font:700 24px Space,sans-serif;color:#c0d8eb}
+.lifeScore strong{font:700 52px/1.1 Space;letter-spacing:-2.5px;color:var(--paper)}
+.lifeHero p,.lifeHero small{font:14px/1.43 DM,sans-serif;color:#d0dfec;display:block}
+.lifeSocial{border-top:1px solid #527396;padding-top:13px}
+.lifeSocial h3{font-size:18px}
+.lifeSocial p{margin-top:7px}
+.lifeSocial button{background:var(--mint);color:var(--ink);border-color:transparent}
+.lifeSocial button:hover{background:var(--paper)}
+.lifeWall .section-title{border-bottom:0}
+.lifeFilters{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 15px}
+.lifeFilters button{font-size:13px;background:#ebf1f4;border:1px solid #cad6dd;padding:8px 12px}
+.lifeFilters button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.lifeFilters button:hover{background:#c9f3e7;color:var(--ink)}
+.lifeReview{padding:20px 24px;border-top:1px solid #d5dfe2}
+.lifeBy{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.lifeBy h3{font-size:18px;overflow-wrap:anywhere}
+.lifeBy small{font:12px Mono,monospace}
+.lifeBy .avatar{width:47px;height:47px}
+.lifeStars{display:grid;grid-template-columns:repeat(5,auto);gap:4px}
+.lifeStars .empty{opacity:.23;filter:grayscale(1)}
+.lifeStars .lifePixel{width:21px;height:20px}
+.lifeReview p{margin-top:12px;font-size:16px;line-height:1.5;color:var(--ink)}
+.lifeReply{border-left:4px solid #31ae8c;background:#e4f6eb;border-radius:0 7px 7px 0;color:var(--green);font-size:14px;padding:12px 16px;margin:12px 0 0}
+.lifeReply p{font-size:14px;margin-top:4px}
+.lifeActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lifeActions button:first-child{background:#ffefb9;border-color:#d1b256}
+.lifeActions button:hover{background:#cdf6e6;border-color:var(--ink)}
+#lifeReviews>.lifeCalm{margin:0 18px 18px;padding:60px 20px}
+.lifeMore{display:block;margin:10px auto 24px}
+.legacy .lifeBy .avatar,.legacy .lifeStars .lifePixel{margin-right:0}
+.legacy .lifeActions button,.legacy .lifeFilters button{margin:0 6px 6px 0}
+.legacy #lifeBar .lifePixel{margin-right:8px}
+.legacy #tabs.hasLife button svg{margin-right:4px}
+.legacy #lifeMode .row{margin:4px 0}
+@media(min-width:1081px) and (max-width:1240px){
+ .map{display:block;align-self:start}
+ .scene canvas{position:static;height:auto}
+}
+@media(min-width:891px) and (max-width:980px),(max-width:630px){
+ #lifeBar [data-cmd=occupants] .lifePixel{display:none}
+ .lifeBadges .tag{font-size:11px;padding:4px}
+}
+@media(min-width:891px) and (max-width:1190px),(max-width:740px){
+ #lifeBar button{font-size:13px;gap:6px}
+ #lifeBar .lifePixel{width:22px;height:21px}
+ #lifeBar .lifeShort{display:inline}
+ #lifeBar .lifeLong{display:none}
+ #lifeBar{grid-template-columns:1.05fr .82fr 1.1fr 1fr}
+ #lifeBar b{font-size:14px}
+ #lifeBar small{font-size:11px}
+}
+@media(min-width:891px) and (max-width:1050px),(max-width:390px){
+ .lifeStation button svg{display:none}
+ #tabs.hasLife button{font-size:13px}
+ #tabs.hasLife button svg{display:none}
+ .lifeCase{padding:9px}
+ .legacy #lifeShift .row>*+*{margin-left:3px}
+ #lifeShift .link svg{display:none}
+}
+@media(max-width:890px){
+ .lifeBoard{grid-template-columns:1fr}
+ .lifeBoard>.stack{grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+ .lifeScore .lifePixel{width:52px;height:48px}
+ .lifeScore strong{font-size:40px}
+ #lifeMode{padding:14px}
+ #tabs{scroll-margin-top:10px}
+ #lifeShift{gap:12px}
+}
+@media(max-width:630px){
+ .lifeBoard{display:flex;flex-direction:column;gap:13px}
+ .lifeBoard>.stack{display:contents}
+ .lifeBoard .frame{width:100%}
+ .lifeBoard .lifeProfile{order:3}
+ .lifeHero{padding:14px}
+ .lifeScore{gap:10px}
+ .lifeSocial{padding-top:10px}
+ .lifeSocial p{font-size:13px}
+ .lifeReview{padding:17px 14px}
+ .lifeReview p{font-size:14px}
+ .lifeBy{gap:8px}
+ .lifeBy h3{font-size:16px}
+ .lifeBy .avatar{width:39px;height:39px}
+ .lifeBy .lifePixel{width:16px;height:15px}
+ .lifeBy small{font-size:11px}
+ .lifeFilters{padding:0 12px 12px}
+ .lifeFilters button,.lifeActions button{font-size:12px;padding:7px 8px}
+ .lifeHead>.row{margin-top:10px}
+ #lifeMode .row{display:flex;row-gap:7px}
+ .legacy #lifeMode button,.legacy #lifeMode .tag{margin:4px 4px 4px 0}
+}
+@media(max-width:545px){
+ #lifeBar{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #lifeBar button{font-size:12px;padding:8px 2px;text-align:center}
+ #lifeBar small{font-size:10px}
+ #lifeBar .lifePixel{display:none}
+ #lifeBar b,#lifeBar small b{font-size:12px}
+ .lifeWall .section-title h2{font-size:16px}
+ #lifeReviews>.lifeCalm{margin:0 12px 12px;padding:25px 12px}
+}
+@media(max-width:374px){
+ #lifeBar button{font-size:11px}
+ #lifeBar small{font-size:9px}
+ #lifeBar b,#lifeBar small b{font-size:11px}
+ .lifeBy .lifePixel{width:13px;height:12px}
+ .lifeBy .lifeStars{gap:2px}
+ .lifeHead button{padding:8px;font-size:13px}
+}

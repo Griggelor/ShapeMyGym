@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f4">
+<title>ShapeMyGym · App verbinden</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/member.css">
+<link rel="stylesheet" href="/static/app319.css">
+<script defer src="/static/shell.js"></script>
+<script defer src="/static/app319.js"></script>
+</head>
+<body data-mobile="1">
+<main id="root" class="club app319">
+  <header><span id="logo"></span><span class="club-label">Testplatz</span></header>
+  <div class="club-hero"><small>Mitglieder-App</small><h1>Dein Studio<br>auf einen Blick.</h1></div>
+  <section class="club-box">
+    <h2 id="heading">Verbindung wird geprüft …</h2>
+    <p id="status" role="status"></p>
+    <form id="pair" hidden autocomplete="off">
+      <label>Einmalcode<input required type="text" name="code" placeholder="00000 00000" inputmode="numeric" pattern="[0-9]{5} ?[0-9]{5}" maxlength="11" autocomplete="off"></label>
+      <button class="primary" type="submit">Mit Studio verbinden</button>
+    </form>
+    <p id="notice" role="alert" hidden></p>
+    <details id="direct" hidden>
+      <summary>Mit Kennwort anmelden</summary>
+      <p>Schließe dieses Fenster und starte die App mit der Option <code>--anmelden</code>. Gib das Kennwort verdeckt im Startfenster ein.</p>
+      <small>Windows</small><code>56_Mitglieder_App.cmd --anmelden</code>
+      <small>Linux</small><code>sh Mitglieder-App.sh --anmelden</code>
+    </details>
+  </section>
+  <p class="club-hint">Nur für Testkonten. Melde dich nach dem Test ab und schließe das Startfenster.</p>
+  <noscript>Zum Verbinden ist JavaScript erforderlich.</noscript>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

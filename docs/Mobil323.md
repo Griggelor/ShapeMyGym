@@ -1,0 +1,48 @@
+# ShapeMyGym 3.24.0 · Mitglieder-App
+
+## Ausprobieren
+
+Für den ersten Rundgang genügt [die Vorschau](../mobile/Vorschau/index.html) oder unter Windows `29_App_Vorschau.cmd`. Die Demo zeigt synthetische Daten aus Studio Nord. Nachrichten, Fotos und Zutrittscodes werden in der Demo nicht an einen Server geschickt. Der verbundene Modus ist auf die lokalen Testprojekte beschränkt.
+
+| Ausgabe | Kennung | Stand |
+|---|---|---|
+| Android-Demo | `de.shapemygym.club.offline` | Im portablen Paket liegt `mobile/ShapeMyGym_3.24.0_Offline.apk`. Im Quellprojekt ist der Bau lokal möglich. |
+| [Android-Pilot](android311.md) | `de.shapemygym.club.pilot` | Gradle-Projekt mit Java, Demo und lokalem Testzugang |
+| [iOS-Pilot](ios311.md) | `de.shapemygym.labor.club` | Xcode-Projekt mit Swift, Demo und lokalem Testzugang |
+
+Alle drei verwenden Version 3.24.0 und Build 32400. Die Testkennungen sind eigenständig. Wer bereits eine andere Ausgabe verwendet, sollte für die Abnahme ein separates Testgerät oder ein separates Profil wählen. Eine automatische Datenübernahme ist nicht vorgesehen.
+
+## Oberfläche prüfen und neu erzeugen
+
+Die verbindlichen Webdateien liegen unter `web/`. Der Generator erstellt die Beispieldaten aus einer frischen temporären Datenbank. Die Vorschau und die beiden Plattformprojekte erhalten jeweils 18 identische Dateien. Die Android-Demo bettet diese Oberfläche in eine einzelne HTML-Datei ein. Sie fordert im Manifest keine Berechtigungen an.
+
+Im Projektordner unter Linux oder mit der entsprechenden Python-Laufzeit ausführen. Die erste Zeile prüft nur. Zum Aktualisieren nach einer Änderung am Webprojekt diesen ersten Befehl einmal ohne `--check` ausführen und danach die Prüfungen wiederholen.
+
+```sh
+python3 -B scripts/mobile_assets311.py --check
+python3 -B mobile/android-offline/check_host.py
+python3 -B -m unittest tests.test_android311 tests.test_ios311 tests.test_host312 tests.test_apk312
+```
+
+Der [Prüfbericht der Referenz-APK](../mobile/Android-Pilot324.json) beschreibt den lokalen Testbau aus diesem Quellstand. Die vorangegangene portable Ausgabe hat eine eigene Referenzdatei. Prüfsummen und Signatur immer gegen den zum Paket gehörenden Stand prüfen. Das öffentliche Quellprojekt enthält weder APK noch Signaturschlüssel. Die Kürzel der beiden JAR-Signaturdateien lauten `SMG.SF` und `SMG.RSA`. Bei einem eigenen Build ändern sich Signatur und Prüfsumme. Die mitgelieferten Prüfdaten gelten weiterhin für die ursprüngliche Referenzdatei.
+
+## Eigene Android-Demo bauen
+
+Der lokale Testbau benötigt eine Entwicklungsumgebung mit Python und dem Paket `cryptography`. Der Builder erzeugt eine einmalige Testidentität im Arbeitsspeicher. Er beendet den Vorgang, wenn der Zieldateiname bereits existiert. Für die unabhängige Java-Prüfung ist ein JDK ab 17 vorgesehen.
+
+```sh
+python3 -B mobile/android-offline/build_demo.py --out ShapeMyGym-Test.apk
+python3 -B scripts/check_apk312.py --own-build ShapeMyGym-Test.apk
+java mobile/android-offline/VerifyDemo.java ShapeMyGym-Test.apk
+jarsigner -verify ShapeMyGym-Test.apk
+```
+
+Für die Referenzdatei im portablen Paket genügt `python3 -B scripts/check_apk312.py`. Der Prüfer vergleicht den Paketinhalt mit dem aktuellen Quellstand und den Kennwerten der Referenzausgabe. Die separate Java-Prüfung kontrolliert die Signaturen über JAR v1 und APK v2. Bei der selbst signierten Laboridentität ohne Zeitstempel gibt der JDK-Prüfer entsprechende Hinweise aus.
+
+## Verbundene App und Abnahme
+
+Für die Laufzeit verwenden die Plattformprojekte die [lokale HTTPS-Schnittstelle](app311.md) und synthetische Testkonten. Die iOS-Webansicht lädt ihre Oberfläche über `shapemygymapp://local/index.html`. Ihr Nachrichtenkanal heißt `shapemygym`. Die Brücke unterstützt auf beiden Plattformen dieselben 18 App-Vorgänge.
+
+Den Android-Piloten aus `mobile/android` mit einem eingerichteten Android-SDK und Gradle über `gradle :app:assembleDebug :app:assembleDebugAndroidTest` bauen. Für iOS auf einem Mac `mobile/ios/ShapeMyGym.xcodeproj` öffnen und das gemeinsame Schema `ShapeMyGym` verwenden. Die jeweiligen Geräteprüfungen stehen in den verlinkten Plattformanleitungen.
+
+Unter Linux wurden die Paketstruktur, die gemeinsame Oberfläche, die Signaturen der Offline-Demo, die Java-Syntax und der lokale HTTPS-Vertrag geprüft. Der Offline-Host wurde mit nachgebildeten Android-Aufrufen getestet. Die vollständigen Plattform-Builds mit Android-SDK und Xcode, die Installation und die Abläufe auf echten Geräten einschließlich Kamera, Zurück-Geste und App-Wechsel stehen aus.

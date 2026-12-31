@@ -1,0 +1,28 @@
+{
+  "format": "studio.events/1",
+  "settings": {
+    "mode": "test",
+    "scenes": [],
+    "faults": [],
+    "letters": [
+      "payment",
+      "device"
+    ],
+    "perDay": 2,
+    "wear": false,
+    "telemetry": true,
+    "counter": true,
+    "reviews": false,
+    "pilot": false,
+    "discrepancy": false,
+    "webhook": "normal",
+    "visits": 0,
+    "automatic": false,
+    "social": false,
+    "followRate": 0,
+    "rate": 0,
+    "seed": 42,
+    "returnRate": 0,
+    "incidentRate": 0
+  }
+}

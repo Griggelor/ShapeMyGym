@@ -1,0 +1,22 @@
+{
+  "format": "studio.rules/1",
+  "rules": {
+    "visits": 30,
+    "seed": 42,
+    "returnRate": 15,
+    "incidentRate": 20,
+    "discrepancy": true,
+    "pilot": true,
+    "speed": 15,
+    "mix": {
+      "monthly": 0,
+      "flex": 25,
+      "u18": 0,
+      "day": 25,
+      "week": 25,
+      "ten": 25,
+      "epassi": 0,
+      "wellpass": 0
+    }
+  }
+}

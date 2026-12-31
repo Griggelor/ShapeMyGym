@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShapeMyGym · Studio-Simulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/sim/game.css">
+<script defer src="/static/sim/world.js"></script>
+<script defer src="/static/sim/ui.js"></script>
+<script defer src="/static/sim/editor.js"></script>
+<link rel="stylesheet" href="/static/sim/play.css">
+<script defer src="/static/sim/play.js"></script>
+<link rel="stylesheet" href="/static/sim/life.css">
+<script defer src="/static/sim/life.js"></script>
+<script defer src="/static/sim/link.js"></script>
+<link rel="stylesheet" href="/static/sim/training.css">
+<script defer src="/static/sim/wait.js"></script>
+<script defer src="/static/sim/training.js"></script>
+<link rel="stylesheet" href="/static/sim/events.css">
+<script defer src="/static/sim/events.js"></script>
+<link rel="stylesheet" href="/static/sim/campaign.css">
+<link rel="stylesheet" href="/static/sim/series.css">
+<link rel="stylesheet" href="/static/sim/replay.css">
+<script defer src="/static/sim/variants.js"></script>
+<script defer src="/static/sim/replay.js"></script>
+<script defer src="/static/sim/series.js"></script>
+<script defer src="/static/sim/campaign.js"></script>
+<script defer src="/static/sim/game.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<template id="smgDefault"><svg class="smg-lockup" viewBox="0 45 3200 620" role="img" aria-label="ShapeMyGym"><g transform="translate(6 7) scale(.93)"><path fill="var(--eagle-accent, #5cf5bd)" fill-rule="evenodd" d="M143 155 A276 276 0 0 1 591 416 C588 182 354 58 164 190Z M50 331 C5 527 164 669 327 658 Q462 649 548 533 C358 731 40 581 78 352Z"/><path fill="currentColor" fill-rule="evenodd" d="M370 409 C431 370 451 397 469 412 Q478 375 438 362 C413 341 378 350 339 372 L311 362 L324 378 C246 344 122 163 113 92 Q79 136 120 217 Q87 188 57 124 Q34 185 105 251 Q74 239 22 183 Q13 244 92 286 Q49 280 19 252 Q22 303 104 326 L48 315 Q64 351 139 362 L91 360 Q115 395 190 400 L146 409 Q179 437 255 440 C225 464 176 468 129 471 Q128 497 171 493 L121 506 Q131 534 178 515 L136 542 Q156 565 196 535 L165 566 Q190 587 222 549 L211 582 Q243 593 265 544 L265 578 Q297 578 296 501 Q328 494 350 471 L327 500 Q391 530 452 532 L422 509 Q478 538 514 522 L481 501 Q551 528 579 503 L540 485 Q601 502 634 464 L587 466 Q648 445 671 385 C579 457 436 437 370 409Z M392 365 L424 367 Q411 381 392 365Z"/></g><path fill="currentColor" fill-rule="evenodd" d="M941 194 L823 194 Q735 194 722 281 Q713 345 777 362 L836 377 Q857 382 855 399 Q851 428 819 428 L694 428 L684 494 L811 494 Q908 494 921 401 Q930 339 867 320 L808 304 Q786 298 789 281 Q792 259 819 259 L931 259 Z M970 194 L1038 194 L1024 288 Q1050 261 1092 261 Q1161 261 1148 346 L1127 494 L1059 494 L1079 354 Q1084 322 1056 322 Q1019 322 1012 368 L994 494 L926 494 Z M1320 267 L1387 267 L1354 494 L1288 494 L1291 473 Q1268 499 1231 499 Q1144 499 1162 380 Q1179 261 1267 261 Q1303 261 1317 288 Z M1230 380 Q1221 439 1258 439 Q1296 439 1305 380 Q1313 321 1275 321 Q1238 321 1230 380 Z M1413 267 L1479 267 L1476 288 Q1503 261 1540 261 Q1624 261 1607 380 Q1589 499 1501 499 Q1466 499 1451 475 L1438 566 L1370 566 Z M1464 380 Q1455 439 1493 439 Q1530 439 1539 380 Q1547 321 1510 321 Q1472 321 1464 380 Z M1825 402 L1687 402 Q1685 442 1737 442 Q1772 442 1810 429 L1802 485 Q1764 499 1721 499 Q1606 499 1623 381 Q1641 261 1749 261 Q1849 261 1834 366 Q1831 387 1825 402 Z M1694 356 L1770 356 Q1773 315 1739 315 Q1705 315 1694 356 Z"/><path fill="var(--eagle-accent, #5cf5bd)" fill-rule="evenodd" d="M1843 494 L1887 194 L1958 194 L2005 343 L2095 194 L2166 194 L2122 494 L2053 494 L2077 329 L2011 439 L1970 439 L1936 329 L1912 494 Z M2168 267 L2242 267 L2260 404 L2320 267 L2391 267 L2277 497 Q2243 566 2180 566 L2140 566 L2148 507 L2180 507 Q2200 507 2214 484 Z"/><path fill="currentColor" fill-rule="evenodd" d="M2631 195 L2537 195 Q2404 195 2382 346 Q2361 495 2492 495 L2596 495 L2621 321 L2506 321 L2497 382 L2541 382 L2534 430 L2503 430 Q2443 430 2455 346 Q2468 260 2532 260 L2622 260 Z M2644 267 L2718 267 L2736 404 L2796 267 L2867 267 L2753 497 Q2719 566 2656 566 L2616 566 L2624 507 L2656 507 Q2676 507 2690 484 Z M2879 267 L2944 267 L2941 288 Q2966 261 3003 261 Q3045 261 3053 292 Q3085 261 3122 261 Q3180 261 3168 342 L3146 494 L3078 494 L3099 351 Q3103 322 3081 322 Q3055 322 3050 359 L3030 494 L2962 494 L2983 351 Q2987 322 2965 322 Q2939 322 2934 359 L2914 494 L2846 494 Z"/></svg></template>
+<div class="brand" id="simBrand"><svg aria-hidden="true" viewBox="0 0 700 700"><rect width="700" height="700" rx="144" fill="#082e36"/><g transform="translate(48 22) scale(.875)"><path fill="#5cf5bd" fill-rule="evenodd" d="M143 155 A276 276 0 0 1 591 416 C588 182 354 58 164 190Z M50 331 C5 527 164 669 327 658 Q462 649 548 533 C358 731 40 581 78 352Z"/><path fill="#ffffff" fill-rule="evenodd" d="M370 409 C431 370 451 397 469 412 Q478 375 438 362 C413 341 378 350 339 372 L311 362 L324 378 C246 344 122 163 113 92 Q79 136 120 217 Q87 188 57 124 Q34 185 105 251 Q74 239 22 183 Q13 244 92 286 Q49 280 19 252 Q22 303 104 326 L48 315 Q64 351 139 362 L91 360 Q115 395 190 400 L146 409 Q179 437 255 440 C225 464 176 468 129 471 Q128 497 171 493 L121 506 Q131 534 178 515 L136 542 Q156 565 196 535 L165 566 Q190 587 222 549 L211 582 Q243 593 265 544 L265 578 Q297 578 296 501 Q328 494 350 471 L327 500 Q391 530 452 532 L422 509 Q478 538 514 522 L481 501 Q551 528 579 503 L540 485 Q601 502 634 464 L587 466 Q648 445 671 385 C579 457 436 437 370 409Z M392 365 L424 367 Q411 381 392 365Z"/></g></svg><div>Shape<b>My</b>Gym<small>STUDIO SIMULATOR</small></div></div>
+<nav id="nav" aria-label="Ansichten"></nav>
+<button id="manager" class="manager" data-cmd="manager">Verwaltung ↗</button>
+</div></header>
+<main id="linkLobby" aria-labelledby="linkTitle" hidden></main>
+<main class="wrap">
+<div class="toolbar">
+<div class="location"><span id="pin"></span><select id="site" aria-label="Standort"><option value="Nord">Studio Nord</option><option value="Sued">Studio Süd</option></select></div>
+<div class="pill" id="link">Verbinde …</div>
+<div id="gymQuick" hidden></div><button class="mini" id="mirrorBtn">Zwilling ↗</button><div id="metrics"></div>
+<button class="mini" data-cmd="guide" title="Kurzanleitung" aria-label="Kurzanleitung">?</button>
+</div>
+<div id="otherSite" class="message warn" role="status" hidden></div>
+<button id="runHint" data-cmd="simulation" hidden></button>
+<div id="game">
+<button type="button" id="questRibbon" data-cmd="campaign" hidden></button>
+<div class="layout">
+<section class="map frame">
+<div class="scene"><canvas id="world" aria-label="Zweistöckiges Studio. Gäste, Geräte und Vorfälle auswählen. Tastaturalternative über Training und Schicht." tabindex="0"></canvas>
+<div id="zoom"><button data-cmd="fullscreen" id="fullview" aria-label="Vollbild" title="Vollbild · F"></button><button data-cmd="motion" id="motion" aria-label="Animationen pausieren"></button><button data-cmd="zoomIn" aria-label="Vergrößern">+</button><button data-cmd="zoomOut" aria-label="Verkleinern">−</button><button id="fit" data-cmd="fit" aria-label="Ganze Karte"></button></div>
+<div id="banner" role="status" hidden></div></div>
+<div id="lifeBar" role="group" aria-label="Schicht und Bewertungen" hidden></div>
+<div class="transport">
+<div id="mapControls"></div>
+<button data-cmd="simulation" id="simSetup" title="Spielmodus und Zeitraffer" aria-label="Spielmodus öffnen"></button>
+<button data-cmd="expand" id="expand" title="Kartenansicht umschalten" aria-label="Kartenansicht"></button>
+</div>
+</section>
+<aside class="frame"><div class="tabs" id="tabs"></div><div id="panel" class="content">Spielstand wird geladen …</div></aside>
+</div>
+<div class="layout below">
+<section class="frame feed"><div class="section-title"><h2 id="feedtitle">Ereignisse</h2><button class="link" data-cmd="log">Zum Protokoll →</button></div><div id="feed"></div></section>
+<section class="frame goals" id="goals"></section>
+</div>
+</div>
+<section id="page" hidden></section>
+<footer>ShapeMyGym &nbsp; / &nbsp; Simulator 3.24.0<b id="peerVersion"></b> &nbsp; · &nbsp; Lokaler Testbetrieb mit Übungsdaten <span>Keine echten Türbefehle, Zahlungen oder Partnermeldungen</span></footer>
+</main>
+<dialog id="dialog"></dialog><div class="notice" role="status" id="notice" hidden></div>
+</body></html>
