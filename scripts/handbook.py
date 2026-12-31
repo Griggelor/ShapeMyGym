@@ -8,6 +8,7 @@ from urllib.parse import unquote, urlsplit
 root = Path(__file__).resolve().parents[1]
 sections = [
     ('Erste Schritte', 'docs/Einstieg323.md'), ('Projektübersicht', 'README.md'), ('Sicher erproben', 'SECURITY.md'),
+    ('Gesamtreview 3.27.0 R3', 'docs/Gesamtreview345.md'), ('Backlog', 'docs/BACKLOG.md'),
     ('Studios einrichten', 'docs/Standorte323.md'), ('Mitglieder-App 3.27', 'docs/Mobil323.md'),
     ('Ältere Bestände übernehmen', 'docs/Migration323.md'), ('Freigabe prüfen', 'docs/Freigabe323.md'),
     ('Module und Speicher','docs/module3223.md'),('Altfälle','docs/altfaelle3222.md'),('Finanzlisten und Post','docs/listen3221.md'),('Standortprofil 3.22','docs/standorte322.md'),('Eigenbetrieb planen','docs/Architektur_Eigenbetrieb.md'),('Übernahme 3.21','docs/uebernahme321.md'),('Fachdaten prüfen','docs/abgleich321.md'),
@@ -16,7 +17,7 @@ sections = [
     ('Profilwechsel','docs/wechsel320.md'),('Wiederanlauf','docs/anlauf320.md'),
     ('Standorte 3.19','docs/leitung319.md'),('Mitglieder und Verträge','docs/vertrag319.md'),
     ('Finanzen und Mahnstopp','docs/finanz319.md'),('App am Testplatz','docs/app319.md'),
-    ('Gesamtprüfung','docs/Konzeptreview319.md'),('Entwicklungsziel','docs/ENTWICKLUNGSZIEL.md'),
+    ('Gesamtprüfung 3.19','docs/Konzeptreview319.md'),('Entwicklungsziel','docs/ENTWICKLUNGSZIEL.md'),
     ('Einrichtung 3.18','docs/einrichtung318.md'),('Mehrere Rechner','docs/netz318.md'),
     ('Zertifikatswechsel','docs/erneuerung318.md'),('Notfallwechsel','docs/notfall318.md'),
     ('Betrieb 3.17','docs/betrieb317.md'),('Prozessaufsicht','docs/aufsicht317.md'),

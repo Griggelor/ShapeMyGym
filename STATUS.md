@@ -11,6 +11,10 @@
 
 ## Entwicklungsstand 3.27.0 R3
 
+[Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md) · Die lokale Testausgabe bleibt auf neue synthetische Bestände beschränkt. Keine stabile Freigabe. Die offenen fachlichen Befunde und fehlenden Abnahmen werden getrennt geführt.
+
+Die korrigierten Einzelpakete führen den Monatsabgleich mit. Zwei Testserien mit je 20 regulären Abschaltungen gelangen nach der Umstellung auf geordnetes Beenden. Ein zuvor aufgetretener Zeitablauf und ein gesonderter Windows-Kurzlauf bleiben bis zur Klärung unter QS-02 und QS-08 offen.
+
 Der [Einzelserver](docs/AppFreigaben343.md) verwaltet die Fristen und Anzahl neuer App-Verbindungen für die lokalen Zugangswege und die freigegebenen Teamplätze gemeinsam. Die Zähler gelten innerhalb eines Prozesses. [Simulator und digitaler Zwilling](docs/Simulation341.md) haben einen eigenen Export und starten mit lokalen Testdiensten. Die [Speicherübersicht](docs/Betriebsplan336.md) prüft laufende SQLite-Bestände in einer temporären Kopie.
 
 Im [PostgreSQL-Prüfjob](https://github.com/Griggelor/ShapeMyGym/actions/runs/53033375229/job/164215046172) brach die Buchungssteuerung zwischen erfolgreicher Datenbanktransaktion und Ablage des Abschlussbelegs ab. Die neue Steuerung verweigerte die Übernahme, klärte zwei offene Aufträge und glich vier Quittungen ab. [Der Versuch](docs/PGAbsicht342.md) setzt voraus, dass das lokale Auftragsjournal erhalten bleibt.

@@ -2,6 +2,12 @@
 
 **Ausgangspunkt 3.27.0 · 31.12.2026.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
 
+## Nächster Meilenstein
+
+[Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md)
+
+Für das begleitete Übungsstudio zuerst die Datenbank vor dem Schreiben prüfen, verbindliche Kurs- und Zahlungsentscheidungen sichern, verspätete Zutrittsmeldungen abgleichen und die Betriebsanzeigen verlässlich machen. Die Reihenfolge und Abnahmekriterien stehen bei den Karten. Erst anschließend die folgenden Etappen ausweiten.
+
 ## Projektziel
 
 Ein Studio soll den täglichen Betrieb auf eigenen Rechnern organisieren können. Mit denselben Fachregeln kann ein Team in der Simulation vorab üben, wie es einen Gast einlässt, einen Vorfall bearbeitet oder eine Beitragsbuchung korrigiert. Der Betreiber entscheidet über seine Standorte und seinen Auftritt. Testfälle und echte Vorgänge brauchen getrennte Datenbestände.

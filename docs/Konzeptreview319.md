@@ -1,6 +1,8 @@
 # Gesamtprüfung 3.19 · Was vor dem Pilotbetrieb fehlt
 
-**Entscheidung am 29. Dezember 2026.** ShapeMyGym kann jetzt mit erfundenen Daten einen durchgehenden Studioablauf von der Anmeldung bis zur Erstattung proben. Der erste beaufsichtigte Praxistest ist für Nord vorgesehen. Sued folgt mit eigenem Standortprofil. Virtuagym bleibt bis zu einer ausdrücklich freigegebenen Umstellung führend. Ein unbeaufsichtigter Start ist offen.
+**Historische Prüfung der Version 3.19.** [Gesamtreview 3.27.0 R3](Gesamtreview345.md) · [Backlog](BACKLOG.md)
+
+**Entscheidung am 29. Dezember 2026.** ShapeMyGym kann jetzt mit erfundenen Daten einen durchgehenden Studioablauf von der Anmeldung bis zur Erstattung proben. Der erste beaufsichtigte Praxistest ist für Nord vorgesehen. Sued folgt mit eigenem Standortprofil. Das bisherige Verwaltungssystem bleibt bis zu einer ausdrücklich freigegebenen Umstellung führend. Ein unbeaufsichtigter Start ist offen.
 
 ## Was zusammen funktionieren muss
 

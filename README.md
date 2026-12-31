@@ -4,7 +4,7 @@
 
 **Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wo bilden sich zur Stoßzeit Warteschlangen? Wie kommt die Meldung über ein defektes Laufband vom Mitglied zum Serviceteam? Mit ShapeMyGym kannst du solche Abläufe in zwei virtuellen Studios durchspielen.
 
-**[Produktseite](site/index.html)** · [Funktionen](docs/Funktionen.md) · [Systemaufbau](docs/Systemaufbau.md) · [Tests](docs/Tests.md) · [Roadmap](ROADMAP.md) · [Lizenz](LICENSE.md)
+**[Produktseite](site/index.html)** · [Funktionen](docs/Funktionen.md) · [Systemaufbau](docs/Systemaufbau.md) · [Tests](docs/Tests.md) · [Roadmap](ROADMAP.md) · [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md) · [Lizenz](LICENSE.md)
 
 Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpacke es und öffne `site/index.html` lokal im Browser. GitHub zeigt beim Klick auf die HTML-Datei den Quelltext.
 
@@ -15,6 +15,8 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
 ## Testausgabe 3.27.0 R3
+
+**Nur mit neuen Übungsbeständen starten.** Das [Gesamtreview](docs/Gesamtreview345.md) beschreibt offene Fehler bei Kursen, Zahlungen und der Übernahme bestehender Datenbanken. Frühere Einzelpakete können beim Monatsabgleich scheitern. Die korrigierte Ausgabe enthält das fehlende Modul. Die Freigabe für den Studiobetrieb steht aus.
 
 - **[App-Zugänge im Einzelserver](docs/AppFreigaben343.md)**. Zwei Testplätze und der lokale App-Zugang teilen sich die Grenze für neue Verbindungen desselben Mitglieds. Eine Verlustmeldung erfasst auch eine noch laufende Direktanmeldung am Testplatz.
 - **[Spielwelt mit digitalem Zwilling](docs/Simulation341.md)**. Ein eigener Export startet mit lokalen Testpartnern und eigenem Spielstand. Die Studioverwaltung kann unabhängig davon arbeiten.

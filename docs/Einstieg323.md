@@ -6,6 +6,8 @@ Die [Privatlizenz](../LICENSE.md) erlaubt die kostenlose private Erprobung. Ein 
 
 Alle Beispiele verwenden erfundene Daten. Verwende einen eigenen Testordner ohne bestehende Datenbank, private Schlüssel oder echte Mitgliederdaten. Schließe eine alte Installation vor dem Wechsel und bewahre deren Ordner samt Daten getrennt auf.
 
+[Aktuelle Prüfung](Gesamtreview345.md) · [Offene Punkte](BACKLOG.md)
+
 ## Den passenden Start wählen
 
 | Ziel | Windows im portablen Paket | Linux im Projektordner |
