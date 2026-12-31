@@ -15,6 +15,7 @@ import time
 
 from restore import lock_database
 from .alarm316 import BATCH, LAG, LIVE, PERIOD, address, private_folder
+from .betriebsschutz331 import private_directory
 from .common import AppError, SITES, ensure, strict_json
 from .remote315 import KINDS
 
@@ -298,10 +299,10 @@ class Local(ThreadingHTTPServer):
 @contextmanager
 def receiver(root):
     root = Path(root).absolute()
-    root.mkdir(exist_ok=True, mode=0o700,parents=True)
+    private_directory(root)
     private_folder(root)
     folder = root/"alarm"
-    folder.mkdir(exist_ok=True, mode=0o700)
+    private_directory(folder)
     private_folder(folder)
     live = folder/LIVE
     ensure(not live.is_symlink())

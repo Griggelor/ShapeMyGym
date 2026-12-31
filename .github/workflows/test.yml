@@ -92,18 +92,20 @@ jobs:
       - name: Portal, App, Verwaltung und getrennter Simulator
         run: python -B scripts/architekturprobe.py
       - run: python -m app.sim_cases
+      - name: Lokale App mit TLS 1.3, Widerruf und Neustart
+        run: python -B scripts/appschutz331.py
       - name: Verwaltungsvertrag und zwei parallele Dienste
         run: |
           python -B -m unittest -v tests.test_verwaltungsvertrag325 tests.test_verbund329
           python -B scripts/standortprobe326.py
           python -B scripts/verbundprobe329.py
-      - name: Manager 3.25.0 und aktueller Simulator in beiden Richtungen
+      - name: Manager 3.26.0 und aktueller Simulator in beiden Richtungen
         run: |
           set -euo pipefail
           previous=$(mktemp -d)
-          base=547b4f5a3805473e5b3145b55f6a5f0bb5b079792d8f743635873e231264a3f7
+          base=ba1605f224be89dc375c53aba0cf6d79c544f5c3b531a7a8c1b697d23959aed4
           git archive "$base" | tar -xf - -C "$previous"
-          grep -F 'VERSION = "3.25.0"' "$previous/app/diagnostics.py"
+          grep -F 'VERSION = "3.26.0"' "$previous/app/diagnostics.py"
           python -B scripts/generationstest.py --manager "$previous" --json
           (cd "$previous" && python -B scripts/generationstest.py --manager "$GITHUB_WORKSPACE" --json)
       - name: Getrennter Simulator vor und nach einer Bestätigung

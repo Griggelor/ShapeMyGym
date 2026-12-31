@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 
-final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
+final class ClubScreen: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private let connection: ManagerConnection?
     private var page: WKWebView?
     private let waiting = UIActivityIndicatorView(style: .large)
@@ -81,6 +81,7 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
         web.allowsBackForwardNavigationGestures = false
         web.allowsLinkPreview = false
         web.navigationDelegate = self
+        web.uiDelegate = self
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.keyboardDismissMode = .interactive
         web.translatesAutoresizingMaskIntoConstraints = false
@@ -94,6 +95,13 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
         ])
         page = web
         web.load(URLRequest(url: ClubFiles.index))
+    }
+
+    // Die Bildauswahl verwendet ein Dateifeld mit Systemdialog. Kein Kamera- oder Audiostream.
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.deny)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -126,6 +134,7 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
         connection?.close()
         page?.configuration.userContentController.removeScriptMessageHandler(forName: "shapemygym")
         page?.navigationDelegate = nil
+        page?.uiDelegate = nil
         page?.stopLoading()
         page?.removeFromSuperview()
         page = nil
@@ -163,11 +172,13 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
         case "exit" where body.isEmpty:
             leave()
         case "file":
-            guard connection?.connected == true else {
+            guard connection?.connected == true, let connection else {
                 respond(id, .error(401, "Bitte erneut anmelden."))
                 return
             }
-            share.offer(body, from: self) { [weak self] reply in self?.respond(id, reply) }
+            share.offer(body, from: self, permitted: connection.exportPermission()) { [weak self] reply in
+                self?.respond(id, reply)
+            }
         default:
             guard let connection, ManagerConnection.operations.contains(op) else {
                 respond(id, .error(400, "Vorgang hier nicht verfügbar."))

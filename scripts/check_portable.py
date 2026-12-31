@@ -3,17 +3,21 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import argparse
 import hashlib
 import http.client
 import json
+import ntpath
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import queue
 import re
 import signal
+import stat
 import subprocess
 import tempfile
 import threading
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,9 +31,49 @@ def require(ok, message):
         raise CheckError(message)
 
 
-def verify_files():
+def portable_part(name):
+    if re.search(r'[<>:"/\\|?*\x00-\x1f]|[ .]\Z', name):
+        return False
+    if hasattr(ntpath, "isreserved"):
+        return not ntpath.isreserved(name)
+    return not PureWindowsPath(name).is_reserved()
+
+
+def inventory():
+    """Frische Kopie vollständig erfassen, ohne Verknüpfungen zu betreten."""
+    files = {}
+
+    def visit(path):
+        info = path.lstat()
+        require(not stat.S_ISLNK(info.st_mode) and not
+                getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+                "Verknüpfung oder Windows-Verweis im Paket.")
+        if stat.S_ISDIR(info.st_mode):
+            names = set()
+            for child in path.iterdir():
+                key = unicodedata.normalize("NFC", child.name).casefold()
+                require(portable_part(child.name) and key not in names,
+                        "Unzulässiger oder mehrdeutiger Paketpfad.")
+                names.add(key)
+                visit(child)
+            require(names or path == ROOT, "Unerwarteter leerer Ordner im Paket.")
+        else:
+            require(stat.S_ISREG(info.st_mode), "Unerwarteter Dateityp im Paket.")
+            # macOS kann Dateinamen mit zerlegten Umlauten zurückgeben.
+            files[unicodedata.normalize("NFC", path.relative_to(ROOT).as_posix())] = path
+
+    try:
+        visit(ROOT)
+    except OSError:
+        raise CheckError("Paketverzeichnis nicht vollständig lesbar.") from None
+    require(files.pop("SHA256SUMS.txt", None) is not None, "SHA256SUMS.txt fehlt im Paket.")
+    return files
+
+
+def verify_files(*, vollstaendig=False):
     manifest = ROOT / "SHA256SUMS.txt"
-    if not manifest.exists():
+    remaining = inventory() if vollstaendig else None
+    if remaining is None and not manifest.exists():
         print("Keine SHA256SUMS.txt vorhanden. Dateiprüfung übersprungen.")
         return
     seen = set()
@@ -41,7 +85,11 @@ def verify_files():
             digest, name = entry.groups()
             require("\\" not in name and ":" not in name and
                     not {"", ".", ".."}.intersection(name.split("/")), error)
-            path = (ROOT / name).resolve()
+            if remaining is None:
+                path = (ROOT / name).resolve()
+            else:
+                path = remaining.pop(unicodedata.normalize("NFC", name), None)
+                require(path is not None, f"Datei fehlt oder Eintrag ist doppelt. {error}")
             require(path.is_relative_to(ROOT) and path not in seen and path.is_file(), error)
             seen.add(path)
             actual = hashlib.sha256()
@@ -50,6 +98,7 @@ def verify_files():
                     actual.update(block)
             require(actual.hexdigest() == digest.lower(), f"Datei verändert oder beschädigt. {error}")
     require(seen, "SHA256SUMS.txt ist leer.")
+    require(not remaining, "Zusätzliche Dateien im Paket. Frisch entpackte Kopie prüfen.")
     print(f"OK  SHA-256 für {len(seen)} Dateien")
 
 
@@ -150,9 +199,13 @@ def check_start(folder):
         require(server.returncode == 0, "Server unerwartet beendet.")
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--vollstaendig", action="store_true",
+                        help="Frisch entpacktes Paket vollständig mit SHA256SUMS.txt abgleichen.")
+    args = parser.parse_args(argv)
     try:
-        verify_files()
+        verify_files(vollstaendig=args.vollstaendig)
         with tempfile.TemporaryDirectory(prefix="ShapeMyGym-") as tmp:
             check_start(Path(tmp).resolve())
         print("OK  Server beendet und temporäre Daten entfernt")

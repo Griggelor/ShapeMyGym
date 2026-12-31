@@ -1,9 +1,9 @@
 """Lokale App-Probe. Verknüpfungen leben ausschließlich im Prozess des Managers."""
 from hashlib import sha256
+import os
 import re
 import secrets
-from socketserver import TCPServer
-from http.server import ThreadingHTTPServer
+from .loopback_http import LocalWindow
 import threading
 import time
 
@@ -16,7 +16,17 @@ from .webassets3223 import MEMBER as FILES, member_files
 ROUTES = {"/v1/"+k:"member."+k for k in (
     "privacy","exportData","deletion","home","progress","receipt","calendar","booking","message","inbox","followup","read","workout","logWorkout")}
 ROUTES.update({"/v1/signin":"devices.signin","/v1/ticket":"access.issue","/v1/link":"devices.activate","/v1/logout":"devices.logout"})
-LINK_TTL, DEVICE_TTL = 180, 3600
+LINK_TTL, DEVICE_TTL, IDLE_TTL = 180, 3600, 900
+APP_WORKERS = 12
+
+
+def touch(row, now):
+    """Nur eine bestätigte Fachanfrage verlängert die Inaktivitätsfrist."""
+    row["idle"]=min(row["until"],now+IDLE_TTL)
+
+
+def deadline(row):
+    return min(row["until"],row.get("idle",row["until"]))
 
 
 def _digest(text):
@@ -25,7 +35,6 @@ def _digest(text):
 
 def _tls():
     """Nur vom Betreiber gesetzte Dateinamen zulassen. Ohne TLS-Konfiguration bleibt die lokale Vorschau."""
-    import os
     from pathlib import Path
     from .common import AppError
     names=("SHAPEMYGYM_APP_CERT","SHAPEMYGYM_APP_KEY")
@@ -34,31 +43,37 @@ def _tls():
     paths=[os.environ.get(name,"") for name in names]
     try:
         ensure(all(Path(p).is_absolute() and not p.startswith(("//",chr(92)*2)) and
-                   Path(p).is_file() for p in paths),message)
+                   not Path(p).is_symlink() and Path(p).is_file() and
+                   0<Path(p).stat().st_size<=65536 for p in paths),message)
+        key=Path(paths[1]).stat()
+        ensure(key.st_nlink==1 and (os.name!="posix" or
+               (key.st_uid==os.geteuid() and not key.st_mode&0o077)),message)
         import ssl
         context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.minimum_version=ssl.TLSVersion.TLSv1_2
+        context.minimum_version=ssl.TLSVersion.TLSv1_3
+        context.num_tickets=0
         context.load_cert_chain(*paths,password=lambda:b"")
         return context
     except (OSError,ValueError,ImportError):
         raise AppError(message) from None
 
 
-class PublicWindow(ThreadingHTTPServer):
+class PublicWindow(LocalWindow):
     """Nur IPv4-Loopback, Netzwerknamen und Zugriffsprotokolle entfallen."""
-    def server_bind(self):
-        TCPServer.server_bind(self)
-        self.server_name,self.server_port=self.server_address
+    workers=APP_WORKERS
 
-    def process_request_thread(self,request,client_address):
-        if self.tls:
+    def _serve_request(self,request,address):
+        try:
             request.settimeout(8)
-            try:
-                request=self.tls.wrap_socket(request,server_side=True)
-            except OSError:
-                request.close()
-                return
-        super().process_request_thread(request,client_address)
+            if self.tls:
+                with self.tls.wrap_socket(request,server_side=True) as channel:
+                    super()._serve_request(channel,address)
+            else:
+                super()._serve_request(request,address)
+        except OSError:
+            pass
+        finally:
+            request.close()
 
     def handle_error(self,request,client_address):
         pass  # HTTP-Fehler werden bereits in Handler.do_POST ohne Inhalte vermerkt.
@@ -99,13 +114,18 @@ def app_body(self,op,t=None):
     """App-JSON beider Zugänge ohne fremde Rollen, Standorte oder Sitzungen prüfen."""
     ensure(len(self.headers.get_all("Content-Type",[]))==1 and self.headers.get_content_type()=="application/json",
            "JSON erforderlich.",code="MEDIA_TYPE",status=415)
+    ensure(not any(h in self.headers for h in ("Content-Encoding","Content-Range","Proxy-Authorization",
+                                               "Upgrade","Expect")),
+           "Ein vollständiger JSON-Auftrag ist erforderlich.",code="FORMAT")
     size=self.headers.get("Content-Length","")
     limit=344064 if op=="member.message" else 32768
     ensure("Transfer-Encoding" not in self.headers and self.headers.get_all("Content-Length")==[size]
            and re.fullmatch("[0-9]{1,6}",size) and 0<int(size)<=limit,
            "Anfragegröße prüfen.",code="BAD_SIZE",status=413)
     if t:t.step="decode"
-    data=strict_json(self.rfile.read(int(size)))
+    raw=self.rfile.read(int(size))
+    ensure(len(raw)==int(size),"Auftrag unvollständig.",code="BAD_SIZE",status=400)
+    data=strict_json(raw)
     ensure(type(data) is dict and not any(k.startswith("_") or k in
            ("site","member_id","session","role","user","op") for k in data),"App-Felder prüfen.",code="FORMAT")
     keys=self.headers.get_all("X-Device",[])
@@ -170,7 +190,7 @@ class Pairing:
 
     def _prune(self,now):
         for table in (self.pending,self.devices):
-            for key in [k for k,row in table.items() if row["until"]<=now]:
+            for key in [k for k,row in table.items() if deadline(row)<=now]:
                 self._drop(table,key)
         self.failures=[x for x in self.failures if now-x<60]
 
@@ -236,7 +256,7 @@ class Pairing:
             else:
                 ensure(op in ("devices.list","devices.account") and not d,"Aufruf prüfen.")
             result["items"]=[dict(id=r["id"],label=r["label"],pending=table is self.pending,
-                                  ttl=max(1,int(r["until"]-now)))
+                                  ttl=max(1,int(deadline(r)-now)))
                              for table in (self.pending,self.devices) for r in table.values()
                              if (r["account"]==account if expanded else r["parent"]==session)]
             if expanded:
@@ -258,6 +278,7 @@ class Pairing:
         if self._validate(row["parent"],row["site"])!=row["account"]:raise SessionExpired()
         key=secrets.token_urlsafe(32)
         row["until"]=now+DEVICE_TTL
+        touch(row,now)
         self.devices[_digest(key)]=row
         return dict(device=key,ttl=DEVICE_TTL)
 
@@ -282,6 +303,7 @@ class Pairing:
             token=secrets.token_urlsafe(32)
             self.devices[_digest(token)]=dict(id=secrets.token_hex(10),parent=session,site=login["site"],
                 label="App · "+d["label"].strip(),account=account,until=now+DEVICE_TTL,independent=True)
+            touch(self.devices[_digest(token)],now)
             return dict(device=token,ttl=DEVICE_TTL)
         except BaseException:
             self._retire(session)
@@ -289,6 +311,7 @@ class Pairing:
 
     def call(self,key,op,d):
         with self.lock:
+            if self.closed:raise SessionExpired()
             now=self.clock()
             self._prune(now)
             if op=="devices.signin":
@@ -311,6 +334,7 @@ class Pairing:
             except Exception as exc:
                 if isinstance(exc,SessionExpired) or getattr(exc,"status",0)==401:self._drop(self.devices,ref)
                 raise
+            touch(row,now)
             if op=="access.issue":
                 return dict(ttl=result["ttl"],qr=result["qr"])
             return result

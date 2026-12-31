@@ -1,6 +1,6 @@
 # PostgreSQL-Labor für parallele Aufträge
 
-Der [optionale Speicheradapter](../app/pgspeicher330.py) prüft, wie zwei Serveraufträge denselben Datenbestand ändern können. Das Labor zählt synthetische Einheiten an den Standorten Nord und Sued. Die Verwaltung, der Simulator und die Mitglieder-App verwenden weiterhin den bisherigen Speicher. Im portablen Paket ist keine zusätzliche Installation erforderlich.
+Der [optionale Speicheradapter](../app/pgspeicher330.py) prüft, wie zwei Serveraufträge denselben Datenbestand ändern können. Das Grundschema zählt synthetische Einheiten an den Standorten Nord und Sued. Im selben Labor arbeitet ein [zweites Schema für die Kursvergabe](PGKurse331.md). Die Verwaltung, der Simulator und die Mitglieder-App verwenden weiterhin den bisherigen Speicher. Im portablen Paket ist keine zusätzliche Installation erforderlich.
 
 ## Prüfung starten
 

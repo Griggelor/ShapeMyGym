@@ -1,6 +1,6 @@
 <p align="center"><img src="Marke/ShapeMyGym-Petrol.svg" alt="ShapeMyGym" width="344"></p>
 
-# ShapeMyGym 3.26.0
+# ShapeMyGym 3.27.0
 
 **Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wo bilden sich zur Stoßzeit Warteschlangen? Wie kommt die Meldung über ein defektes Laufband vom Mitglied zum Serviceteam? Mit ShapeMyGym kannst du solche Abläufe in zwei virtuellen Studios durchspielen.
 
@@ -10,11 +10,17 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 > **Private Nutzung ist kostenlos.** Für jede gewerbliche oder produktive Nutzung brauchst du vorab eine gesonderte kostenpflichtige Lizenz. Das gilt auch für den internen Test eines Fitnessstudios. [ShapeMyGym-Privatlizenz 1.0](LICENSE.md)
 >
-> **3.26.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
+> **3.27.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Neu in der Testausgabe 3.26.0
+## Neu in der Testausgabe 3.27.0
+
+- **[Netzzugänge und Sitzungen](SECURITY.md).** Wer die App am Testplatz verwendet, braucht eine gesonderte Freigabe. Der App-Server beendet den Zugriff nach 15 Minuten ohne erfolgreiche Fachanfrage. Das Abfragen des Verbindungsstatus hält die Sitzung nicht offen.
+- **[Der letzte freie Platz](docs/PGKurse331.md).** Zwei Anmeldedienste greifen im PostgreSQL-Labor auf denselben Kurs zu. Die Probe erfasst Wartelisten, Storno, Nachrücken und Belege auch bei Prozessabbruch und Wechsel der Datenbank.
+- **[Portable Installation](docs/ErweiterteTests.md).** Ein eigener Windows-x64-Job prüft die isolierte Laufzeit, einen Kindprozess und den Start des Studios aus einer frischen Kopie. Die optionale vollständige Prüfung vergleicht alle ausgelieferten Dateien vor der ersten Nutzung mit dem Manifest.
+
+## Seit 3.26.0
 
 - Nach einer älteren Sicherung holt der [Ersatzdienst im Test](docs/Kontrolljournal330.md) sechs fehlende Aufträge nach. Die Probe unterbricht einen Prozess an drei verschiedenen Stellen und prüft jede Quittung.
 - Die [Mandatsprobe](docs/Mandate330.md) prüft je Standort 2.000 zusätzliche Mitglieder und 4.000 Mandatsdatensätze. Der Beitragslauf liest frühere Lastschriftfehler in einer gemeinsamen Abfrage pro Standort.

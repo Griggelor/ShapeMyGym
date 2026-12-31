@@ -126,6 +126,15 @@ def _home(db, ctx, profile):
                 plan=last,courses=_courses(db,site,mid),mailbox=_mailbox(db,site,mid,None))
 
 
+def check_booking(current, revision, intent):
+    """Eine Änderung der Platzart erfordert eine neue Entscheidung des Mitglieds."""
+    ensure(intent in ("book","wait","cancel"),"Buchungsart prüfen.")
+    ensure(current,"Dieser Termin ist nicht mehr verfügbar.")
+    expected="cancel" if current["position"] else "wait" if current["booked"]>=current["capacity"] else "book"
+    ensure(type(revision) is int and revision==current["revision"] and expected==intent,
+           "Die Platzvergabe hat sich geändert. Kursplan aktualisieren und Auswahl erneut prüfen.")
+
+
 def _booking(db,ctx,d):
     op._fields(d,"id","revision","intent")
     cid=op._identifier(d.get("id"))
@@ -134,10 +143,7 @@ def _booking(db,ctx,d):
     site,mid=ctx["site"],ctx["member_id"]
     # Kein Wechsel zwischen Festplatz und Warteliste ohne erneute Zustimmung.
     current=next((x for x in _courses(db,site,mid) if x["id"]==cid),None)
-    ensure(current,"Dieser Termin ist nicht mehr verfügbar.")
-    expected="cancel" if current["position"] else "wait" if current["booked"]>=current["capacity"] else "book"
-    ensure(type(d.get("revision")) is int and d["revision"]==current["revision"] and expected==intent,
-           "Die Platzvergabe hat sich geändert. Kursplan aktualisieren und Auswahl erneut prüfen.")
+    check_booking(current, d.get("revision"), intent)
     studio.handle(db,ctx,"unbook" if intent=="cancel" else "book",dict(id=cid,member_id=mid))
     return dict(id=cid,intent=intent,revision=current["revision"]+1)
 

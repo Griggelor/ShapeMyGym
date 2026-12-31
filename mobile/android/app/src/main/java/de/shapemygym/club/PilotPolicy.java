@@ -72,6 +72,31 @@ final class PilotPolicy {
         return "link".equals(op) || "signin".equals(op);
     }
 
+    /** Nur der aktuelle Dialog darf seine Bytes einmal an das gewählte Ziel übergeben. */
+    static final class PendingExport {
+        final int code;
+        private final int generation;
+        private byte[] bytes;
+
+        PendingExport(int code, int generation, byte[] bytes) {
+            this.code = code;
+            this.generation = generation;
+            this.bytes = bytes;
+        }
+
+        void cancel() {
+            if (bytes != null) Arrays.fill(bytes, (byte) 0);
+            bytes = null;
+        }
+
+        byte[] take(int liveGeneration, boolean connected) {
+            if (!connected || generation != liveGeneration) cancel();
+            byte[] result = bytes;
+            bytes = null;
+            return result;
+        }
+    }
+
     static final class Session {
         private String device;
         private long deadline;

@@ -12,12 +12,12 @@ from restore import lock_mcp
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 LIMIT = 65536
 ERRORS = {
-    "MCP_SIZE": (-32600, "Nachricht zu groß. Höchstens 64 KiB pro Zeile senden und die Verbindung neu starten."),
+    "MCP_SIZE": (-32700, "Nachricht zu groß. Höchstens 64 KiB pro Zeile senden und die Verbindung neu starten."),
     "MCP_JSON": (-32700, "Nachricht nicht lesbar. Ein gültiges JSON-Objekt je Zeile in UTF-8 senden."),
-    "MCP_REQUEST": (-32600, "JSON-RPC 2.0 mit einem Methodennamen als Text verwenden."),
-    "MCP_ID": (-32600, "Die Aufruf-ID muss eine ganze Zahl oder ein Text sein."),
+    "MCP_REQUEST": (-32700, "JSON-RPC 2.0 mit einem Methodennamen als Text verwenden."),
+    "MCP_ID": (-32700, "Die Aufruf-ID muss eine ganze Zahl oder ein Text sein."),
     "MCP_PARAMS": (-32602, "Parameter als JSON-Objekt übergeben."),
-    "MCP_INIT": (-32600, "Verbindung zuerst mit initialize einrichten."),
+    "MCP_INIT": (-32700, "Verbindung zuerst mit initialize einrichten."),
     "MCP_METHOD": (-32601, "Unbekannte Methode. Unterstützt werden initialize, ping, tools/list und tools/call."),
     "MCP_ACCESS": (-32001, "Kein gültiger MCP-Zugang. Schlüssel und Freigabe am Standort prüfen."),
     "MCP_DB": (-32603, "Kein Zugriff auf die Studiobasis. Datenbank und laufende Wiederherstellung prüfen."),

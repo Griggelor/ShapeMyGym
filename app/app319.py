@@ -129,6 +129,7 @@ class Members:
             row.update(remote=fp,grant=grant['id'],until=now+ttl,label='Testplatz · '+row['label'],
                        login=u['login'],version=u['version'])
             token=secrets.token_urlsafe(32)
+            mobile.touch(row,now)
             p.devices[mobile._digest(token)]=row
             self.attempts.pop(fp,None)
             return dict(device=token,ttl=ttl)
@@ -146,7 +147,8 @@ class Members:
         # genau der Transaktion, in der auch der Fachvorgang geschrieben wird.
         with self.transaction() as db:
             row=p.devices.get(ref)
-            valid(row and row['until']>p.clock() and not p.closed and row.get('remote')==fp)
+            now=p.clock()
+            valid(row and mobile.deadline(row)>now and not p.closed and row.get('remote')==fp)
             if op=='devices.logout':
                 ensure(not d)
                 p._drop(p.devices,ref)
@@ -169,8 +171,11 @@ class Members:
             if op=='access.issue':
                 ensure(set(d)=={'contract_id'} and type(d['contract_id']) is int,'Vertrag prüfen.')
                 issued=self.service.dispatch(db,ctx,op,d)
-                return dict(ttl=issued['ttl'],qr=issued['qr'])
-            return self.service.dispatch(db,ctx,op,d)
+                result=dict(ttl=issued['ttl'],qr=issued['qr'])
+            else:
+                result=self.service.dispatch(db,ctx,op,d)
+            mobile.touch(row,now)
+            return result
 
 
 def exchange(ctx,port,host,key,route,data):

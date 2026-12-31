@@ -34,7 +34,7 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Alle Fachbereiche | `python -X utf8 -B -m unittest discover -s tests -v` | Fehler und fehlgeschlagene Prüfungen brechen den Lauf ab. Übersprungene Fälle im Protokoll prüfen. |
 | Zusammenspiel | `python -B -m app.sim_cases` | Die Szenarien laufen mit beiden Standorten, dem Labor und der Verwaltung. |
 | Architektur | `python -B scripts/architekturprobe.py` | Genau eine Zusage für den letzten Platz, bewusste Warteliste und korrektes Nachrücken in beiden Studios. |
-| Zwei Generationen | `python -B scripts/generationstest.py --manager ../vorige-version --json` | Im Verzeichnis der vorigen Version die Gegenrichtung wiederholen. Auf GitHub wird 3.25.0 als feste Vergleichsversion aus dem Verlauf entpackt. |
+| Zwei Generationen | `python -B scripts/generationstest.py --manager ../vorige-version --json` | Im Verzeichnis der vorigen Version die Gegenrichtung wiederholen. Auf GitHub wird 3.26.0 als feste Vergleichsversion aus dem Verlauf entpackt. |
 | Vertragswechsel | `python -B -m unittest -v tests.test_verwaltungsvertrag325` | Ältere und aktuelle Fenster sowie die App erzeugen zusammen genau eine Buchung. |
 | Prozessende | `python -B scripts/simulatorprobe325.py` | Vier Abbrüche lassen die unabhängige Verwaltung erreichbar. |
 | Standortübernahme | `python -B scripts/standortprobe326.py` | Die Kopie erhält neue Daten. Die zwei bisherigen Standorte bleiben unverändert. |
@@ -43,7 +43,10 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Verbund | `python -B scripts/verbundprobe329.py` | Abbruch nach Buchung, parallele Tagesläufe, Eintritt, Wechsel und Rückkehr. |
 | [Kontrolljournal](Kontrolljournal330.md) | `python -B scripts/journalprobe330.py` | Sechs fehlende Aufträge, acht Quittungen, drei Prozessabbrüche und zwei Standorte. |
 | [Mandate](Mandate330.md) | `python -B scripts/mandatsprobe330.py` | Widerruf, neue Zustimmung, Wiederholung des Einzugs und vollständiger Export. |
-| [Datenbankwechsel](PGWechsel330.md) | GitHub-Job PostgreSQL unter Plattformen und Last | Die vier zusätzlichen Datenbanktests laufen mit einem isolierten Cluster. Die portable Ausgabe lässt diese Fälle aus. |
+| [Datenbankwechsel](PGWechsel330.md) | GitHub-Job PostgreSQL unter Plattformen und Last | Die vier Zählertests und die zwei [Kursvergleiche](PGKurse331.md) laufen mit einem isolierten Cluster. Die portable Ausgabe lässt diese Fälle aus. |
+| [App und Netz](../SECURITY.md) | `python -B scripts/appschutz331.py` | Lokaler TLS-1.3-Test mit temporärem Zertifikat. Nord, Sued, Abmeldung, Profilauskunft, Widerruf, Quittung und Neustart. |
+| Schutzmaßnahmen | `python -B -m unittest -v tests.test_appzugang331 tests.test_schutz331 tests.test_betriebsschutz331 tests.test_mobilschutz331 tests.test_paketstand331 tests.test_app319 tests.test_mobile39` | Transport, Fristen, Browserrechte, Dateien, native Freigaben und Manifest. Plattformabhängige Fälle werden getrennt ausgewiesen. |
+| Frisches Paket | `python -B scripts/check_portable.py --vollstaendig` | Sämtliche Dateien einschließlich Laufzeiten stimmen mit dem Manifest überein. Zusätzliche Inhalte beenden die Prüfung. Für bereits verwendete Kopien die normale Prüfung ohne Option starten. |
 | Laufzeit | `python -B scripts/dauerprobe329.py --seconds 18` | Kurze Funktionsprobe. Für die Abnahme den [durchgehenden Lauf](Dauerprobe329.md) gesondert starten. |
 | Produktseite | `python -B tests/browser/produktseite.py` | Chrome prüft den statischen Aufbau und die Bedienung in drei Fensterbreiten. |
 | Betrieb am Empfang | `python -B scripts/schichttest.py` | Die Schichtaufgaben werden in beiden Teststudios abgeschlossen. |

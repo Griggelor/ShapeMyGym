@@ -1,6 +1,6 @@
 # Systemaufbau und Datenflüsse
 
-**ShapeMyGym 3.26.0 · Manager 0.25.0**
+**ShapeMyGym 3.27.0 · Manager 0.26.0**
 
 Der Startmodus bestimmt, welche Prozesse laufen und welcher Datenbestand sich ändert. Am Einzelplatz bedient ein Python-Dienst die Verwaltung und das Mitgliederportal. Im Labor arbeiten Spielwelt, Manager und Testpartner zusammen. Die Testzentrale hat eine eigene Einrichtung für den überwachten Betrieb.
 

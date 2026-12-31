@@ -15,6 +15,7 @@ import time
 from restore import lock_database
 from . import server_backup as backup
 from .alarm316 import private_folder, private_file
+from .betriebsschutz331 import write_new
 from .common import AppError, SITES, now, strict_json
 
 REPORT = 'rueckspiel317.json'
@@ -122,8 +123,7 @@ def _materialize(path, copy):
     except OSError:
         raise Problem('BACKUP_INVALID') from None
     raw = backup._input(path,backup._MAX_ARCHIVE,'BACKUP_INVALID')
-    with copy.open('xb') as f:
-        f.write(raw)
+    write_new(copy, raw)
     return hashlib.sha256(raw).digest()
 
 
@@ -248,8 +248,7 @@ def _retain(target, copy, key, ident):
     except FileExistsError:
         raise Problem('BACKUP_EXISTS') from None
     with lock_database(target/'bestand'):
-        with (target/'profil.id').open('x',encoding='ascii') as marker:
-            marker.write(ident)
+        write_new(target/'profil.id', ident.encode('ascii'))
         backup.restore_backup(copy,target/'bestand',key)
         _offline(target/'bestand',ident)
         backup._sync_dir(target)

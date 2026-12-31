@@ -11,6 +11,7 @@ import java.io.OutputStream;
 import java.net.Proxy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import javax.net.ssl.HttpsURLConnection;
 
 /** Nur der lokale App-Server. Eine Instanz pro WebView, im Demomodus keine. */
@@ -63,21 +64,25 @@ final class AppServer {
         long now = SystemClock.elapsedRealtime();
         String key = session.key(now);
         HttpsURLConnection connection = null;
+        byte[] body = null;
         try {
             if (login && key != null)
                 return Result.error(409, "Vor einem Kontowechsel bitte abmelden.");
             if (!login && key == null)
                 return Result.error(401, "Bitte erneut anmelden.");
-            byte[] body = data.toString().getBytes(StandardCharsets.UTF_8);
+            body = data.toString().getBytes(StandardCharsets.UTF_8);
             if (body.length > PilotPolicy.bodyLimit(op))
                 return Result.error(413, "Eingabe zu groß.");
             URL url = new URL(PilotPolicy.endpoint(port, op));
+            // Der Manager verlangt TLS 1.3. Für Android bleibt der Systemtransport aktiv.
+            // Ohne passende TLS-Version schlägt der Verbindungsaufbau fehl, die Demo bleibt nutzbar.
             connection = (HttpsURLConnection) url.openConnection(Proxy.NO_PROXY);
             synchronized (this) {
                 if (closed) throw new IOException();
                 active = connection;
             }
             connection.setInstanceFollowRedirects(false);
+            connection.setAllowUserInteraction(false);
             connection.setUseCaches(false);
             connection.setConnectTimeout(6000);
             connection.setReadTimeout(10000);
@@ -85,6 +90,7 @@ final class AppServer {
             connection.setRequestProperty("Origin", PilotPolicy.origin(port));
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Cache-Control", "no-store");
             if (!login) connection.setRequestProperty("X-Device", key);
             connection.setDoOutput(true);
             connection.setFixedLengthStreamingMode(body.length);
@@ -117,6 +123,7 @@ final class AppServer {
                 return Result.error(401, "Bitte erneut anmelden.");
             return new Result(status, value);
         } finally {
+            if (body != null) Arrays.fill(body, (byte) 0);
             if (logout) session.clear();
             synchronized (this) { active = null; }
             if (connection != null) connection.disconnect();

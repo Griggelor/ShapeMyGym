@@ -1,6 +1,6 @@
 # ShapeMyGym · Roadmap für den Eigenbetrieb
 
-**Ausgangspunkt 3.26.0 · 31.12.2026.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
+**Ausgangspunkt 3.27.0 · 31.12.2026.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
 
 ## Projektziel
 
@@ -20,22 +20,28 @@ Ein Studio soll den täglichen Betrieb auf eigenen Rechnern organisieren können
 
 Die Etappen beschreiben Ziele. Die konkreten Prüfungen für Last, Buchhaltung, ältere Verträge, Barrierefreiheit und echte Geräte stehen im [Entwicklungsplan](docs/ENTWICKLUNGSZIEL.md).
 
-## Stand der Abnahme mit 3.26.0
+## Stand der Abnahme mit 3.27.0
 
 | Etappe | Im Projekt nachprüfbar | Noch offen |
 | --- | --- | --- |
 | 1 · Anwendungen | [Zwei Verwaltungspfade und die App](docs/Verwaltungsvertrag325.md) wiederholen dieselbe Buchung. Die [Architekturprobe](scripts/architekturprobe.py) prüft den letzten Kursplatz und Nachrücken. Ein [Simulatorabbruch](docs/Simulatorprobe325.md) vor oder nach der Bestätigung lässt die unabhängige Verwaltung weiterarbeiten. Die [Archivprobe](docs/Tests.md) startet Verwaltung und Mitgliederportal ohne die Dateien der Spielwelt. | Getrennt auslieferbare Dienste, gemeinsame Bibliotheken für den Monatsabgleich und die Profilerneuerung, verschiedene native App-Generationen und reale Gerätetests. |
 | 2 · Einstellungen | [Katalog und Fotoquoten](docs/Konfiguration326.md) prüfen konkurrierende Änderungen und Wiederherstellung. [Finanzlisten](docs/Listen327.md) erkennen Änderungen während des Blätterns. Ein [dritter Standort](docs/Standortprobe326.md) wird in einer isolierten Datenkopie geprüft. Die [Mandatsprobe](docs/Mandate330.md) kontrolliert 4.000 Mandate je Standort. | Freie Standortzahl in den Anwendungen, unabhängige Archivziele und Integration der Journale in den normalen Dienst. |
 | 3 · Ersatzbetrieb | Die [Rechnerwechselprobe](docs/Rechnerwechsel329.md) verbindet einen Linux-Job mit einem neuen Windows-Job. Der [lokale Wechsel](docs/Verbund329.md) prüft die Kopie vor der Übernahme, verweigert konkurrierende Übernahmen und sperrt den zurückkehrenden alten Prozess. Das [separate Journal](docs/Kontrolljournal330.md) führt sechs Aufträge nach einer älteren Sicherung nach. | Eigener Ersatzrechner und unabhängiges Archivziel. Messung von Unterbrechung und Datenverlust mit getrennter Stromversorgung. |
-| 4 · Parallele Dienste | Zwei lokale Verwaltungsprozesse teilen ausgewählte Sitzungen und Quittungen. Je Standort wirken Buchung, Tageslauf und virtueller Eintritt nur einmal. Das [PostgreSQL-Labor](docs/PGSpeicher330.md) prüft die Schreibgeneration und den [geplanten Wechsel](docs/PGWechsel330.md) zwischen zwei Prozessen. Die Rückkehrprobe baut eine frische lesende Kopie auf. | Anbindung der Studiovorgänge, unvorbereiteter Ausfall der führenden Datenbank, Netzwerkpartition, Rückkehr und unabhängiger Zugriff auf den Dienst. |
+| 4 · Parallele Dienste | Zwei lokale Verwaltungsprozesse teilen ausgewählte Sitzungen und Quittungen. Je Standort wirken Buchung, Tageslauf und virtueller Eintritt nur einmal. Das [PostgreSQL-Labor](docs/PGSpeicher330.md) prüft die Schreibgeneration und den [geplanten Wechsel](docs/PGWechsel330.md) zwischen zwei Prozessen. Die [Kursprobe](docs/PGKurse331.md) umfasst Platzvergabe, Warteliste und Quittungen bei Übergabe und Rückkehr. | Vollständige Anbindung der Studiovorgänge, unvorbereiteter Ausfall der führenden Datenbank, Netzwerkpartition, Rückkehr und unabhängiger Zugriff auf den Dienst. |
 | 5 · Praxis | Die [Dauerprobe](docs/Dauerprobe329.md) trennt einen kurzen Funktionstest vom durchgehenden 72-Stunden-Lauf. Die [Auswertung](scripts/dauernachweis330.py) verlangt einen einheitlichen Quellstand und alle Messpunkte. | Echter Langzeitlauf, Kaltstart, Stromausfall, Wiederherstellungszeit, Hardware- und Geräteabnahme. |
 
-Der [Prüfstand 3.26.0](STATUS.md) enthält Messwerte, die zugehörigen GitHub-Läufe und die Freigabeentscheidung. Die technischen Kurzproben, die Abnahme der fertigen Pakete und die Prüfung auf unabhängigen Rechnern bleiben getrennte Schritte.
+Der [Prüfstand 3.27.0](STATUS.md) enthält Messwerte, die zugehörigen GitHub-Läufe und die Freigabeentscheidung. Die technischen Kurzproben, die Abnahme der fertigen Pakete und die Prüfung auf unabhängigen Rechnern bleiben getrennte Schritte.
+
+### Schutz vor einer Netzfreigabe
+
+Der [Zugangsplan](SECURITY.md) unterscheidet den Offline-Betrieb, den lokalen HTTPS-Testzugang und die beiden optionalen Dienste im privaten Netz. Die [App-Prüfung](scripts/appschutz331.py) verbindet beide Standorte über TLS 1.3. Sie prüft das Verhalten nach Entzug einer Gerätefreigabe und Neustart. Die [Prüfung der Paketdateien](scripts/check_portable.py) ergänzt die Windows-Startprobe.
+
+Vor einem öffentlichen Netzbetrieb brauchen wir einen dafür ausgelegten Dienst mit eigener Mitgliederidentität, getrennten Verwaltungswegen, nachvollziehbarer Schlüsselrotation und einer unabhängigen Sicherheitsabnahme. Bei jeder weiteren Serverinstanz müssen Widerruf, Anmeldegrenzen und Ablaufzeiten über die Instanzen hinweg wirksam bleiben. Bis dahin bleibt der Testzugang lokal oder im ausdrücklich freigegebenen privaten Testnetz.
 
 ### Nächste Schritte
 
 1. Den Geltungsbereich der Journalsperre auf getrennte Rechner erweitern. Ein zweites Abbild des Journals darf dort keine konkurrierende Übernahme ermöglichen. Weitere Fachvorgänge und den Abgleich größerer Bestände einbeziehen.
-2. Einen echten Kursplatz, Warteliste und Quittungen über den transaktionalen Serveradapter verwalten. Nach dem Neuaufbau der lesenden Kopie im Labor den ungeplanten Ausfall und die Rückkehr unter Last erproben.
+2. Die Kursvergabe aus dem Labor mit einer gemeinsamen Identitätsverwaltung verbinden. Nach dem Neuaufbau der lesenden Kopie im Labor den ungeplanten Ausfall und die Rückkehr unter Last erproben.
 3. Je Zielgerät die native App mit Kopplung, Hintergrundwechsel, Bildhinweis und Widerruf abnehmen. Nutzbare und gesperrte Geräte nach dem Wechsel erneut prüfen.
 4. Vor einer stabilen Veröffentlichung sämtliche ausstehenden Abnahmen mit dem konkreten Quellstand verbinden. Kurze GitHub-Läufe lassen sich nicht zu einem Dauertest addieren.
 

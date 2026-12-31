@@ -13,6 +13,7 @@ import time
 from . import archiv317, server_backup
 from .common import ensure, AppError, strict_json, TZ
 from .alarm316 import private_folder, private_file
+from .betriebsschutz331 import private_directory
 from restore import lock_database
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ def directory(path,create=False):
     path=Path(path).absolute()
     ensure(not any(p.is_symlink() or getattr(p,'is_junction',lambda:False)() for p in (path,*path.parents)),
            'Privaten Ordner ohne Verknüpfungen verwenden.')
-    if create:path.mkdir(mode=0o700,parents=True,exist_ok=True)
+    if create:private_directory(path)
     private_folder(path)
     return path
 

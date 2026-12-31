@@ -1,4 +1,4 @@
-# Android-Demo 3.26.0 · Einsatz und Prüfplan
+# Android-Demo 3.27.0 · Einsatz und Prüfplan
 
 **ShapeMyGym Demo** ist die eigenständige Offline-Ausgabe der Mitgliederoberfläche für einen ersten Android-Test. Sie enthält ein synthetisches Mitglied des Studios Nord. Für den Rundgang werden weder eine Anmeldung noch ein laufender Rechner benötigt. Bitte keine persönlichen Angaben eingeben.
 
@@ -57,4 +57,4 @@ Die Prüfung bildet weder den Android-Paketinstaller noch die Android Runtime od
 
 ## Datei prüfen und selbst bauen
 
-Der Quellstand enthält den [Demo-Host](../mobile/android-offline/host.py) und die Webansicht. Die vorbereitete Testdatei liegt bei einer Ausgabe mit Android-Demo unter `mobile/ShapeMyGym_3.26.0_Offline.apk`. Zum Prüfen der Signatur, zum Vergleichen der Prüfsummen und für den eigenen Bau die [Anleitung zu den Mobilprojekten](Mobil323.md) verwenden. Die Signatur einer lokal gebauten Testdatei kann von der vorbereiteten Ausgabe abweichen. Für einen eigenen Bau ein separates Testprofil verwenden.
+Der Quellstand enthält den [Demo-Host](../mobile/android-offline/host.py) und die Webansicht. Die vorbereitete Testdatei liegt bei einer Ausgabe mit Android-Demo unter `mobile/ShapeMyGym_3.27.0_Offline.apk`. Zum Prüfen der Signatur, zum Vergleichen der Prüfsummen und für den eigenen Bau die [Anleitung zu den Mobilprojekten](Mobil323.md) verwenden. Die Signatur einer lokal gebauten Testdatei kann von der vorbereiteten Ausgabe abweichen. Für einen eigenen Bau ein separates Testprofil verwenden.

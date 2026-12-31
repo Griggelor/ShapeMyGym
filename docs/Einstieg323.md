@@ -1,8 +1,8 @@
-# ShapeMyGym 3.26.0 · Erste Schritte
+# ShapeMyGym 3.27.0 · Erste Schritte
 
 Die Demo verbindet eine Studioverwaltung, die Spielwelt und eine Mitgliederansicht mit simulierten Geschäftsvorgängen. Für den ersten Rundgang reichen ein lokaler Browser und die portable Ausgabe. Aus dem Quellprojekt kannst du die Verwaltung mit Python 3.12 oder 3.13 über `python -X utf8 -B studio.py` starten.
 
-Die [Privatlizenz](../LICENSE.md) erlaubt die kostenlose private Erprobung. Ein Studio benötigt bereits für die interne Erprobung vorab eine kostenpflichtige Lizenz. Die Ausgabe 3.26.0 bleibt für lokale Tests bestimmt.
+Die [Privatlizenz](../LICENSE.md) erlaubt die kostenlose private Erprobung. Ein Studio benötigt bereits für die interne Erprobung vorab eine kostenpflichtige Lizenz. Die Ausgabe 3.27.0 bleibt für lokale Tests bestimmt.
 
 Alle Beispiele verwenden erfundene Daten. Verwende einen eigenen Testordner ohne bestehende Datenbank, private Schlüssel oder echte Mitgliederdaten. Schließe eine alte Installation vor dem Wechsel und bewahre deren Ordner samt Daten getrennt auf.
 

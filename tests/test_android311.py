@@ -167,8 +167,8 @@ class AndroidPilot(unittest.TestCase):
         build = (PROJECT / "app/build.gradle").read_text(encoding="utf-8")
         self.assertIn("testInstrumentationRunner 'de.shapemygym.club.PilotInstrumentation'", build)
         self.assertIn("namespace 'de.shapemygym.club'", build)
-        self.assertIn("versionName '3.26.0'", build)
-        self.assertIn("versionCode 32600", build)
+        self.assertIn("versionName '3.27.0'", build)
+        self.assertIn("versionCode 32700", build)
         for file in (PROJECT / "app/src").rglob("*.java"):
             self.assertTrue(file.read_text(encoding="utf-8").startswith("package de.shapemygym.club;"), file)
             self.assertEqual(file.parent.parts[-3:], ("de","shapemygym","club"))

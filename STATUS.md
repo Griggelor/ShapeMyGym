@@ -1,4 +1,4 @@
-# ShapeMyGym 3.26.0 · Manager 0.25.0
+# ShapeMyGym 3.27.0 · Manager 0.26.0
 
 **Stand 31. Dezember 2026.** Lokale Testausgabe mit getrennten Beständen für Demo, Übung und leere Einrichtung.
 
@@ -9,7 +9,13 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
-## Was der neue Stand leistet
+## Neu in 3.27.0
+
+Die [Schutzmaßnahmen](SECURITY.md) grenzen die App-Verbindungen, die Zeit ohne erfolgreiche Fachanfrage und die Verwendung lokaler Dateien ein. Der [Kursadapter](docs/PGKurse331.md) prüft die Vergabe des letzten Platzes bei getrennten Anmeldedatenbanken. Der [neue Windows-Job](docs/ErweiterteTests.md) startet eine isolierte Laufzeit und eine unabhängige Kopie des Projekts.
+
+Die lokale HTTPS-Probe prüfte beide Standorte, einen Neustart, vier Widerrufe und vier Profilauskünfte. Die Offline-APK bestand die Java-Prüfung mit JAR v1 und APK v2. Eine Freigabe für öffentliche Netze, reale Daten und produktive Geräte steht aus.
+
+## Bisheriger Funktionsumfang
 
 Im [Kontrolljournal](docs/Kontrolljournal330.md) können fehlende Testbuchungen, Profiländerungen und simulierte Kartenzahlungen seit einer Sicherung nachgeführt werden. Die [Mandatsprobe](docs/Mandate330.md) gleicht je Standort 1.800 simulierte Lastschriften und den Buchungsexport ab. Die [Speicherprobe mit PostgreSQL](docs/PGSpeicher330.md) und der [Wechsel zur zweiten Datenbank](docs/PGWechsel330.md) verwenden einen eigenen synthetischen Bestand.
 
@@ -21,7 +27,7 @@ Die [Verbundprobe](docs/Verbund329.md) bestätigte je Standort eine Buchung nach
 
 ## Nutzungsrahmen
 
-Die [Privatlizenz 1.0](LICENSE.md) gilt für die Fassung mit diesem Lizenztext. Private Nutzung ist kostenlos. Gewerbliche oder produktive Nutzung setzt vorab eine gesonderte kostenpflichtige Lizenz voraus. Für 3.26.0 gilt auch mit einer solchen Vereinbarung weiterhin der technische Teststand. Die Erprobung erfolgt ausschließlich mit erfundenen Daten. Hinweise zu den [Drittkomponenten](DRITTKOMPONENTEN.md) gelten unabhängig davon.
+Die [Privatlizenz 1.0](LICENSE.md) gilt für die Fassung mit diesem Lizenztext. Private Nutzung ist kostenlos. Gewerbliche oder produktive Nutzung setzt vorab eine gesonderte kostenpflichtige Lizenz voraus. Für 3.27.0 gilt auch mit einer solchen Vereinbarung weiterhin der technische Teststand. Die Erprobung erfolgt ausschließlich mit erfundenen Daten. Hinweise zu den [Drittkomponenten](DRITTKOMPONENTEN.md) gelten unabhängig davon.
 
 ## Hinweise zur Ausgabe
 

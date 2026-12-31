@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 typealias JSONObject = [String: Any]
 
@@ -39,13 +40,16 @@ final class ManagerConnection {
 
     private static func makeSession() -> URLSession {
         let config = URLSessionConfiguration.ephemeral
+        config.tlsMinimumSupportedProtocolVersion = .TLSv13
         config.httpShouldSetCookies = false
+        config.httpCookieAcceptPolicy = .never
         config.httpCookieStorage = nil
         config.urlCredentialStorage = nil
         config.urlCache = nil
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.connectionProxyDictionary = [:]
         config.allowsCellularAccess = false
+        config.waitsForConnectivity = false
         config.timeoutIntervalForRequest = 15
         config.timeoutIntervalForResource = 20
         return URLSession(configuration: config, delegate: NoRedirect(), delegateQueue: nil)
@@ -54,6 +58,15 @@ final class ManagerConnection {
     var connected: Bool {
         guard !closed, let deadline, device != nil else { return false }
         return clock.now < deadline
+    }
+
+    // Nach einer Rückfrage gilt nur noch die ursprüngliche, weiterhin aktive Sitzung.
+    func exportPermission() -> @MainActor () -> Bool {
+        let issued = generation
+        return { [weak self] in
+            guard let self else { return false }
+            return self.generation == issued && self.connected
+        }
     }
 
     private func forget() {
@@ -99,6 +112,9 @@ final class ManagerConnection {
               let url = URL(string: origin + "/v1/" + op) else { return nil }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.httpShouldHandleCookies = false
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(origin, forHTTPHeaderField: "Origin")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let key { request.setValue(key, forHTTPHeaderField: "X-Device") }

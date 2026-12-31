@@ -3,6 +3,7 @@ package de.shapemygym.club;
 import android.annotation.SuppressLint;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.RenderProcessGoneDetail;
@@ -34,7 +35,10 @@ final class ClubPage extends WebViewClient {
         CookieManager.getInstance().setAcceptCookie(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setSaveEnabled(false);
+        web.setSaveFromParentEnabled(false);
         web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        if (Build.VERSION.SDK_INT >= 30)
+            web.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
         web.setFilterTouchesWhenObscured(true);
         web.setDownloadListener((url, agent, disposition, mime, size) -> {});
         WebSettings settings = web.getSettings();

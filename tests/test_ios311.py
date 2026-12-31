@@ -108,8 +108,8 @@ class IOSPilot(unittest.TestCase):
                 settings = objects[key]["buildSettings"]
                 if folder == "Sources":
                     self.assertEqual(settings["PRODUCT_BUNDLE_IDENTIFIER"], "de.shapemygym.labor.club")
-                    self.assertEqual(settings["MARKETING_VERSION"], "3.26.0")
-                    self.assertEqual(settings["CURRENT_PROJECT_VERSION"], "32600")
+                    self.assertEqual(settings["MARKETING_VERSION"], "3.27.0")
+                    self.assertEqual(settings["CURRENT_PROJECT_VERSION"], "32700")
                     self.assertEqual(settings["INFOPLIST_FILE"], "Info.plist")
                     self.assertEqual(settings["ASSETCATALOG_COMPILER_APPICON_NAME"], "AppIcon")
                 else:

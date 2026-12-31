@@ -1,14 +1,15 @@
 # Plattformen und Last prüfen
 
-Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in acht Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
+Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in neun Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
 
 ## Was bedeutet ein grüner Lauf?
 
 | Job | Prüfkriterium | Grenze |
 | --- | --- | --- |
 | Quellarchiv auf Linux ARM64, Windows 11 ARM und macOS 26 (Intel) | Drei Rechner entpacken jeweils den getesteten Commit, starten den Webdienst und prüfen beide Standorte. | Diese Probe verwendet Python auf dem jeweiligen Rechner. Die separat verteilte Windows-x64-Laufzeit muss zusätzlich geprüft werden. |
+| [Windows x64](../scripts/ci_portabel331.py) | Eine frische Git-Kopie startet mit einer aus dem eingerichteten CPython 3.13 abgeleiteten Laufzeit. Suchpfade, Kindprozess, SQLite, SSL, vollständiges Manifest und Architekturprobe müssen stimmen. | Separater Testbau auf einem Runner. Die tatsächlich ausgelieferte Windows-Laufzeit und ein PC ohne Entwicklungswerkzeuge bleiben separat abzunehmen. |
 | [Rechnerwechsel](Rechnerwechsel329.md) | Ein frischer Windows-Runner prüft das Rückspiel der Linux-Testkopie, neun Tabellen und die Wiederholbarkeit von sechs Aufträgen. Im zweiten Versuch muss das [Journal](Kontrolljournal330.md) sechs seit der Sicherung fehlende Aufträge ergänzen. | Offline-Wechsel ohne gleichzeitigen Betrieb der Quelle. |
-| [PostgreSQL](PGSpeicher330.md) | Parallele Aufträge und Quittungen, Wechsel der Schreibgeneration, [Replikation und Übergabe](PGWechsel330.md) auf einem eigenen temporären Cluster. | Zwei Prozesse auf demselben Linux-Rechner, ausschließlich synthetische Zähler. |
+| [PostgreSQL](PGSpeicher330.md) | Parallele Aufträge und [Kursbuchungen](PGKurse331.md), Wechsel der Schreibgeneration, [Replikation und Übergabe](PGWechsel330.md) auf einem eigenen temporären Cluster. | Zwei Prozesse auf demselben Linux-Rechner, ausschließlich synthetische Zähler. |
 | Große Bestände | [Mandate und Einzüge](Mandate330.md), Salden, Teilansichten, standortbezogene Belegung und Fotoquote stimmen auch bei mehreren Tausend Einträgen. | Die Laufzeiten hängen vom Rechner ab. Der Test misst einzelne Abfragen, keine Zahl gleichzeitiger Nutzer. |
 | Android | Gradle baut den verbundenen Piloten und seine Instrumentierungs-APK. Die Signaturen und die verpackten Webdateien werden geprüft. | Der Test läuft ohne Emulator. Die Bedienung auf einem Android-Gerät bleibt offen. |
 | iOS | Auf macOS 26 (standardmäßig Intel) kompiliert Xcode die App und das UI-Testziel für den Simulator. Die Paketkennung und die verpackten Webdateien werden geprüft. | Der Standardlauf startet die UI-Tests nicht. Eine signierte Ausgabe für ein Gerät ist ein eigener Arbeitsschritt. |

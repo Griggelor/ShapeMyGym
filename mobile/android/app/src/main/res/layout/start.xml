@@ -108,7 +108,7 @@
                 android:hint="@string/port"
                 android:saveEnabled="false"
                 android:importantForAutofill="no"
-                android:imeOptions="actionDone"
+                android:imeOptions="actionDone|flagNoPersonalizedLearning"
                 android:inputType="number"
                 android:minHeight="52dp"
                 android:textColor="@color/pine"

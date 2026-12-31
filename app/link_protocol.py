@@ -12,8 +12,8 @@ from .common import AppError, ensure, strict_json
 
 V = 1
 STORAGE = 1
-SIM_VERSION = "3.26.0"
-MANAGER_VERSION = "0.25.0"
+SIM_VERSION = "3.27.0"
+MANAGER_VERSION = "0.26.0"
 REQUIRED = ("access.v1","finance.v1","incidents.v1","clock.v1","transactions.v1",
             "partners.v1","backup.v1","studio.v1","trial.v1")
 ADDRESS = "127.0.0.1"

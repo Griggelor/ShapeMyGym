@@ -15,6 +15,7 @@ import threading
 import time
 
 from .common import AppError, SITES, audit, ensure, one, rows, strict_json
+from .loopback_http import response_headers
 from .db import checkpw
 from . import remote315,netz318,verwaltung325
 
@@ -294,7 +295,10 @@ def body(handler,allowed_host,local=False):
             len(h.get_all('X-Session',[]))<=1)
     length=h['Content-Length']
     ensure(re.fullmatch('[0-9]{1,4}',length) and 0<int(length)<=SIZE,'Anfragegröße prüfen.')
+    allowed(not any(k in h for k in ('Content-Encoding','Content-Range','Proxy-Authorization',
+                                     'Authorization','Cookie','Upgrade','Expect','X-Device')))
     raw=handler.rfile.read(int(length))
+    allowed(len(raw)==int(length))
     if local:handler.api_version=verwaltung325.version(handler.path)
     data=strict_json(raw)
     ensure(type(data) is dict and type(data.get('op')) is str and type(data.get('_site')) is str)
@@ -302,6 +306,8 @@ def body(handler,allowed_host,local=False):
 
 
 class Transport(BaseHTTPRequestHandler):
+    def version_string(self):
+        return 'ShapeMyGym'
     def log_message(self,*args):pass
 
     def send_error(self,code,*args):
@@ -310,7 +316,7 @@ class Transport(BaseHTTPRequestHandler):
     def reply(self,status,data):
         payload=json.dumps(data,allow_nan=False).encode()
         self.send_response(status)
-        self.send_header('Cache-Control','no-store')
+        response_headers(self)
         self.send_header('Content-Type','application/json')
         self.send_header('Content-Length',str(len(payload)))
         self.end_headers()
@@ -338,7 +344,7 @@ class Transport(BaseHTTPRequestHandler):
             keys=self.headers.get_all('X-ShapeMyGym-Change')
             valid=len(keys)==1 and accepts(root,keys[0])
         self.send_response(204 if valid else 403)
-        self.send_header('Cache-Control','no-store')
+        response_headers(self)
         self.end_headers()
 
     def do_POST(self):

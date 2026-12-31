@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse
 import json
+import ssl
 import sys
 import tempfile
 
@@ -41,6 +42,7 @@ def probe(folder,trust,lab):
                     endpoint=user.call("devices.open",_site=site)
                     phone=Client(endpoint,trust)
                     check(phone.tls and not endpoint["items"],"TLS oder Sitzungen prüfen")
+                    phone.ctx.minimum_version=ssl.TLSVersion.TLSv1_3
                     if new:
                         for login in ("admin","mitglied"):
                             phone.call("signin",status=400,**dict(profile(site),login=login))

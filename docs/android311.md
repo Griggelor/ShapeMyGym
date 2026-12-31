@@ -1,6 +1,6 @@
 # Android-Pilot für ShapeMyGym
 
-Stand 3.26.0 mit Manager 0.25.0. Das [Android-Projekt](../mobile/android/) enthält Java-Quellcode, Gradle-Dateien, die gemeinsame Mitgliederansicht, ein adaptives App-Symbol und einen Gerätetest. Der Paketname lautet `de.shapemygym.club.pilot`. Das Repository enthält den verbundenen Piloten als Quellprojekt ohne APK, Store-Signatur, Gradle-Wrapper oder eigene Zugangsdaten. Die separat gebaute [Offline-APK](host312.md) hat eine andere Paketkennung.
+Stand 3.27.0 mit Manager 0.26.0. Das [Android-Projekt](../mobile/android/) enthält Java-Quellcode, Gradle-Dateien, die gemeinsame Mitgliederansicht, ein adaptives App-Symbol und einen Gerätetest. Der Paketname lautet `de.shapemygym.club.pilot`. Das Repository enthält den verbundenen Piloten als Quellprojekt ohne APK, Store-Signatur, Gradle-Wrapper oder eigene Zugangsdaten. Die separat gebaute [Offline-APK](host312.md) hat eine andere Paketkennung.
 
 Die [Anleitung zu den Mobilprojekten](Mobil323.md) beschreibt den aktuellen Bau und seine Grenzen. Der [GitHub-Test](ErweiterteTests.md) baut die Debug-APK und die Instrumentierungs-APK, prüft beide Signaturen und vergleicht die 18 Webdateien mit der Vorschau. Lint lässt sich separat aktivieren. Der [Emulator-Workflow](Androidprobe330.md) führt die Bedienprobe in einer Android-WebView aus. Der jeweilige Jobstatus zeigt, welche Prüfungen für den Stand erfolgreich waren. TLS über USB und die Bedienung am physischen Gerät stehen aus. Die [Vorschau](../mobile/Vorschau/index.html) lässt sich direkt im Browser öffnen.
 

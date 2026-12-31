@@ -1,6 +1,6 @@
 {
   "counts": {
-    "Backend": 105,
+    "Backend": 107,
     "Betriebsoberfläche": 19,
     "Gemeinsame Darstellung": 4,
     "Mitglieder-App": 30,
@@ -332,6 +332,7 @@
       ],
       "imports": [
         "app.alarm316",
+        "app.betriebsschutz331",
         "app.common",
         "app.remote315",
         "contextlib",
@@ -351,48 +352,44 @@
       ],
       "locations": {
         "NamedTemporaryFile": [
-          321
+          322
         ],
         "connect": [
-          93
+          94
         ],
         "execute": [
-          76,
           77,
-          81,
+          78,
           82,
           83,
           84,
           85,
-          96,
-          102,
-          110,
+          86,
+          97,
+          103,
           111,
-          125,
-          127,
-          142,
-          151,
-          168,
-          171
-        ],
-        "mkdir": [
-          301,
-          304
+          112,
+          126,
+          128,
+          143,
+          152,
+          169,
+          172
         ],
         "read_bytes": [
-          313,
           314,
-          315
+          315,
+          316
         ],
         "read_text": [
-          52
+          53
         ],
         "replace": [
-          327
+          328
         ],
         "unlink": [
-          329,
-          338
+          330,
+          339
         ]
       },
       "owner": "Backend",
@@ -750,6 +747,24 @@
       ],
       "owner": "Backend"
     },
+    "app/betriebsschutz331.py": {
+      "imports": [
+        "os",
+        "pathlib"
+      ],
+      "locations": {
+        "mkdir": [
+          11,
+          14,
+          19
+        ],
+        "open": [
+          24,
+          29
+        ]
+      },
+      "owner": "Backend"
+    },
     "app/branding.py": {
       "constants": [
         "FIELDS",
@@ -825,6 +840,7 @@
         "app.alarm316",
         "app.app319",
         "app.betrieb317",
+        "app.betriebsschutz331",
         "app.common",
         "app.diagnostics",
         "app.edge316",
@@ -849,49 +865,41 @@
       ],
       "locations": {
         "connect": [
-          166
+          167
         ],
         "execute": [
-          71,
-          75,
-          111,
-          116,
-          168,
-          254,
+          72,
+          76,
+          112,
+          117,
+          169,
           255,
-          279,
-          348,
-          349
-        ],
-        "mkdir": [
-          431,
-          432,
-          441
+          256,
+          280,
+          349,
+          350
         ],
         "one": [
-          61,
-          67,
-          231,
-          233,
-          238,
-          247,
-          249,
-          251,
-          284,
-          329,
-          414,
-          418,
+          62,
+          68,
+          232,
+          234,
+          239,
+          248,
+          250,
+          252,
+          285,
+          330,
+          415,
           419,
-          420
-        ],
-        "open": [
-          449
+          420,
+          421
         ],
         "read_text": [
-          416
+          417
         ],
         "rows": [
-          314
+          315
         ]
       },
       "owner": "Backend",
@@ -915,6 +923,7 @@
       "imports": [
         "app.access",
         "app.ai",
+        "app.betriebsschutz331",
         "app.branding",
         "app.common",
         "app.finance",
@@ -932,58 +941,55 @@
       ],
       "locations": {
         "connect": [
-          13,
-          84,
-          175,
-          201
+          14,
+          85,
+          176,
+          204
         ],
         "environment": [
-          10
+          11
         ],
         "execute": [
-          15,
           16,
-          53,
+          17,
           54,
-          59,
-          64,
-          69,
-          73,
+          55,
+          60,
+          65,
+          70,
           74,
           75,
-          78,
-          95,
-          97,
-          99,
-          105,
-          110,
-          117,
-          127,
-          148,
-          154,
-          162,
-          176,
+          76,
+          79,
+          96,
+          98,
+          100,
+          106,
+          111,
+          118,
+          128,
+          149,
+          155,
+          163,
           177,
-          202,
-          204,
+          178,
           205,
+          207,
           208,
-          213,
-          219,
-          220
+          211,
+          216,
+          222,
+          223
         ],
         "executescript": [
-          85
-        ],
-        "mkdir": [
-          200
+          86
         ],
         "one": [
-          209,
-          215,
-          216,
-          221,
-          224
+          212,
+          218,
+          219,
+          224,
+          227
         ]
       },
       "owner": "Backend",
@@ -1175,6 +1181,7 @@
       "imports": [
         "app.alarm316",
         "app.archiv317",
+        "app.betriebsschutz331",
         "app.common",
         "app.netz318",
         "app.team316",
@@ -1193,27 +1200,24 @@
         "time"
       ],
       "locations": {
-        "mkdir": [
-          317
-        ],
         "open": [
-          49,
-          81
+          50,
+          82
         ],
         "read_bytes": [
-          146
+          147
         ],
         "read_text": [
-          136
+          137
         ],
         "rename": [
-          225
+          226
         ],
         "rmtree": [
-          280
+          281
         ],
         "unlink": [
-          281
+          282
         ]
       },
       "owner": "Backend"
@@ -2106,7 +2110,10 @@
     "app/loopback_http.py": {
       "imports": [
         "http.server",
+        "os",
         "socket",
+        "socketserver",
+        "threading",
         "time"
       ],
       "owner": "Backend"
@@ -2210,7 +2217,7 @@
       "locations": {
         "execute": [
           86,
-          200
+          206
         ],
         "one": [
           25,
@@ -2284,27 +2291,27 @@
     },
     "app/mobile.py": {
       "constants": [
+        "APP_WORKERS",
         "ROUTES"
       ],
       "imports": [
         "app.common",
         "app.errors",
+        "app.loopback_http",
         "app.server",
         "app.webassets3223",
         "hashlib",
-        "http.server",
         "os",
         "pathlib",
         "re",
         "secrets",
-        "socketserver",
         "ssl",
         "threading",
         "time"
       ],
       "locations": {
         "environment": [
-          34
+          43
         ]
       },
       "owner": "Backend",
@@ -2381,6 +2388,7 @@
         "app.anlauf320",
         "app.aufsicht317",
         "app.betrieb317",
+        "app.betriebsschutz331",
         "app.common",
         "app.netz318",
         "app.team316",
@@ -2403,45 +2411,42 @@
       ],
       "locations": {
         "NamedTemporaryFile": [
-          40
+          41
         ],
         "connect": [
-          215
+          216
         ],
         "environment": [
-          308
+          309
         ],
         "execute": [
-          199,
-          202,
+          200,
           203,
           204,
           205,
           206,
-          217,
-          222,
-          232,
+          207,
+          218,
+          223,
           233,
-          235,
-          237,
-          248,
-          256
-        ],
-        "mkdir": [
-          285
+          234,
+          236,
+          238,
+          249,
+          257
         ],
         "read_bytes": [
-          127,
-          299,
-          301
+          128,
+          300,
+          302
         ],
         "replace": [
-          46
+          47
         ],
         "unlink": [
-          48,
-          163,
-          321
+          49,
+          164,
+          322
         ]
       },
       "owner": "Backend",
@@ -2798,6 +2803,53 @@
       ],
       "owner": "Backend"
     },
+    "app/pgkurse331.py": {
+      "constants": [
+        "_SCHEMA"
+      ],
+      "imports": [
+        "app.common",
+        "app.member",
+        "app.operations",
+        "app.pgspeicher330",
+        "dataclasses",
+        "datetime",
+        "re"
+      ],
+      "locations": {
+        "execute": [
+          56,
+          81,
+          82,
+          85,
+          86,
+          87,
+          89,
+          94,
+          98,
+          107,
+          154,
+          159,
+          166,
+          181,
+          188,
+          194,
+          199,
+          202,
+          204,
+          227,
+          229,
+          231,
+          233,
+          289
+        ]
+      },
+      "owner": "Backend",
+      "tables": [
+        "smg330",
+        "smg331"
+      ]
+    },
     "app/pgspeicher330.py": {
       "constants": [
         "_SCHEMA"
@@ -2984,6 +3036,7 @@
         "SCHEMA"
       ],
       "imports": [
+        "app.betriebsschutz331",
         "app.common",
         "app.providers_wire",
         "contextlib",
@@ -2993,40 +3046,37 @@
       ],
       "locations": {
         "connect": [
-          21,
-          102
+          22,
+          103
         ],
         "execute": [
-          23,
-          26,
+          24,
           27,
-          30,
+          28,
           31,
           32,
           33,
           34,
           35,
-          38,
-          46,
-          48,
+          36,
+          39,
+          47,
           49,
-          55,
+          50,
           56,
-          69,
-          74,
-          90,
-          103,
-          105,
-          108,
-          110,
-          127,
-          133
-        ],
-        "mkdir": [
-          19
+          57,
+          70,
+          75,
+          91,
+          104,
+          106,
+          109,
+          111,
+          128,
+          134
         ],
         "read_bytes": [
-          56
+          57
         ]
       },
       "owner": "Backend",
@@ -3070,6 +3120,7 @@
       ],
       "imports": [
         "app.alarm316",
+        "app.betriebsschutz331",
         "app.common",
         "app.daemon315",
         "app.server_backup",
@@ -3089,11 +3140,11 @@
       ],
       "locations": {
         "NamedTemporaryFile": [
-          106
+          107
         ],
         "TemporaryDirectory": [
-          264,
-          270
+          263,
+          269
         ],
         "connect": [
           183
@@ -3108,17 +3159,13 @@
         "mkdir": [
           247
         ],
-        "open": [
-          125,
-          251
-        ],
         "replace": [
-          111
+          112
         ],
         "unlink": [
-          115,
+          116,
           168,
-          280
+          279
         ]
       },
       "owner": "Backend",
@@ -3228,6 +3275,7 @@
         "app.ai",
         "app.altfaelle3222",
         "app.analysis",
+        "app.betriebsschutz331",
         "app.common",
         "app.db",
         "app.diagnostics",
@@ -3240,6 +3288,7 @@
         "app.kapri_probe",
         "app.lab_bridge322",
         "app.leitung319",
+        "app.loopback_http",
         "app.member",
         "app.member_calendar",
         "app.member_session",
@@ -3258,7 +3307,6 @@
         "pathlib",
         "re",
         "secrets",
-        "socketserver",
         "sqlite3",
         "sys",
         "threading",
@@ -3266,31 +3314,28 @@
       ],
       "locations": {
         "backup": [
-          19,
-          61
+          21,
+          63
         ],
         "connect": [
-          18,
-          41
+          20,
+          43
         ],
         "execute": [
-          20,
-          42,
-          45,
-          66,
-          83
-        ],
-        "mkdir": [
-          15
+          22,
+          44,
+          47,
+          68,
+          85
         ],
         "one": [
-          71,
-          72,
-          106,
-          136
+          73,
+          74,
+          108,
+          138
         ],
         "rows": [
-          78
+          80
         ]
       },
       "owner": "Backend",
@@ -4063,25 +4108,25 @@
       ],
       "locations": {
         "execute": [
-          139,
-          143,
-          144
+          140,
+          144,
+          145
         ],
         "one": [
-          82,
-          86,
-          124
+          83,
+          87,
+          125
         ],
         "read_bytes": [
-          68,
-          167
+          69,
+          168
         ],
         "read_text": [
-          39,
-          56
+          40,
+          57
         ],
         "rows": [
-          97
+          98
         ]
       },
       "owner": "Backend",
@@ -4578,6 +4623,7 @@
       "imports": [
         "app.alarm316",
         "app.archiv317",
+        "app.betriebsschutz331",
         "app.common",
         "app.erneuerung318",
         "app.netz318",
@@ -4594,11 +4640,6 @@
         "socket",
         "time"
       ],
-      "locations": {
-        "mkdir": [
-          32
-        ]
-      },
       "owner": "Backend"
     },
     "archiv317.py": {
@@ -4657,6 +4698,7 @@
       "imports": [
         "app.alarm316",
         "app.aufsicht317",
+        "app.betriebsschutz331",
         "app.common",
         "app.edge316",
         "app.edge316_client",
@@ -4676,11 +4718,6 @@
         "threading",
         "time"
       ],
-      "locations": {
-        "mkdir": [
-          84
-        ]
-      },
       "owner": "Backend"
     },
     "betrieb317.py": {
@@ -5042,6 +5079,7 @@
       "imports": [
         "__future__",
         "app.altfaelle3222",
+        "app.betriebsschutz331",
         "app.common",
         "app.db",
         "app.diagnostics",
@@ -5059,62 +5097,60 @@
       ],
       "locations": {
         "backup": [
-          174
+          175
         ],
         "connect": [
-          147,
-          173,
-          187,
-          225
+          148,
+          174,
+          188,
+          226
         ],
         "execute": [
-          79,
-          95,
-          99,
-          101,
+          80,
+          96,
+          100,
           102,
-          110,
-          112,
-          148,
-          153,
-          175,
-          191,
+          103,
+          111,
+          113,
+          149,
+          154,
+          176,
           192,
-          194,
-          226,
+          193,
+          195,
           227,
-          229,
+          228,
           230,
           231,
           232,
           233,
-          236,
-          240,
+          234,
+          237,
           241,
-          246,
-          247
+          242,
+          247,
+          248
         ],
         "mkdir": [
-          40,
-          125,
-          168
-        ],
-        "mkstemp": [
           169
         ],
+        "mkstemp": [
+          170
+        ],
         "open": [
-          43
+          44
         ],
         "rename": [
-          200
+          201
         ],
         "replace": [
-          257
+          258
         ],
         "unlink": [
-          180,
-          202,
-          260
+          181,
+          203,
+          261
         ]
       },
       "owner": "Backend",
@@ -5149,6 +5185,7 @@
         "ROOT"
       ],
       "imports": [
+        "app.betriebsschutz331",
         "app.common",
         "app.daemon315",
         "app.netz318",
@@ -5169,26 +5206,23 @@
       ],
       "locations": {
         "NamedTemporaryFile": [
-          25
+          26
         ],
         "environment": [
-          82
-        ],
-        "mkdir": [
-          84
+          83
         ],
         "open": [
-          38
+          39
         ],
         "read_bytes": [
-          45
+          46
         ],
         "replace": [
-          31
+          32
         ],
         "unlink": [
-          33,
-          115
+          34,
+          116
         ]
       },
       "owner": "Backend",
@@ -6470,7 +6504,7 @@
         "vertrag319.css",
         "vertrag319.js"
       ],
-      "version": "0.25.0"
+      "version": "0.26.0"
     },
     "member": {
       "entry": "web/member.html",

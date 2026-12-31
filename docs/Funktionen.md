@@ -1,6 +1,6 @@
 # Funktionen und Praxisbeispiele
 
-ShapeMyGym 3.26.0 enthält den Manager 0.25.0. Mit der Verwaltungsdemo kannst du den Arbeitsablauf eines Studios testen. Die Spielwelt fügt Gäste, eine steuerbare Uhr und lokale Testpartner hinzu. Alle Beispiele hier verwenden erfundene Daten.
+ShapeMyGym 3.27.0 enthält den Manager 0.26.0. Mit der Verwaltungsdemo kannst du den Arbeitsablauf eines Studios testen. Die Spielwelt fügt Gäste, eine steuerbare Uhr und lokale Testpartner hinzu. Alle Beispiele hier verwenden erfundene Daten.
 
 [Projektübersicht](../README.md) · [Systemaufbau](Systemaufbau.md) · [Testanleitung](Tests.md) · [Aktueller Stand](../STATUS.md)
 

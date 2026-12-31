@@ -1,4 +1,4 @@
-"""ShapeMyGym 3.26.0 · Beaufsichtigte Testzentrale mit geprüftem Wiederanlauf."""
+"""ShapeMyGym 3.27.0 · Beaufsichtigte Testzentrale mit geprüftem Wiederanlauf."""
 import argparse
 from datetime import datetime
 import json
@@ -38,7 +38,7 @@ def run(root,stop,*,desktop=False,mirror=None,clock=lambda:datetime.now(TZ),inte
                          monitor_port=value['monitor'],desktop=desktop,mirror=mirror,require=True) as (info,jobs):
                 ensure(info.get('teamPort')==value['team'] and info['monitorPort']==value['monitor'],
                        'Die beiden TLS-Dienste müssen erreichbar sein.')
-                print('ShapeMyGym 3.26.0 · Testzentrale gestartet. Dienste werden geprüft. Strg+C zum Beenden.',flush=True)
+                print('ShapeMyGym 3.27.0 · Testzentrale gestartet. Dienste werden geprüft. Strg+C zum Beenden.',flush=True)
                 next_check=time.monotonic()+interval
                 generation=cert['generation']
                 startup=start.Startup(root,resume,service)

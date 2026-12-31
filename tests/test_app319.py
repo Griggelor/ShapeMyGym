@@ -194,6 +194,19 @@ class MemberTest(unittest.TestCase):
         self.api('logout',key)
         self.api('home',key,401)
 
+    def test_idle_without_activity_despite_periodic_checks(self):
+        self.grant()
+        self.p.clock=lambda:4
+        key=self.signin()
+        self.p.clock=lambda:903
+        self.api("home",key)
+        self.p.clock=lambda:1802
+        self.assertTrue(self.api("check",key)["active"])
+        self.p.clock=lambda:1803
+        self.api("check",key,401)
+        self.api("home",key,401)
+        self.api("home",self.signin())
+
     def test_throttle_expiry_restricted_protocol(self):
         self.grant()
         self.p.clock=lambda:4

@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 from contextlib import closing,contextmanager
 from functools import lru_cache
+from app.betriebsschutz331 import private_directory, reserve_database
 from app.common import now,today,berlin,SITES,one,ensure,addmonths
 ROOT=Path(__file__).resolve().parents[1]
 def default_path():
@@ -197,7 +198,9 @@ def setup(path=None,demo=True,simulator=False,*,profile=None):
     from app import finance,access,ai
     path=Path(path or default_path())
     _check_sites(path)
-    path.parent.mkdir(exist_ok=True,parents=True)
+    private_directory(path.parent, windows_mode=0o777)
+    if str(path) != ":memory:" and not path.exists():
+        reserve_database(path)
     with closing(connect(path)) as db:
         ensure(db.execute("PRAGMA application_id").fetchone()[0]==0,
                "Fremder Datenbestand. Für Laborbestände den Simulator starten.",code="START_MODE")

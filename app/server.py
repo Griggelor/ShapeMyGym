@@ -2,19 +2,21 @@
 import json,threading,secrets,sqlite3,time,re
 from pathlib import Path
 from contextlib import closing
-from socketserver import TCPServer
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from app import ai,finance,access,studio,incidents,facility,verwaltung325
 from app import diagnostics as diag
 from app.errors import SessionExpired, failure
 from app.common import AppError,strict_json,one,rows,audit,ensure,now,SITES
 from app.db import ROOT,default_path,setup,connect,pw_hash,checkpw
+from app.loopback_http import LocalWindow, response_headers
 
 def backup(path):
+    from app.betriebsschutz331 import private_directory, reserve_database
     folder=path.parent/"Sicherungen"
-    folder.mkdir(exist_ok=True)
+    private_directory(folder, windows_mode=0o777)
     name=path.stem+'-'+now().replace(':','')+'-'+secrets.token_hex(3)+'.sqlite3'
     target=folder/name
+    ensure(reserve_database(target), "Sicherungsdatei bereits vorhanden.")
     with closing(connect(path)) as db,closing(connect(target)) as dst:
         db.backup(dst)
         ensure(dst.execute("PRAGMA integrity_check").fetchone()[0]=="ok","Sicherung konnte nicht geprüft werden.")
@@ -198,6 +200,7 @@ class Service:
 
 class Handler(BaseHTTPRequestHandler):
     timeout=20
+    def version_string(self):return "ShapeMyGym"
     def log_message(self,*args):pass
     def send_error(self, code, message=None, explain=None):
         # BaseHTTPRequestHandler otherwise echoes fragments of malformed requests.
@@ -206,10 +209,13 @@ class Handler(BaseHTTPRequestHandler):
         if mime=="application/json":data=json.dumps(data,ensure_ascii=False,allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type",mime+"; charset=utf-8")
-        self.send_header("Cache-Control","no-store")
-        self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; font-src 'self'")
-        self.send_header("X-Content-Type-Options","nosniff")
-        self.send_header("Referrer-Policy","no-referrer")
+        # Auf dem separaten App-Port ist die Mitgliederseite die Startseite.
+        page=self.path if mime=="text/html" else None
+        assets=getattr(self.server,"assets",{})
+        reception=page=="/static/index.html" or (page=="/" and "reception.js" in assets)
+        photos=page in ("/mitglied","/static/member.html","/studio") or (page=="/" and "member.js" in assets)
+        response_headers(self,html=page is not None,camera=reception or photos,clipboard=reception,
+                         fullscreen=page in ("/spiel","/static/sim/index.html"))
         if diag.current():
             self.send_header("X-Support-ID",diag.current().ref)
         if getattr(self,"api_version",None):
@@ -218,13 +224,17 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length",str(len(data)))
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
-        if self.headers.get("Host")!=self.server.addr:return self.output(403,{})
+        if self.headers.get_all("Host")!=[self.server.addr]:return self.output(403,{})
         file=self.path.removeprefix("/static/") if self.path.startswith("/static/") else 'index.html' if self.path=='/' else ''
         if self.path=="/mitglied":file="member.html"
         if self.path=="/spiel" and self.server.service.simulator:file="sim/index.html"
         if not file or file not in self.server.assets:return self.output(404,{})
         return self.output(200,*self.server.assets[file])
     def _api(self,t):
+        ensure(not any(h in self.headers for h in ("Content-Range","Content-Encoding","Upgrade",
+                                                   "Proxy-Authorization","Expect","X-Device"))
+               and len(self.headers.get_all("Content-Type",[]))<=1,
+               "Ein vollständiger JSON-Auftrag ist erforderlich.",code="FORMAT")
         if self.path=="/twin/v1/events":
             ensure(self.server.service.simulator and self.headers.get_all("Host")==[self.server.addr]
                    and not self.headers.get_all("Origin") and len(self.headers.get_all("Authorization",[]))==1,
@@ -236,21 +246,25 @@ class Handler(BaseHTTPRequestHandler):
             ensure(not self.headers.get_all("Transfer-Encoding") and len(self.headers.get_all("Content-Length",[]))==1
                    and re.fullmatch("[0-9]{1,5}",length) and 0<int(length)<=65536,"Größe prüfen.",status=413)
             from .lab_bridge322 import feed
-            return feed(self.server.service,auth[7:],strict_json(self.rfile.read(int(length))))
+            raw=self.rfile.read(int(length))
+            ensure(len(raw)==int(length),"Auftrag unvollständig.",code="BAD_SIZE")
+            return feed(self.server.service,auth[7:],strict_json(raw))
         adapter=re.fullmatch(r"/labor/([a-z0-9-]{3,30})",self.path)
-        ensure((verwaltung325.is_route(self.path) or adapter) and self.headers.get("Host")==self.server.addr and
-               self.headers.get("Origin")=="http://"+self.server.addr and
-               self.headers.get("X-Start")==self.server.secret,
+        ensure((verwaltung325.is_route(self.path) or adapter) and self.headers.get_all("Host")==[self.server.addr] and
+               self.headers.get_all("Origin")==["http://"+self.server.addr] and
+               self.headers.get_all("X-Start")==[self.server.secret] and
+               len(self.headers.get_all("X-Session",[]))<=1 and "Authorization" not in self.headers,
                "Die Startadresse ist nicht mehr gültig. Bitte die vollständige Adresse aus dem aktuellen Startfenster öffnen.",
                code="START_KEY",status=403)
         ensure(self.headers.get_content_type()=="application/json","Als JSON mit dem Inhaltstyp application/json und UTF-8 senden.",
                code="MEDIA_TYPE",status=415)
         length=self.headers.get("Content-Length","")
-        ensure(not self.headers.get("Transfer-Encoding") and len(self.headers.get_all("Content-Length",[]))==1 and
+        ensure("Transfer-Encoding" not in self.headers and len(self.headers.get_all("Content-Length",[]))==1 and
                re.fullmatch("[0-9]{1,7}", length) and 0<int(length)<=1500000,
                "Eine vollständige Anfrage mit höchstens 1,5 MB senden. Große Dateien bitte aufteilen.",code="BAD_SIZE",status=413)
         t.step="decode"
         raw=self.rfile.read(int(length))
+        ensure(len(raw)==int(length),"Auftrag unvollständig.",code="BAD_SIZE")
         if not adapter:self.api_version=verwaltung325.version(self.path)
         data=strict_json(raw)
         ensure(type(data) is dict and type(data.get("op")) is str and data["op"],
@@ -316,12 +330,8 @@ class Handler(BaseHTTPRequestHandler):
                                      code="UNEXPECTED",ref=t.ref,logged=t.available))
 
 
-class LocalServer(ThreadingHTTPServer):
+class LocalServer(LocalWindow):
     driver=None
-
-    def server_bind(self):
-        TCPServer.server_bind(self)
-        self.server_name,self.server_port=self.server_address
 
     def server_close(self):
         try:

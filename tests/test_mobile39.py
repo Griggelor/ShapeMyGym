@@ -74,10 +74,25 @@ class Mobile(unittest.TestCase):
         self.time+=180
         self.assertEqual(self.link(self.grant),400)
         p=Phone(pair(self.a,"Mobil"))
-        self.time+=3599
+        for _ in range(5):
+            self.time+=700
+            p.call("home")
+        self.time+=99
         p.call("home")
         self.time+=1
         p.call("home",status=401)
+
+    def test_app_idle_limit_and_reconnect(self):
+        p=Phone(self.grant)
+        self.time+=899
+        p.call("home")
+        self.time+=899
+        items=self.a.call("devices.account",_site=SITE)["items"]
+        self.assertEqual([row["ttl"] for row in items],[1])
+        self.time+=1
+        p.call("home",status=401)
+        self.assertEqual(self.a.call("devices.account",_site=SITE)["items"],[])
+        Phone(pair(self.a,"Neu")).call("home")
 
     def test_replacement_and_throttling(self):
         grant=pair(self.a,"Handy")

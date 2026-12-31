@@ -10,6 +10,7 @@ import threading
 import time
 
 from . import ai, diagnostics, finance
+from .betriebsschutz331 import private_directory, write_new
 from .common import AppError, SITES, audit, ensure, now, one, rows, today
 from .errors import describe
 from .partner_manager import PartnerService
@@ -428,8 +429,8 @@ def serve(root,port=0,*,key=None,vault=None,interval=900,alarm=False,edge=False,
     ensure(team is not None or bind==netz318.LOCAL,'Netzbetrieb benötigt ein Teamprofil.')
     folder=root/'bestand'
     ensure(not root.is_symlink() and not folder.is_symlink(),'Eigenen Serverordner verwenden.')
-    root.mkdir(exist_ok=True,mode=0o700,parents=True)
-    folder.mkdir(exist_ok=True,mode=0o700)
+    private_directory(root)
+    private_directory(folder)
     folder=folder.resolve()
     ensure((key is None)==(vault is None) and 60<=interval<=86400,'Zeit oder Sicherungsziel prüfen.')
     if key is not None:
@@ -438,7 +439,7 @@ def serve(root,port=0,*,key=None,vault=None,interval=900,alarm=False,edge=False,
                and not key.resolve().is_relative_to(vault.resolve()) and not vault.resolve().is_relative_to(folder),
                'Schlüssel, Sicherung und Bestand getrennt ablegen.')
         check_key(key)
-        vault.mkdir(exist_ok=True,parents=True,mode=0o700)
+        private_directory(vault)
     with lock_database(folder):
         validate_existing(folder)
         service=ServerManager(folder/'manager.sqlite3')
@@ -446,8 +447,7 @@ def serve(root,port=0,*,key=None,vault=None,interval=900,alarm=False,edge=False,
         with mount(service,port,handler=StatusHandler) as server:
             marker=root/'profil.id'
             if not marker.exists():
-                with marker.open('x',encoding='ascii') as output:
-                    output.write(service.studio)
+                write_new(marker, service.studio.encode('ascii'))
             try:
                 from .edge316 import EdgeHub
                 from .team316 import Team

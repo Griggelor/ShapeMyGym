@@ -18,6 +18,7 @@ from types import SimpleNamespace
 from . import netz318
 from .alarm316 import private_folder, private_file, address, channel, _utc
 from .alarm316_receiver import Handler, Local, HEADER
+from .betriebsschutz331 import private_directory
 from .common import AppError, ensure, strict_json
 from .aufsicht317 import status as supervision
 from .team316 import HOST, SecureServer, context, fingerprint, Transport
@@ -282,7 +283,7 @@ def observer(root,profile,port=PORT,host=HOST):
     """Beobachter und Browserfenster auf dem unabhängigen Prüfplatz."""
     netz318.host(host)
     root = Path(root).absolute()
-    root.mkdir(exist_ok=True,mode=0o700,parents=True)
+    private_directory(root)
     private_folder(root)
     ensure(not any((root/name).exists() for name in ("profil.id","bestand","empfang.sqlite3","station.key")),
            "Eigenen privaten Ordner für die Kontrollstelle angeben.")

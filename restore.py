@@ -14,6 +14,7 @@ from contextlib import contextmanager, closing
 from functools import lru_cache
 
 from app import db
+from app.betriebsschutz331 import private_directory, private_opener
 from app.common import now, ensure, SITES, AppError
 from app.diagnostics import Trace
 from app.errors import describe
@@ -37,10 +38,10 @@ def lock_mcp(path, shared=True):
 
 @contextmanager
 def _lock(target, shared, size):
-    target.parent.mkdir(parents=True, exist_ok=True)
+    private_directory(target.parent, windows_mode=0o777)
     name = Path(str(target) + ".run")
     ensure(not name.is_symlink(), "Sperrdatei darf keine Verknüpfung sein.")
-    with name.open("a+b", buffering=0) as stream:
+    with open(name, "a+b", buffering=0, opener=private_opener) as stream:
         try:
             if not os.fstat(stream.fileno()).st_size:
                 stream.write(b"0" * size)
@@ -122,7 +123,7 @@ def _target(path):
 def _folder(path):
     folder = path.parent / "Sicherungen"
     ensure(not folder.is_symlink(), "Sicherungsordner darf keine Verknüpfung sein.")
-    folder.mkdir(exist_ok=True, parents=True)
+    private_directory(folder, windows_mode=0o777)
     ensure(folder.resolve().parent == path.parent.resolve(), "Unzulässiger Sicherungsordner.")
     return folder
 
@@ -165,7 +166,7 @@ def inspect_backup(path, snapshot):
 
 
 def _write_snapshot(conn, folder, prefix, mode):
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(mode=0o700 if os.name == "posix" else 0o777, exist_ok=True)
     fd, filename = tempfile.mkstemp(prefix=prefix, suffix=".part", dir=folder)
     os.close(fd)
     tmp = Path(filename)

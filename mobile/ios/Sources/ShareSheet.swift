@@ -4,8 +4,9 @@ import UniformTypeIdentifiers
 /// Stellt die Bytes nur nach einer Bestätigung bereit. Keine Arbeitsdatei im App-Verzeichnis.
 @MainActor
 final class ShareSheet {
-    func offer(_ body: JSONObject, from owner: UIViewController, complete: @escaping (Reply) -> Void) {
-        guard owner.presentedViewController == nil,
+    func offer(_ body: JSONObject, from owner: UIViewController,
+               permitted: @escaping @MainActor () -> Bool, complete: @escaping (Reply) -> Void) {
+        guard permitted(), owner.presentedViewController == nil,
               owner.view.window?.windowScene?.activationState == .foregroundActive,
               body.count == 2, let kind = body["kind"] as? String,
               kind == "ics" || kind == "json",
@@ -25,7 +26,7 @@ final class ShareSheet {
             complete(.error(409, "Freigabe abgebrochen."))
         })
         alert.addAction(UIAlertAction(title: "Freigabe öffnen", style: .default) { [weak owner] _ in
-            guard let owner, owner.view.window?.windowScene?.activationState == .foregroundActive else {
+            guard permitted(), let owner, owner.view.window?.windowScene?.activationState == .foregroundActive else {
                 complete(.error(409, "Freigabe abgebrochen."))
                 return
             }

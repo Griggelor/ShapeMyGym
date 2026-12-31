@@ -159,6 +159,6 @@ $('save').onclick=()=>{
 };
 fetch('/texte.json').then(r=>r.json()).then(data=>{
  labels=data;const [mode,desc]=descriptions[labels.mode];
- $('mode').textContent='Studioleitung · 3.26.0 · '+mode;$('intro').textContent=desc;send('state')
+ $('mode').textContent='Studioleitung · 3.27.0 · '+mode;$('intro').textContent=desc;send('state')
 }).catch(failed)
 })();

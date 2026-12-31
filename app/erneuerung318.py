@@ -12,6 +12,7 @@ import time
 
 from .alarm316 import private_file, private_folder
 from .archiv317 import write_report
+from .betriebsschutz331 import private_directory
 from .common import AppError, ensure, strict_json
 from .team316 import context, fingerprint
 from .netz318 import check_peer
@@ -314,7 +315,7 @@ def ensure_profiles(root, *, force=False, days=14, threshold=3, resume=False, co
         _check(type(threshold) is int and 0 <= threshold < days)
         root = _root(root)
         _check(not (resume or confirm is not None) or root.is_dir())
-        root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        private_directory(root)
         private_folder(root)
         with ExitStack() as locks:
             for name in ('austausch318', 'betrieb', 'bestand', 'pruefdienst317.json'):

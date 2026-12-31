@@ -27,7 +27,6 @@ import java.io.OutputStream;
 import java.util.Arrays;
 
 public final class MainActivity extends Activity {
-    private static final int EXPORT = 311;
     private static final String LIFECYCLE =
             "typeof window.shapemygymNativeLifecycle==='function' && window.shapemygymNativeLifecycle";
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -37,10 +36,10 @@ public final class MainActivity extends Activity {
     private WebView web;
     private ClubBridge bridge;
     private AlertDialog quit;
-    private byte[] pending;
+    private PilotPolicy.PendingExport pending;
     private boolean foreground;
     private boolean signedIn;
-    private int photoCode = EXPORT;
+    private int lastDialogCode = 310;
     private PhotoRequest photo;
 
     @Override protected void onCreate(Bundle state) {
@@ -207,7 +206,7 @@ public final class MainActivity extends Activity {
         photo = null;
         signedIn = false;
         if (quit != null) quit.dismiss();
-        if (pending != null) Arrays.fill(pending, (byte) 0);
+        if (pending != null) pending.cancel();
         pending = null;
         if (bridge != null) bridge.close();
         bridge = null;
@@ -215,6 +214,7 @@ public final class MainActivity extends Activity {
             WebView page = web;
             web = null;
             root.removeView(page);
+            page.removeJavascriptInterface("AndroidBridge");
             page.removeJavascriptInterface("GymCamera");
             page.destroy();
         }
@@ -226,19 +226,20 @@ public final class MainActivity extends Activity {
     }
 
     @SuppressWarnings("deprecation")
-    boolean pickFile(ClubBridge source, boolean calendar, byte[] bytes) {
-        if (source != bridge || !foreground || pending != null || photo != null) return false;
+    boolean pickFile(ClubBridge source, int generation, boolean calendar, byte[] bytes) {
+        if (!foreground || pending != null || photo != null || lastDialogCode >= 65535 ||
+                !current(source, generation) || source.remaining() == 0) return false;
         Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
                 .setType(calendar ? "text/calendar" : "application/json")
                 .putExtra(Intent.EXTRA_TITLE, calendar ? "ShapeMyGym-Termine.ics" : "ShapeMyGym-Daten.json");
-        pending = bytes;
+        pending = new PilotPolicy.PendingExport(++lastDialogCode, generation, bytes);
         try {
-            startActivityForResult(picker, EXPORT);
+            startActivityForResult(picker, pending.code);
             return true;
         } catch (RuntimeException unavailable) {
-            Arrays.fill(bytes, (byte) 0);
+            pending.cancel();
             pending = null;
             return false;
         }
@@ -285,12 +286,12 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void openPhoto(ClubBridge source, int generation, boolean camera) {
         if (!foreground || !current(source, generation)) return;
-        if (photo != null || pending != null || !hasWindowFocus() || photoCode >= 65535) {
+        if (photo != null || pending != null || !hasWindowFocus() || lastDialogCode >= 65535) {
             photo = null;
             photoCallback(null);
             return;
         }
-        photo = new PhotoRequest(source, generation, ++photoCode, camera);
+        photo = new PhotoRequest(source, generation, ++lastDialogCode, camera);
         try {
             startActivityForResult(PhotoInput.picker(camera), photo.code);
         } catch (RuntimeException unavailable) {
@@ -335,11 +336,13 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent result) {
         super.onActivityResult(requestCode, resultCode, result);
-        if (requestCode != EXPORT) {
+        if (pending == null || requestCode != pending.code) {
             photoResult(requestCode, resultCode, result);
             return;
         }
-        byte[] bytes = pending;
+        // Android kann das Ergebnis vor onResume liefern. Frist daher hier erneut prüfen.
+        byte[] bytes = pending.take(bridge == null ? -1 : bridge.photoGeneration(),
+                bridge != null && !isFinishing() && !isDestroyed() && bridge.remaining() > 0);
         pending = null;
         Uri uri = result == null ? null : result.getData();
         if (bytes == null || resultCode != RESULT_OK || uri == null ||

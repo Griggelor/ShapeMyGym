@@ -5,11 +5,14 @@ import android.app.Instrumentation;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.EditText;
 import java.util.concurrent.Callable;
@@ -59,6 +62,16 @@ public final class PilotInstrumentation extends Instrumentation {
                     page().getSettings().getBlockNetworkLoads() &&
                     !page().getSettings().getAllowContentAccess() &&
                     !page().getSettings().getAllowFileAccess()));
+            phase = "Flüchtige Mitgliederansicht";
+            require(main(() -> !page().isSaveEnabled() && !page().isSaveFromParentEnabled() &&
+                    page().getImportantForAutofill() == View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS &&
+                    (Build.VERSION.SDK_INT < 30 ||
+                        page().getImportantForContentCapture() == View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS) &&
+                    !CookieManager.getInstance().acceptCookie() &&
+                    !CookieManager.getInstance().acceptThirdPartyCookies(page()) &&
+                    !page().getSettings().getDomStorageEnabled() &&
+                    page().getSettings().getCacheMode() == WebSettings.LOAD_NO_CACHE &&
+                    page().getSettings().getMixedContentMode() == WebSettings.MIXED_CONTENT_NEVER_ALLOW));
             phase = "Hinweis öffnen";
             js("document.querySelector('button[data-tab=help]').click()");
             phase = "Bildauswahl verfügbar";

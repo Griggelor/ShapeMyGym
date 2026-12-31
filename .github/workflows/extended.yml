@@ -18,6 +18,16 @@ name: Plattformen und Last
       - 'app/kontrolljournal330.py'
       - 'tests/test_journal330.py'
       - 'app/pgspeicher330.py'
+      - 'app/pgkurse331.py'
+      - 'app/member.py'
+      - 'app/mobile.py'
+      - 'app/app319.py'
+      - 'app/team316.py'
+      - 'app/server.py'
+      - 'app/betriebsschutz331.py'
+      - 'scripts/pgkursprobe331.py'
+      - 'tests/test_pgkurse331.py'
+      - 'tests/test_pgwechsel331.py'
       - 'scripts/pgprobe330.py'
       - 'scripts/pgwechsel330.py'
       - 'tests/test_pgwechsel330.py'
@@ -52,6 +62,16 @@ name: Plattformen und Last
       - 'app/kontrolljournal330.py'
       - 'tests/test_journal330.py'
       - 'app/pgspeicher330.py'
+      - 'app/pgkurse331.py'
+      - 'app/member.py'
+      - 'app/mobile.py'
+      - 'app/app319.py'
+      - 'app/team316.py'
+      - 'app/server.py'
+      - 'app/betriebsschutz331.py'
+      - 'scripts/pgkursprobe331.py'
+      - 'tests/test_pgkurse331.py'
+      - 'tests/test_pgwechsel331.py'
       - 'scripts/pgprobe330.py'
       - 'scripts/pgwechsel330.py'
       - 'tests/test_pgwechsel330.py'
@@ -112,6 +132,20 @@ jobs:
           python-version: '3.13'
       - name: Frisch entpacken und in einer isolierten Kopie prüfen
         run: python -B scripts/ci_archiv.py
+
+  portable:
+    name: Windows x64 · Isolierte portable Laufzeit
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - run: python -I -B -X utf8 scripts/ci_portabel331.py
 
   load:
     outputs:
@@ -216,7 +250,9 @@ jobs:
           createdb -h "$SMG_PG_LAB" -U smg_labor smg_labor
           python -B -m unittest -v tests.test_pgspeicher330
           python -B scripts/pgprobe330.py
-          python -B -m unittest -v tests.test_pgwechsel330
+          python -B -m unittest -v tests.test_pgkurse331
+          python -B scripts/pgkursprobe331.py
+          python -B -m unittest -v tests.test_pgwechsel330 tests.test_pgwechsel331
           python -B scripts/pgwechsel330.py
 
   android:

@@ -6,6 +6,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -19,6 +20,7 @@ public final class ClubBridge {
     private final MainActivity owner;
     private final AppServer server;
     private final AtomicInteger page = new AtomicInteger();
+    // Ein Seiten- oder Kontowechsel verwirft alle offenen Systemdialoge, auch Exporte.
     private final AtomicInteger photoGeneration = new AtomicInteger();
     private final ThreadPoolExecutor requests = new ThreadPoolExecutor(
             1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(12));
@@ -130,6 +132,7 @@ public final class ClubBridge {
     }
 
     private void export(int document, int id, JSONObject body) throws JSONException {
+        int generation = photoGeneration();
         if (remaining() == 0) {
             answer(document, id, Result.error(401, "Bitte erneut anmelden."));
             return;
@@ -139,15 +142,15 @@ public final class ClubBridge {
                 !("ics".equals(format) || "json".equals(format))) throw new IllegalArgumentException();
         byte[] bytes = body.getString("text").getBytes(StandardCharsets.UTF_8);
         if (bytes.length == 0 || bytes.length > PilotPolicy.MAX_FILE) {
+            Arrays.fill(bytes, (byte) 0);
             answer(document, id, Result.error(413, "Dateigröße prüfen."));
             return;
         }
         Result started = new Result(200, new JSONObject().put("ok", true));
         owner.runOnUiThread(() -> {
-            if (valid(document)) {
-                boolean ready = owner.pickFile(this, "ics".equals(format), bytes);
-                answer(document, id, ready ? started : Result.error(409, "Dateiauswahl derzeit nicht möglich."));
-            }
+            boolean ready = valid(document) && owner.pickFile(this, generation, "ics".equals(format), bytes);
+            if (!ready) Arrays.fill(bytes, (byte) 0);
+            answer(document, id, ready ? started : Result.error(409, "Dateiauswahl derzeit nicht möglich."));
         });
     }
 

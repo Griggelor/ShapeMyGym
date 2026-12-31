@@ -1,6 +1,6 @@
 # ShapeMyGym · Entwicklungsziele
 
-**3.26.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
+**3.27.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
 
 ## Woran sich das Projekt messen lassen soll
 
@@ -16,9 +16,11 @@ Die [Funktionsübersicht](Funktionen.md) beschreibt den heutigen Umfang. Der [Sy
 
 Neue Funktionen mit synthetischen Daten für beide Standorte prüfen. Normalbetrieb, abgewiesene Eingaben, Wiederholung, Wiederanlauf und die passende Anleitung gehören zusammen. Die [aktuellen Prüfergebnisse](../STATUS.md) lassen sich von den Beispielen in den Fachkapiteln unterscheiden. Externe Nachweise separat dokumentieren.
 
-## Teilabnahmen 3.26.0
+## Teilabnahmen 3.27.0
 
 Die [Roadmap](../ROADMAP.md) hält die Ergebnisse zu Vertragswechsel, Profilkonflikten, Finanzlisten und lokaler Übernahme getrennt von den offenen Abnahmen fest. Das [separate Journal](Kontrolljournal330.md) erprobt die Nachführung auf einem Ersatzbestand. Im [Datenbanklabor](PGWechsel330.md) sollen nach dem geplanten Wechsel die Wiedereingliederung und später das Verhalten während einer Netztrennung geprüft werden.
+
+Die [Kursprobe](PGKurse331.md) prüft in einem separaten Cluster das Nachrücken sowie die Rekonstruktion aus bestätigten Belegen. Bei der Übernahme müssen die Zugriffsrechte der beiden Standorte erhalten bleiben. Die [Sicherheitsanforderungen](../SECURITY.md) gelten auch für jedes weitere Serverprofil. Ein zukünftiger Zugang von einem persönlichen Telefon braucht einen eigenen Anmeldeweg sowie den Nachweis, dass eine Sperre am nächsten Server sofort wirkt.
 
 ## Schwerpunkte
 

@@ -1,5 +1,7 @@
-"""Kontrollierter Wechsel und Neuaufbau eines lesenden Knotens im selben Labor."""
+"""Zähler und Kursbuchungen beim kontrollierten Wechsel und Neuaufbau der Lesekopie."""
 from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import timedelta
 import json
 import os
 from pathlib import Path
@@ -9,7 +11,8 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import pgspeicher330 as pg
-from app.common import AppError, SITES
+from app import pgkurse331 as courses
+from app.common import AppError, SITES, berlin
 
 
 def _check(ok,text):
@@ -117,18 +120,42 @@ def _received(target,mark):
                              AND pg_get_wal_replay_pause_state()='paused'""",(mark,)).fetchone()[0]
 
 
+@dataclass(frozen=True)
+class Comparison:
+    counter: pg.Snapshot
+    classes: courses.Stand
+
+
+def _read(db,lab):
+    rows = db.execute("""SELECT site,request_id,units,revision,total,generation FROM smg330.receipts
+                       WHERE run_id=%s ORDER BY generation,site,revision""",(lab.key,)).fetchall()
+    totals = db.execute("""SELECT site,revision,total FROM smg330.site_state
+                          WHERE run_id=%s ORDER BY site""",(lab.key,)).fetchall()
+    state = pg.Snapshot(lab.generation,tuple(pg.Receipt(*r) for r in rows),tuple(totals))
+    pg._verify(state)
+    return Comparison(state,courses.read(db,lab))
+
+
+def _locked(db,lab):
+    # Beide Fachbereiche teilen die Generationszeile. Dieselbe Verbindung
+    # liest alle Tabellen und hält die Sperre auch beim Ermitteln der WAL-Position.
+    row = db.execute("SELECT generation FROM smg330.control WHERE run_id=%s FOR UPDATE",
+                     (lab.key,)).fetchone()
+    _check(row==(lab.generation,),"Unbekannte Schreibgeneration.")
+    return _read(db,lab)
+
+
+def _snapshot(lab):
+    with pg._transaction() as db:
+        return _locked(db,lab)
+
+
 def _read_only(target,lab):
-    # FOR UPDATE aus Lab.snapshot ist im physischen Bereitschaftsbetrieb unzulässig.
+    # Die Bereitschaftsinstanz erlaubt weder FOR UPDATE noch FOR SHARE.
     with _at(target),pg._transaction() as db:
         row = db.execute("SELECT generation FROM smg330.control WHERE run_id=%s",(lab.key,)).fetchone()
         _check(row==(lab.generation,),"Schreibgeneration der Kopie weicht ab.")
-        rows = db.execute("""SELECT site,request_id,units,revision,total,generation FROM smg330.receipts
-                           WHERE run_id=%s ORDER BY generation,site,revision""",(lab.key,)).fetchall()
-        totals = db.execute("""SELECT site,revision,total FROM smg330.site_state
-                              WHERE run_id=%s ORDER BY site""",(lab.key,)).fetchall()
-        state = pg.Snapshot(row[0],tuple(pg.Receipt(*r) for r in rows),tuple(totals))
-        pg._verify(state)
-        return state
+        return _read(db,lab)
 
 
 def _promote(source,target,lab,identity,mark,expected):
@@ -148,8 +175,88 @@ def _write(lab,revision,orders):
         orders.append((order,receipt))
 
 
+def _accounts(lab,site):
+    # Gleiche Kennungen, umgekehrte Reihenfolge. Eine vertauschte Belegung fällt auf.
+    return tuple(courses.Account(lab,site,"probe"+str(mid),mid)
+                 for mid in ((1,2) if site=="Nord" else (2,1)))
+
+
+def _booking(revision):
+    return dict(id=1,version=1,intent=("book","wait","cancel","cancel")[revision],
+                revision=revision,request_id="kurswechsel-"+str(revision))
+
+
+def _submit_course(account,revision,*,repeat=False):
+    order = _booking(revision)
+    expected = dict(id=1,version=1,intent=order["intent"],revision=revision+1)
+    if repeat:
+        expected["duplicate"] = True
+    _check(account.submit(order)==expected,"Die Kursquittung weicht ab.")
+
+
+def _positions(first,second,revision):
+    positions = {1:(1,0),2:(1,2),3:(0,1),4:(0,0)}[revision]
+    for account,position in zip((first,second),positions):
+        row, = account.courses()
+        _check((row["id"],row["capacity"],row["revision"],row["booked"],row["position"],row["waiting"])
+               ==(1,1,revision,max(positions),position,max(0,position-1)),
+               "Fester Platz oder Wartelistenposition weicht ab.")
+
+
+def _check_history(state,revision):
+    # Fester Sollverlauf unabhängig von der Erzeugung der Aufträge. Der erste
+    # Teilnehmer sagt nach der Übernahme ab, der Nachrücker erst bei der Rückkehr.
+    members = {"Nord":(1,2,1,2), "Sued":(2,1,2,1)}
+    intents = ("book","wait","cancel","cancel")
+    expected = []
+    for site in SITES:
+        for i in range(revision):
+            mid = members[site][i]
+            expected.append((site,1,mid,f"probe{mid}",f"kurswechsel-{i}",intents[i],
+                             i+1,1 if i<2 else 2))
+    # Den variablen UTC-Zeitpunkt prüft courses.read(). Der vollständige
+    # Kopienvergleich schließt ihn ebenfalls ein.
+    actual = [row[:-1] for row in state.classes.receipts]
+    _check(actual==expected,"Kursquittungen stimmen nicht mit den bestätigten Aufträgen überein.")
+
+
+def _initial_courses(lab):
+    starts = (berlin()+timedelta(days=2)).strftime("%Y-%m-%dT%H:%M")
+    courses.prepare(lab,"admin",[(site,1,starts,1) for site in SITES],
+                    [(site,a.actor,a.mid) for site in SITES for a in _accounts(lab,site)])
+    for site in SITES:
+        first,second = _accounts(lab,site)
+        _submit_course(first,0)
+        _positions(first,second,1)
+
+
+def _waitlist(lab,orders):
+    _write(lab,1,orders)
+    for site in SITES:
+        first,second = _accounts(lab,site)
+        _submit_course(second,1)
+        _positions(first,second,2)
+
+
+def _advance(old,active,site):
+    earlier,_ = _accounts(old,site)
+    for revision in (2,0):  # Neuer Auftrag und Wiederholung mit abgelöster Generation.
+        try:
+            earlier.submit(_booking(revision))
+        except AppError as error:
+            _check(error.code=="STALE_WRITER","Falsche Ablehnung des früheren Kurszugangs.")
+        else:
+            raise RuntimeError("Früherer Kurszugang noch zugelassen.")
+    first,second = _accounts(active,site)
+    _positions(first,second,2)
+    _submit_course(first,2)
+    _submit_course(first,0,repeat=True)
+    _submit_course(second,1,repeat=True)
+    _positions(first,second,3)
+
+
 def _prove_new_generation(lab,orders,expected):
-    _check(lab.snapshot("admin")==expected,"Bestand direkt nach der Übernahme abweichend.")
+    _check(_snapshot(lab)==expected,"Bestand direkt nach der Übernahme abweichend.")
     active = lab.switch("admin")
     _check(active.generation==lab.generation+1,"Generationswechsel fehlgeschlagen.")
     for site in SITES:
@@ -168,8 +275,10 @@ def _prove_new_generation(lab,orders,expected):
                 _check(new.submit(order)==(receipt,True),"Frühere Quittung nach dem Wechsel abweichend.")
         receipt,repeated = new.submit(extra)
         _check(not repeated and receipt.generation==active.generation,"Neue Quittung fehlt.")
-    final = active.snapshot("admin")
-    _check(final.totals==(("Nord",3,7),("Sued",3,9)),"Summen nach dem Wechsel abweichend.")
+        _advance(lab,active,site)
+    final = _snapshot(active)
+    _check_history(final,3)
+    _check(final.counter.totals==(("Nord",3,7),("Sued",3,9)),"Summen nach dem Wechsel abweichend.")
     return active,final
 
 
@@ -187,16 +296,11 @@ def _follow(source,target,identity,lab,baseline,write):
         db.execute("SELECT pg_create_restore_point('smg330_pause')")
     _await(lambda:_replay(target)==(True,"paused",True),"Wiedergabe wurde nicht angehalten.")
 
-    # Die nächsten beiden Aufträge sind nach dem physischen Backup bestätigt.
+    # Die folgenden Zähler- und Kursaufträge werden erst nach dem Backup bestätigt.
     write()
-    expected = lab.snapshot("admin")
     start = time.monotonic()
     with pg._transaction() as primary:
-        # Gleiche Sperre wie beim Generationswechsel. Weitere Aufträge dieser
-        # Probe dürfen bis zur vollständigen Bestätigung nicht hinzukommen.
-        held = primary.execute("""SELECT generation FROM smg330.control
-                     WHERE run_id=%s FOR UPDATE""",(lab.key,)).fetchone()
-        _check(held==(lab.generation,),"Unbekannte Schreibgeneration.")
+        expected = _locked(primary,lab)
         mark = primary.execute("SELECT pg_current_wal_flush_lsn()::text").fetchone()[0]
         _await(lambda:_received(target,mark),"Bestätigtes WAL nicht vollständig empfangen.")
         lag = _distance(target,mark)
@@ -208,16 +312,24 @@ def _follow(source,target,identity,lab,baseline,write):
     return expected,mark,lag,start
 
 
-def _reject_write(conn,lab,order):
+def _read_only_attempt(conn,submit):
     # Dieselbe Datenbankfunktion wie beim Schreiber. Nur PostgreSQLs eigener
     # Schreibschutz zählt. Die innere Transaktion entwertet den Versuch in jedem Fall.
     try:
         with conn.transaction():
-            pg._submit(conn,lab.key,lab.generation,order)
+            submit()
             raise RuntimeError("Die Rückkehrkopie hat einen Schreibauftrag angenommen.")
     except Exception as error:
         if getattr(error,"sqlstate",None)!="25006":
             raise
+
+
+def _reject_write(conn,lab,order):
+    _read_only_attempt(conn,lambda:pg._submit(conn,lab.key,lab.generation,order))
+
+
+def _reject_cancel(conn,account):
+    _read_only_attempt(conn,lambda:account._submit(conn,_booking(3)))
 
 
 def _rebuild(old,primary,identity,lab,baseline):
@@ -230,22 +342,31 @@ def _rebuild(old,primary,identity,lab,baseline):
     orders = [pg.Order(site,"rueckkehr-01",3,2+i) for i,site in enumerate(SITES)]
 
     def write():
-        # Die beiden gültigen Aufträge müssen auf der Kopie scheitern und auf
+        # Die gültigen Aufträge müssen auf der Kopie scheitern und auf
         # dem Primärserver danach jeweils erstmalig angenommen werden.
         with _at(replica),pg._transaction() as db:
             _check(db.execute("SHOW transaction_read_only").fetchone()==("on",),
                    "Rückkehrkopie meldet keinen Schreibschutz.")
             for order in orders:
                 _reject_write(db,lab,order)
+                _,second = _accounts(lab,order.site)
+                _reject_cancel(db,second)
         for order in orders:
             receipt,repeated = lab.writer("service",order.site).submit(order)
             _check(not repeated and receipt.generation==lab.generation and receipt.revision==4,
                    "Neuer Auftrag am Primärserver nicht eindeutig.")
+            first,second = _accounts(lab,order.site)
+            _submit_course(second,3)
+            _submit_course(first,0,repeat=True)
+            _submit_course(second,1,repeat=True)
+            _positions(first,second,4)
 
     try:
         with _at(primary):
             final,mark,lag,_ = _follow(primary,replica,identity,lab,baseline,write)
-            _check(lab.snapshot("admin")==final and final.totals==(("Nord",4,9),("Sued",4,12)),
+            _check_history(final,4)
+            _check(_snapshot(lab)==final and final.counter.totals==(("Nord",4,9),("Sued",4,12))
+                   and not final.classes.places,
                    "Stand der neuen Primärinstanz abweichend.")
         _check(_identity(primary,False)==_identity(replica,True)==identity
                and _replay(replica)==(True,"not paused",True) and _distance(replica,mark)<=0
@@ -253,7 +374,9 @@ def _rebuild(old,primary,identity,lab,baseline):
         _stopped(old)
         _check(control.read_bytes()==original,"Kontrolldatei der alten Instanz wurde verändert.")
         return dict(nur_lesen=True,abgelehnte_auftraege=len(orders),rueckstand_bytes=lag,
-                    quittungen=len(final.receipts),aufgeholt=True)
+                    quittungen=len(final.counter.receipts),aufgeholt=True,
+                    abgelehnte_kursauftraege=len(orders),kursquittungen=len(final.classes.receipts),
+                    kursbelegungen=len(final.classes.places))
     finally:
         if (replica/"data"/"postmaster.pid").is_file():
             _tool("pg_ctl","-D",replica/"data","-m","fast","-t","45","-w","stop")
@@ -263,8 +386,10 @@ def _exercise(source,target,identity):
     lab = pg.Lab.create("admin")
     orders = []
     _write(lab,0,orders)
-    expected,mark,lag,start = _follow(source,target,identity,lab,lab.snapshot("admin"),
-                                       lambda:_write(lab,1,orders))
+    _initial_courses(lab)
+    expected,mark,lag,start = _follow(source,target,identity,lab,_snapshot(lab),
+                                      lambda:_waitlist(lab,orders))
+    _check_history(expected,2)
     caught = time.monotonic()
 
     # Ab hier erzeugt der einzige Auftraggeber keine weiteren Quellaufträge.
@@ -275,7 +400,8 @@ def _exercise(source,target,identity):
     switched = time.monotonic()
     returned = _rebuild(source,target,identity,active,final)
     returned["dauer_ms"] = round((time.monotonic()-switched)*1000,1)
-    return dict(passed=True,synthetic=True,standorte=len(SITES),generation=final.generation,
+    return dict(passed=True,synthetic=True,standorte=len(SITES),generation=final.counter.generation,
+                kursquittungen_vor_wechsel=len(expected.classes.receipts),nachruecker=len(SITES),
                 auftraege_nach_basiskopie=len(SITES),fruehere_quittungen=len(orders),
                 ursprung_gestoppt=True,altschreiber_gesperrt=True,rueckkehr=returned,
                 rueckstand_bytes=lag,nachfuehrung_ms=round((caught-start)*1000,1),

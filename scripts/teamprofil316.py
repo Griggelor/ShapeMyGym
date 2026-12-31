@@ -12,6 +12,7 @@ import tempfile
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app.team316 import fingerprint,context
+from app.betriebsschutz331 import private_directory, write_new
 from app.common import ensure,AppError
 
 
@@ -54,37 +55,39 @@ def create(target,*,openssl=None,number=2,days=7):
     exe=openssl or executable()
     ensure(exe and Path(exe).is_absolute() and Path(exe).is_file(),
            'Für die Erzeugung der Testzertifikate wird OpenSSL benötigt. Siehe Handbuch.')
-    dest.parent.mkdir(parents=True,mode=0o700,exist_ok=True)
+    private_directory(dest.parent)
     with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
         t=Path(temp)
-        def run(*args):
-            subprocess.run([str(exe),*map(str,args)],cwd=t,stdin=subprocess.DEVNULL,
-                           stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True,timeout=30)
+        def run(*args, output=subprocess.DEVNULL):
+            return subprocess.run([str(exe),*map(str,args)],cwd=t,stdin=subprocess.DEVNULL,
+                                  stdout=output,stderr=subprocess.DEVNULL,check=True,timeout=30).stdout
         days=str(days)
         pair=('req','-new','-newkey','ec','-pkeyopt','ec_paramgen_curve:prime256v1','-nodes','-sha256')
         run(*pair,'-x509','-days',days,'-subj','/CN=ShapeMyGym Test '+secrets.token_hex(8),
             '-addext','basicConstraints=critical,CA:TRUE,pathlen:0','-addext',
             'keyUsage=critical,keyCertSign,cRLSign','-keyout','ca.key','-out','ca.crt')
         package=t/'ausgabe'
+        private_directory(package, windows_mode=0o777)
         catalog=[]
         for i in range(number+1):
             label=f'Team-{i:02}' if i else 'Server'
             folder=package/label
-            folder.mkdir(mode=0o700,parents=True)
+            folder.mkdir(mode=0o700)
             usage='clientAuth' if i else 'serverAuth\nsubjectAltName=IP:127.0.0.1'
             (t/'ext.cnf').write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n'
               'subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\nextendedKeyUsage='+usage+'\n',encoding='ascii')
-            shutil.copyfile(t/'ca.crt',folder/'ca.crt')
+            write_new(folder/'ca.crt',(t/'ca.crt').read_bytes())
             run(*pair,'-subj','/CN=ShapeMyGym '+label,'-keyout',folder/'station.key','-out','station.csr')
             (folder/'station.key').chmod(0o600)
-            run('x509','-req','-in','station.csr','-CA','ca.crt','-CAkey','ca.key','-set_serial',str(i+1),
-                '-days',days,'-sha256','-extfile','ext.cnf','-out',folder/'station.crt')
+            cert=run('x509','-req','-in','station.csr','-CA','ca.crt','-CAkey','ca.key','-set_serial',str(i+1),
+                     '-days',days,'-sha256','-extfile','ext.cnf',output=subprocess.PIPE)
+            write_new(folder/'station.crt',cert)
             context(folder,not i)
             if i:
                 fp=fingerprint(folder/'station.crt')
-                (folder/'Kennung.txt').write_text(fp+'\n',encoding='ascii')
+                write_new(folder/'Kennung.txt',(fp+os.linesep).encode('ascii'))
                 catalog.append(dict(label=label,device=fp))
-        (package/'Server'/'geraete.json').write_text(json.dumps(catalog,indent=2),encoding='ascii')
+        write_new(package/'Server'/'geraete.json',json.dumps(catalog,indent=2).replace('\n',os.linesep).encode('ascii'))
         ensure(not dest.exists(),'Anderen Zielordner verwenden.')
         package.rename(dest)
         return catalog

@@ -13,6 +13,7 @@ import time
 
 from app import netz318
 from app.alarm316 import address, private_folder
+from app.betriebsschutz331 import private_directory
 from app.common import AppError,SITES,ensure
 from app.edge316 import private_info
 from app.edge316_client import ui_path
@@ -81,7 +82,7 @@ def ensemble(root,stop,*,team_port=18736,desktop=False,watch=True,require=False,
              bind=netz318.LOCAL,peers=()):
     bind,peers=netz318.validate(bind,peers)
     root=root.absolute()
-    root.mkdir(exist_ok=True,mode=0o700,parents=True)
+    private_directory(root)
     private_folder(root)
     with lock_database(root/'betrieb'),ExitStack() as stack:
         profiles=root/'Teamprofile'

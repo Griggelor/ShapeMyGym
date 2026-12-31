@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.mobile_assets311 import assets, sync
 from scripts.offline312 import page
 
-NAME = "ShapeMyGym_3.26.0_Offline.apk"
+NAME = "ShapeMyGym_3.27.0_Offline.apk"
 ASSET = "assets/club/index.html"
 HOST = ROOT/"mobile/android-offline"
 PACKAGE = "de.shapemygym.club.offline"
@@ -93,8 +93,8 @@ def manifest(data):
     require(not stack and tags == [(0,"manifest"), (1,"uses-sdk"), (1,"application"), (2,"activity"),
                                    (3,"intent-filter"), (4,"action"), (4,"category")], "Komponenten oder Berechtigungen")
     require(values == {
-        ("manifest","package"):(None,3,PACKAGE), ("manifest","versionCode"):(0x101021b,16,32600),
-        ("manifest","versionName"):(0x101021c,3,"3.26.0"),
+        ("manifest","package"):(None,3,PACKAGE), ("manifest","versionCode"):(0x101021b,16,32700),
+        ("manifest","versionName"):(0x101021c,3,"3.27.0"),
         ("uses-sdk","minSdkVersion"):(0x101020c,16,28), ("uses-sdk","targetSdkVersion"):(0x1010270,16,34),
         ("application","label"):(0x1010001,3,"ShapeMyGym Demo"), ("application","icon"):(0x1010002,1,0x7f010000),
         ("application","theme"):(0x1010000,1,0x1030241), ("application","debuggable"):(0x101000f,18,0),
@@ -155,7 +155,7 @@ def check(path, release=True):
                 raw[z.start_dir-16:z.start_dir] == b"APK Sig Block 42", "Signaturfelder")
     checked = dict(name=NAME,sha256=digest,bytes=len(raw),package=PACKAGE,permissions=[],minSdk=28,
                    targetSdk=34,webSha256=hashlib.sha256(compiled[ASSET]).hexdigest(),entries=len(names),
-                   version="3.26.0",versionCode=32600)
+                   version="3.27.0",versionCode=32700)
     if release:
         require(all(report.get(k) == v for k,v in checked.items()), "Abweichung im Prüfprotokoll")
     return checked

@@ -118,6 +118,24 @@ public final class PilotCheck {
         invalid(() -> session.accept(sample + "x", 1, 0));
         invalid(() -> session.accept(sample.substring(1) + "\n", 1, 0));
         require(session.remaining(500) == 0);
+        // Auswahl, Kontowechsel und Ablauf während des Systemdialogs.
+        byte[] current = {1, 2};
+        var export = new PilotPolicy.PendingExport(311, 7, current);
+        require(export.code == 311 && export.take(7, true) == current);
+        require(export.take(7, true) == null && current[0] == 1);
+        byte[] expired = {3, 4};
+        session.accept(sample, 1, 1000);
+        var delayed = new PilotPolicy.PendingExport(312, 7, expired);
+        require(delayed.take(7, session.remaining(2000) > 0) == null);
+        require(expired[0] == 0 && expired[1] == 0);
+        byte[] other = {5, 6};
+        var previous = new PilotPolicy.PendingExport(313, 7, other);
+        require(previous.take(8, true) == null && previous.take(7, true) == null);
+        require(other[0] == 0 && other[1] == 0);
+        byte[] cancelled = {7, 8};
+        var aborted = new PilotPolicy.PendingExport(314, 8, cancelled);
+        aborted.cancel();
+        require(aborted.take(8, true) == null && cancelled[0] == 0 && cancelled[1] == 0);
         System.out.println("Pilotpruefungen erfolgreich: " + checks);
     }
 }

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sqlite3
 
+from .betriebsschutz331 import private_directory, reserve_database
 from .common import strict_json
 
 APPLICATION_ID = 1162231888
@@ -16,8 +17,8 @@ def open_journal(path=None):
         path = Path(path)
         if path.is_symlink() or not path.is_absolute():
             raise ValueError("Partnerpfad")
-        path.parent.mkdir(parents=True, exist_ok=True)
-    fresh = not path or not path.exists()
+        private_directory(path.parent, windows_mode=0o777)
+    fresh = not path or (not path.exists() and reserve_database(path))
     db = sqlite3.connect(path or ":memory:", timeout=1, check_same_thread=False)
     try:
         db.execute("PRAGMA trusted_schema=OFF")
