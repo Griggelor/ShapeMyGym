@@ -34,6 +34,7 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Alle Fachbereiche | `python -X utf8 -B -m unittest discover -s tests -v` | Fehler und fehlgeschlagene Prüfungen brechen den Lauf ab. Übersprungene Fälle im Protokoll prüfen. |
 | Zusammenspiel | `python -B -m app.sim_cases` | Die Szenarien laufen mit beiden Standorten, dem Labor und der Verwaltung. |
 | Architektur | `python -B scripts/architekturprobe.py` | Genau eine Zusage für den letzten Platz, bewusste Warteliste und korrektes Nachrücken in beiden Studios. |
+| Zwei Generationen | `python -B scripts/generationstest.py --manager ../vorige-version --json` | Im Verzeichnis der vorigen Version die Gegenrichtung wiederholen. Auf GitHub wird 3.25.0 als feste Vergleichsversion aus dem Verlauf entpackt. |
 | Vertragswechsel | `python -B -m unittest -v tests.test_verwaltungsvertrag325` | Ältere und aktuelle Fenster sowie die App erzeugen zusammen genau eine Buchung. |
 | Prozessende | `python -B scripts/simulatorprobe325.py` | Vier Abbrüche lassen die unabhängige Verwaltung erreichbar. |
 | Standortübernahme | `python -B scripts/standortprobe326.py` | Die Kopie erhält neue Daten. Die zwei bisherigen Standorte bleiben unverändert. |

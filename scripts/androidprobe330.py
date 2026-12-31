@@ -39,7 +39,15 @@ def check_result(reply):
     if status != ["INSTRUMENTATION_RESULT: smgStatus=ok"] or codes != ["INSTRUMENTATION_CODE: -1"]:
         phase = next((s.split("=", 1)[1] for s in lines
                       if re.fullmatch(r"INSTRUMENTATION_RESULT: smgPhase=[A-Za-zÄÖÜäöüß -]{1,60}", s)), None)
-        raise Failure("Geräteprobe fehlgeschlagen" + (" im Abschnitt " + phase if phase else "") + ".")
+        reasons = {"WEB_WAIT": "Webansicht erreichte den erwarteten Zustand nicht",
+                   "WINDOW_WAIT": "Android-Fenster erreichte den erwarteten Zustand nicht",
+                   "WEB_CALLBACK": "WebView antwortete nicht",
+                   "CHECK": "Prüfwert abweichend",
+                   "EXCEPTION": "Fehler in der Instrumentierung"}
+        reason = next((message for code, message in reasons.items()
+                       if "INSTRUMENTATION_RESULT: smgReason=" + code in lines), None)
+        raise Failure("Geräteprobe fehlgeschlagen" + (" im Abschnitt " + phase if phase else "")
+                      + (" · " + reason if reason else "") + ".")
 
 
 @contextmanager
@@ -102,6 +110,8 @@ def main():
                 require(device("install", "-t", path, timeout=90).endswith("Success"),
                         "Testpaket konnte nicht installiert werden.")
             print("Flugmodus bestätigt · Instrumentierung starten", flush=True)
+            # Nur die Anzeige des eigenen AVD wecken. Keine Sperre entsperren.
+            device("shell", "input", "keyevent", "KEYCODE_WAKEUP")
             check_result(device("shell", "am", "instrument", "-w", "-r", COMPONENT, timeout=240))
     print("ShapeMyGym Android-Pilot OK · Emulator beendet")
 

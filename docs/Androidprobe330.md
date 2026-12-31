@@ -19,12 +19,15 @@ Die [Instrumentierung](../mobile/android/app/src/androidTest/java/de/shapemygym/
 | Start und Portwahl | Der Sichtschutz ist aktiv. Port 65536 erzeugt einen Eingabefehler. |
 | Offline-Demo | Die Startseite erscheint mit den lokalen Beispieldaten. Netzwerk-, Datei- und Inhaltszugriffe der WebView sind gesperrt. |
 | Hinweis und Ausweis | Ein künstliches Bild lässt sich anzeigen und entfernen. Die Fotoverarbeitung verwirft die Test-Dateiadresse. Der Ausweis enthält keinen verwendbaren Zutrittscode. Zurück führt zur Startseite. |
+| Training starten | Die WebView ist sichtbar. Startseite und Trainingsbuch haben das Laden beendet. Nach „Timer starten“ zeigt die Uhr „Aktiv“, zählt rückwärts und gibt die Schaltfläche für das Rundenende frei. |
 | Training unterbrechen | Ein laufender Timer bleibt im ersten Fenster. Eine zweite Android-Activity überdeckt es mit dem nativen Auswahlmenü. Die erste WebView wird unsichtbar. |
 | Zum Training zurückkehren | Nach dem Schließen des zweiten Fensters ist dieselbe WebView wieder sichtbar. Der Timer zeigt „Angehalten“ und behält seinen Wert mindestens 1,2 Sekunden. Er läuft erst nach „Fortsetzen“ weiter. |
 | Profil wechseln und abbrechen | In der lokalen Auswahl für Port 1024 wird nur ein Test-Gerätename eingetragen. Nach dem Abbruch öffnet Port 65535 ein frisches Formular ohne alte Eingaben. |
 | Demo erneut starten | Die lokale Anmeldung ist verschwunden. Das Training zeigt einen neuen, ungestarteten Timer. |
 
 Die zweite Activity löst den tatsächlichen Android-Wechsel zwischen Pause und Wiederaufnahme aus. Beide Fenster gehören zur selben App. Ein vollständiger Prozessabbruch, eine Anmeldung mit Gerätebindung, echte Kamera-Hardware, verschiedene Herstelleroberflächen und der Wechsel zu einer fremden App bleiben eigene [Geräteprüfungen](android311.md).
+
+Der Test weckt die Emulatoranzeige vor dem Start und hält sie für die erste Activity eingeschaltet. Er wartet auf den Fensterfokus und die freigegebenen Bedienelemente. Ein unsichtbares Dokument hält den Timer automatisch an. Die Instrumentierung verwendet die unveränderte Uhr der App. Der Fehlerabschnitt unterscheidet den Wechsel zur Trainingsseite, das Laden des Trainingsbuchs, den Start und das Abzählen vor und nach der Pause. Zusätzlich zeigt der Testhelfer an, ob ein Fenster, ein Zustand der Oberfläche oder die Antwort der WebView ausblieb.
 
 ## Umgebung und Grenzen
 

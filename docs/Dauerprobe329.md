@@ -46,3 +46,22 @@ Die Standardausgabe enthält je Zeile ein JSON-Objekt. Eine Startzeile nennt Mes
 | `ok`, `continuous72h` | Erfolg aller Phasen und gesondertes Kennzeichen für einen erfolgreichen vollständigen 72-Stunden-Lauf. Im Kurzmodus bleibt `continuous72h` immer falsch. |
 
 Der Prozess liefert bei Erfolg Exitcode 0. Ein Fehler, ein verpasster Termin, ein Abstand über zwei Messintervalle, eine Uhrabweichung über 30 Sekunden oder ein ungeordnetes Ende verhindern die Freigabe des Laufs. Bei Problemen die erste fehlerhafte Stichprobe und die Schlusszeile vergleichen. Der Lauf zeigt die beobachtete Erreichbarkeit für dieses Testprofil. Unabhängige Rechner, Stromausfall, Wiederherstellung und reale Geräte bleiben eigene [Abnahmeprüfungen](Architektur_Eigenbetrieb.md).
+
+## Einen vollständigen Lauf prüfen
+
+Ab 3.26.0 ergänzt die Probe alle Zeilen um dieselbe zufällige Laufkennung. Zu Beginn und am Ende vergleicht sie die Version und einen SHA-256-Prüfwert über die Python-Quellen unter `app/`, den Serverstarter sowie die Mess- und Prüfskripte. Die Prüfroutine berücksichtigt unterschiedliche Zeilenenden. Sie erfasst weder lokal erzeugte Daten noch die gesamte installierte Laufzeit.
+
+```sh
+python -B scripts/dauernachweis330.py ../dauerprobe329.jsonl
+```
+
+Der [Auswerter](../scripts/dauernachweis330.py) verlangt standardmäßig genau einen vollständigen Lauf über 72 Stunden mit 8.641 lückenlosen Messungen, passendem Quellstand und fehlerfreiem Abschluss. Er prüft das Intervall jeder einzelnen Zeile, verstrichene Zeit, Latenz, Zeitabstände, Abweichungen zur Systemuhr sowie die zugehörigen Maximalwerte und Summen. Fremde Zeilen, mehrere aneinandergehängte Läufe, fehlende Stichproben und widersprüchliche Endwerte ergeben einen Fehler.
+
+Bei kurzen Funktionsprüfungen muss der Kurzmodus ausdrücklich angegeben werden. GitHub prüft zusätzlich, dass dasselbe Kurzprotokoll im normalen Prüfmodus abgelehnt wird.
+
+```sh
+python -B scripts/dauerprobe329.py --seconds 18 > ../kurzlauf.jsonl
+python -B scripts/dauernachweis330.py --kurz ../kurzlauf.jsonl
+```
+
+Die Auswertung prüft die innere Konsistenz des Protokolls. Für den Betriebsnachweis sind der verantwortliche Prüfplatz, die unveränderte Originaldatei, die konkrete Laufzeitumgebung und ein separat dokumentierter Ablauf erforderlich. Das Protokoll ist nicht signiert. Eine konsistente Testdatei allein belegt keine tatsächlich durchlaufenen 72 Stunden. Ob die automatische Sicherung eingeschaltet war, zeigt `backups`. Eine funktionsfähige Rücksicherung ist gesondert nachzuweisen.

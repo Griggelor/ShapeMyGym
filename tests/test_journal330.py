@@ -189,6 +189,16 @@ class Wechsel(unittest.TestCase):
         result = journal.Manager.takeover(self.path,self.log,self.ticket)
         self.assertEqual(result["recovered"],6)
 
+    def test_abweichender_pfadname_fuer_denselben_bestand(self):
+        with tempfile.TemporaryDirectory() as root, sim_time(probe.START):
+            path, log = probe.paths(root)
+            journal.create(path, log)
+            alias = Path(root) / "Quelle" / ".."
+            probe.crash(alias, "nach")
+            with closing(journal.existing(log)) as control, closing(journal.existing(path)) as data:
+                self.assertEqual(control.execute("SELECT COUNT(*) FROM events").fetchone()[0], 1)
+                self.assertEqual(data.execute("SELECT COUNT(*) FROM bookings").fetchone()[0], 0)
+
     def test_komplette_wiederholung_nach_hartem_prozessende(self):
         probe.interrupted()
         probe.interrupted_takeover(self.packet)

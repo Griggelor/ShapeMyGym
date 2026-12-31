@@ -142,7 +142,10 @@ def _worker():
 
         def interrupted(file):
             conn = original(file)
-            if (phase in ("vor", "wechsel") and file == log) or (phase == "nach" and file == path):
+            # Temporärpfade können kurze Windows-Namen oder den macOS-Alias
+            # /var enthalten. Der Dienst arbeitet intern mit aufgelösten Namen.
+            target = log if phase in ("vor", "wechsel") else path
+            if Path(file).samefile(target):
                 def trace(sql):
                     if sql == "COMMIT":
                         os._exit(STOP)
@@ -160,7 +163,7 @@ def crash(root, phase, ticket=None):
     child = subprocess.run([sys.executable, "-X", "utf8", "-B", str(Path(__file__).resolve()), "--kind"],
                            input=json.dumps([str(root), phase, ticket]), cwd=ROOT, timeout=60, text=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    require(child.returncode == STOP, "Geplanter Abbruch nicht erreicht.")
+    require(child.returncode == STOP, f"Abbruchpunkt {phase} nicht erreicht (Prozesscode {child.returncode}).")
 
 
 def interrupted():

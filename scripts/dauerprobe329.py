@@ -2,6 +2,7 @@
 import argparse
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
+import hashlib
 import http.client
 import json
 import os
@@ -16,12 +17,25 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.common import SITES, berlin
+from app.diagnostics import VERSION
 from app.server_backup import available
 from app.verwaltung325 import CURRENT
 from scripts.serverprobe315 import ready
 
 LONG = 72 * 3600
 RENEW = 4 * 3600
+
+
+def fingerprint():
+    """Binde die Messung an den Python-Dienst einschließlich der Prüfroutine."""
+    files = [ROOT / "server315.py", Path(__file__).resolve(), ROOT / "scripts" / "serverprobe315.py",
+             ROOT / "scripts" / "dauernachweis330.py", *sorted((ROOT / "app").rglob("*.py"),
+                    key=lambda p:p.relative_to(ROOT).as_posix())]
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(path.relative_to(ROOT).as_posix().encode("utf-8") + b"\0")
+        digest.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
+    return digest.hexdigest()
 
 
 def emit(event):
@@ -159,6 +173,7 @@ def measure(probe, proc, result, *, clock=time.monotonic, wall=time.time, sleep=
         for group in errors:
             result["failures"][group] += 1
         write(dict(event="sample", number=result["samples"], elapsedMs=result["elapsedMs"],
+                   gapMs=int(gap * 1000), driftMs=int(drift * 1000),
                    latencyMs=int((clock() - now) * 1000), failed=errors, missed=missed // period))
         if not running:
             return
@@ -193,10 +208,18 @@ def counters(duration):
 
 def run(duration, *, write=emit):
     result = counters(duration)
+    output = write
+    run_id = secrets.token_hex(16)
+
+    def write(row):
+        output(dict(row, run=run_id))
+
     phase = "start"
+    code = None
     try:
+        code = fingerprint()
         result["backups"] = available()
-        write(dict(event="start", startedUtc=timestamp(), requestedSeconds=duration,
+        write(dict(event="start", version=VERSION, source=code, startedUtc=timestamp(), requestedSeconds=duration,
                    intervalSeconds=result["intervalSeconds"], backups=result["backups"]))
         with tempfile.TemporaryDirectory(prefix="ShapeMyGym-Dauerprobe-") as directory:
             root = Path(directory)
@@ -224,6 +247,8 @@ def run(duration, *, write=emit):
                     result["cleanStop"] = stop(proc, root)
                 require(result["cleanStop"])
             phase = "cleanup"
+        phase = "source"
+        require(fingerprint() == code)
         phase = "done"
     except KeyboardInterrupt:
         phase = "cancelled"
@@ -233,7 +258,7 @@ def run(duration, *, write=emit):
     ok = (phase == "done" and result["completed"] and result["cleanStop"] and
           not result["errors"] and not result["missedSamples"] and
           result["maxGapMs"] <= 2000 * result["intervalSeconds"] and result["maxClockDriftMs"] <= 30000)
-    write(dict(event="summary", endedUtc=timestamp(), phase=phase, ok=ok,
+    write(dict(event="summary", version=VERSION, source=code, endedUtc=timestamp(), phase=phase, ok=ok,
                continuous72h=ok and duration == LONG, **result))
     return 0 if ok else 1
 

@@ -84,6 +84,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -96,10 +97,27 @@ jobs:
           python -B -m unittest -v tests.test_verwaltungsvertrag325 tests.test_verbund329
           python -B scripts/standortprobe326.py
           python -B scripts/verbundprobe329.py
+      - name: Manager 3.25.0 und aktueller Simulator in beiden Richtungen
+        run: |
+          set -euo pipefail
+          previous=$(mktemp -d)
+          base=547b4f5a3805473e5b3145b55f6a5f0bb5b079792d8f743635873e231264a3f7
+          git archive "$base" | tar -xf - -C "$previous"
+          grep -F 'VERSION = "3.25.0"' "$previous/app/diagnostics.py"
+          python -B scripts/generationstest.py --manager "$previous" --json
+          (cd "$previous" && python -B scripts/generationstest.py --manager "$GITHUB_WORKSPACE" --json)
       - name: Getrennter Simulator vor und nach einer Bestätigung
         run: python -B scripts/simulatorprobe325.py
       - name: Durchgängige Überwachung im Kurzlauf
-        run: python -B scripts/dauerprobe329.py --seconds 18
+        run: |
+          set -euo pipefail
+          logfile="$RUNNER_TEMP/kurzlauf.jsonl"
+          python -B scripts/dauerprobe329.py --seconds 18 | tee "$logfile"
+          python -B scripts/dauernachweis330.py --kurz "$logfile"
+          if python -B scripts/dauernachweis330.py "$logfile"; then
+            echo "Der Kurzlauf darf nicht als 72-Stunden-Nachweis gelten."
+            exit 1
+          fi
       - run: python scripts/schichttest.py
       - run: python scripts/spielmonat.py
       - run: python scripts/serverprobe315.py --seconds 65

@@ -202,7 +202,7 @@ jobs:
           initdb -D "$SMG_PG_LAB/data" -U smg_labor --auth-local=trust --auth-host=reject --encoding=UTF8 --no-locale
           cleanup() {
             local dir rc=0
-            for dir in "$SMG_PG_LAB/standby/data" "$SMG_PG_LAB/data"; do
+            for dir in "$SMG_PG_LAB/returning/data" "$SMG_PG_LAB/standby/data" "$SMG_PG_LAB/data"; do
               if [[ -f "$dir/postmaster.pid" ]]; then
                 pg_ctl -D "$dir" -m fast -w stop || rc=1
               fi

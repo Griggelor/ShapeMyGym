@@ -1,5 +1,6 @@
 """Portable Prüfungen der Freigabereihenfolge. Keine Server oder Werkzeuge starten."""
 import os
+from contextlib import nullcontext
 from pathlib import Path
 import tempfile
 import unittest
@@ -86,6 +87,59 @@ class SwitchGuard(unittest.TestCase):
                 self.assertEqual(os.environ["SMG_PG_LAB"],str(self.target))
                 raise RuntimeError("Testabbruch")
             self.assertEqual(os.environ["SMG_PG_LAB"],str(self.root))
+
+    def test_only_read_only_sqlstate_counts(self):
+        class FakeConnection:
+            transaction = staticmethod(nullcontext)
+        class Rejection(Exception):
+            def __init__(self,code):
+                self.sqlstate = code
+        lab = switch.pg.Lab("1"*32,2)
+        order = switch.pg.Order("Nord","rueckkehr-01",3,2)
+        for state in ("25006","SM001","23505","08006",None):
+            def submit(db,key,generation,request):
+                self.assertEqual((key,generation,request),(lab.key,2,order))
+                if state:
+                    raise Rejection(state)
+            with self.subTest(state=state),substitute(switch.pg,"_submit",submit):
+                if state=="25006":
+                    switch._reject_write(FakeConnection(),lab,order)
+                else:
+                    with self.assertRaises(Rejection if state else RuntimeError):
+                        switch._reject_write(FakeConnection(),lab,order)
+
+    def test_return_never_reuses_existing_directory(self):
+        (self.data/"global").mkdir()
+        (self.data/"global"/"pg_control").write_bytes(b"alte Quelle")
+        (self.root/"returning").mkdir()
+        with substitute(switch,"_stopped",lambda root:None),substitute(switch,"_identity",lambda *a:"known"), \
+             substitute(switch,"_tool",lambda *args:self.fail("Kein Clusterstart erlaubt")):
+            with self.assertRaises(FileExistsError):
+                switch._rebuild(self.root,self.target,"known",None,None)
+        self.assertEqual((self.data/"global"/"pg_control").read_bytes(),b"alte Quelle")
+
+    def test_return_aborts_and_cleans_only_new_directory(self):
+        (self.data/"global").mkdir()
+        control = self.data/"global"/"pg_control"
+        control.write_bytes(b"alte Quelle")
+        stopped = []
+        replica = self.root/"returning"
+        def fail(primary,copy,*args):
+            self.assertEqual((primary,copy),(self.target,replica))
+            self.assertEqual(os.environ["SMG_PG_LAB"],str(primary))
+            (copy/"data").mkdir()
+            (copy/"data"/"postmaster.pid").touch()
+            raise RuntimeError("Verbindung unterbrochen")
+        def tool(program,*args):
+            stopped.append((program,args[1],args[-1]))
+        with environment({"SMG_PG_LAB":str(self.root)}),substitute(switch,"_stopped",lambda root:None), \
+             substitute(switch,"_identity",lambda *a:"known"),substitute(switch,"_follow",fail), \
+             substitute(switch,"_tool",tool):
+            with self.assertRaisesRegex(RuntimeError,"Verbindung unterbrochen"):
+                switch._rebuild(self.root,self.target,"known",None,None)
+            self.assertEqual(os.environ["SMG_PG_LAB"],str(self.root))
+        self.assertEqual(stopped,[("pg_ctl",replica/"data","stop")])
+        self.assertEqual(control.read_bytes(),b"alte Quelle")
 
     def test_cleanup_attempts_both_even_after_target_failure(self):
         actions = []

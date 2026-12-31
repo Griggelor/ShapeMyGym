@@ -150,7 +150,11 @@ class AttachProvider(unittest.TestCase):
 
     def test_diagnostic_write_is_outside_aggregator_deadline(self):
         from app import aggregator_api as api, diagnostics as diag
-        adapter, _ = self.linked()
+        # Dieselbe HTTP-Verbindung und Frist. Nur die Diagnose schreibt in
+        # diesem Test auf die Platte. Der Folgefall prüft den Partner-Commit.
+        adapter = providers.Backend()
+        self.addCleanup(adapter.close)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         client, write = api.Client, diag._write
         clock = [0.0]
 
@@ -164,8 +168,12 @@ class AttachProvider(unittest.TestCase):
         with substitute(api, "Client", measured), substitute(diag, "_write", delayed_write):
             with diag.trace(self.path, "access.link") as trace:
                 for site in ("Nord", "Sued"):
-                    with providers.use(adapter, site):
-                        providers.verify(dict(id=5, member_id=5, kind="epassi", site=site), "link")
+                    with self.subTest(site=site), providers.use(adapter, site):
+                        try:
+                            providers.verify(dict(id=5, member_id=5, kind="epassi", site=site), "link")
+                        except AppError as error:
+                            error.add_note("Transportfehler " + type(error.__context__).__name__)
+                            raise
         events = diag.report(self.path, trace.ref)["events"]
         self.assertEqual([(e["step"], e["status"]) for e in events], [("mitglied", 200)] * 2)
         self.assertAlmostEqual(clock[0], 1.6)

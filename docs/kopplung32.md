@@ -1,6 +1,6 @@
 # Ein Simulator für mehrere Manager-Versionen
 
-**Ab 3.3** können dieselben Managerquellen auch [ohne die Spielsteuerung](partnerprofile33.md) starten. Der Laborvertrag 1 bleibt erhalten. Der Manager kann beim Verbinden zusätzlich `kapri.eui64.v1` melden. Der Prüfstand verwendet dann synthetische 16-stellige Gerätekennungen. Das bisherige Profil bleibt für ältere Manager verwendbar.
+**Ab 3.3** können dieselben Managerquellen auch [ohne die Spielsteuerung](partnerprofile33.md) starten. Für die Kopplung gilt der Laborvertrag 1. Beim Verbindungsaufbau meldet der Manager, welche Zusatzfunktionen er unterstützt.
 
 Der Simulator 3.2.0 enthält eine feste Laborumgebung. Die Verwaltung 0.2.0 ist die erste Fassung mit einem eigenständigen Anschluss an diese Umgebung. Beide Programme lassen sich aus verschiedenen Ordnern desselben Rechners starten. Der Simulator kennt die laufende Verbindungsnummer und die vom Manager gemeldete Version. So kannst du z. B. eine offene Rücklastschrift mit der bisherigen Version erzeugen und die Folgeschritte mit einer neueren Fassung prüfen.
 
@@ -27,9 +27,20 @@ Die Oberflächen haben eigene lokale HTTP-Ports und Anmeldungen. Eine Sitzung gi
 
 1. **Referenz behalten.** Das ausgelieferte Simulatorpaket in einem eigenen Ordner unverändert aufbewahren. Im Entwicklungsordner des Managers den Einstieg `studio.py --lab-manager --link <Datei>`, `app/link_manager.py`, den Fachdienst `app/manager_node.py` und die HTTP-Adapter beibehalten oder vertragskompatibel ersetzen. Die Versionsmeldung steht in `app/link_protocol.py` als `MANAGER_VERSION`.
 2. **Getrennt starten.** Der Pfad führt zur aktiven Datei `daten/Labor3/spiel-N/Manager.fitlink` des Simulators. Die Datei enthält ein temporäres Geheimnis. Sie bleibt im Ursprungsordner. Der Manager bestimmt daraus den Speicherort seiner eigenen Datei `spiel-N.verwaltung.sqlite3`. Beim Vergleich im Skript muss der Kandidat zusätzlich den Teststart ohne Browser und das Beenden über die Standardeingabe unterstützen.
-3. **Kompatibilität prüfen.** Protokoll und Speicherformat müssen jeweils die Ganzzahl 1 sein. Alle in der [Vertragsübersicht](Laborvertrag-v1.json) aufgeführten Fähigkeiten werden benötigt. Die Produktnummern dürfen verschieden sein. Unbekannte Protokollstände, fehlende Fähigkeiten, ein falscher Spielstand oder eine zweite aktive Verwaltung werden zurückgewiesen. Die Versionsmeldung ist eine Eigenangabe des Programms.
+3. **Kompatibilität prüfen.** Protokoll und Speicherformat müssen jeweils die Ganzzahl 1 sein. Alle Einträge unter `features` in der [Vertragsübersicht](Laborvertrag-v1.json) sind erforderlich. Die Produktnummern dürfen verschieden sein. Unbekannte Protokollstände, fehlende Pflichtfunktionen, ein falscher Spielstand oder eine zweite aktive Verwaltung werden zurückgewiesen. Die Versionsmeldung ist eine Eigenangabe des Programms.
 4. **Referenztests aus dem alten Ordner starten.** Der neue Manager soll die alten Testfälle beantworten. Deshalb den Generator und den Katalog aus dem aufbewahrten Simulator benutzen. Erst nach fachlicher Prüfung erwarteter Änderungen eine neue Referenz anlegen. Die aktuelle Fassung kann einen kompatiblen Kandidaten je Spielstand testen.
 5. **Vertrag fortschreiben.** Bei inkompatiblen Änderungen eine neue Protokoll- oder Speicherversion vergeben, alte Testprofile erhalten und die Umstellung an einer Kopie prüfen. Die Kompatibilitätsprüfung wertet die angegebenen Versionen und Fähigkeiten aus. Die Tests überprüfen das tatsächliche Verhalten.
+
+## Optionale Funktionen des Managers
+
+Die Vertragsübersicht führt die Zusatzfunktionen unter `optionalManagerFeatures`. Der Manager ergänzt die unterstützten Kennungen im Feld `features` seiner `attach`-Nachricht. Der Simulator wertet sie bei jeder Verbindung neu aus. Ein Manager, der nur die Pflichtfunktionen meldet, kann sich weiterhin verbinden.
+
+| Kennung | Auswirkung der Meldung |
+| --- | --- |
+| `kapri.eui64.v1` | Der Prüfstand verwendet für den zweiten Leser eine synthetische 16-stellige Gerätekennung. |
+| `operations.v1` | Die Spielwelt zeigt die Anbindung der Betriebsereignisse unter `events36.supported` an. |
+| `facility.v1` | Schichtregeln der Spielwelt können mit dem Standortprofil abgeglichen werden. `facilityLinked` zeigt die Verbindung an. |
+| `brand.v1` | Die Spielwelt fragt den aktuellen Studioauftritt mit `studio.brandRead` ab und liefert ihn in `brand`. |
 
 ## Nachrichten im Laborvertrag 1
 

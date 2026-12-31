@@ -5,7 +5,7 @@
     "access.v1", "finance.v1", "incidents.v1", "clock.v1", "transactions.v1",
     "partners.v1", "backup.v1", "studio.v1", "trial.v1"
   ],
-  "optionalManagerFeatures": ["kapri.eui64.v1", "operations.v1"],
+  "optionalManagerFeatures": ["kapri.eui64.v1", "operations.v1", "facility.v1", "brand.v1"],
   "transport": {
     "address": "127.0.0.1",
     "protocol": "TCP",

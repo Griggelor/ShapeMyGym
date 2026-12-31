@@ -1,4 +1,4 @@
-"""Kontrollierter Wechsel zweier PostgreSQL-Prozesse auf demselben Laborrechner."""
+"""Kontrollierter Wechsel und Neuaufbau eines lesenden Knotens im selben Labor."""
 from contextlib import contextmanager
 import json
 import os
@@ -170,14 +170,11 @@ def _prove_new_generation(lab,orders,expected):
         _check(not repeated and receipt.generation==active.generation,"Neue Quittung fehlt.")
     final = active.snapshot("admin")
     _check(final.totals==(("Nord",3,7),("Sued",3,9)),"Summen nach dem Wechsel abweichend.")
-    return final
+    return active,final
 
 
-def _exercise(source,target,identity):
-    lab = pg.Lab.create("admin")
-    orders = []
-    _write(lab,0,orders)
-    baseline = lab.snapshot("admin")
+def _follow(source,target,identity,lab,baseline,write):
+    """Neue Basiskopie und nachweisbare WAL-Aufholung in beiden Richtungen."""
     _copy_and_start(source,target)
     _check(_identity(target,True)==identity,"Falscher physischer Datenbankbestand.")
     _await(lambda:_replay(target)==(True,"not paused",True),"WAL-Empfang nicht bereit.")
@@ -191,7 +188,7 @@ def _exercise(source,target,identity):
     _await(lambda:_replay(target)==(True,"paused",True),"Wiedergabe wurde nicht angehalten.")
 
     # Die nächsten beiden Aufträge sind nach dem physischen Backup bestätigt.
-    _write(lab,1,orders)
+    write()
     expected = lab.snapshot("admin")
     start = time.monotonic()
     with pg._transaction() as primary:
@@ -207,20 +204,82 @@ def _exercise(source,target,identity):
         with _at(target),pg._transaction() as db:
             db.execute("SELECT pg_wal_replay_resume()")
         _await(lambda:_distance(target,mark)<=0,"WAL nicht vollständig nachgeführt.")
-        _check(_read_only(target,lab)==expected,"Quittungen vor dem Stopp abweichend.")
+        _check(_read_only(target,lab)==expected,"Quittungen nach der WAL-Aufholung abweichend.")
+    return expected,mark,lag,start
+
+
+def _reject_write(conn,lab,order):
+    # Dieselbe Datenbankfunktion wie beim Schreiber. Nur PostgreSQLs eigener
+    # Schreibschutz zählt. Die innere Transaktion entwertet den Versuch in jedem Fall.
+    try:
+        with conn.transaction():
+            pg._submit(conn,lab.key,lab.generation,order)
+            raise RuntimeError("Die Rückkehrkopie hat einen Schreibauftrag angenommen.")
+    except Exception as error:
+        if getattr(error,"sqlstate",None)!="25006":
+            raise
+
+
+def _rebuild(old,primary,identity,lab,baseline):
+    _stopped(old)
+    _check(_identity(primary,False)==identity,"Die neue Quelle ist keine bestätigte Primärinstanz.")
+    control = old/"data"/"global"/"pg_control"
+    original = control.read_bytes()
+    replica = old/"returning"
+    replica.mkdir(mode=0o700,exist_ok=False)
+    orders = [pg.Order(site,"rueckkehr-01",3,2+i) for i,site in enumerate(SITES)]
+
+    def write():
+        # Die beiden gültigen Aufträge müssen auf der Kopie scheitern und auf
+        # dem Primärserver danach jeweils erstmalig angenommen werden.
+        with _at(replica),pg._transaction() as db:
+            _check(db.execute("SHOW transaction_read_only").fetchone()==("on",),
+                   "Rückkehrkopie meldet keinen Schreibschutz.")
+            for order in orders:
+                _reject_write(db,lab,order)
+        for order in orders:
+            receipt,repeated = lab.writer("service",order.site).submit(order)
+            _check(not repeated and receipt.generation==lab.generation and receipt.revision==4,
+                   "Neuer Auftrag am Primärserver nicht eindeutig.")
+
+    try:
+        with _at(primary):
+            final,mark,lag,_ = _follow(primary,replica,identity,lab,baseline,write)
+            _check(lab.snapshot("admin")==final and final.totals==(("Nord",4,9),("Sued",4,12)),
+                   "Stand der neuen Primärinstanz abweichend.")
+        _check(_identity(primary,False)==_identity(replica,True)==identity
+               and _replay(replica)==(True,"not paused",True) and _distance(replica,mark)<=0
+               and _read_only(replica,lab)==final,"Rollen oder Belege nach der Rückkehr abweichend.")
+        _stopped(old)
+        _check(control.read_bytes()==original,"Kontrolldatei der alten Instanz wurde verändert.")
+        return dict(nur_lesen=True,abgelehnte_auftraege=len(orders),rueckstand_bytes=lag,
+                    quittungen=len(final.receipts),aufgeholt=True)
+    finally:
+        if (replica/"data"/"postmaster.pid").is_file():
+            _tool("pg_ctl","-D",replica/"data","-m","fast","-t","45","-w","stop")
+
+
+def _exercise(source,target,identity):
+    lab = pg.Lab.create("admin")
+    orders = []
+    _write(lab,0,orders)
+    expected,mark,lag,start = _follow(source,target,identity,lab,lab.snapshot("admin"),
+                                       lambda:_write(lab,1,orders))
     caught = time.monotonic()
 
     # Ab hier erzeugt der einzige Auftraggeber keine weiteren Quellaufträge.
     _stop(source)
     _promote(source,target,lab,identity,mark,expected)
     with _at(target):
-        final = _prove_new_generation(lab,orders,expected)
-    _stopped(source)
+        active,final = _prove_new_generation(lab,orders,expected)
+    switched = time.monotonic()
+    returned = _rebuild(source,target,identity,active,final)
+    returned["dauer_ms"] = round((time.monotonic()-switched)*1000,1)
     return dict(passed=True,synthetic=True,standorte=len(SITES),generation=final.generation,
                 auftraege_nach_basiskopie=len(SITES),fruehere_quittungen=len(orders),
-                ursprung_gestoppt=True,altschreiber_gesperrt=True,
+                ursprung_gestoppt=True,altschreiber_gesperrt=True,rueckkehr=returned,
                 rueckstand_bytes=lag,nachfuehrung_ms=round((caught-start)*1000,1),
-                stopp_bis_nachpruefung_ms=round((time.monotonic()-caught)*1000,1))
+                stopp_bis_nachpruefung_ms=round((switched-caught)*1000,1))
 
 
 def run():

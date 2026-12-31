@@ -47,6 +47,32 @@ class Dauerprobe(unittest.TestCase):
         self.assertEqual(response.returncode, 0)
         self.assertFalse(response.stderr)
         rows = [json.loads(row) for row in response.stdout.splitlines()]
+        from scripts import dauernachweis330 as record
+        result = record.verify(io.BytesIO(response.stdout), short=True)
+        self.assertEqual(result["samples"], 2)
+        self.assertFalse(result["continuous72h"])
+        with self.assertRaises(ValueError):
+            record.verify(io.BytesIO(response.stdout))
+
+        def reject(data):
+            with self.assertRaises(ValueError):
+                record.verify(io.BytesIO(data), short=True)
+
+        reject(response.stdout * 2)
+        reject(response.stdout.replace(b'"event":"start"', b'"event":"start","event":"start"'))
+        lines = response.stdout.splitlines(keepends=True)
+        for index in range(len(lines)):
+            reject(b"".join(lines[:index] + lines[index + 1:]))
+        for index, key, value in ((0, "source", "f" * 64), (0, "version", "0.0.0"),
+                                  (1, "failed", ["Nord"]), (1, "number", True), (2, "run", "g" * 32),
+                                  (2, "driftMs", 30001), (2, "gapMs", 0), (2, "missed", 1),
+                                  (2, "elapsedMs", 900), (3, "maxGapMs", 0), (3, "samples", 3),
+                                  (3, "continuous72h", True), (3, "cleanStop", False),
+                                  (3, "endedUtc", "2000-01-01T00:00:00+00:00")):
+            with self.subTest(index=index, key=key):
+                altered = rows.copy()
+                altered[index] = dict(rows[index], **{key:value})
+                reject(b"".join(json.dumps(r).encode() + b"\n" for r in altered))
         self.assertEqual([r["event"] for r in rows], ["start", "sample", "sample", "summary"])
         summary = rows[-1]
         self.assertTrue(summary["ok"] and summary["completed"] and summary["cleanStop"])
