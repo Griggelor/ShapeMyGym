@@ -2,7 +2,7 @@
 from contextlib import closing
 import http.client
 from hashlib import sha256
-from http.server import BaseHTTPRequestHandler
+from .loopback_http import LoopbackHandler
 from socketserver import TCPServer
 import json
 import re
@@ -378,7 +378,7 @@ class Engine:
         require(self.payments[site, ref][:3] == [method, invoice, amount])
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler(LoopbackHandler):
     # Kurze Antworten im Loopback sofort senden.
     disable_nagle_algorithm = True
 

@@ -1,5 +1,5 @@
 """Loopback-Transport der Management-Adapter. Absolute URLs und Weiterleitungen sind ausgeschlossen."""
-from http.server import BaseHTTPRequestHandler
+from .loopback_http import LoopbackHandler
 import http.client
 import json
 import re
@@ -13,7 +13,7 @@ from . import wellpass_api, mollie_api
 from .providers_local import require
 
 
-class Webhook(BaseHTTPRequestHandler):
+class Webhook(LoopbackHandler):
     """Eingang für klassische Mollie-ID. Das Ergebnis kommt erst aus GET nach dem HTTP-Ack."""
     def log_message(self, *args):
         pass

@@ -58,3 +58,15 @@ Der [Workflow](../.github/workflows/test.yml) läuft bei Push und Pull Request u
 Unter Linux läuft die vollständige Sammlung je Python-Version in einem Prozess. Die Windows-Läufe verteilen die gleiche Sammlung auf vier getrennte Rechner je Python-Version. Innerhalb einer Gruppe laufen die Tests nacheinander. Mit `python -B scripts/testgruppe.py 2 4` lässt sich etwa die zweite Gruppe des betreffenden Commits nachstellen. Alle vier Gruppen zusammen decken die vollständige Sammlung ab.
 
 Für öffentliche Fehlerberichte genügen Commit, Plattform, Python-Version, Testname, erwartetes Verhalten und das abweichende Ergebnis mit synthetischen Testdaten. Die [Hinweise zur Veröffentlichung](Freigabe323.md) erläutern die zusätzliche Prüfung mit einer privaten Suchliste. Diese Liste gehört weder in die Versionsverwaltung noch in öffentliche Protokolle.
+
+## Lokale Partner und Geräte auf Windows prüfen
+
+```sh
+python -B -m unittest -v tests.test_kapri_api tests.test_partner3 tests.test_attach_provider tests.test_protocols34
+```
+
+Der lokale Geräteempfänger und die Zahlungsadapter müssen eine abgelehnte Meldung mit dem vorgesehenen HTTP-Status beantworten. Ein Verbindungsabbruch gilt als Fehler. Bei einer frühen Ablehnung schließen die Adapter zuerst die Schreibseite der Verbindung. Bereits unterwegs befindliche Restdaten werden anschließend für höchstens 100 Millisekunden und insgesamt maximal 16 KiB verworfen. Sie gelangen in keine Fachfunktion.
+
+Bei einer bestätigten Testbuchung muss ein unabhängiger Leser die Änderung bereits sehen können. Eine zweite Prüfung öffnet den Partnerbestand nach dem Beenden erneut. Für die [Zutrittsprüfung](protokolle34.md) bleibt die Antwortfrist von 750 Millisekunden bestehen.
+
+Der Test für verzögerte Diagnoseeinträge simuliert an beiden Teststandorten je 800 Millisekunden Schreibzeit. Die Partnerantwort wird zuerst bewertet. Die Zeit zum Speichern des Messwerts zählt damit zum Gesamtaufwand des Vorgangs und fließt nicht in die gemessene Antwortzeit ein. Ein eigener Fehlerfall prüft, dass auch bei einem Zeitablauf genau ein Diagnoseeintrag übrig bleibt.

@@ -175,7 +175,8 @@ def main():
                 with diag.trace(path,msg["op"]) as t:
                     if msg.get("support"):t.ref=msg["support"]
                     try:
-                        result=node.process(msg["verb"],msg["data"],emit)
+                        with diag.defer_partner_reports():
+                            result=node.process(msg["verb"],msg["data"],emit)
                         send(result=result,events=events,online=provider.alive)
                     except Exception as exc:
                         issue=describe(exc,t.op)

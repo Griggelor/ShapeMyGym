@@ -15,7 +15,7 @@ from . import providers_local as lab
 from .providers_http import Transport
 from .providers_wire import transaction as _transaction
 from .common import AppError, SITES, ensure, one, strict_json
-from .diagnostics import event
+from .diagnostics import defer_partner_reports, event
 
 _CTX = threading.local()
 _OFFLINE = "Das lokale Testnetz antwortet nicht. Spielstand prüfen und den Simulator neu starten."
@@ -146,7 +146,8 @@ class LinkedBackend(Transport):
             lab.message_fields(request)
             if request.get("provider")=="epassi" and request.get("op") in ("link","admission"):
                 from .aggregator_lab import exchange
-                return exchange(self,request)
+                with defer_partner_reports():
+                    return exchange(self,request)
             if request.get("op") == "link" and request.get("provider") == "wellpass":
                 return self._link(request)
             if request.get("op") == "admission" and request.get("provider") == "wellpass":

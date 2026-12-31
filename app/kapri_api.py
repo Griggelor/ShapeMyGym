@@ -2,7 +2,8 @@
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import HTTPServer
+from .loopback_http import LoopbackHandler
 import json
 import re
 import secrets
@@ -273,7 +274,7 @@ def read_fixture(site, raw):
     return event.reader, event.qr
 
 
-class _Handler(BaseHTTPRequestHandler):
+class _Handler(LoopbackHandler):
     """Lokaler HTTP-Prüfstand mit einem Auftrag je Verbindung und ohne Daten im Log."""
     def log_message(self, *args):
         pass

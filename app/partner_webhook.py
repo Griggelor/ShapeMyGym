@@ -1,5 +1,6 @@
 """Klassische Mollie-Nachricht auf eigenem Loopback-Port. Kein Zugang zur Weboberfläche."""
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import HTTPServer
+from .loopback_http import LoopbackHandler
 from socketserver import TCPServer
 from threading import Thread
 from urllib.parse import urlencode
@@ -9,7 +10,7 @@ from .common import SITES, ensure
 from .mollie_api import webhook_id
 
 
-class Hook(BaseHTTPRequestHandler):
+class Hook(LoopbackHandler):
     timeout=3
 
     def log_message(self,*args):pass

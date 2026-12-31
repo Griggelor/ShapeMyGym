@@ -1,6 +1,6 @@
 {
   "counts": {
-    "Backend": 100,
+    "Backend": 101,
     "Betriebsoberfläche": 19,
     "Gemeinsame Darstellung": 4,
     "Mitglieder-App": 30,
@@ -1626,6 +1626,7 @@
       ],
       "imports": [
         "app.common",
+        "app.loopback_http",
         "contextlib",
         "dataclasses",
         "datetime",
@@ -2007,6 +2008,14 @@
         ]
       },
       "owner": "Studio und Labor"
+    },
+    "app/loopback_http.py": {
+      "imports": [
+        "http.server",
+        "socket",
+        "time"
+      ],
+      "owner": "Backend"
     },
     "app/manager_node.py": {
       "constants": [
@@ -2671,6 +2680,7 @@
     "app/partner_webhook.py": {
       "imports": [
         "app.common",
+        "app.loopback_http",
         "app.mollie_api",
         "http.client",
         "http.server",
@@ -2747,13 +2757,13 @@
       ],
       "locations": {
         "execute": [
-          367
+          368
         ],
         "one": [
-          365,
-          421,
-          429,
-          433
+          366,
+          422,
+          430,
+          434
         ]
       },
       "owner": "Backend",
@@ -2769,6 +2779,7 @@
       "imports": [
         "app.common",
         "app.diagnostics",
+        "app.loopback_http",
         "app.mandate_api",
         "app.mollie_api",
         "app.providers_local",
@@ -2776,7 +2787,6 @@
         "app.providers_wire",
         "app.wellpass_api",
         "http.client",
-        "http.server",
         "json",
         "re",
         "secrets",
@@ -2795,6 +2805,7 @@
       "imports": [
         "app.aggregator_lab",
         "app.common",
+        "app.loopback_http",
         "app.mandate_api",
         "app.passage",
         "app.providers_state",
@@ -2803,7 +2814,6 @@
         "contextlib",
         "hashlib",
         "http.client",
-        "http.server",
         "json",
         "re",
         "secrets",

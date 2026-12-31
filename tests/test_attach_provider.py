@@ -11,6 +11,30 @@ from app import db, finance, providers, providers_wire as wire
 from app.common import AppError, one
 
 
+class LoopbackResponse(unittest.TestCase):
+    def test_write_side_closes_before_discard_and_total_is_bounded(self):
+        import socket
+        from unittest.mock import Mock, patch
+        from app import loopback_http
+        conn = Mock()
+        conn.recv.side_effect = lambda size: bytes(size)
+        with patch.object(loopback_http, "monotonic", return_value=0):
+            loopback_http._finish_rejection(conn)
+        self.assertEqual(conn.method_calls[0][0], "shutdown")
+        conn.shutdown.assert_called_once_with(socket.SHUT_WR)
+        self.assertEqual(sum(call.args[0] for call in conn.recv.call_args_list), 16384)
+
+    def test_discard_uses_one_deadline_for_all_reads(self):
+        from unittest.mock import Mock, patch
+        from app import loopback_http
+        conn = Mock()
+        conn.recv.return_value = b"x"
+        with patch.object(loopback_http, "monotonic", side_effect=[0, .04, .11]):
+            loopback_http._finish_rejection(conn)
+        conn.recv.assert_called_once()
+        self.assertAlmostEqual(conn.settimeout.call_args.args[0], .06)
+
+
 class AttachProvider(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -109,6 +133,43 @@ class AttachProvider(unittest.TestCase):
             with self.assertRaises(AppError) as failure:
                 providers.return_delay("Nord", 12, 1, 0, False)
             self.assertEqual(failure.exception.code, "PROVIDER_UNAVAILABLE")
+
+    def test_diagnostic_write_is_outside_aggregator_deadline(self):
+        from unittest.mock import patch
+        from app import aggregator_api as api, diagnostics as diag
+        adapter, _ = self.linked()
+        client, write = api.Client, diag._write
+        clock = [0.0]
+
+        def delayed_write(path, data):
+            clock[0] += .8
+            return write(path, data)
+
+        def measured(*args):
+            return client(*args, clock=lambda: clock[0])
+
+        with patch.object(api, "Client", measured), patch.object(diag, "_write", delayed_write):
+            with diag.trace(self.path, "access.link") as trace:
+                for site in ("Nord", "Sued"):
+                    with providers.use(adapter, site):
+                        providers.verify(dict(id=5, member_id=5, kind="epassi", site=site), "link")
+        events = diag.report(self.path, trace.ref)["events"]
+        self.assertEqual([(e["step"], e["status"]) for e in events], [("mitglied", 200)] * 2)
+        self.assertAlmostEqual(clock[0], 1.6)
+
+    def test_failed_call_flushes_only_once_and_drops_no_measurement(self):
+        from app import diagnostics as diag
+
+        @diag.measured_request
+        def failed(_self, method, path):
+            raise TimeoutError
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with diag.trace(self.path, "access.scan") as trace:
+            with self.assertRaises(TimeoutError), diag.defer_partner_reports(), diag.defer_partner_reports():
+                failed(None, "POST", "/checkin-validation")
+            events = diag.report(self.path, trace.ref)["events"]
+            self.assertEqual([(e["step"], e["code"]) for e in events], [("einlass", "PROVIDER_UNAVAILABLE")])
 
     def test_journal_is_empty_and_committed_before_reply(self):
         from contextlib import closing

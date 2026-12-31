@@ -166,6 +166,7 @@ class Trace:
         self.ref = "SMG-"+secrets.token_hex(6).upper()
         self.start = time.monotonic()
         self.available = True
+        self._partner_reports = None
         self.step = "receive"
 
     def elapsed(self):
@@ -248,6 +249,23 @@ COMPONENTS.update(("wellpass","aggregator"))
 STEPS.update("mitglied einlass konto karte kartenwechsel kartenliste leistungsende kontosuche mandat anlegen erstattung erstattungsliste rueckbuchung rueckbuchungsliste zahlung".split())
 
 
+@contextmanager
+def defer_partner_reports():
+    """Nur die Messwerte eines synchronen Partneraufrufs nach dessen Zeitprüfung schreiben."""
+    active = current()
+    if active is None or active._partner_reports is not None:
+        yield
+        return
+    pending = active._partner_reports = []
+    try:
+        yield
+    finally:
+        active._partner_reports = None
+        for fields, code, status, duration in pending:
+            active.record(*fields, code, level="INFO" if code == "OK" else "WARN",
+                          status=status, duration_ms=duration)
+
+
 def measured_request(send):
     """HTTP-Ergebnis und Transportdauer unter der bestehenden Support-ID."""
     from functools import wraps
@@ -269,6 +287,11 @@ def measured_request(send):
             code="PROVIDER_MISMATCH"
             raise
         finally:
-            trace.record(*fields,code,level="INFO" if code=="OK" else "WARN",status=status,
-                         duration_ms=max(0,round((time.monotonic()-started)*1000)))
+            duration = max(0,round((time.monotonic()-started)*1000))
+            if trace._partner_reports is not None:
+                # Keine Nutzdaten, Kennungen, Adressen oder Ausnahmen in den Puffer.
+                trace._partner_reports.append((fields, code, status, duration))
+            else:
+                trace.record(*fields,code,level="INFO" if code=="OK" else "WARN",status=status,
+                             duration_ms=duration)
     return measured
