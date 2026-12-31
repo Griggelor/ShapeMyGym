@@ -1,11 +1,12 @@
 """SQLite storage, deterministic examples and versioned initialization."""
-import os,sqlite3,hashlib,hmac,secrets
+import os,sqlite3,hashlib,hmac,secrets,re
 from datetime import timedelta
 from pathlib import Path
 from contextlib import closing,contextmanager
 from functools import lru_cache
+from time import monotonic, sleep
 from app.betriebsschutz331 import private_directory, reserve_database
-from app.common import now,today,berlin,SITES,one,ensure,addmonths
+from app.common import now,today,berlin,SITES,ensure,addmonths,AppError
 ROOT=Path(__file__).resolve().parents[1]
 def default_path():
     return Path(os.getenv("SHAPEMYGYM_DB") or ROOT/"daten"/"studio.sqlite3").resolve()
@@ -78,15 +79,56 @@ def seed(db,demo):
         for login,role,mid in [('admin','admin',None),('service','service',None),('finanzen','finance',None),('technik','tech',None),('mitglied','member',1),('gast','member',5),('wellpass','member',6),('team2','service',None)]:
             db.execute("INSERT INTO users(login,role,site,member_id,demo) VALUES(?,?,?,?,1)",(login,role,'*' if role=='admin' else ('Sued' if login=='team2' else 'Nord'),mid))
 
+def _modules():
+    from . import finance, access, ai
+    return finance, access, ai
+
+
 @contextmanager
 def reference_database():
     """Ein gemeinsames Referenzschema für Startprüfung und Offline-Rückspiel."""
-    from . import finance, access, ai
     with closing(sqlite3.connect(":memory:")) as model:
         model.executescript(SQL)
-        for mod in (finance, access, ai):
+        for mod in _modules():
             mod.init(model)
         yield model
+
+
+def schema(conn):
+    """Tabellen, explizite Indizes und weitere Anwendungsobjekte samt Definition."""
+    sql = """SELECT type,name,sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'
+             ORDER BY type, name"""
+    # Einrückung ist unwesentlich. Leerzeichen in Standardwerten und anderen
+    # SQL-Literalen bleiben Teil der Definition.
+    def normalized(text):
+        return " ".join(re.findall(r"'(?:''|[^'])*'|[^\s']+", text or ""))
+    return [(kind, name, normalized(text)) for kind, name, text in conn.execute(sql)]
+
+
+@lru_cache(maxsize=1)
+def reference_schema():
+    with reference_database() as model:
+        return schema(model)
+
+
+@lru_cache(maxsize=1)
+def _legacy_schemas():
+    """Version 1 mit vollständigem Kern und jeweils vollständig eingebundenen Modulen."""
+    from . import access
+    with closing(sqlite3.connect(":memory:")) as model:
+        model.executescript(SQL)
+        known = frozenset(schema(model))
+        variants = {known}
+        for mod in _modules():
+            mod.init(model)
+            current = frozenset(schema(model))
+            additions = [current - known]
+            if mod is access:
+                # Vor Einführung der Standortverknüpfungen fehlte nur access_links.
+                additions.append(frozenset(r for r in additions[0] if r[1] != "access_links"))
+            variants.update(base | extra for base in tuple(variants) for extra in additions)
+            known = current
+    return variants
 
 
 @lru_cache(maxsize=1)
@@ -103,6 +145,8 @@ def _site_links():
 
 def check_site_links(conn):
     """Standorte auch bei technisch gültigen Verweisen prüfen, vor der ersten Änderung."""
+    ensure(not conn.execute("PRAGMA foreign_key_check").fetchone(),
+           "Fehlende Datenverweise im Bestand.", code="START_VERSION")
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     for table,parent,child_id,parent_id in _site_links():
         # Ältere Bestände können vor der Initialisierung noch einzelne Modultabellen vermissen.
@@ -112,6 +156,12 @@ def check_site_links(conn):
             ON a.{child_id}=b.{parent_id}
             WHERE a.site IS NOT NULL AND a.site IS NOT b.site LIMIT 1""").fetchone()
         ensure(not bad,"Ein Datenverweis gehört zu einem anderen Standort.",code="START_VERSION")
+    if "fin_invoices" in tables:
+        # Der Vertrag bestimmt das Mitglied. Eine abweichende zahlende Person
+        # aus participants ist dafür unerheblich.
+        bad = conn.execute("""SELECT 1 FROM fin_invoices AS i JOIN contracts AS c
+            ON c.id=i.contract_id WHERE i.member_id IS NOT c.member_id LIMIT 1""").fetchone()
+        ensure(not bad,"Beleg und Vertrag gehören zu verschiedenen Mitgliedern.",code="START_VERSION")
     if {"fin_ledger","fin_attempts"} <= tables:
         # Beide Tabellen erben ihren Standort aus dem Beleg. Journalzeilen ohne
         # Zahlungsversuch (z.B. Erstbeitrag) haben weiterhin keine attempt_id.
@@ -165,75 +215,147 @@ def check_site_keys(db, *, preparing_restore=False):
         ensure(not bad, message, code="START_VERSION")
 
 
-def _check_sites(path):
-    """Alte Standortschlüssel vor Schemaänderungen und Umschaltung auf WAL erkennen."""
+def inspect_contents(conn, *, expected=None, preparing_restore=False, mode=None):
+    """Prüft einen SQLite-Lesestand. Nur ein regulärer Start darf anlegen oder ergänzen."""
+    from . import settings322
+    conn.execute("PRAGMA trusted_schema=OFF")
+    ensure(conn.execute("PRAGMA application_id").fetchone()[0] == 0,
+           "Fremder Datenbestand. Für Laborbestände den Simulator starten.", code="START_MODE")
+    ensure(conn.execute("PRAGMA user_version").fetchone()[0] == 0,
+           "Unbekannte SQLite-Datenbankversion.", code="START_VERSION")
+    if expected is not None and not conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+        return "new"
+    actual = schema(conn)
+    legacy = actual != reference_schema()
+    if legacy:
+        ensure(expected is not None and frozenset(actual) in _legacy_schemas(),
+               "Fremde Datei oder abweichende Datenbankstruktur.", code="START_VERSION")
+
+    meta = dict(conn.execute("""SELECT key,value FROM meta
+        WHERE key IN ('mode','version','profile.v1','profile.instance','sim.slot')"""))
+    ensure(meta.get("version") == "1" and meta.get("mode") in ("demo","leer"),
+           "Fehlende Kennung oder unbekannte Datenbankversion. Passende Programmversion und "
+           "geprüfte Kopie verwenden.", code="START_VERSION")
+    profile, slot = meta.get("profile.v1"), meta.get("sim.slot")
+    if profile is not None:
+        ensure(slot is None and profile in ("local","sandbox","server-local")
+               and (profile=="local") == (meta["mode"]=="demo")
+               and isinstance(meta.get("profile.instance"),str)
+               and re.fullmatch("[0-9a-f]{16}",meta["profile.instance"]),
+               "Ungültige Kennung des Partnerprofils.", code="START_MODE")
+    else:
+        ensure("profile.instance" not in meta and (slot is None or
+               (meta["mode"]=="demo" and isinstance(slot,str) and slot)),
+               "Ungültige Profil- oder Spielstandkennung.", code="START_MODE")
+    if expected is not None:
+        mode, requested, game = expected
+        ensure(profile==requested, "Datenbank und Partnerprofil passen nicht zusammen.", code="START_MODE")
+        ensure(slot==game, "Spielstand und Startmodus passen nicht zusammen.", code="START_MODE")
+    ensure(mode is None or mode==meta["mode"],
+           "Datenbank und Startmodus passen nicht zusammen. Bitte Demo oder leeren "
+           "Arbeitsbereich passend zum Datenbestand starten.", code="START_MODE")
+    if meta["mode"] == "leer":
+        ensure(not conn.execute("SELECT 1 FROM users WHERE demo!=0 LIMIT 1").fetchone(),
+               "Demokonto im Arbeitsbereich erkannt.", code="START_MODE")
+    check_site_keys(conn, preparing_restore=preparing_restore)
+    check_site_links(conn)
+    try:
+        settings322.verify_history(conn)
+    except (ValueError,TypeError,RecursionError) as exc:
+        raise AppError(
+            "Standortprofil oder Verlauf gehört zu einem anderen Format oder ist beschädigt. "
+            "Eine Sicherung mit der passenden Version prüfen und nur eine übertragene Kopie öffnen.",
+            code="START_VERSION") from exc
+    return "legacy" if legacy else "current"
+
+
+def _inspect_readonly(path, expected, *, immutable):
+    uri = path.resolve().as_uri() + "?mode=ro" + ("&immutable=1" if immutable else "")
+    with closing(sqlite3.connect(uri,uri=True,timeout=12)) as conn:
+        conn.execute("PRAGMA query_only=ON")
+        conn.execute("BEGIN")
+        inspect_contents(conn, expected=expected)
+
+
+def _check_sites(path, *, expected=None):
+    """Geschlossene Dateien ohne neue Begleitdateien prüfen. Offenes WAL mit SQLite lesen."""
     if not path.is_file() or not path.stat().st_size:
         return
-    uri = path.resolve().as_uri() + "?mode=ro"
-    if not any(Path(str(path)+suffix).exists() for suffix in ("-wal","-journal")):
-        # Für geschlossene Bestände auch keine WAL-Begleitdateien erzeugen.
-        uri += "&immutable=1"
-    with closing(sqlite3.connect(uri,uri=True,timeout=12)) as db:
-        db.execute("BEGIN")
-        if db.execute("PRAGMA application_id").fetchone()[0] or not db.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='meta'").fetchone():
-            return
-        check_site_keys(db)
-        check_site_links(db)
+    wal, shm, journal = (Path(str(path)+suffix) for suffix in ("-wal","-shm","-journal"))
+    try:
+        if wal.exists() and not shm.exists():
+            # SQLite legt den fehlenden WAL-Index auch im Lesemodus an. Bei einer
+            # unvollständig geschlossenen Kopie ausschließlich im Prüfverzeichnis.
+            import shutil, tempfile
+            with tempfile.TemporaryDirectory() as folder:
+                copy = Path(folder)/"stand.sqlite3"
+                try:
+                    shutil.copyfile(path,copy)
+                    shutil.copyfile(wal,str(copy)+"-wal")
+                except FileNotFoundError:
+                    # Der letzte parallele Start kann das WAL gerade beendet haben.
+                    if not wal.exists() and path.is_file():
+                        return _inspect_readonly(path, expected, immutable=not journal.exists())
+                    raise
+                _inspect_readonly(copy, expected, immutable=False)
+        else:
+            _inspect_readonly(path, expected, immutable=not wal.exists() and not journal.exists())
+    except sqlite3.DatabaseError as exc:
+        if getattr(exc,"sqlite_errorcode",0) & 255 in (sqlite3.SQLITE_NOTADB,sqlite3.SQLITE_CORRUPT):
+            raise AppError("Unbekannte oder beschädigte SQLite-Datei.",code="START_VERSION") from exc
+        raise
 
-        # Sämtliche gespeicherten Profile vor der ersten Änderung prüfen.
-        # So lässt sich auch die Quellkopie mit einem anderen Format weiter benutzen.
-        from . import settings322
-        from .common import AppError
+
+def _enable_wal(conn):
+    """Konkurrierende Erststarts können sich beim exklusiven Moduswechsel begegnen."""
+    deadline = monotonic()+10
+    while True:
         try:
-            settings322.verify_history(db)
-        except (ValueError, TypeError, RecursionError) as exc:
-            raise AppError(
-                "Standortprofil oder Verlauf gehört zu einem anderen Format oder ist beschädigt. "
-                "Eine Sicherung mit der passenden Version prüfen und nur eine übertragene Kopie öffnen.",
-                code="START_VERSION") from exc
+            mode = conn.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+            ensure(mode in ("wal","memory"),"SQLite-Journalmodus prüfen.",code="START_MODE")
+            return
+        except sqlite3.OperationalError as exc:
+            if getattr(exc,"sqlite_errorcode",0) & 255 != sqlite3.SQLITE_BUSY or monotonic() >= deadline:
+                raise
+            sleep(.02)
 
 
 def setup(path=None,demo=True,simulator=False,*,profile=None):
-    from app import finance,access,ai
-    path=Path(path or default_path())
-    _check_sites(path)
+    path = Path(path or default_path())
+    ensure(not simulator or demo,"Spielwelt nur mit Testdaten.",code="START_MODE")
+    ensure(profile is None or (not simulator and profile in ("local","sandbox","server-local")
+           and (profile=="local")==demo), "Partnerprofil und Startmodus prüfen.",code="START_MODE")
+    expected = ("demo" if demo else "leer", profile, path.name if simulator else None)
+    _check_sites(path, expected=expected)
     private_directory(path.parent, windows_mode=0o777)
     if str(path) != ":memory:" and not path.exists():
         reserve_database(path)
     with closing(connect(path)) as db:
-        ensure(db.execute("PRAGMA application_id").fetchone()[0]==0,
-               "Fremder Datenbestand. Für Laborbestände den Simulator starten.",code="START_MODE")
-        db.execute("PRAGMA journal_mode=WAL")
+        # Zwischen Vorprüfung und Schreibreservierung kann ein zweiter Start
+        # die Datei angelegt oder geändert haben. Der gesperrte Stand entscheidet.
         db.execute("BEGIN IMMEDIATE")
         try:
-            for stmt in SQL.split(';'):
-                if stmt.strip(): db.execute(stmt)
-            initial=not one(db,"SELECT * FROM meta WHERE key='mode'")
-            if initial:
+            state = inspect_contents(db, expected=expected)
+            if state == "new":
+                for stmt in SQL.split(';'):
+                    if stmt.strip(): db.execute(stmt)
                 seed(db,demo)
                 if simulator:
                     db.execute("INSERT INTO meta(key,value) VALUES('sim.slot',?)",(path.name,))
-            else:
-                ensure(one(db,"SELECT value FROM meta WHERE key='version'")=={'value':'1'},"Unbekannte Datenbankversion. Bitte mit der passenden Programmversion und einer geprüften Kopie starten.",code="START_VERSION")
-                ensure(one(db,"SELECT value FROM meta WHERE key='mode'")['value']==('demo' if demo else 'leer'),"Datenbank und Startmodus passen nicht zusammen. Bitte Demo oder leeren Arbeitsbereich passend zum Datenbestand starten.",code="START_MODE")
-            if initial and profile is not None:
-                ensure(not simulator and profile in ("local","sandbox","server-local") and (profile=="local")==demo)
-                db.execute("INSERT INTO meta VALUES('profile.v1',?)",(profile,))
-                db.execute("INSERT INTO meta VALUES('profile.instance',?)",(secrets.token_hex(8),))
-            actual=one(db,"SELECT value FROM meta WHERE key='profile.v1'")
-            ensure((actual["value"] if actual else None)==profile,
-                   "Datenbank und Partnerprofil passen nicht zusammen.",code="START_MODE")
-            slot=one(db,"SELECT value FROM meta WHERE key='sim.slot'")
-            ensure((not simulator and not slot) or (simulator and slot and slot["value"]==path.name),
-                   "Spielstand und Startmodus passen nicht zusammen.")
-            for mod in (finance,access,ai):
-                mod.init(db)
-            if initial and demo:
-                for site in SITES:
-                    for mod in (finance,access,ai):
-                        mod.seed(db,site)
-            if db.in_transaction:db.commit()
+                if profile is not None:
+                    db.execute("INSERT INTO meta VALUES('profile.v1',?)",(profile,))
+                    db.execute("INSERT INTO meta VALUES('profile.instance',?)",(secrets.token_hex(8),))
+            if state != "current":
+                for mod in _modules():
+                    mod.init(db)
+                if state=="new" and demo:
+                    for site in SITES:
+                        for mod in _modules():
+                            mod.seed(db,site)
+                ensure(schema(db)==reference_schema(),"Unvollständige Einrichtung.",code="START_VERSION")
+            db.commit()
         except BaseException:
             db.rollback()
             raise
+        # SQLite kann den Journalmodus nur außerhalb der Transaktion ändern.
+        _enable_wal(db)

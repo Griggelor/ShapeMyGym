@@ -113,8 +113,8 @@ def _home(db, ctx, profile):
     site,mid=ctx["site"],profile["id"]
     last=one(db,"SELECT body,created FROM plans WHERE member_id=? AND site=? ORDER BY id DESC LIMIT 1",(mid,site))
     start=(berlin().date()-timedelta(days=6)).isoformat()
-    recent=rows(db,"""SELECT day,COUNT(*) AS visits FROM access_events WHERE site=? AND member_id=?
-        AND day>=? AND day<=? AND decision='granted' AND (door IN ('opened','open_alarm') OR resolution='used')
+    recent=rows(db,f"""SELECT day,COUNT(*) AS visits FROM access_events WHERE site=? AND member_id=?
+        AND day>=? AND day<=? AND {access.VISIT_SQL}
         GROUP BY day ORDER BY day""",(site,mid,start,today()))
     from . import branding
     from .settings322 import DEFAULT_LABELS
@@ -138,14 +138,7 @@ def check_booking(current, revision, intent):
 def _booking(db,ctx,d):
     op._fields(d,"id","revision","intent")
     cid=op._identifier(d.get("id"))
-    intent=d.get("intent")
-    ensure(intent in ("book","wait","cancel"),"Buchungsart prüfen.")
-    site,mid=ctx["site"],ctx["member_id"]
-    # Kein Wechsel zwischen Festplatz und Warteliste ohne erneute Zustimmung.
-    current=next((x for x in _courses(db,site,mid) if x["id"]==cid),None)
-    check_booking(current, d.get("revision"), intent)
-    studio.handle(db,ctx,"unbook" if intent=="cancel" else "book",dict(id=cid,member_id=mid))
-    return dict(id=cid,intent=intent,revision=current["revision"]+1)
+    return studio.apply_booking(db,ctx,cid,ctx["member_id"],d.get("revision"),d.get("intent"))
 
 
 def _message(db,ctx,profile,d):
@@ -215,7 +208,17 @@ def _respond(db,ctx,mail,action,d):
 def handle(db,ctx,action,data):
     site=ctx["site"]
     d=data.copy()
-    if action=="ops.postReply":
+    team_booking=action in ("studio.book","studio.unbook")
+    if team_booking:
+        ensure(ctx["role"] in studio.STAFF,"Nur für das zuständige Team.",code="ACCESS_DENIED",status=403)
+        cancel=action=="studio.unbook"
+        required={"id","member_id","revision","intent","request_id"}
+        if cancel:required.add("booking_id")
+        ensure(set(d)==required and d["intent"] in (("cancel",) if cancel else ("book","wait")),
+               "Bitte den Kursplan aktualisieren und die Teilnahme erneut auswählen.")
+        cid=op._identifier(d["id"])
+        mid=op._identifier(d["member_id"])
+    elif action=="ops.postReply":
         ensure(ctx["role"] in op.MAIL,"Nur für das zuständige Team.",code="ACCESS_DENIED",status=403)
         target=op._draft_target(db,ctx,d)
     else:
@@ -253,7 +256,11 @@ def handle(db,ctx,action,data):
     if previous:
         ensure(signature==previous["signature"],"Vorgangskennung bereits anders verwendet.")
         return dict(previous["answer"],duplicate=True)
-    if action=="ops.postReply":
+    if team_booking:
+        result=studio.apply_booking(db,ctx,cid,mid,d["revision"],d["intent"],
+                                    selection_id=d.get("booking_id"),team=True)
+        result.update(ok=True,member_id=mid)
+    elif action=="ops.postReply":
         result=_publish(db,ctx,target,d)
     elif action in ("member.read","member.followup"):
         result=_respond(db,ctx,target,action,d)

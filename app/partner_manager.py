@@ -302,6 +302,8 @@ class PartnerService(Service):
         elif name=="probe":
             ensure(pid,"Zuerst den Status der Testzahlung abgleichen.")
             previous=mollie_journal.known(db,aid)
+            if settled and d.get("result")=="refunded" and not previous:
+                finance.check_refund(db,i["id"])
             db.commit()
             try:
                 if settled:

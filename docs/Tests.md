@@ -6,6 +6,10 @@ Der einfachste Funktionstest startet den lokalen Webdienst in einem temporären 
 python -X utf8 -B scripts/check_portable.py
 ```
 
+## Prüfung der konkreten Testausgabe
+
+Die [Prüfung des fertigen Pakets](Stabilisierung349.md) verbindet Inhaltsvergleich und Tests aus einer frischen Entpackung. `python -B scripts/kurzlauf351.py` führt zehn Kurzläufe in fünf Paaren durch und weist die Teilprotokolle ab. Für die Standorte im digitalen Zwilling prüft `node tests/browser/standort347.js` verspätete Antworten. Das vollständige Zielsystem braucht daneben die getrennte Geräte- und Netzabnahme.
+
 ## Start und Abschaltung wiederholen
 
 Mit `python -B scripts/check_portable.py --durchlaeufe 8` startet die Verwaltung achtmal mit jeweils neuem temporärem Bestand. Jede Abschaltung meldet ihre Dauer. Bei der ersten Abweichung endet der Test mit einem Fehler. Die Fristen betragen weiterhin 40 Sekunden für die Startadresse, zehn Sekunden je HTTP-Verbindung und acht Sekunden für das Beenden. Ein einmaliger Zeitablauf aus der früheren Git-Kopie blieb ungeklärt.

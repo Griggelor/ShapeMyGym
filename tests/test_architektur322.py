@@ -117,7 +117,8 @@ with tempfile.TemporaryDirectory() as t,build(t+'/studio.sqlite3') as srv:
             self.assertIn("aktualisieren",results[loser]["error"])
             winner=1-loser
             course=admin("state")["courses"][0]
-            self.assertEqual(course["bookings"],[{"member_id":members[winner]}])
+            self.assertEqual([b["member_id"] for b in course["bookings"]],[members[winner]])
+            self.assertGreater(course["bookings"][0]["booking_id"],0)
             client=login(service,names[loser],site)
             with self.assertRaises(AppError) as err:
                 client("member.home",version=1,_site=SITES[1-idx])
@@ -138,7 +139,8 @@ with tempfile.TemporaryDirectory() as t,build(t+'/studio.sqlite3') as srv:
                 lab_admin=login(lab.service,"admin",site)
                 separate=lab_admin("state")["courses"][0]
                 self.assertEqual(separate["booked"],0)
-                lab_admin("studio.book",id=separate["id"],member_id=members[loser])
+                lab_admin("studio.book",id=separate["id"],member_id=members[loser],
+                          revision=separate["revision"],intent="book",request_id="labor-kurs-322")
                 self.assertEqual(lab_admin("state")["courses"][0]["booked"],1)
                 self.assertEqual(admin("state")["courses"][0]["booked"],2)
             current=again("member.home",version=1)["courses"][0]
@@ -146,4 +148,4 @@ with tempfile.TemporaryDirectory() as t,build(t+'/studio.sqlite3') as srv:
                   revision=current["revision"],request_id="storno-322")
             promoted=client("member.home",version=1)["courses"][0]
             self.assertEqual((promoted["position"],promoted["waiting"]),(1,0))
-            self.assertEqual(admin("state")["courses"][0]["bookings"],[{"member_id":members[loser]}])
+            self.assertEqual([b["member_id"] for b in admin("state")["courses"][0]["bookings"]],[members[loser]])

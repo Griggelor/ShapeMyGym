@@ -1,6 +1,6 @@
 # ShapeMyGym · Entwicklungsziele
 
-[Gesamtreview 3.27.0 R3](Gesamtreview345.md) · [Backlog](BACKLOG.md)
+[Stabilisierung R4](Stabilisierung349.md) · [Gesamtreview 3.27.0 R3](Gesamtreview345.md) · [Backlog](BACKLOG.md)
 
 **3.27.0 · Lokaler Testbetrieb.** Die Software verwendet zwei neutrale Teststandorte und hält den Studioauftritt vom Produktnamen getrennt. Hinweise zum Start und zum Prüfen der Standorttrennung stehen im [Einstieg](Einstieg323.md).
 

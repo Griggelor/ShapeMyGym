@@ -5,6 +5,7 @@ import json
 
 from .common import TZ, addmonths, audit, berlin, ensure, iso
 from . import occupancy, operations as op
+from .access import VISIT_SQL
 
 
 def _month(text):
@@ -313,9 +314,8 @@ def _report(db,ctx,first,period,events,history):
     # Eine absolute Sekunde ergänzen, auch wenn dabei die Ortszeit springt.
     bound=cutoff.astimezone(timezone.utc)+timedelta(seconds=int(inclusive))
     lower,upper=_utc(start),_utc(bound)
-    access=db.execute("""SELECT COUNT(*),COUNT(DISTINCT member_id) FROM access_events WHERE site=?
-        AND created>=? AND created<? AND decision='granted'
-        AND (door IN ('opened','open_alarm') OR resolution='used')""",(site,lower,upper)).fetchone()
+    access=db.execute(f"""SELECT COUNT(*),COUNT(DISTINCT member_id) FROM access_events WHERE site=?
+        AND created>=? AND created<? AND {VISIT_SQL}""",(site,lower,upper)).fetchone()
     end_day=(bound-timedelta(seconds=1)).astimezone(TZ).date().isoformat()
     completed=[x for x in history if first.isoformat()<=x["date"]<=end_day
                and (not x.get("at") or _event(x,"at")<until)]

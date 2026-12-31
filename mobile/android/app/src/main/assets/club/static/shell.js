@@ -16,7 +16,8 @@ const form=f=>Object.fromEntries(new FormData(f));
 const close=()=>{if($('modal').open)$('modal').close();$('root').after($('toast'));$('modal').innerHTML=''};
 function dialog(title,html){
  const m=$('modal');if(m.open)m.close();$('root').after($('toast'));
- m.innerHTML=`<div class="row between modal-top"><h2>${esc(title)}</h2><button class="ghost" type="button" data-close aria-label="Schließen">×</button></div><div class="modal-inner">${html}</div>`;
+ m.innerHTML=`<div class="row between modal-top"><h2 id="modal-title">${esc(title)}</h2><button class="ghost" type="button" data-close aria-label="Schließen">×</button></div><div class="modal-inner">${html}</div>`;
+ m.setAttribute('aria-labelledby','modal-title');
  m.showModal();m.scrollTop=0;return m
 }
 function toast(v,e=false){
@@ -169,6 +170,7 @@ async function call(op,data={},valid=()=>true){
       await window.fitLogin();
     }
     const err=handled(result.error);
+    err.status=response.status;
     err.uncertain=response.status>=500||response.status===408;
     issue(result,op);throw err
  }
@@ -230,9 +232,9 @@ async function diagnostics(){
     if(!r.available){list.textContent='';summary.textContent='Diagnosespeicher nicht verfügbar. Freien Platz und Schreibrechte im Datenordner prüfen.';return}
     if(saveFile&&r.events.length){
       download('ShapeMyGym-Diagnose'+(ref?'-'+ref:'')+'.json',JSON.stringify(r,null,2),'application/json;charset=utf-8');
-      toast(r.events.length+' Ereignisse für den Download vorbereitet.');return
+      toast(r.events.length+' Ereignisse für den Download vorbereitet.'+(r.truncated?' Weitere Treffer sind im Export nicht enthalten.':''));return
     }
-    summary.textContent='Version '+r.version+' · bis zu 60 Einträge sichtbar, 500 im Export · Aufbewahrung bis zu '+r.keep_days+' Tage / '+r.max_rows.toLocaleString('de-DE')+' Einträge'+(r.skipped?' · Unlesbare Einträge übersprungen':'');
+    summary.textContent='Version '+r.version+' · bis zu 60 Einträge sichtbar, 500 im Export · Aufbewahrung bis zu '+r.keep_days+' Tage / '+r.max_rows.toLocaleString('de-DE')+' Einträge'+(r.truncated?' · Weitere Treffer vorhanden':'')+(r.skipped?' · Unlesbare Einträge übersprungen · '+r.skipped:'');
     if(ref)r.events.reverse();
     list.innerHTML=r.events.map(e=>`<details class="diag-event" ${ref&&e.level!=="INFO"?"open":""}><summary>
       ${badge(({WARN:'Hinweis',INFO:'Info',ERROR:'Fehler'})[e.level],e.level==='ERROR'?'bad':e.level==='WARN'?'warn':'neutral')}

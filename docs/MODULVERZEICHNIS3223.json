@@ -82,6 +82,8 @@
     },
     "app/access.py": {
       "constants": [
+        "ADMISSION",
+        "AMENDMENT",
         "BILLING",
         "COLUMNS",
         "FRONT",
@@ -93,6 +95,7 @@
         "SINGLE",
         "TIMEOUT",
         "VALIDITY",
+        "VISIT_SQL",
         "WINDOW"
       ],
       "imports": [
@@ -102,6 +105,7 @@
         "app.diagnostics",
         "app.finance",
         "app.kapri_api",
+        "app.operations",
         "app.providers",
         "app.vendor.qrencoder",
         "app.wellpass_api",
@@ -117,49 +121,52 @@
       ],
       "locations": {
         "execute": [
-          58,
-          83,
-          88,
-          123,
-          124,
-          142,
-          158,
-          159,
-          250,
-          294,
-          323,
-          353,
-          358,
-          379,
-          381,
-          382,
-          441,
-          541
+          64,
+          89,
+          94,
+          129,
+          130,
+          148,
+          164,
+          165,
+          263,
+          307,
+          336,
+          368,
+          373,
+          398,
+          400,
+          402,
+          470,
+          523,
+          599
         ],
         "one": [
-          66,
-          98,
-          149,
-          225,
-          262,
-          272,
-          281,
-          284,
-          295,
-          301,
-          326,
-          329,
-          373,
-          431,
-          466,
-          483
+          72,
+          104,
+          155,
+          231,
+          275,
+          285,
+          294,
+          297,
+          308,
+          314,
+          339,
+          342,
+          389,
+          404,
+          460,
+          495,
+          512,
+          593
         ],
         "rows": [
-          473,
-          478,
-          480,
-          491,
-          494
+          502,
+          507,
+          509,
+          521,
+          538
         ]
       },
       "owner": "Backend",
@@ -447,6 +454,7 @@
     },
     "app/analysis.py": {
       "imports": [
+        "app.access",
         "app.common",
         "app.occupancy",
         "app.operations",
@@ -457,9 +465,9 @@
       ],
       "locations": {
         "execute": [
-          166,
-          218,
-          316
+          167,
+          219,
+          317
         ]
       },
       "owner": "Backend",
@@ -735,6 +743,8 @@
     },
     "app/betrieb317.py": {
       "constants": [
+        "DATA_LIMIT",
+        "REPORT_LIMIT",
         "SIGNAL"
       ],
       "imports": [
@@ -745,6 +755,7 @@
         "app.common",
         "app.monitor317",
         "app.recovery317",
+        "app.server_backup",
         "app.zentrale318",
         "datetime",
         "time"
@@ -780,6 +791,7 @@
       "imports": [
         "app.common",
         "app.facility",
+        "app.settings322",
         "base64",
         "hashlib",
         "json",
@@ -787,12 +799,12 @@
       ],
       "locations": {
         "execute": [
-          88,
-          89
+          91,
+          92
         ],
         "one": [
-          33,
-          81
+          36,
+          84
         ]
       },
       "owner": "Backend",
@@ -870,41 +882,41 @@
       ],
       "locations": {
         "connect": [
-          167
+          168
         ],
         "execute": [
-          72,
-          76,
-          112,
-          117,
-          169,
-          255,
+          73,
+          77,
+          113,
+          118,
+          170,
           256,
-          280,
-          349,
-          350
+          257,
+          281,
+          350,
+          351
         ],
         "one": [
-          62,
-          68,
-          232,
-          234,
-          239,
-          248,
-          250,
-          252,
-          285,
-          330,
-          415,
-          419,
+          63,
+          69,
+          233,
+          235,
+          240,
+          249,
+          251,
+          253,
+          286,
+          331,
+          416,
           420,
-          421
+          421,
+          422
         ],
         "read_text": [
-          417
+          418
         ],
         "rows": [
-          315
+          316
         ]
       },
       "owner": "Backend",
@@ -941,60 +953,74 @@
         "hmac",
         "os",
         "pathlib",
+        "re",
         "secrets",
-        "sqlite3"
+        "shutil",
+        "sqlite3",
+        "tempfile",
+        "time"
       ],
       "locations": {
+        "TemporaryDirectory": [
+          290
+        ],
         "connect": [
-          14,
-          85,
-          176,
-          204
+          15,
+          90,
+          118,
+          274,
+          333
+        ],
+        "copyfile": [
+          293,
+          294
         ],
         "environment": [
-          11
+          12
         ],
         "execute": [
-          16,
           17,
-          54,
+          18,
           55,
-          60,
-          65,
-          70,
-          74,
+          56,
+          61,
+          66,
+          71,
           75,
           76,
-          79,
-          96,
-          98,
-          100,
-          106,
-          111,
-          118,
-          128,
-          149,
+          77,
+          80,
+          105,
+          138,
+          140,
+          142,
+          148,
+          150,
           155,
-          163,
-          177,
+          162,
+          168,
           178,
+          199,
           205,
-          207,
-          208,
-          211,
-          216,
+          213,
+          221,
           222,
-          223
+          224,
+          226,
+          234,
+          258,
+          275,
+          276,
+          314,
+          336,
+          341,
+          344,
+          346,
+          347
         ],
         "executescript": [
-          86
-        ],
-        "one": [
-          212,
-          218,
-          219,
-          224,
-          227
+          91,
+          119
         ]
       },
       "owner": "Backend",
@@ -1006,6 +1032,7 @@
         "courses",
         "docs",
         "fin_attempts",
+        "fin_invoices",
         "fin_ledger",
         "imports",
         "leads",
@@ -1112,22 +1139,28 @@
         ],
         "execute": [
           103,
-          184,
-          194,
-          203,
-          229,
-          256,
-          259,
-          270,
-          275,
-          277
+          192,
+          197,
+          204,
+          222,
+          223,
+          235,
+          242,
+          266,
+          293,
+          296,
+          307,
+          312,
+          314
         ],
         "one": [
-          177,
-          186,
-          201,
-          248,
-          268
+          178,
+          188,
+          189,
+          209,
+          231,
+          285,
+          305
         ],
         "open": [
           72
@@ -1250,12 +1283,12 @@
       "locations": {
         "execute": [
           28,
-          87
+          95
         ],
         "one": [
           14,
-          53,
-          70
+          61,
+          78
         ]
       },
       "owner": "Backend",
@@ -1294,23 +1327,23 @@
           136,
           138,
           141,
-          174,
-          209,
-          214,
-          216,
-          252,
-          274,
-          302,
-          323,
-          336,
-          346,
-          353,
-          418,
-          421,
-          470,
-          483,
-          486,
-          511
+          192,
+          227,
+          232,
+          234,
+          272,
+          294,
+          322,
+          343,
+          356,
+          366,
+          373,
+          438,
+          441,
+          490,
+          503,
+          506,
+          531
         ],
         "one": [
           70,
@@ -1321,33 +1354,33 @@
           131,
           140,
           144,
-          147,
-          162,
-          185,
-          193,
-          212,
-          255,
-          317,
-          319,
-          502,
-          508,
-          527
+          159,
+          180,
+          203,
+          211,
+          230,
+          275,
+          337,
+          339,
+          522,
+          528,
+          547
         ],
         "rows": [
-          175,
-          180,
-          287,
-          288,
-          294,
-          338,
-          361,
-          406,
-          407,
-          409,
-          411,
-          412,
-          467,
-          489
+          193,
+          198,
+          307,
+          308,
+          314,
+          358,
+          381,
+          426,
+          427,
+          429,
+          431,
+          432,
+          487,
+          509
         ]
       },
       "owner": "Backend",
@@ -1396,41 +1429,50 @@
     "app/finanz319.py": {
       "constants": [
         "_CODES",
+        "_FILE_LIMIT",
         "_FORMAT",
+        "_LIFETIME",
         "_LIMIT",
         "_MAX",
+        "_PART",
         "_REASON",
+        "_RESTART",
         "_STALE"
       ],
       "imports": [
         "app.common",
         "app.finance",
+        "base64",
         "collections",
+        "contextlib",
         "csv",
         "datetime",
         "hashlib",
         "io",
         "json",
         "re",
-        "scripts.monatsabgleich315"
+        "scripts.monatsabgleich315",
+        "secrets",
+        "threading",
+        "time"
       ],
       "locations": {
         "execute": [
-          47,
-          54,
-          57,
           58,
-          107,
-          146,
-          184,
-          199,
-          211,
-          269
+          65,
+          68,
+          69,
+          118,
+          163,
+          208,
+          225,
+          240,
+          404
         ],
         "one": [
-          64,
-          66,
-          97
+          75,
+          77,
+          108
         ]
       },
       "owner": "Backend",
@@ -1577,17 +1619,17 @@
           54,
           67,
           99,
-          173,
-          259,
-          265
+          123,
+          190,
+          282,
+          288
         ],
         "one": [
           34,
           62,
-          121,
-          230,
-          254,
-          267
+          253,
+          277,
+          290
         ]
       },
       "owner": "Backend",
@@ -1823,22 +1865,22 @@
       ],
       "locations": {
         "backup": [
-          590
+          592
         ],
         "connect": [
-          501,
-          560,
-          605,
-          628,
-          640
+          502,
+          562,
+          608,
+          631,
+          643
         ],
         "execute": [
-          507,
-          526
+          508,
+          527
         ],
         "one": [
-          553,
-          641
+          555,
+          644
         ]
       },
       "owner": "Studio und Labor",
@@ -1944,6 +1986,7 @@
         "PAGE_SIZE"
       ],
       "imports": [
+        "app.access",
         "app.common",
         "app.facility",
         "app.operations",
@@ -1954,26 +1997,26 @@
       ],
       "locations": {
         "execute": [
-          66,
-          69,
-          76,
-          86,
-          90,
-          116,
-          135,
-          179,
-          192
+          67,
+          70,
+          77,
+          87,
+          91,
+          117,
+          136,
+          180,
+          193
         ],
         "one": [
-          82,
-          144,
-          155,
-          186
+          83,
+          145,
+          156,
+          187
         ],
         "rows": [
-          13,
-          77,
-          141
+          14,
+          78,
+          142
         ]
       },
       "owner": "Backend",
@@ -2001,13 +2044,14 @@
         "contextlib",
         "pathlib",
         "restore",
+        "secrets",
         "socket",
         "threading"
       ],
       "locations": {
         "connect": [
-          57,
-          68
+          75,
+          86
         ]
       },
       "owner": "Studio und Labor"
@@ -2075,22 +2119,22 @@
       ],
       "locations": {
         "connect": [
-          110,
-          288
+          111,
+          296
         ],
         "one": [
-          111,
-          289
+          112,
+          297
         ],
         "open": [
-          75
+          76
         ],
         "replace": [
-          77
+          78
         ],
         "unlink": [
-          79,
-          126
+          80,
+          127
         ]
       },
       "owner": "Studio und Labor",
@@ -2159,21 +2203,21 @@
           26
         ],
         "execute": [
-          35,
-          55,
-          123,
-          152
+          36,
+          57,
+          128,
+          157
         ],
         "one": [
-          60,
-          90,
-          125
+          65,
+          95,
+          130
         ],
         "rows": [
-          135,
-          148,
-          149,
-          151
+          140,
+          153,
+          154,
+          156
         ]
       },
       "owner": "Studio und Labor",
@@ -2225,7 +2269,7 @@
       "locations": {
         "execute": [
           86,
-          206
+          199
         ],
         "one": [
           25,
@@ -2422,35 +2466,35 @@
           41
         ],
         "connect": [
-          216
+          218
         ],
         "environment": [
-          309
+          317
         ],
         "execute": [
-          200,
-          203,
-          204,
+          202,
           205,
           206,
           207,
-          218,
-          223,
-          233,
-          234,
-          236,
+          208,
+          209,
+          220,
+          225,
           238,
-          249,
-          257
+          239,
+          242,
+          245,
+          257,
+          265
         ],
         "read_bytes": [
           128,
-          300,
-          302
+          308,
+          310
         ],
         "remove_status": [
           164,
-          322
+          330
         ],
         "replace_status": [
           47
@@ -2591,6 +2635,7 @@
         "STATUSES"
       ],
       "imports": [
+        "app.access",
         "app.common",
         "app.message_photo",
         "app.occupancy",
@@ -2612,7 +2657,7 @@
           403,
           476,
           519,
-          762,
+          763,
           795
         ],
         "one": [
@@ -2628,7 +2673,6 @@
       },
       "owner": "Backend",
       "tables": [
-        "access_events",
         "bookings",
         "courses",
         "members",
@@ -2732,9 +2776,9 @@
           278,
           281,
           294,
-          317,
-          340,
-          345
+          319,
+          342,
+          347
         ],
         "one": [
           51,
@@ -2966,13 +3010,14 @@
       ],
       "locations": {
         "execute": [
-          368
+          409
         ],
         "one": [
-          366,
-          422,
-          430,
-          434
+          407,
+          463,
+          470,
+          475,
+          479
         ]
       },
       "owner": "Backend",
@@ -3034,7 +3079,7 @@
       "locations": {
         "execute": [
           103,
-          592
+          606
         ]
       },
       "owner": "Testpartner"
@@ -3214,12 +3259,13 @@
         "execute": [
           63,
           77,
-          259
+          266
         ],
         "one": [
           37,
           58,
-          216
+          83,
+          223
         ],
         "rows": [
           42
@@ -3315,6 +3361,7 @@
         "hashlib",
         "http.server",
         "json",
+        "os",
         "pathlib",
         "re",
         "secrets",
@@ -3325,28 +3372,36 @@
       ],
       "locations": {
         "backup": [
-          56,
-          106
+          66,
+          132
         ],
         "connect": [
-          55,
-          79
+          65,
+          100
         ],
         "execute": [
-          57,
-          80,
-          84,
-          111,
-          128
+          49,
+          51,
+          52,
+          106,
+          110,
+          137,
+          154
         ],
         "one": [
-          116,
-          117,
-          151,
-          190
+          142,
+          143,
+          177,
+          231
+        ],
+        "rename": [
+          71
         ],
         "rows": [
-          123
+          149
+        ],
+        "unlink": [
+          77
         ]
       },
       "owner": "Backend",
@@ -3357,6 +3412,7 @@
     },
     "app/server_backup.py": {
       "constants": [
+        "DEFAULT_INTERVAL",
         "_FILES",
         "_FORMAT",
         "_HEADER",
@@ -3394,63 +3450,63 @@
       ],
       "locations": {
         "TemporaryDirectory": [
-          432
+          440
         ],
         "backup": [
-          309
+          317
         ],
         "connect": [
-          246,
-          303,
-          439
+          254,
+          311,
+          447
         ],
         "environment": [
-          99,
-          104
+          107,
+          112
         ],
         "execute": [
-          247,
-          248,
-          249,
-          254,
-          258,
-          259,
-          260,
-          261,
-          265,
+          255,
+          256,
+          257,
+          262,
+          266,
           267,
-          304,
-          305,
-          306,
-          307,
-          324,
-          325,
+          268,
+          269,
+          273,
+          275,
+          312,
+          313,
+          314,
+          315,
           332,
           333,
-          339,
-          398,
-          411,
-          412,
-          413,
-          414,
-          415,
-          416,
-          417,
-          419
+          340,
+          341,
+          347,
+          406,
+          419,
+          420,
+          421,
+          422,
+          423,
+          424,
+          425,
+          427
         ],
         "mkstemp": [
-          226
+          234
         ],
         "open": [
-          174,
-          209,
-          436
+          182,
+          217,
+          444
         ],
         "rename": [
-          443
+          451
         ],
         "unlink": [
-          234
+          242
         ]
       },
       "owner": "Backend",
@@ -3520,6 +3576,7 @@
         "app.access",
         "app.common",
         "app.finance",
+        "app.operations",
         "app.studio",
         "re",
         "secrets",
@@ -3666,10 +3723,10 @@
       ],
       "locations": {
         "TemporaryDirectory": [
-          161
+          169
         ],
         "execute": [
-          167
+          175
         ]
       },
       "owner": "Studio und Labor"
@@ -4006,6 +4063,7 @@
         "app.finance",
         "app.finanzlisten3221",
         "app.leitung319",
+        "app.member",
         "app.operations",
         "app.settings322",
         "app.vertrag319",
@@ -4017,51 +4075,51 @@
       ],
       "locations": {
         "execute": [
-          54,
-          143,
-          146,
-          193,
-          194,
-          199,
-          207,
-          256,
-          339,
-          406,
-          417,
-          422,
-          430,
-          433,
-          445,
-          453,
-          454,
+          55,
+          145,
+          148,
+          195,
+          196,
+          201,
+          209,
+          258,
+          341,
+          435,
+          439,
           456,
-          463,
-          465,
-          476,
-          481,
-          488
+          467,
+          472,
+          480,
+          485,
+          499,
+          507,
+          508,
+          510,
+          521,
+          526,
+          533
         ],
         "one": [
           22,
           23,
-          154,
-          160,
+          156,
           162,
-          181,
-          188,
-          238,
-          321,
-          404,
-          420,
-          459
+          164,
+          183,
+          190,
+          240,
+          323,
+          415,
+          454,
+          470
         ],
         "rows": [
           21,
           42,
           48,
-          52,
-          72,
-          326
+          53,
+          74,
+          328
         ]
       },
       "owner": "Backend",
@@ -4199,6 +4257,7 @@
       ],
       "imports": [
         "app.common",
+        "collections",
         "contextlib",
         "datetime",
         "hashlib",
@@ -4212,15 +4271,15 @@
       ],
       "locations": {
         "open": [
-          257
+          281
         ],
         "read_bytes": [
-          251,
-          345
+          275,
+          369
         ],
         "unlink": [
-          262,
-          381
+          286,
+          405
         ]
       },
       "owner": "Studio und Labor"
@@ -4751,18 +4810,30 @@
         "os",
         "pathlib",
         "scripts.teamprofil316",
+        "shutil",
         "signal",
+        "sqlite3",
         "subprocess",
         "sys",
         "threading",
         "time"
       ],
       "locations": {
+        "connect": [
+          52
+        ],
+        "execute": [
+          53,
+          54
+        ],
         "remove_status": [
-          97
+          121
         ]
       },
-      "owner": "Backend"
+      "owner": "Backend",
+      "tables": [
+        "users"
+      ]
     },
     "einrichtung318.py": {
       "constants": [
@@ -5096,10 +5167,8 @@
         "app.db",
         "app.diagnostics",
         "app.errors",
-        "app.settings322",
         "contextlib",
         "fcntl",
-        "functools",
         "json",
         "msvcrt",
         "os",
@@ -5109,60 +5178,55 @@
       ],
       "locations": {
         "backup": [
-          175
+          156
         ],
         "connect": [
-          148,
-          174,
-          188,
-          226
+          129,
+          155,
+          169,
+          207
         ],
         "execute": [
-          80,
-          96,
-          100,
-          102,
-          103,
-          111,
-          113,
-          149,
-          154,
+          90,
+          94,
+          130,
+          135,
+          157,
+          173,
+          174,
           176,
-          192,
-          193,
-          195,
-          227,
+          208,
+          209,
+          211,
+          212,
+          213,
+          214,
+          215,
+          218,
+          222,
+          223,
           228,
-          230,
-          231,
-          232,
-          233,
-          234,
-          237,
-          241,
-          242,
-          247,
-          248
+          229
         ],
         "mkdir": [
-          169
+          150
         ],
         "mkstemp": [
-          170
+          151
         ],
         "open": [
-          44
+          43
         ],
         "rename": [
-          201
+          182
         ],
         "replace": [
-          258
+          239
         ],
         "unlink": [
-          181,
-          203,
-          261
+          162,
+          184,
+          242
         ]
       },
       "owner": "Backend",
@@ -5173,9 +5237,7 @@
         "ai_keys",
         "audit",
         "fin_rules",
-        "meta",
-        "sqlite_master",
-        "users"
+        "meta"
       ]
     },
     "rueckspiel317.py": {
@@ -5546,8 +5608,8 @@
       "locations": {
         "dynamicCall": [
           14,
-          284,
-          328
+          289,
+          333
         ]
       },
       "owner": "Verwaltung"
@@ -5557,15 +5619,17 @@
     },
     "web/finanz319.js": {
       "calls": [
-        "finanz.close",
-        "finanz.compare",
+        "finanz.abort",
+        "finanz.chunk",
         "finanz.export",
         "finanz.refund",
         "finanz.summary"
       ],
       "locations": {
         "dynamicCall": [
-          166
+          73,
+          98,
+          208
         ]
       },
       "owner": "Verwaltung"
@@ -5579,11 +5643,11 @@
       ],
       "locations": {
         "dynamicCall": [
-          228
+          230
         ],
         "sessionStorage": [
-          190,
-          192
+          192,
+          194
         ]
       },
       "owner": "Verwaltung"
@@ -5679,22 +5743,23 @@
       ],
       "locations": {
         "dynamicCall": [
-          51,
-          148,
-          440,
-          472,
-          570
+          53,
+          150,
+          305,
+          495,
+          527,
+          624
         ],
         "sessionStorage": [
-          101,
-          102,
+          103,
           104,
-          105,
-          552,
-          577,
-          578,
-          580,
-          581
+          106,
+          107,
+          606,
+          631,
+          632,
+          634,
+          635
         ]
       },
       "owner": "Verwaltung"
@@ -5822,7 +5887,7 @@
       "locations": {
         "dynamicCall": [
           64,
-          230
+          257
         ]
       },
       "owner": "Verwaltung"
@@ -5854,9 +5919,9 @@
       ],
       "locations": {
         "dynamicCall": [
-          47,
           49,
-          147
+          51,
+          150
         ]
       },
       "owner": "Verwaltung"
@@ -5873,7 +5938,7 @@
       ],
       "locations": {
         "dynamicCall": [
-          129
+          139
         ]
       },
       "owner": "Verwaltung"
@@ -5898,10 +5963,10 @@
       ],
       "locations": {
         "dynamicCall": [
-          84,
-          87,
-          138,
-          146
+          85,
+          88,
+          139,
+          147
         ],
         "sessionStorage": [
           6
@@ -5968,8 +6033,8 @@
           6,
           7,
           8,
-          494,
-          510
+          504,
+          528
         ]
       },
       "owner": "Studio und Labor"
@@ -6090,8 +6155,8 @@
         "dynamicCall": [
           17,
           22,
-          134,
-          175
+          165,
+          203
         ],
         "sessionStorage": [
           5,

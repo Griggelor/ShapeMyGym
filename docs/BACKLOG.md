@@ -1,26 +1,26 @@
 # ShapeMyGym · Backlog
 
-Stand der ersten Gesamtaufnahme am 31.12.2026 für 3.27.0 R3. [Entscheidung und Prüfrahmen](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
+[Stabilisierung 3.27.0 R4](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**81 offene und 4 erledigte Punkte.** Von den offenen Punkten sind 40 konkrete Befunde, 17 Ausbauten, 19 fehlende Abnahmen und 5 Entscheidungen. Die Zahlen beziehen sich auf die dokumentierten Karten. Sie sind keine Schätzung des Arbeitsaufwands.
+**40 offene und 45 erledigte Punkte.** Offen sind 2 konkrete Befunde, 14 Ausbauten, 19 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
-**Zuerst bearbeiten** · ARCH-01 und ARCH-02 vor jedem Öffnen eines übernommenen Bestands. Parallel FIN-02 und FIN-05 zur Belegsicherheit, UX-01 und UX-02 zur Kursvergabe sowie BET-01 bis BET-03 zur Verlässlichkeit der Betriebsanzeigen. Bei der Rezeption gehören UX-03 und UX-04 vor die nächste Geräteprobe. Die gesamte Reihenfolge steht im [Review](Gesamtreview345.md).
+**Als Nächstes** die Trennung von App und Verwaltung sowie die Widerrufsentscheidung für parallele Dienste festlegen. Dazu gehören die Datenlöschung nach einer Wiederherstellung und der kontrollierte Schreibwechsel zum Ersatzsystem. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
 ## Zuständigkeiten
 
 | Fachrolle | P1 offen | P2 offen | P3 offen | Erledigt |
 | --- | ---: | ---: | ---: | ---: |
-| Mitglieder, Empfang und Bedienbarkeit [UX](#ux) | 5 | 6 | 1 | 0 |
-| Buchhaltung und Verträge [FIN](#fin) | 3 | 5 | 0 | 1 |
-| Zutritt, Partner und unbesetzter Betrieb [ZUT](#zut) | 7 | 1 | 0 | 0 |
-| Architektur, Daten und Schnittstellen [ARCH](#arch) | 5 | 6 | 1 | 0 |
-| Verfügbarkeit, Betrieb und Freigabe [BET](#bet) | 10 | 3 | 0 | 1 |
-| Server und Zugriffsrechte [SEC](#sec) | 4 | 1 | 0 | 0 |
-| Datenschutz und Support [DAT](#dat) | 3 | 2 | 0 | 0 |
-| Simulation und digitaler Zwilling [SIM](#sim) | 1 | 5 | 0 | 0 |
+| Mitglieder, Empfang und Bedienbarkeit [UX](#ux) | 1 | 1 | 1 | 9 |
+| Buchhaltung und Verträge [FIN](#fin) | 1 | 1 | 0 | 7 |
+| Zutritt, Partner und unbesetzter Betrieb [ZUT](#zut) | 2 | 1 | 0 | 5 |
+| Architektur, Daten und Schnittstellen [ARCH](#arch) | 0 | 4 | 1 | 7 |
+| Verfügbarkeit, Betrieb und Freigabe [BET](#bet) | 5 | 1 | 0 | 8 |
+| Server und Zugriffsrechte [SEC](#sec) | 4 | 0 | 0 | 1 |
+| Datenschutz und Support [DAT](#dat) | 3 | 1 | 0 | 1 |
+| Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
 | Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 2 |
-| **Gesamt** | 39 | 39 | 3 | 4 |
+| **Gesamt** | 17 | 20 | 3 | 45 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -36,7 +36,7 @@ Stand der ersten Gesamtaufnahme am 31.12.2026 für 3.27.0 R3. [Entscheidung und 
 
 **Eine Wartelistenanmeldung braucht eine eigene Entscheidung**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `web/main.js` in `courses()`, `action('book')` und `run()` sendet den sichtbaren Portalbutton „Platz buchen“ an `studio.book`. `app/studio.py` in `handle()` fügt die Teilnahme ohne Prüfung der zuvor angezeigten Platzart ein. Die App verwendet dagegen `app/member.py::check_booking`. Die Portalspur in `scripts/architekturprobe.py::Member.send` testet ebenfalls `member.booking` und erfasst den sichtbaren Portalbutton dadurch nicht. In Nord und Sued sahen beide Konten zunächst einen freien Platz. Nach dessen Vergabe über `member.booking` bestätigte der Portalweg den zweiten Auftrag mit Erfolg. Das zweite Konto stand auf Position 2 und damit auf Warteplatz 1, obwohl es nur „Platz buchen“ gewählt hatte.
 
@@ -44,11 +44,13 @@ P1 · Befund · Offen
 
 **Abnahme** · In jedem Studio den letzten Platz abwechselnd über App und sichtbaren Portalbutton vergeben. Genau eine Festbuchung und zunächst null Wartende. Erst ein eigener Klick auf „Auf die Warteliste“ erzeugt genau eine Warteposition. Wiederholungen und die Eingabe am Empfang mitprüfen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_buchung347.py und tests/browser/regression.js · Eine Festbuchung, Konflikt und gesonderter Auftrag für die Warteliste.
+
 ### UX-02
 
 **Eine alte Absage darf eine spätere Neuanmeldung nicht löschen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `web/main.js` in `action('unbook')` sendet nur Kurs- und Mitgliedsnummer. `app/studio.py::handle` löscht in `unbook` passend zu Standort, Mitglied und Kurs. Die konkrete Anmeldung ist kein Bestandteil des Auftrags. Die Versionszählung erfolgt nach der Löschung. In Nord und Sued wurde eine Buchung abgesagt und das Mitglied meldete sich erneut an. Nach dieser Neuanmeldung lag die Position jeweils bei 1, die Kursrevision bei 3. Eine identische Wiederholung der früheren Absage durch die Verwaltung löschte den neuen Platz. Ergebnis jeweils Position 0 und Revision 4.
 
@@ -56,11 +58,13 @@ P1 · Befund · Offen
 
 **Abnahme** · In beiden Studios buchen, absagen, neu buchen, den ersten Absageauftrag im zweiten Fenster und nach Neustart wiederholen. Die neue Buchung, Reihenfolge und Revision bleiben erhalten. Mit einer weiteren wartenden Person und den Rollen Mitglied und Service wiederholen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_buchung347.py · Nach Storno und Neuanmeldung bleibt die neue Teilnahme bei Wiederholung und Neustart erhalten.
+
 ### UX-03
 
 **Einlassentscheidung beim Standortwechsel im ursprünglichen Studio halten**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `web/reception.js::check` wartet nach der Scanantwort auf `refresh()` und öffnet anschließend den Ergebnisdialog. `web/main.js::fitRefresh` kehrt bei einem überholten Ladevorgang ohne Aktualisierung zurück. Die Prüfung in `web/shell.js::call` schützt die einzelne Antwort. Für den nachfolgenden Dialog fehlt eine erneute Prüfung. Die JS-Probe hielt das Nachladen nach dem Scan an und wechselte den Standort. Nach dem Wechsel zu Sued erschien „Einlassprüfung“ mit der Freigabe aus Nord. Der Dialog nennt weder Standort noch Leser. Das Team kann die Entscheidung dem falschen Eingang zuordnen. Der Nachweis betrifft die Anzeige.
 
@@ -68,11 +72,13 @@ P1 · Befund · Offen
 
 **Abnahme** · Zwischen Scanantwort und Nachladen in beide Richtungen wechseln, abmelden und in eine andere Ansicht navigieren. Kein alter Dialog, kein überschriebenes Auswahlfeld und kein neuer Scan im Zielstudio. Bei unveränderter Ansicht genau ein korrekt zugeordnetes Ergebnis. Das Muster für verzögerte Antworten aus `tests/browser/listen_test.js` übernehmen.
 
+**Nachweis** · 3.27.0 R4 · tests/browser/regression.js · Verzögerte Leserantworten nach Standort- und Ansichtswechsel werden verworfen.
+
 ### UX-04
 
 **Abgebrochene Kameraaufnahme darf keinen späteren Scan auslösen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `web/reception.js::camera` prüft nach Kamerafreigabe und Erkennung nur `modal.open`. `web/shell.js::dialog` verwendet dieselbe Dialoginstanz für alle Vorgänge. In der JS-Probe wurde das Kamerafenster während der ausstehenden Erkennung geschlossen und ein anderes Fenster geöffnet. Eine verspätete Testkennung löste trotzdem einen Aufruf von `check` aus. Bei verspäteter Kamerafreigabe ohne Videofeld wurde das Folgefenster geschlossen. Eine bewusst abgebrochene Bedienhandlung kann eine virtuelle Einlassprüfung auslösen oder eine neue Eingabe unterbrechen.
 
@@ -80,11 +86,13 @@ P1 · Befund · Offen
 
 **Abnahme** · Kamerafreigabe und Erkennung getrennt verzögern, abbrechen und sofort einen anderen Dialog öffnen. Jeweils null Scanaufrufe, keine laufenden Videospuren, keine verlorene Folgeeingabe. Ein neuer gültiger Scan löst genau eine Prüfung aus.
 
+**Nachweis** · 3.27.0 R4 · tests/browser/regression.js · Abbruch bei Freigabe und Erkennung bewahrt den Folgedialog und verhindert einen Scan.
+
 ### UX-05
 
 **Nach einem fehlgeschlagenen Wechsel das richtige Simulationsstudio anzeigen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `web/sim/game.js` in `$('site').onchange`, `guard()`, `navigation()` und `refresh()`. Erst nach erfolgreichem `sim.state` wechselt der interne Standort. Bei einem Fehler gibt `guard` die bereits geänderte Auswahl wieder frei. Das übliche Nachladen ruft `navigation()` nicht durchgehend auf. Die JS-Probe zeigte die freigegebene Auswahl Sued bei intern weiterhin aktivem Nord. Die nächste Schichtaktion kann im zuvor gewählten Spielstudio ausgeführt werden. Der Fehler betrifft den Übungsbestand.
 
@@ -92,11 +100,13 @@ P2 · Befund · Offen
 
 **Abnahme** · Mit zwei unterschiedlichen Studiomarken jeweils eine fehlerhafte und eine verspätete Antwort beim Wechsel erzeugen. Danach stimmen Auswahl, Überschrift, Marke, Ziel des Zwillings und Standort des nächsten Spielzugs in allen Fällen überein.
 
+**Nachweis** · 3.27.0 R4 · tests/browser/simulator.js · Der vorherige Standort bleibt bis zur Bestätigung maßgeblich. Fehler und verzögerte Antwort geprüft.
+
 ### UX-06
 
 **Der Zwilling muss bei einem Ladefehler alte Anzeige und Bericht verwerfen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `web/sim/twin.js` in `$('site').onchange`, `refresh()`, `comparison()` und `bind('report', …)`. Beim Wechsel werden mehrere Bereiche geleert. Zeit, Zählstand, Fortschritt und der alte Downloadknopf bleiben bis zum erfolgreichen Laden bestehen. In der JS-Probe blieb nach einem Wechsel mit Ladefehler die alte Zeit stehen. Der weiterhin mögliche Bericht enthielt allein die neue Standortkennung. Die Leitung kann eine alte Uhrzeit dem anderen Archiv zuordnen und einen unvollständigen Vergleichsbericht speichern.
 
@@ -104,11 +114,13 @@ P2 · Befund · Offen
 
 **Abnahme** · Nach einem abgeschlossenen Vergleich in Nord das Laden von Sued scheitern lassen. Keine alten Zeit- oder Fortschrittsangaben, kein Download und kein Vergleich bis zum erfolgreichen Neuladen. Danach enthält ein neuer Bericht nur den gewählten Standort und das abgeschlossene Ergebnis. Gegenrichtung wiederholen.
 
+**Nachweis** · 3.27.0 R4 · tests/browser/standort347.js · Ausfall, alte Antwort und falscher Standort in beiden Richtungen sperren die Ansicht und den Download.
+
 ### UX-07
 
 **Doppelscan mit denselben Leserbedingungen wiederholen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `web/reception.js` in `reader()`, `args()` und `check()`. Nach `refresh()` wird die Vertragsauswahl wiederhergestellt. „Doppelscan testen“ liest die neu erzeugten Leserfelder aus. Die JS-Probe wechselte bei der Wiederholung von Zweitleser, blockierter Tür und 12 Uhr auf Eingang, Normalbetrieb und leere Tarifzeit. `tests/browser/regression.js` klickt die Wiederholung an, kontrolliert aber diese Parameter nicht. Die Gegenprobe ändert mehrere Bedingungen zugleich. Der Service kann ein anderes Ergebnis fälschlich der Wiederholung zuschreiben.
 
@@ -116,17 +128,21 @@ P2 · Befund · Offen
 
 **Abnahme** · Für beide Leser und beide Studios jeweils Normalbetrieb und einen Störfall mit gesetzter Tarifzeit testen. Original und Wiederholung verwenden denselben Leser, dieselbe Zeit und dasselbe Szenario. Das Protokoll weist höchstens einen wirksamen Eintritt aus.
 
+**Nachweis** · 3.27.0 R4 · tests/browser/regression.js · Der Doppelscan wiederholt die Angaben des ursprünglichen Auftrags. Zusätzlich isolierter Vergleich der Leserparameter.
+
 ### UX-08
 
 **Die angezeigte Mitgliedsnummer direkt suchen können**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `web/main.js` in `ref()`, `memberRows()` und `people()`. Das Verzeichnis zeigt das Präfix `M-` an. Der Suchtext enthält nur den aufgefüllten Zahlenteil. Im JS-Test mit einem synthetischen Datensatz lieferte `0001` einen Treffer, `M-0001` und `m-0001` jeweils null. Der Empfang findet ein Mitglied durch Einfügen der gerade sichtbaren Nummer nicht zuverlässig.
 
 **Änderung** · Vor und nach der Eingabe Leerzeichen entfernen. Eine vollständige Mitgliedsnummer mit Präfix als exakte Nummer auswerten, die bisherige Suche nach Namen, E-Mail und Ziffern beibehalten.
 
 **Abnahme** · Die kopierte Nummer, die kleingeschriebene Variante und die Nummer mit Leerzeichen liefern jeweils genau denselben Datensatz. Eine längere Nummer mit gleichem Anfang bleibt ausgeschlossen. Die Suche liefert keine Einträge des anderen Standorts.
+
+**Nachweis** · 3.27.0 R4 · tests/browser/regression.js · Vollständige Nummer, Großschreibung, Leerraum und Abgrenzung längerer Nummern geprüft.
 
 ### UX-09
 
@@ -140,17 +156,21 @@ P2 · Befund · Offen
 
 **Abnahme** · Für alle sechs Elemente stimmt der programmatisch ermittelte Dialogname mit der aktuellen Überschrift überein. Je einen Ablauf in Verwaltung, App, Spielwelt und Zwilling mit Tastatur und Bildschirmleseprogramm abnehmen. Abbruch führt zurück zum Auslöser oder einem gleichwertigen Bedienelement.
 
+**Zwischenstand** · 3.27.0 R4 · Alle sechs Dialoge verweisen auf eine Überschrift. Automatisierte Browserprüfungen ergänzt. Ausstehend sind der reale Bildschirmleser und die Fokusprüfung nach dem Schließen je Zieloberfläche.
+
 ### UX-10
 
 **Mobilmenü der Produktseite in logischer Tastaturreihenfolge öffnen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `site/index.html` ordnet `#nav` vor dem Menüknopf an. `site/site.js::setMenu` blendet die davor liegenden Links ein, ohne den Fokus beim Öffnen zu versetzen. `tests/browser/produktseite.py` prüft Klick und Escape. Die Reihenfolge mit Tab nach dem Öffnen ist nicht abgedeckt. Wer den Menüknopf mit der Tastatur öffnet und vorwärts navigiert, überspringt die eingeblendeten Links.
 
 **Änderung** · Beim Öffnen den Fokus auf den ersten sichtbaren Menüpunkt setzen oder den Schalter in der Dokumentreihenfolge vor das Menü stellen. Beim Verlassen des Menüs und bei Escape einen vorhersehbaren Fokus gewährleisten.
 
 **Abnahme** · Bei 390 und 768 Pixeln Breite mit Enter und Leertaste öffnen. Alle vier Links sind ohne Rückwärtssprung in sichtbarer Reihenfolge erreichbar. Escape bringt den Fokus zum Schalter zurück. Bei 1366 Pixeln bleibt die normale Desktopnavigation erhalten.
+
+**Nachweis** · 3.27.0 R4 · tests/browser/produktseite.py · Enter, Leertaste, Tab und Escape bei 390 und 768 Pixeln sowie Desktop bei 1.366 Pixeln.
 
 ### UX-11
 
@@ -196,61 +216,73 @@ P1 · Befund · Erledigt
 
 **Erstattung trotz ungeklärter zweiter Teilzahlung**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · Auf 990 Cent folgten 351 Cent Kartenzahlung und ein zweiter Versuch über 639 Cent mit Status `unknown`. In beiden Studios bestätigte `finance.refund` die erste Erstattung. Die Monatsprüfung meldete danach den ungeklärten Versuch und einen Prüfbedarf am selben Beleg. `app/finance.py:_handle` und `_finish` prüfen hier nur den Erstattungsversuch. `web/finance.js:payments` bietet die Aktion an. Die manuelle Variante in `app/finanz319.py:_refund` prüft auch den Beleg. Siehe `SW-Review.txt`, Folgeaktionen bei unklarem Versuch.
 
 **Änderung und Abnahme** · Bei einer neu ausgelösten Erstattung den Beleg innerhalb der Transaktion auf laufende oder unklare Versuche prüfen und die Bedienung angleichen. Eingehende Statusmeldungen und die erneute Bestätigung einer bereits gebuchten Erstattung müssen weiterhin möglich sein. In Nord und Sued jeweils bei `pending` und `unknown` keine Gegenbuchung, 351 Cent bezahlt und 639 Cent offen. Nach Klärung als `failed` führt eine doppelte Erstattungsanfrage zu genau einer Gegenbuchung.
 
+**Nachweis** · 3.27.0 R4 · tests/test_finanzen348.py · Ungeklärte oder laufende Zweitzahlung sperrt Erstattung, nach Klärung genau eine Erstattung.
+
 ### FIN-03
 
 **Geänderte Gebühr wird bei Wiederholung still übergangen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `app/finance.py:_handle` überspringt für einen bekannten Auftrag die Gebühr. `_create` vergleicht Beleg, Zahlweg und Betrag. In beiden Studios lieferte die Wiederholung von 351 Cent Kartenzahlung mit gleicher Auftragskennung und 25 statt 17 Cent Gebühr wieder Erfolg. Der Export enthielt weiterhin 17 Cent. Die einmalige Buchung war richtig, die Rückmeldung zum abweichenden Auftrag blieb irreführend.
 
 **Änderung und Abnahme** · Eine erneut ausdrücklich übermittelte Gebühr gegen die bestätigte Gebühr prüfen und Abweichungen als Konflikt melden. Eine fehlende Gebührenangabe älterer Aufrufer gesondert behandeln. Je Studio nach Neustart mit 17, ohne Angabe und mit 25 Cent wiederholen. Die ersten beiden Aufrufe bestätigen denselben Vorgang, der dritte meldet den Konflikt. Es bleibt bei einer Zahlung und einmal 17 Cent im Export. Die Statusbestätigung über `finance.finish` gleichartig prüfen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_finanzen348.py · Abweichend wiederholte Gebühr abgewiesen, Auslassen und gleiche Angabe getrennt geprüft.
+
 ### FIN-04
 
 **Neues Mandat nach Vertragsende**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · Laut `app/finance.py:_handle` gilt die Erteilung nur für laufende private Abos. Der Dienst und `web/finance.js:mandates` prüfen dafür Tarifart und Widerruf, jedoch kein Enddatum. Ein am 15. März gekündigter Flex-Vertrag mit Ende am 14. April erhielt in beiden Studios am 15. Juni ein neues aktives Testmandat.
 
 **Änderung und Abnahme** · Die Gültigkeit für die Neuerteilung am Geschäftstag zentral bestimmen. Die mögliche Begleichung alter Forderungen gesondert regeln. Bestehende Mandate müssen widerrufbar bleiben. Je Standort letzten Vertragstag und Folgetag prüfen, außerdem Widerruf und einen Folgevertrag. Am Folgetag darf die normale Neuerteilung für den Altvertrag weder ein Mandat anlegen noch eine Ankündigung vorbereiten.
 
+**Nachweis** · 3.27.0 R4 · tests/test_finanzen348.py · Endtag, Widerruf und vorab vereinbarter Folgevertrag in Berliner Geschäftszeit geprüft.
+
 ### FIN-05
 
 **Der Monat lässt sich trotz Erstattung vor Zahlung freigeben**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/finanz319.py:_month` prüft Betragssummen und Endstatus. Mit der Testuhr wurden zunächst Zahlung und Gutschrift über 990 Cent am 18. März erfasst und anschließend die Erstattung auf den 17. März datiert. In beiden Studios ergaben sich 13 Journalzeilen, null Klärfälle und am 4. April eine Freigabe mit Revision 1. Der technische Vergleich gegen dieselben Zeilen erkennt diesen inneren Widerspruch nicht. Siehe `docs/finanz319.md`, Kontrollrechnung.
 
 **Änderung und Abnahme** · Je Zahlungsversuch die Zeitfolge des Eingangs und seiner Korrekturen prüfen. Eine vorangehende Erstattung oder Rückgabe als konkreten Klärfall ausweisen und `finanz.close` sperren. Je Studio muss der Rücksprung der Testuhr ohne Freigabe bleiben. Der Eingang im März mit Erstattung im April bleibt korrekt auf beide Monate verteilt. Bei identischen Sekunden entscheidet die Journalreihenfolge.
 
+**Nachweis** · 3.27.0 R4 · tests/test_finanzen348.py · Rückgaben vor Eingang auch am Monatswechsel gesperrt. Gleiche Sekunde und reguläre Folge mitgeprüft.
+
 ### FIN-06
 
 **Ein vollständiger Export kann für die Monatsprüfung zu groß sein**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · Bei 22.010 Buchungen im Dezember betrug die Monats-CSV inklusive UTF-8-Kennung 1.155.534 Byte in Nord und 1.166.580 Byte in Sued. `scripts/monatsabgleich315.py:compare` verarbeitete diese Testpaare ohne Differenzen. `web/finanz319.js` und `app/finanz319.py:_compare` begrenzen den Import wie dokumentiert auf 1.000.000 Byte. Auch `finanz.close` setzt diesen Import voraus. Der erfolgreiche separate Vergleich reicht damit für eine Freigabe in der Anwendung nicht aus.
 
 **Änderung und Abnahme** · Die zulässigen Größen für Gegenjournal, Übertragung und Freigabe aufeinander abstimmen. Vor dem Vergleich erkennbare Grenzen anzeigen und größere Monate kontrolliert in begrenzten Abschnitten über alle Referenzen prüfen. Je Studio eine unabhängige synthetische Gegenquelle mit 22.010 Zeilen sowie Fälle direkt unter, auf und über der festgelegten Bytegrenze testen. Bei vollständigem Treffer genau eine Freigabe, bei einem Cent Differenz, fehlendem Abschnitt oder doppelter Referenz keine.
 
+**Nachweis** · 3.27.0 R4 · tests/test_finabschnitte348.py · Je 22.010 Buchungen, bis zu 100.000 Referenzen und 16.777.216 Byte. Fehlende Teile, Duplikat und Centabweichung verhindern die Freigabe.
+
 ### FIN-07
 
 **Die Monatsprüfung liest das Journal für jeden Beleg erneut**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · Beim letzten Belegabgleich in `app/finanz319.py:_month` zeigte der SQLite-Plan `SCAN l LEFT-JOIN` für `fin_ledger`. Beim Wechsel von 2.000 auf 4.000 zusätzliche Belege pro Studio stieg die Arbeit je Übersicht von rund 32,5 auf 129,1 Millionen SQLite-Schritte. `app/server.py:Service.request` reserviert dafür bereits bei `finanz.summary` und `finanz.compare` den Schreibzugriff. Auch das andere Studio kann in dieser Zeit auf das Schreiben warten.
 
 **Änderung und Abnahme** · Belegbuchungen einmal gruppieren oder einen migrationsverträglichen Index auf `fin_ledger(invoice_id)` vorsehen. Der nur im Wegwerfbestand geprüfte Index ergab 335.000 bzw. 669.000 Schritte und identische vollständige Rückgaben in beiden Studios. Bei Verdopplung höchstens dreifache Arbeit je Standort verlangen. Summen, Referenzen, Klärfälle und Prüfsumme müssen identisch bleiben. Eine reine Übersicht soll eine unabhängige Buchung im anderen Studio zulassen. Die Freigabe muss den Stand weiterhin transaktional erneut prüfen.
+
+**Nachweis** · 3.27.0 R4 · tests/test_finanzen348.py · Vollständige Rückgaben gleich, SQLite-Arbeit bei Verdopplung von 2.000 auf 4.000 Zusatzbelege etwa verdoppelt. Gleichzeitige Buchung am zweiten Standort gelungen.
 
 ### FIN-08
 
@@ -284,7 +316,7 @@ P2 · Abnahme · Offen
 
 **Folgebesuch nach verspäteter Erstbestätigung ermöglichen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/access.py` · `_scan`, `_resolve` und `app/providers_local.py` · `Engine.exchange`. Der lokale Wellpass-Dienst speicherte den ersten Besuch. Während der Antwort lief der QR-Code ab. Die Verwaltung behielt `unclear` und ermittelt den Erstbesuch nur aus `granted`. Nach manueller Klärung und Neustart landeten zwei frische Check-ins nacheinander wieder bei „Unklare Partnerantwort“. Das galt bei beiden Klärergebnissen.
 
@@ -292,11 +324,13 @@ P1 · Befund · Offen
 
 **Abnahme** · In `tests/test_partner3.py` die Zeitgrenze aus `tests/test_access.py` · `test_14_scan_waehrend_pruefung_verfallen` mit dauerhaftem Partnerjournal kombinieren. Nach Neustart und bestätigtem Abgleich muss ein neuer gültiger Check-in genau einmal als Folgebesuch gelingen. Kein nachträglicher Öffnungsimpuls. Ohne gespeicherten Erstbesuch bleibt der nächste gültige Besuch ein Erstbesuch.
 
+**Nachweis** · 3.27.0 R4 · tests/test_partner3.py · Mit Auftragsbindung und lokaler Partnerquittung nach Neustart in beiden Studios genau ein Folgebesuch, keine nachträgliche Öffnung. Altfälle ohne Bindung bleiben in Klärung.
+
 ### ZUT-02
 
 **Manuell bestätigten Besuch einheitlich ausweisen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `web/reception.js` · „Besuch bestätigt“, `app/access.py` · `view`, `app/operations.py` · `_kpi_access`, `app/member.py` · `_home` und `app/providers.py` · `settle_month`. Bei „Partner antwortet zu spät“ und anschließender Bestätigung `used` kamen in der Betriebsstatistik null Eintritte hinzu, die lokale Partnerübersicht blieb leer, der neu erzeugte Laborbericht zählte einen Besuch. Die ursprüngliche Scanentscheidung bleibt `unclear`.
 
@@ -304,11 +338,13 @@ P1 · Befund · Offen
 
 **Abnahme** · Für `late`, `no_contact`, `stuck` und `open_alarm` mit allen zulässigen Klärergebnissen die Zähler von Mitglied, Betrieb, Firmenfitness und Laborbericht gegenüberstellen. Ein bestätigter tatsächlicher Besuch zählt genau einmal, ein Fehlschlag nullmal. Keine fingierte Sensoröffnung, keine nachträgliche Belegung und keine automatische private Forderung.
 
+**Nachweis** · 3.27.0 R4 · tests/test_besuche350.py · 28 Kombinationen mit zwei Testnetzen und zwei Studios. Bestätigter Besuch zählt einmal, ausgebliebener nullmal. Keine fingierte Sensoröffnung.
+
 ### ZUT-03
 
 **Nachträgliche Klärung im bereits abgeschlossenen Monat sichtbar machen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/lab.py` · `World.daily`, `app/providers.py` · `settle_month`, `app/access.py` · `_resolve`, `_store_report`. Zum Monatswechsel lag eine Freigabe ohne Türkontakt vor. Der Bericht mit null Besuchen erhielt `ok`. Nach Bestätigung des Besuchs zeigte der lokale Monatswert eins. Ein neuer Abgleich übersprang den vorhandenen Bericht weiter als Duplikat, ohne einen Prüffall anzulegen.
 
@@ -316,11 +352,13 @@ P1 · Befund · Offen
 
 **Abnahme** · In `tests/test_providers.py` je einen Fall unmittelbar vor und nach Monatsabschluss klären. Bei nachträglich bestätigtem Besuch genau ein Hinweis zum Vormonat, bei ausgebliebenem Besuch keine offene Differenz. Wiederholung und Neustart erzeugen weder weitere Hinweise noch neue Originalberichte.
 
+**Nachweis** · 3.27.0 R4 · tests/test_providers.py und tests/test_besuche350.py · Ein Nachtrag je späterem zusätzlichen Besuch, getrennte Bestätigung. Ursprünglicher Bericht unverändert.
+
 ### ZUT-04
 
 **Vorübergehenden Leserausfall bei belegtem Ferndienst festhalten**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/edge316.py` · `EdgeHub._alarm`, `tick`, `status`, `app/remote315.py` · `MAX_OPEN` und `docs/standort316.md` · „Störungen nachvollziehen“. Bei 64 offenen Fällen und 15 Sekunden ohne Signal blieb der Leser offline mit `alarm=False`. Kehrte er vor dem Freiwerden eines Platzes zurück, blieb auch danach kein Leserfall. Die Gegenprobe mit 63 offenen Fällen erzeugte eine Meldung. Die angekündigte spätere Bearbeitung erfasst nur noch bestehende Störungen.
 
@@ -328,17 +366,21 @@ P1 · Befund · Offen
 
 **Abnahme** · In `tests/test_edge316.py` 63 und 64 offene Fälle, Wiederkehr vor und nach Freiwerden sowie Neustart prüfen. Jeder erkannte Ausfall ergibt genau einen nachvollziehbaren Verlauf. Höchstens 64 gleichzeitig offene Fälle, keine erneute Alarmierung für einen behobenen Ausfall und keine Wirkung am anderen Standort.
 
+**Nachweis** · 3.27.0 R4 · tests/test_edge316.py · 63 und 64 offene Fälle, Wiederkehr vor und nach freiem Platz und Neustart. Zwei kurze Ausfälle bleiben zwei Nachsichten ohne Alarmversand.
+
 ### ZUT-05
 
 **Tarifwechsel zwischen Durchgang und verspäteter Meldung abfangen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/lab.py` · `World.observe`, `app/incidents.py` · `report`, `_tariff`, `_charge` und `app/studio.py` · `handle`. Beim Durchgang um 12 Uhr galt eine Tageskarte zu 990 Cent. Um 12.05 Uhr kam ein neuer Tarif zu 1.500 Cent plus 200 Cent Startgebühr für 15 bis 16 Uhr hinzu. Die Meldung um 12.10 Uhr zum ursprünglichen Durchgang erlaubte nach ausdrücklicher Bestätigung einen Beleg über 1.700 Cent. Die Tarifsicherung beginnt erst bei Meldungseingang.
 
 **Änderung** · Den für die Nachberechnung maßgeblichen Tarif zum Durchgangszeitpunkt bestimmen. Die Gültigkeit und die Verwendung der Startgebühr nachvollziehbar ausweisen. Bei fehlender eindeutiger Grundlage oder zwischenzeitlichem Tarifwechsel die Berechnung wie in `docs/nachtschicht.md` vorgesehen sperren.
 
 **Abnahme** · In `tests/test_incidents.py` eine sofortige und eine zehn Minuten verspätete Meldung mit identischem Durchgang vergleichen. Bei Tarifwechsel vor oder nach Meldungseingang null neue Belege bis zur Klärung. Bei unverändertem Tarif identischer Betrag, genau ein Beleg nach Bestätigung und kein neues Zutrittsrecht.
+
+**Nachweis** · 3.27.0 R4 · tests/test_incidents.py · 990 Cent bei unverändertem Tarif. Wechsel vor oder nach Meldung, doppelte Gültigkeit und fehlende Zeitdeckung verhindern jeden neuen Beleg.
 
 ### ZUT-06
 
@@ -384,71 +426,85 @@ P1 · Abnahme · Offen
 
 **Fremde SQLite-Datei wird initialisiert**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `studio.py` erlaubt einen eigenen Datenbankpfad. `app/db.py`, `_check_sites` und `setup` behandeln eine vorhandene Datei ohne `meta` und ohne Anwendungskennung wie einen neuen Bestand. In zwei Wegwerfproben mit nur einer Mustertabelle entstanden beim Demo- und beim Leerstart jeweils 33 Tabellen. Die spätere Schemaprüfung lehnte diese Mischung ab.
 
 **Änderung und Abnahme** · Vor der Initialisierung neue oder nachweislich leere Datenbanken von unbekannten Beständen unterscheiden. Für beide Startarten je eine Datei mit Fremdtabelle und eine mit unvollständiger Bestandskennung unverändert ablehnen. Bytevergleich, unveränderte Tabellen und keine neuen SQLite-Begleitdateien prüfen. Neuanlage und unterstützte Altbestände müssen weiter starten.
 
+**Nachweis** · 3.27.0 R4 · tests/test_bestand346.py · Unbekannte Dateien bleiben unverändert. Neuaufbau und parallel startende Dienste getrennt geprüft.
+
 ### ARCH-02
 
 **Versions- und Strukturprüfung kommt zu spät oder fehlt**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/db.py:setup` schaltet vor der Versionskontrolle auf WAL um. Eine Prüffassung mit unbekannter Version wurde zwar abgelehnt, aber der Dateikopf änderte sich in vier Bytes und der Journalmodus von DELETE auf WAL. Eine zusätzliche Spalte bei unveränderter Version akzeptierte der Start, `restore.py:inspect_database` lehnte denselben Bestand ab.
 
 **Änderung und Abnahme** · Für erkannte Studio-Datenbanken eine gemeinsame lesende Eingangskontrolle mit ausdrücklich unterstützten Schemaständen und Migrationsschritten verwenden. Schemaversion, Modus und Profil vor dem ersten Schreibzugriff prüfen. Unbekannte Version und abweichende Tabelle müssen unverändert scheitern. Die Nachrüstung der bekannten fehlenden Modultabelle aus `tests/test_standortintegritaet326.py:test_legacy_without_history_and_missing_module_table` bleibt erfolgreich und das Ergebnis besteht die Schemaprüfung.
 
+**Nachweis** · 3.27.0 R4 · tests/test_bestand346.py · Prüfung vor WAL-Umschaltung, unbekannte Versionen und Teilstrukturen abgewiesen. Abbruch der Ergänzung lässt den Ausgangsstand unverändert.
+
 ### ARCH-03
 
 **Ein fehlender Verweis übersteht den Start**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/db.py:check_site_links` vergleicht vorhandene Elternzeilen über innere Joins. Bei einer Testbuchung mit fehlendem Mitglied lag in Nord und Sued jeweils ein SQLite-Fremdschlüsselfehler vor. `db.setup` öffnete den Bestand dennoch. `restore.py:inspect_database` wies ihn zurück.
 
 **Änderung und Abnahme** · Die bestehende Verweisprüfung um die SQLite-Fremdschlüsselprüfung für das erkannte Schema ergänzen. Je Standort fehlendes Mitglied, fehlenden Kurs und fehlenden Vertragsbezug prüfen. Start und Vorschau müssen alle sechs Fälle ablehnen. Gültige optionale leere Verweise und dokumentierte Altbestände separat bestätigen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_bestand346.py · Fehlende Verweise auf Mitglied, Kurs und Vertrag werden in beiden Studios erkannt.
+
 ### ARCH-04
 
 **Vertrag und Beleg können verschiedenen Mitgliedern desselben Standorts zugeordnet sein**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/finance.py` übernimmt beim Einfügen in `fin_invoices` das Mitglied des Vertrags. `app/db.py:check_site_links` prüft für diese Beziehung nur den Standort. Eine abweichende Mitgliedszuordnung in je einem Testbeleg passierte Start und Vorschau mit null SQLite-Fremdschlüsselfehlern. So können Mitgliederlisten und Vertragsabrechnung auseinanderlaufen.
 
 **Änderung und Abnahme** · Die Zuordnung von Rechnung und Vertrag bei der Übernahme prüfen, getrennte Zahlerangaben beibehalten und fachlich erlaubte Altfälle dokumentieren. Ergänzung zu `tests/test_standortintegritaet326.py` mit abweichender Mitgliedskennung in beiden Studios. Beide Fehler müssen erkannt werden, bei korrekten Daten bleiben Mitgliedszuordnung, Belegnummer und Centbeträge unverändert.
 
+**Nachweis** · 3.27.0 R4 · tests/test_bestand346.py · Abweichendes Mitglied am Beleg wird verworfen. Ein separater Zahler bleibt erhalten.
+
 ### ARCH-05
 
 **Unvollständige Markenprofile passieren die Bestandsprüfung**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/branding.py:stored` prüft die Standortzuordnung, während `validate` das vollständige Format beim Import verlangt. Ein gespeichertes Objekt allein mit passendem Standort passierte in beiden Studios Start und Vorschau. `view` lieferte nur Standort und Anzeigenamen. `handle` benötigt zum Speichern zusätzlich die Revision.
 
 **Änderung und Abnahme** · Gespeicherte Marke inklusive Revision gegen den gemeinsamen Feldvertrag prüfen und bekannte Altformate ausdrücklich konvertieren. Fehlende Revision, unbekanntes Format, fehlender Name und ungültige Rasterlänge müssen je Standort vor der Übernahme erkannt werden. Kein Markendatensatz bleibt ein zulässiger Standardfall. Einen gültigen Auftritt mit und ohne Logo importieren und nach Neustart unverändert exportieren.
 
+**Nachweis** · 3.27.0 R4 · tests/test_bestand346.py · Start, Vorschau und Rückspiel lehnen unvollständige Markenprofile ab. Gültige Profile mit und ohne Logo geprüft.
+
 ### ARCH-06
 
 **Speicherübersicht zählt abgebrochene lokale Kopien als fertig**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `app/server.py:backup` reserviert zuerst den endgültigen Dateinamen. `app/storage3223.py:_copies` zählt jede reguläre Datei mit passendem Namen. Ein simulierter Schreibabbruch direkt nach der Reservierung änderte die Anzeige von null auf eine Kopie mit null Byte.
 
 **Änderung und Abnahme** · Die Datenbank zunächst in eine private Arbeitsdatei schreiben und erst nach erfolgreicher Prüfung unter dem endgültigen Namen veröffentlichen. Altlasten mit null Byte nicht als abgeschlossene Kopie zählen. `tests/test_konfiguration326.py:test_local_files_without_names_or_creation` um Fehler vor dem Schreiben und während der Prüfung ergänzen. Zahl und Bytessumme bleiben bei beiden Fehlern unverändert, nach Erfolg steigen sie um genau ein Exemplar und dessen Länge.
 
+**Nachweis** · 3.27.0 R4 · tests/test_konfiguration326.py und tests/test_schutz331.py · Abbruch vor dem Schreiben und bei Prüfung, Null-Byte-Datei und Namenskollision geprüft. Nur erfolgreiche Kopien erhöhen Anzahl und Summe.
+
 ### ARCH-07
 
 **Wiederholungsantwort unterscheidet ursprüngliche und aktuelle Revision nicht**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `app/facility.py:handle` und `app/branding.py:handle` speichern nur den Auftragsabgleich und liefern bei Wiederholung den aktuellen Datensatz. Im Profilversuch mit drei Tagen in Revision 1, danach vier Tagen in Revision 2, meldete die Wiederholung von Auftrag 1 in beiden Studios Revision 2 und vier Tage. Es entstand korrekt keine dritte Änderung. Die ursprüngliche Fassung ist aus dieser Antwort nicht ersichtlich.
 
 **Änderung und Abnahme** · Die Antwortsemantik in `docs/Verwaltungsvertrag325.md` präzisieren und die bestätigte Auftragsrevision eindeutig vom aktuellen Stand trennen. Bestehende Quittungen ohne diese Angabe als unbekannt behandeln. Für Profil und Marke je Standort A speichern, B speichern, neu starten, A über den anderen API-Pfad wiederholen. Die Antwort muss A und den aktuellen Stand B unterscheidbar machen. Revision und Journal bleiben bei zwei Änderungen.
+
+**Nachweis** · 3.27.0 R4 · tests/test_verwaltungsvertrag325.py · Zwei Änderungen je Studio und Typ, Neustart und Wiederholung über den anderen API-Pfad. Bestätigt 1, aktuell 2. Frühere Quittungen zeigen unbekannt.
 
 ### ARCH-08
 
@@ -508,7 +564,7 @@ P2 · Abnahme · Offen
 
 **Fehlenden aktuellen Sicherungsstand melden**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/betrieb317.py` · `maintenance_fault`, `overview` und `betrieb317.py` · `Maintenance.tick`. Frische Meldungen mit `BACKUP_EMPTY` und `EMPTY` ergaben in der nachgestellten Statusprüfung ebenso `False` für eine Störung wie aktuelle Erfolgsberichte mit jahrealtem `createdAt` und `latest`. Die Ausnahme für den ersten Leerstand aus `docs/betrieb317.md` hat keine Bindung an die Einrichtungsphase. So kann der Kontrollplatz einen fehlenden Wiederherstellungsstand übersehen.
 
@@ -516,11 +572,13 @@ P1 · Befund · Offen
 
 **Abnahme** · In `tests/test_betrieb317.py` vier Fälle abdecken. Erster Leerstand vor Einrichtung zulässig, späterer Leerstand gestört, neuer Bericht zu altem Archiv gestört, neuer verifizierter Stand wieder bereit. Für Quelle und gebundenes Zweitziel getrennt prüfen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_betrieb317.py · Ersteinrichtung, späterer Leerstand und Zeitgrenzen von Quelle und Zweitziel getrennt geprüft.
+
 ### BET-02
 
 **Verspätete Schlussmessung einheitlich bewerten**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `scripts/dauerprobe329.py` · `measure`, `run` und `scripts/dauernachweis330.py` · `verify`. Bei zwei Sekunden Sollzeit mit Messungen bei 0, 1.500 und 3.000 ms ergab die nachgestellte Steuerung Exitcode 0, `ok=true` und null Auslassungen. Der Prüfer lehnte Messpunkt 3 ab. Die Begrenzung auf die Gesamtdauer verdeckt ein vollständig verpasstes Schlussintervall.
 
@@ -528,11 +586,13 @@ P1 · Befund · Offen
 
 **Abnahme** · `tests/test_dauerprobe329.py` prüft für den letzten Termin die Grenze eine Millisekunde vor, genau auf und eine Millisekunde nach Ende des Intervalls. Für 1 und 30 Sekunden Takt müssen Erzeuger und Prüfer übereinstimmen. Kein positiver Abschluss bei verpasstem Termin.
 
+**Nachweis** · 3.27.0 R4 · tests/test_dauerprobe329.py · Letztes Intervall bei einer und 30 Sekunden jeweils eine Millisekunde vor, auf und nach der Grenze geprüft.
+
 ### BET-03
 
 **Abschlusszeile und Abschlusszeit verbindlich prüfen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `scripts/dauernachweis330.py` · `read_row`, `verify` und `scripts/dauerstand344.py` · `_Rows.readline`, `_check`. Die synthetische Folge aus `tests/test_dauerstand344.py` mit einem um ein Jahr vorgerückten `endedUtc` ergab `VERIFIED`. Ohne abschließenden Zeilenumbruch bestätigte der Endprüfer den Lauf, während die Zwischenprüfung `INCOMPLETE` meldete.
 
@@ -540,11 +600,13 @@ P1 · Befund · Offen
 
 **Abnahme** · Bei gleicher Prüfuhr darf kein Prüfer einen Abschluss in ferner Zukunft oder eine unvollständige Schlusszeile bestätigen. Vollständig geschriebene aktuelle und ältere gültige Protokolle mit 8.641 Punkten bestehen. Ein Kurzlauf bleibt im Langmodus abgewiesen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_dauerstand344.py und tests/test_dauerprobe329.py · Unvollständige Zeile und unplausible Endzeit abgewiesen, blockierendes Schreiben der Schlussmessung mitgemessen. Synthetische Langprotokolle sind kein Betriebsnachweis.
+
 ### BET-04
 
 **Alarmfrist unabhängig von Uhrkorrekturen messen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `app/monitor317.py` · `Inbox.watch`, `Inbox.sample`. Die 20 Sekunden bis zur Eskalation ergeben sich aus der Differenz zweier Systemzeiten. Im SQLite-Speichertest blieb eine unbestätigte Meldung nach zehn weiteren Prüfungen im Abstand von zwei Sekunden und einer Rückstellung um 60 Sekunden auf Stufe 0. Ein Uhrsprung nach vorn kann die Eskalation vorziehen.
 
@@ -552,11 +614,13 @@ P2 · Befund · Offen
 
 **Abnahme** · `tests/test_monitor317.py` simuliert Sprünge von ±60 Sekunden. Bei fortgesetztem Fehler bleibt vor 20 Sekunden Stufe 0 und bei der ersten Probe ab 20 Sekunden gilt Stufe 1 mit genau einer Revisionserhöhung. Bestätigung und zwei erfolgreiche Entwarnungsproben bleiben wirksam.
 
+**Nachweis** · 3.27.0 R4 · tests/test_monitor317.py · Uhrkorrekturen in beide Richtungen, einmalige Eskalation, Bestätigung und Entwarnung geprüft.
+
 ### BET-05
 
 **Archivbestand plattformübergreifend gleich auswählen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · `app/archiv317.py` · `inventory` verwendet `glob('*.studioarchiv')`. `app/recovery317.py` · `_candidates` und `app/archiv320.py` · `_inventory` normalisieren die Endung. Eine gültige `.STUDIOARCHIV`-Datei auf einem System mit Unterscheidung der Großschreibung kann beim Rückspiel erscheinen und zugleich bei Zweitkopie und Änderungserkennung fehlen.
 
@@ -564,17 +628,21 @@ P1 · Befund · Offen
 
 **Abnahme** · Mit zwei gültigen synthetischen Ständen in gemischter Schreibweise unter Linux und Windows dieselben zwei Quelldateien erkennen. Die neuere Datei muss kopiert und beim Rückspiel ausgewählt werden. Ein zweiter Kopierlauf erzeugt null neue Exemplare.
 
+**Nachweis** · 3.27.0 R4 · tests/test_archiv317.py · Gemeinsame Erkennung gemischter Schreibweisen bei Kopie, Rückspiel und Vorschau. Zweiter Kopierlauf ohne neue Kopie.
+
 ### BET-06
 
 **Vor der Archivgrenze warnen**
 
-P2 · Ausbau · Offen
+P2 · Ausbau · Erledigt
 
 **Beleg und Folge** · `server315.py` · `--interval`, `app/recovery317.py` · `LIMIT`, `_candidates`, `app/archiv320.py` · `_inventory`, `docs/archiv317.md`. Bei 15 Minuten Intervall entstehen rechnerisch 96 Archive je Tag. Ohne Aufteilung sind 4.096 Dateien nach rund 43 Tagen erreicht, mit zusätzlichen Sicherungen früher. Die nächste Datei blockiert die vollständige Prüfung. Die Aufbewahrung ist eine Empfehlung.
 
 **Änderung** · Für beide Ablagen Zahl, freien Platz und geschätzte Zeit bis zur Grenze anzeigen. Frühwarnung und dokumentierte manuelle Archivaufteilung vorsehen. Keine automatische Löschung.
 
 **Abnahme** · Vorgeschlagene Warnschwelle 90 Prozent. Eingespeiste Inventare mit 3.686, 3.687, 4.096 und 4.097 Dateien ergeben der Reihe nach normal, Warnung, Grenze und gesperrte Prüfung. Keine Datei wird verändert.
+
+**Nachweis** · 3.27.0 R4 · tests/test_betrieb317.py · Bei 3.686, 3.687, 4.096 und 4.097 Archiven auf beiden Seiten vier Zustände ohne Dateiänderung.
 
 ### BET-07
 
@@ -594,13 +662,15 @@ P1 · Befund · Erledigt
 
 **Freigaben an das tatsächlich getestete Paket binden**
 
-P1 · Ausbau · Offen
+P1 · Ausbau · Erledigt
 
 **Beleg und Folge** · `.github/workflows/test.yml` · `checks` und `simulation`, `scripts/ci_portabel331.py` · `main`, `scripts/paketvergleich332.py` · `verify`. Die CI erzeugt das aktuelle Quellmanifest und prüft zusätzlich eine feste frühere Referenz. Der Windows-Job baut eine eigene Prüflaufzeit. Daraus ergibt sich keine automatische Aussage zum konkret ausgegebenen R3-Archiv.
 
 **Änderung** · Historischen Vergleich beibehalten. Für jeden Kandidaten einen separaten lokalen Freigabebericht aus Quellrevision, Paketprüfung, Laufzeit, enthaltenen Modulen, Testergebnissen und offenen Abnahmen bilden. Nur neutrale Kennzahlen weitergeben.
 
 **Abnahme** · Im unabhängigen Paketlauf müssen Quellmanifest, ZIP-Inhalt, Quellkopie und gegebenenfalls APK zur selben Ausgabe passen. Frisch entpackt starten. Ein abweichendes Modul, ein fremder Quellstand oder eine fehlende Pflichtabnahme verhindert die Kennzeichnung als stabil.
+
+**Nachweis** · 3.27.0 R4 · scripts/kandidat349.py und tests/test_kandidat349.py · Prüft Quellkopie, Handbuch, Laufzeiten, APK und Start einer frischen Entpackung. Die vollständige Prüfung führt alle vier Gruppen selbst aus. Offene Abnahmen bleiben im Bericht, keine automatische stabile Kennzeichnung.
 
 ### BET-09
 
@@ -718,13 +788,15 @@ P1 · Ausbau · Offen
 
 **Fristentscheidung im getrennten Übungsmanager angleichen**
 
-P2 · Ausbau · Offen
+P2 · Ausbau · Erledigt
 
 **Beleg und Folge** · `docs/AppFreigaben343.md` beschreibt die Prüfung vor dem Speichern im Einzelserver. Im getrennten Labor prüft der Manager die Frist am Eingang. Dadurch kann sich das Ergebnis einer langen Buchung zwischen den Betriebsarten unterscheiden.
 
 **Änderung** · Die Gültigkeit vor dem Abschluss im zuständigen Prozess erneut bewerten. Nach einem Verbindungsabbruch den bestätigten Stand über die bestehende Auftragskennung abfragen.
 
 **Abnahme** · Die gleiche Übungsbuchung vor und nach Fristende in beiden Varianten ausführen. Nach Ablauf vor dem Abschluss weder Buchung noch Erfolgsquittung. Nach bestätigtem Abschluss liefert eine Wiederholung denselben Beleg.
+
+**Nachweis** · 3.27.0 R4 · tests/test_link.py und tests/test_mobile39.py · Ablauf während der Buchung ergibt im getrennten Manager und im Einzelserver keine Buchung und keine Erfolgsquittung. Bestätigter Auftrag über eine neue Verbindung wiederholbar.
 
 ### SEC-05
 
@@ -782,13 +854,15 @@ P2 · Ausbau · Offen
 
 **Abgeschnittenen Diagnosebericht kenntlich machen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `app/diagnostics.py` begrenzt den Bericht auf 500 Ereignisse. `web/shell.js` nennt die Grenze. Zwei synthetische Bestände mit 500 und 501 gleichartigen Einträgen lieferten identische Berichte einschließlich `skipped=0`. Das Supportteam erkennt weitere Treffer nicht.
 
 **Änderung** · Bei gleicher Filterung einen weiteren zulässigen Eintrag prüfen und mehr Treffer im Bericht und in der Ansicht kennzeichnen. Ungültige Zeilen getrennt zählen.
 
 **Abnahme** · Für 59, 60, 61 und 499, 500, 501 Treffer sind Anzeige und Export eindeutig. Prüfung auch mit Support-ID, Warnfilter und gemischtem Labor. Die Positivliste bleibt erhalten.
+
+**Nachweis** · 3.27.0 R4 · tests/test_diagnostics.py · Je ein Treffer vor, auf und über 60 und 500. Passende und verworfene Einträge auch bei zwei Laborbeständen getrennt geprüft.
 
 ### DAT-05
 
@@ -810,7 +884,7 @@ P1 · Abnahme · Offen
 
 **Eine Lesung am anderen Standort dem dortigen Leser zuordnen**
 
-P1 · Befund · Offen
+P1 · Befund · Erledigt
 
 **Beleg und Folge** · Laut `docs/simulator-api.md` gehört bei `foreign` der Lesereintrag zum anderen Standort. In `app/sim_actions.py::_visit` war das Ergebnis für den Start in Nord korrekt mit `event_site=Sued` markiert. `app/lab.py::unit` bindet den Beobachter an den Startort. `app/twin.py::Batch.__call__` ignoriert das Leserfeld. Im Versuch landete die Ablehnung mit Tarif und Alias allein in Nord. In Gegenrichtung landete sie allein in Sued. Der Zwilling zählt eine Ablehnung beim falschen Leser. Ein Vergleich kann eine ortsfremde Karte als lokalen Tarifversuch werten.
 
@@ -818,11 +892,13 @@ P1 · Befund · Offen
 
 **Abnahme** · In beiden Richtungen einen Fremdversuch ausführen. Bei aktiver Zielaufzeichnung genau eine Ablehnung dort, keine am Ausgangsort und keine aus dem Ausgangsort übernommenen Personenzuordnungen. Bei ausgeschalteter Zielaufzeichnung oder inaktivem Zielkanal kein Eintrag. Der ursprüngliche Testvertrag bleibt unverändert.
 
+**Nachweis** · 3.27.0 R4 · tests/test_buchung347.py · Fremdlesung nur am Zielkanal und ohne Heimatalias. Wiederholung ohne zweiten Eintrag.
+
 ### SIM-02
 
 **Eine fehlgeschlagene Kartenausgabe getrennt von einer Leserentscheidung erfassen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `app/sim_actions.py::_visit` unterscheidet die Stufen `issue` und `scan`. `tests/test_sim_actions.py::test_unpaid_contract_denied_before_reader` bestätigt den Fall ohne Lesereintrag. Die Probe mit dem unbezahlten Demo-Vertrag 2 in Nord lieferte `stage=issue` und keine Ereignisnummer. `app/twin.py::Batch.__call__` erzeugte dennoch ein Signal `access/denied` mit Profil `flex`. Die Zahl der Leserablehnungen steigt ohne Lesevorgang. `scripts/twin_compare.py::compare` kann diesen Eintrag als Tarifprüfung auswählen und dadurch zwei verschiedene Vorgänge miteinander vergleichen.
 
@@ -830,11 +906,13 @@ P2 · Befund · Offen
 
 **Abnahme** · Vor Zahlung kein Leser- oder Ankunftssignal. Nach Zahlung und erfolgreicher Lesung jeweils genau eines. Ein tatsächlich am Leser abgewiesenes abgelaufenes Testticket muss weiterhin genau eine Ablehnung erzeugen. In beiden Studios den Vergleichsausschnitt und das Leserjournal abgleichen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_buchung347.py · Kartenausgabe ohne Scan getrennt von tatsächlichen Lesungen geprüft.
+
 ### SIM-03
 
 **In der Spiegelung Kursplatz und Warteliste unterscheiden**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · Bei je einem neu angelegten Kurs mit einem Platz meldete `sim.action` in beiden Studios zuerst eine Buchung, dann Position 2 auf der Warteliste und anschließend die Abmeldung der ersten Person. Die Folge in `sim.twin` lautete jeweils `book, book, cancel`. `app/sim_actions.py::_book` kennt Kapazität und Position. `app/twin.py::Batch.__call__` übersetzt jede physische Buchungsaktion pauschal in `book`, obwohl der Kanal `courses` auch `wait` unterstützt. Die Wiedergabe zeigt zwei Platzbuchungen für einen einzigen Platz. Der Test einer Warteliste lässt sich aus dem beobachteten Verlauf nicht verlässlich nachvollziehen.
 
@@ -842,11 +920,13 @@ P2 · Befund · Offen
 
 **Abnahme** · In Nord und Sued jeweils ein Platz und zwei Anmeldungen. Vor der Abmeldung genau `book, wait`, anschließend genau ein `cancel` und im Kursbestand die nachgerückte Person auf Platz 1. Eine Wiederholung derselben Vorgangskennung erzeugt kein zweites Signal.
 
+**Nachweis** · 3.27.0 R4 · tests/test_buchung347.py · Buchung, Warteliste und Absage ergeben getrennte Signale.
+
 ### SIM-04
 
 **Beim Überlauf unabhängig von der Aufteilung dieselben letzten Signale behalten**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · `docs/zwilling313.md` beschreibt das Verdrängen der ältesten lokalen Eingänge. `app/twin.py::Batch.add` verwirft innerhalb einer Gruppe ab 2.000 Einträgen die neu eintreffenden Signale. `Mirror.append` behält dagegen die letzten 2.000. Die synthetische Zählerfolge 1 bis 2.001 ergab in beiden Studios bei einer Übergabe die Werte 1 bis 2.000, bei zwei Übergaben mit 2.000 und einem Signal die Werte 2 bis 2.001. Der Verlustzähler stand jeweils auf 1. `tests/test_twin313.py::test_limit_never_displaces_on_import` prüft die zweite Stufe. Der letzte Messwert hängt allein von der Aufteilung der Folge ab. Der Befund stammt aus einer Grenzprobe am Beobachter. Die Häufigkeit so großer Gruppen im normalen Spielbetrieb ist offen.
 
@@ -854,17 +934,21 @@ P2 · Befund · Offen
 
 **Abnahme** · Dieselben 2.001 Signale als eine Gruppe, als 2.000 plus eins und als eins plus 2.000 übergeben. Jedes Ergebnis enthält die Werte 2 bis 2.001 in dieser Reihenfolge bei genau einem Verlust. Zusätzlich mit Vorbestand, erneutem Öffnen und abgewiesener externer Überfüllung prüfen.
 
+**Nachweis** · 3.27.0 R4 · tests/test_buchung347.py · Gleiches Ergebnis für drei Aufteilungen von 2.001 Signalen, Abbruch und Wiederöffnung geprüft.
+
 ### SIM-05
 
 **Gemeinsame Trainingspausen für beide Gäste gleich protokollieren**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · In `tests/test_training35.py::Studio` mit 30 Gästen, sozialen Effekten und Start um 9 Uhr begann das erste Gespräch in Nord bei Spielminute 21. Beim Beginn zeigte die zweite Person bereits eine Gesprächsminute. Nach dem Ende bei Minute 23 stand bei einer Person ein zweiminütiger Abschnitt `chat`, bei der anderen ausschließlich eine dreiminütige `rest`-Phase. In Sued zeigte der Verlauf drei Minuten Gespräch gegenüber fünf Minuten Pause. `app/sim_training.py::_Floor.social` wechselt die Phase ohne neue Startzeit. `_Floor.release` setzt den Gesprächspartner vor dessen eigener Verbuchung auf Pause. Zwei Gäste erhalten den sozialen Effekt, doch eine spätere Auswertung kann das gemeinsame Gespräch nur bei einer Person nachvollziehen. Die angezeigte Gesprächsdauer kann eine vorangegangene Einzelpause enthalten.
 
 **Änderung** · Vorherige Einzelpause beim Eintritt in das Gespräch abschließen. Für beide Gäste dieselben Gesprächsgrenzen verwenden. Auch bei einer vorzeitigen Umleitung die Gesprächszeit für beide genau einmal verbuchen.
 
 **Abnahme** · In Nord je zwei, in Sued je drei Gesprächsminuten für beide Teilnehmer und die vorherige Einzelpause separat. Für Minutenlauf, Zeitsprung und Wiederaufnahme während des Gesprächs identische Verläufe prüfen. Bei Abbruch keine doppelte Zeit oder erneute Motivationsgutschrift.
+
+**Nachweis** · 3.27.0 R4 · tests/test_training35.py · Beide Gäste erhalten je zwei Gesprächsminuten in Nord und je drei in Sued. Einzelpause, Abbruch, Zeitsprung und Wiederaufnahme separat geprüft.
 
 ### SIM-06
 
@@ -1006,6 +1090,8 @@ P2 · Befund · Offen
 
 **Abnahme** · Für Windows 3.12 und 3.13 jeweils zehn erfolgreiche frische Dienststarts auch unter Last. Jeder absichtlich abgebrochene Kurzlauf bleibt ohne Dauerfreigabe. Ein erfolgreicher Wiederholungslauf allein schließt die Karte nicht.
 
+**Zwischenstand** · 3.27.0 R4 · Die Windows-Startfolge enthält jetzt scripts/kurzlauf351.py für 3.12 und 3.13. Die lokale Vorprobe startete zehn Dienste in fünf Paaren mit zwanzig Messungen und verwarf alle zehn Teilprotokolle. Der frühere sporadische Abbruch bleibt ohne eindeutige Ursache.
+
 ### QS-09
 
 **Herkunft und Aktualisierung der Testpakete nachvollziehbar machen**
@@ -1018,6 +1104,8 @@ P2 · Ausbau · Offen
 
 **Abnahme** · Das Gegenprüfen eines unveränderten Pakets gelingt ohne Entwicklungsinstallation. Eine abweichende Laufzeit oder ein unpassender Herkunftsnachweis wird gemeldet. Die Offline-Demo bleibt als Testsignatur ausgewiesen. Eine Wechselprobe erhält Altbestand und Rückweg.
 
+**Zwischenstand** · 3.27.0 R4 · Der lokale Kandidatenbericht verknüpft Inhalte und Prüfwerte der portablen Gesamtausgabe. Eine signierte Herkunftskette, die eigenständige Gegenprüfung ohne Git und ein vollständiger Paketwechsel stehen noch aus.
+
 ### QS-10
 
 **Fachliche Referenzfälle gemeinsam mit der Fehlerbehebung speichern**
@@ -1029,6 +1117,8 @@ P2 · Ausbau · Offen
 **Änderung** · Für jeden bestätigten Codebefund einen negativen Test vor der Korrektur und einen positiven Abschluss nach der Korrektur festhalten. Exporte in einer unveränderten Quellkopie bauen, damit parallele Änderungen die Prüfung nicht verfälschen.
 
 **Abnahme** · Der jeweilige Ausgangsstand zeigt die beanstandete Wirkung. Die korrigierte Ausgabe besteht den Test für Nord und Sued und die bestehende Suite. Jede geschlossene Karte nennt Test und Revision. Keine produktiven Daten in Testdateien.
+
+**Zwischenstand** · 3.27.0 R4 · Die Stabilisierung ergänzt die Fachfälle direkt bei den jeweils zuständigen Tests. Für eine durchgängige Gegenprobe aller künftigen Änderungen fehlt noch die automatisierte Paarung jeder Ausgangsrevision mit dem korrigierten Stand.
 
 ### QS-11
 

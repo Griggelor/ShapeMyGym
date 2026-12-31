@@ -166,7 +166,10 @@ def race(admin, lab, index):
           "Genau ein ausdrücklicher Warteplatz")
     # Storno durch das Team statt über das Mitglied. Beide Clients müssen
     # dieselbe neue Position und Revision aus der Verwaltung übernehmen.
-    admin.call("studio.unbook", _site=site, id=cid, member_id=win.mid)
+    current, = admin.call("state", _site=site)["courses"]
+    admin.call("studio.unbook", _site=site, id=cid, member_id=win.mid, intent="cancel",
+               revision=current["revision"], request_id="kursprobe-absage",
+               booking_id=one(current["bookings"],member_id=win.mid)["booking_id"])
     check(win.course(cid)["position"] == 0, "Storno durch die Verwaltung")
     promoted = wait.course(cid)
     check((promoted["position"], promoted["waiting"], promoted["revision"]) == (1, 0, join["revision"] + 2),

@@ -110,6 +110,20 @@ class Engine:
     def exchange(self, request):
         site, op, provider, key, data = message_fields(request)
         digest = signature(request)
+        if provider=="wellpass" and op=="admission_check":
+            # Das Labor liest ausschließlich die ursprüngliche Antwort. Weder
+            # den Check-in erneut einlösen noch eine zweite Quittung anlegen.
+            require(set(data)=={"key","digest"} and reference(data["key"]) and reference(data["digest"]))
+            previous = self.replies.get((site,data["key"]))
+            require(previous and previous["digest"]==data["digest"])
+            result = previous["result"]
+            if result["status"] in ("missing","denied","stale"):
+                result = {"status":"missing"}
+            else:
+                require(result["status"]=="ok" and result.get("network")==provider
+                        and result.get("site")==site and integer(result.get("member"))
+                        and self.admitted.get((site,provider,result["member"])) is True)
+            return dict(v=VERSION,digest=digest,duplicate=False,result=result)
         message = (site, key)
         if message in self.replies:
             previous = self.replies[message]

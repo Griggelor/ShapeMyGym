@@ -75,7 +75,7 @@ class Contract(unittest.TestCase):
                     self.assertIn("Version", unsupported["error"])
                     self.assertEqual(self.post(server, second, "studio.profileRead", actor, _site=site)["revision"], 0)
                     saved = self.post(server, first, "studio.profileSet", actor, **order)
-                    self.assertEqual(saved, dict(profile=profile, revision=1, repeat=False))
+                    self.assertEqual(saved, dict(profile=profile, revision=1, confirmedRevision=1, repeat=False))
                     replay = self.post(server, second, "studio.profileSet", other, **order)
                     self.assertEqual(replay, dict(saved, repeat=True))
                     changed = dict(order, profile=dict(profile, label="Abweichender Entwurf"))
@@ -91,7 +91,42 @@ class Contract(unittest.TestCase):
             for site, order in requests.items():
                 for route in (OLD, NEW):
                     result = self.post(server, route, "studio.profileSet", token, **order)
-                    self.assertEqual(result, dict(profile=order["profile"], revision=1, repeat=True))
+                    self.assertEqual(result, dict(profile=order["profile"], revision=1, confirmedRevision=1, repeat=True))
+
+    def test_receipt_revision_after_two_changes_and_restart(self):
+        from app import branding, db
+        path = self.root / "studio.sqlite3"
+        orders = {}
+        with build(path) as server, running(server):
+            token = self.post(server, OLD, "login", login="admin")["session"]
+            for site in SITES:
+                for kind, profile, field in (("profile",settings322.defaults(site),"days"),
+                                             ("brand",branding._defaults(site),"name")):
+                    for n in (1,2):
+                        value = 2+n if kind=="profile" else "Studio "+str(n)
+                        order = dict(_site=site,request_id="auftrag-revision-"+kind+str(n),
+                                     revision=n-1,confirmed=True,profile=dict(profile,**{field:value}))
+                        saved = self.post(server, OLD, "studio."+kind+"Set", token, **order)
+                        self.assertEqual(saved["confirmedRevision"],n)
+                        if n==1:
+                            orders[site,kind]=order
+        for legacy in (False,True):
+            with closing(db.connect(path)) as conn:
+                audits = conn.execute("SELECT COUNT(*) FROM audit WHERE action IN ('Standortprofil','Studioauftritt')").fetchone()[0]
+                self.assertEqual(audits,8)
+                if legacy:
+                    conn.execute("UPDATE meta SET value=substr(value,1,64) WHERE key GLOB '*.receipt.1.*.auftrag-revision-*'")
+            with build(path) as server, running(server):
+                token = self.post(server, NEW, "login", login="admin")["session"]
+                for (site,kind), order in orders.items():
+                    result = self.post(server, NEW, "studio."+kind+"Set", token, **order)
+                    self.assertTrue(result["repeat"])
+                    self.assertEqual(result["confirmedRevision"], None if legacy else 1)
+                    self.assertEqual(result.get("brand", result)["revision"],2)
+                    if kind=="profile":
+                        self.assertEqual(result["profile"]["days"],4)
+                    else:
+                        self.assertEqual(result["brand"]["name"],"Studio 2")
 
     def test_permissions_and_error_contract(self):
         with build(self.root / "demo.sqlite3") as server, running(server):

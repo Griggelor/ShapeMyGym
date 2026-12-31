@@ -112,6 +112,14 @@ class _Probe:
     def state(self):
         return self.call("state")
 
+    def participation(self, course, mid, intent, *, user="admin"):
+        revision=course["revision"]
+        data=dict(id=course["id"],member_id=mid,intent=intent,revision=revision,
+                  request_id=f"probe-kurs-{course['id']}-{mid}-{revision}")
+        if intent=="cancel":
+            data["booking_id"]=next(b["booking_id"] for b in course["bookings"] if b["member_id"]==mid)
+        return self.call("studio.unbook" if intent=="cancel" else "studio.book",user=user,**data)
+
     def contract(self, cid):
         return next(x for x in self.state()["contracts"] if x["id"] == cid)
 
@@ -272,7 +280,7 @@ def _booking(p):
     course = p.state()["courses"][0]["id"]
     p.sim("book", cid, course_id=course)
     p.check("Gebuchte Plätze in der Verwaltung", p.state()["courses"][0]["booked"], 1)
-    p.call("studio.unbook", id=course, member_id=cid, user=p.agent)
+    p.participation(p.state()["courses"][0],cid,"cancel",user=p.agent)
     p.check("Gebuchte Plätze im Spiel", len(p.call("sim.state")["courses"][0]["bookings"]), 0)
 
 
@@ -616,14 +624,13 @@ def _waitlist(p):
     def course():
         return next(c for c in p.state()["courses"] if c["title"] == title)
 
-    key = course()["id"]
     a, b, c = [p.demo(i) for i in (1, 4, 5)]
     for mid in (a, b, c):
-        p.call("studio.book", id=key, member_id=mid)
+        p.participation(course(),mid,"book" if mid==a else "wait")
     p.check("Personen auf der Warteliste", course()["booked"] - course()["capacity"], 2)
-    p.call("studio.unbook", id=key, member_id=a)
+    p.participation(course(),a,"cancel")
     p.check("Nachgerückte Mitgliedsnummer", course()["bookings"][0]["member_id"], b)
-    p.call("studio.book", id=key, member_id=a)
+    p.participation(course(),a,"wait")
     p.check("Reihenfolge der Mitgliedsnummern", [x["member_id"] for x in course()["bookings"]], [b, c, a])
 
 

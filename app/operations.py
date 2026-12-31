@@ -758,13 +758,13 @@ def _incoming(db,ctx,month,offset,include,mode,focus):
 
 
 def _kpi_access(db,site,first,end):
+    from .access import VISIT_SQL
     hits, denied, visitors, hours, unclear = 0, 0, set(), [0]*24, 0
-    for row in db.execute("""SELECT member_id, decision, door, created, resolution, pending
+    for row in db.execute(f"""SELECT member_id, decision, created, pending, {VISIT_SQL} AS visited
                               FROM access_events WHERE site=? AND day>=? AND day<?""",(site,first,end)):
         denied += int(row["decision"]=="denied")
         unclear += int(bool(row["pending"]))
-        if row["decision"]!="granted" or (row["door"] not in ("opened","open_alarm")
-                                         and row["resolution"]!="used"):
+        if not row["visited"]:
             continue
         hits += 1
         if row["member_id"] is not None:

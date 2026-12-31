@@ -307,6 +307,20 @@ class Profile(unittest.TestCase):
         self.assertEqual(self.manager.receive("Nord",self.pid),200)
         self.assertEqual(self.ledger(),[-990,125])
 
+    def test_new_refund_waits_for_second_attempt_reconciliation_remains_available(self):
+        self.aid=self.pay(amount=351)["attempt_id"]
+        self.probe("paid")
+        other=self.pay(amount=639,request_id="rest")["attempt_id"]
+        with self.assertRaises(AppError) as error:
+            self.probe("refunded")
+        self.assertEqual(error.exception.code,"PAYMENT_BUSY")
+        self.assertEqual(self.call("finance.refresh",attempt_id=self.aid)["status"],"paid")
+        self.assertEqual(self.ledger(),[-351])
+        self.call("finance.probe",attempt_id=other,result="failed")
+        self.assertEqual(self.probe("refunded"),"refunded")
+        self.assertEqual(self.call("finance.refresh",attempt_id=self.aid)["status"],"refunded")
+        self.assertEqual(self.ledger(),[-351,351])
+
     def test_full_reversal_after_replacement_payment_creates_credit_for_review(self):
         self.start()
         self.probe("returned")

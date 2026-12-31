@@ -392,5 +392,87 @@ class IncidentTest(unittest.TestCase):
             self.assertEqual(self.case(case)["stage"], 1)
 
 
+
+    def day(self, site=ADMIN, start="15:00", end="16:00"):
+        from app import studio
+        studio.handle(self.con, site, "tariff", dict(name="Nachmittag",kind="day",
+                      price=1500,fee=200,open_from=start,open_to=end))
+
+    def test_change_between_passage_and_notice_or_after_notice(self):
+        event = self.scan()
+        instant = now()
+        count = self.count_invoices()
+        case = self.act(self.act(self.report(), "ask", event_id=event["id"]),"reply",answer="refused")
+        self.assertEqual(self.case(case)["amount"],990)
+        with sim_time("2026-10-24T12:05:00"):
+            self.day()
+        self.reopen()
+        with sim_time("2026-10-24T12:10:00"):
+            late = self.report(at=instant)
+            self.assertEqual(self.case(late)["amount"],0)
+            self.assertEqual(self.case(case)["amount"],0)
+            with self.assertRaises(AppError):
+                self.bill(case)
+            self.assertEqual(self.count_invoices(),count)
+
+    def test_delayed_day_fee_never_bills_replacement_rate(self):
+        event = self.scan()
+        instant = now()
+        with sim_time("2026-10-24T12:05:00"):
+            self.day()
+        with sim_time("2026-10-24T12:10:00"):
+            case = self.act(self.act(self.report(at=instant), "ask", event_id=event["id"]),"reply",answer="refused")
+            count = self.count_invoices()
+            for price in (990,1700):
+                with self.assertRaises(AppError):
+                    self.bill(case, amount=price)
+            self.assertEqual(self.count_invoices(),count)
+
+    def test_delayed_unchanged_daily_bill_and_other_site(self):
+        event = self.scan()
+        instant = now()
+        direct = self.case(self.report())
+        with sim_time("2026-10-24T12:05:00"):
+            self.day(S2)
+        with sim_time("2026-10-24T12:10:00"):
+            late = self.report(at=instant)
+            self.assertEqual(self.case(late)["amount"],direct["amount"])
+            case = self.act(self.act(late, "ask", event_id=event["id"]),"reply",answer="refused")
+            count = self.count_invoices()
+            self.bill(case)
+            self.assertEqual(self.count_invoices(),count+1)
+            self.assertEqual(self.sql("SELECT visits FROM contracts WHERE status='consumed'"),0)
+
+    def test_only_one_day_tariff_with_valid_hours_and_fee(self):
+        from app import studio
+        with sim_time("2026-10-24T11:00:00"):
+            self.day(start="12:00",end="13:00")
+        self.assertEqual(self.case(self.report())["amount"],0)
+        with sim_time("2026-10-24T11:30:00"):
+            studio.handle(self.con,ADMIN,"toggle_tariff",dict(id=7))
+        self.assertEqual(self.case(self.report(at="2026-10-24T09:59:59Z"))["amount"],0)
+        event = self.scan()
+        billable = self.report()
+        offer = self.case(billable)
+        self.assertEqual(offer["amount"],1700)
+        self.assertEqual(offer["rate"]["fee"],200)
+        self.assertEqual(offer["rate"]["open_from"],"12:00")
+        case = self.act(self.act(billable,"ask",event_id=event["id"]),"reply",answer="refused")
+        with sim_time("2026-10-24T13:00:00"):
+            self.assertEqual(self.case(self.report())["amount"],0)
+            result = self.bill(case,amount=1700)
+            self.assertEqual(self.sql("SELECT amount FROM fin_invoices WHERE id=?",result["invoice_id"]),1700)
+
+    def test_day_toggle_and_restore_in_same_second_requires_review(self):
+        from app import studio
+        case = self.act(self.ask(),"reply",answer="refused")
+        with sim_time("2026-10-24T12:01:00"):
+            for _ in range(2):
+                studio.handle(self.con,ADMIN,"toggle_tariff",dict(id=7))
+            with self.assertRaises(AppError):
+                self.bill(case)
+            self.assertEqual(self.case(self.report())["amount"],0)
+
+
 if __name__ == "__main__":
     unittest.main()

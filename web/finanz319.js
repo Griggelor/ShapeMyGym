@@ -7,7 +7,8 @@ const fullDate=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'sh
 const when=t=>esc(fullDate.format(new Date(t)));
 const small=(txt,act)=>`<button class="sm" type="button" data-f319="${act}">${txt}</button>`;
 const lines=pairs=>`<dl class="f319-lines">${pairs.map(([label,amount])=>`<div><dt>${label}</dt><dd>${money(amount)}</dd></div>`).join('')}</dl>`;
-const reasons={pending:'In Bearbeitung',unknown:'Unklare Zahlung',amount:'Korrektur prüfen',balance:'Saldo prüfen',review:'Prüfung offen',dispute:'Widerspruch'};
+const reasons={pending:'In Bearbeitung',unknown:'Unklare Zahlung',amount:'Korrektur prüfen',balance:'Saldo prüfen',review:'Prüfung offen',dispute:'Widerspruch',
+ chronology:'Zeitfolge von Zahlung und Korrektur prüfen'};
 const fields={buchungstag:'Tag',beleg:'Beleg',vorgang:'Vorgang',betrag_cent:'Betrag',gebuehr_cent:'Gebühr'};
 const diffLabels={fehlt_shapemygym:'Fehlt in ShapeMyGym',fehlt_virtuagym:'Fehlt im Gegenjournal',unterschiedlich:'Abweichung'};
 let selected='',owner='';
@@ -21,6 +22,8 @@ function render(s){
 }
 function details(r){
  const z=r.sums;
+ const maxRows=r.limits?.rows||100000,tooMany=r.count>maxRows;
+ const maxBytes=(r.limits?.bytes||1000000).toLocaleString('de-DE');
  const state=r.state==='closed'?badge('Prüfstand '+r.revision,'good'):r.state==='changed'?badge('Seit Prüfung geändert','warn'):r.complete?badge('Noch ungeprüft'):badge('Laufender Monat');
  const title=new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.month+'-01T00:00:00Z'));
  return `<div class="f319-totals">
@@ -40,7 +43,9 @@ function details(r){
   <div class="row between"><h3>Journal abgleichen</h3>${r.count?small('Monats-CSV','csv'):''}</div>
   <p class="small muted">Für den Vergleich eine unabhängige Testdatei im Format der Monats-CSV wählen. Gleiche Buchungen müssen dieselbe Referenz tragen. Der Abgleich ändert keine Belege. Die Datei wird nur für die Prüfung verarbeitet.</p>
   ${!r.count?'<p class="notice">Keine Buchung in diesem Monat. Ein Prüfstand braucht Buchungen.</p>':''}
-  <form id="f319-compare" class="row"><label>Gegenjournal · CSV in UTF-8 bis 1 MB<input type="file" name="journal" accept=".csv,text/csv" required></label><button type="submit" class="primary">Abgleichen</button></form>
+  <p class="small ${tooMany?'notice warn':'muted'}">${tooMany?'Monatsprüfung gesperrt. ':''}Höchstens ${maxBytes} Byte und ${maxRows.toLocaleString('de-DE')} Buchungen pro Datei. ${r.limits?'Große Dateien werden für Vergleich und Freigabe jeweils in Abschnitten übertragen.':''}</p>
+  <form id="f319-compare" class="row"><label>Gegenjournal · CSV in UTF-8<input type="file" name="journal" accept=".csv,text/csv" required ${tooMany?'disabled':''}></label><button type="submit" class="primary" ${tooMany?'disabled':''}>Abgleichen</button></form>
+  <small id="f319-progress" aria-live="polite"></small>
   <div class="stack" id="f319-match" aria-live="polite"></div>
   ${r.history.length?`<hr><div class="row between"><h3>Prüfverlauf</h3>${small('Protokoll als JSON','protocol')}</div>
   ${r.history.map(h=>`<details><summary>Stand ${h.revision} · ${when(h.created)} · ${esc(h.actor)}</summary>
@@ -59,6 +64,42 @@ function comparison(s,r,diff){
  ${message?'':`<form class="stack" id="f319-close">
  <label class="row"><input type="checkbox" required name="confirmed">Ich habe Herkunft und Vollständigkeit des unabhängigen Gegenjournals geprüft.</label>
  <button type="submit" class="primary">Prüfstand ${r.revision+1} festhalten</button></form>`}`
+}
+// Die Übertragung erzeugt keinen Prüfstand. Jeder Vergleich braucht eine vollständige Datei.
+async function submitJournal(input,request,limits,current,progress,op,extra={}){
+ const file=input.files?.[0],size=file?.size;
+ if(!limits||!size||size<=limits.direct||size>limits.bytes){
+   const csv=await readCSV(input,limits?.bytes||1000000);
+   if(csv&&current())return call(op,{...request,...extra,csv});
+   return
+ }
+ const part=limits.part;
+ let upload='',sent=false;
+ try{
+   for(let offset=0;offset<size;offset+=part){
+     if(!current())return;
+     const end=Math.min(size,offset+part);
+     progress.textContent='Gegenjournal · Abschnitt '+(1+offset/part)+' von '+Math.ceil(size/part);
+     let bytes;
+     try{bytes=new Uint8Array(await file.slice(offset,end).arrayBuffer())}
+     catch{window.ui.browserIssue('FILE_READ','Datei nicht mehr lesbar. Gegenjournal erneut auswählen.',input);return}
+     if(!current())return;
+     let binary='';
+     for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+     const reply=await call('finanz.chunk',{...request,upload,size,offset,chunk:btoa(binary)});
+     if(!reply.upload||reply.received!==end||(upload&&upload!==reply.upload)){
+       window.ui.browserIssue('UI_REPLY','Übertragung unvollständig. Gegenjournal erneut abgleichen.');return
+     }
+     upload=reply.upload
+   }
+   if(!current())return;
+   progress.textContent='Alle Buchungen werden abgeglichen …';
+   sent=true;
+   return await call(op,{...request,...extra,csv:{upload}})
+ }finally{
+   progress.textContent='';
+   if(upload&&!sent)try{await call('finanz.abort',{...request,upload})}catch{}
+ }
 }
 function bind(s){
  const root=document.getElementById('fin319'),output=root.querySelector('#f319-detail'),picker=root.querySelector('form');
@@ -89,21 +130,22 @@ function bind(s){
      });
      const check=output.querySelector('#f319-compare'),file=check.elements.journal,result=output.querySelector('#f319-match'),button=check.querySelector('button');
      file.onchange=()=>result.textContent='';
+     const submit=(op,extra)=>submitJournal(file,request,r.limits,()=>result.isConnected&&seq===current,
+                                            output.querySelector('#f319-progress'),op,extra);
      check.onsubmit=async e=>{
        e.preventDefault();if(button.disabled)return;
        result.textContent='';button.disabled=file.disabled=true;
        try{
-         const csv=await readCSV(file,1000000);if(!csv||!result.isConnected)return;
-         const diff=await call('finanz.compare',{...request,csv});
-         if(!result.isConnected)return;
+         const diff=await submit('finanz.compare');
+         if(!diff||!result.isConnected)return;
          result.innerHTML=comparison(s,r,diff.report);
          const lock=result.querySelector('form');
          if(lock)lock.onsubmit=async ev=>{
             ev.preventDefault();if(button.disabled||!lock.isConnected||!lock.elements.confirmed.checked)return;
             lock.querySelector('button').disabled=button.disabled=file.disabled=true;
             try{
-              await call('finanz.close',{...request,csv,source:diff.source,revision:r.revision,confirmed:true});
-              if(lock.isConnected){toast('Prüfstand festgehalten.');await load()}
+              const saved=await submit('finanz.close',{source:diff.source,revision:r.revision,confirmed:true});
+              if(saved&&lock.isConnected){toast('Prüfstand festgehalten.');await load()}
             }catch(err){caught(err)}
             finally{lock.querySelector('button').disabled=button.disabled=file.disabled=false}
          }

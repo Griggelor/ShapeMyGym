@@ -179,10 +179,12 @@ class Studio(unittest.TestCase):
         self.assertFalse(v['notes'])
         self.assertEqual(v['plans'][0]['body'],'Testplan')
         cid=v['courses'][0]['id']
-        self.call('studio.book',id=cid,member_id=5)
-        self.call('studio.book',k,id=cid,member_id=1)
+        self.call('studio.book',id=cid,member_id=5,intent="book",revision=0,request_id="kurs-test-01")
+        self.call('member.booking',k,id=cid,version=1,intent="wait",revision=1,request_id="kurs-test-02")
         self.assertEqual(self.call('state',k)['courses'][0]['position'],2)
-        self.call('studio.unbook',id=cid,member_id=5)
+        course=self.call('state')['courses'][0]
+        self.call('studio.unbook',id=cid,member_id=5,intent="cancel",revision=course["revision"],
+                  booking_id=course["bookings"][0]["booking_id"],request_id="kurs-test-03")
         self.assertEqual(self.call('state',k)['courses'][0]['position'],1)
 
     def test_coupons_once_and_tariff_snapshot(self):

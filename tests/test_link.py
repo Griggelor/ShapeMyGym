@@ -46,6 +46,41 @@ class Link(unittest.TestCase):
         d.setdefault("request_id",f"verbindungstest-{self.n}")
         return self.call(op,**d)
 
+    def test_mobile_deadline_during_split_commit_and_receipt(self):
+        from app.manager_node import Node
+        from tests.ersatz import substitute
+        from scripts.mobileprobe39 import Phone
+        self.attach()
+        pairing=self.manager.pairing
+        portal=self.org("","login",dict(login="mitglied"))["session"]
+        clock=[100.]
+        pairing.clock=lambda:clock[0]
+        def phone():
+            return Phone(pairing.control(portal,"devices.pair",dict(_site="Nord",label="Probe")))
+        client=phone()
+        self.call("studio.course",starts="2026-03-27T12:15",kind="Kurs",
+                  capacity=1,title="Zeitgrenze",coach="Test")
+        course=next(x for x in client.call("home")["courses"] if x["title"]=="Zeitgrenze")
+        params=dict(id=course["id"],revision=course["revision"],request_id="labor-350-test",intent="book")
+        original=Node.command
+        def at_deadline(node,verb,data,emit):
+            value=original(node,verb,data,emit)
+            if verb=="dispatch" and data["op"]=="member.booking":
+                clock[0]+=900
+            return value
+        with substitute(Node,"command",at_deadline):
+            client.call("booking",status=401,**params)
+        self.assertEqual(pairing.control(portal,"devices.account",dict(_site="Nord"))["items"],[])
+        new=phone()
+        self.assertEqual(new.call("receipt",request_id=params["request_id"])["status"],"unconfirmed")
+        self.assertEqual(new.course(course["id"])["revision"],course["revision"])
+        first=new.call("booking",**params)
+        self.assertEqual(new.course(course["id"])["position"],1)
+        again=phone()
+        self.assertEqual(again.call("receipt",request_id=params["request_id"])["status"],"confirmed")
+        self.assertEqual(again.call("booking",**params)["revision"],first["revision"])
+        self.assertEqual(self.manager.service.checks,{})
+
     def test_persistent_start_day_across_dst_and_new_manager(self):
         self.attach()
         self.assertEqual(self.call()["today"],"2026-03-26")

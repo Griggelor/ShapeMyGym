@@ -144,7 +144,11 @@
    check('Einmalcode');
    await tab('courses');
    expect(!$('#club-ticket'),'Ausweis außerhalb der Karte sichtbar');
-   await click('[data-course]');await click('#club-confirm');
+   await click('[data-course]');
+   await wait('#club-confirm');
+   expect(document.getElementById($('#modal').getAttribute('aria-labelledby'))===$('#modal h2')&&
+          $('#modal h2').textContent.trim(),'Buchungsdialog ohne Titel');
+   await click('#club-confirm');
    await wait(ready+'.club-tag.mine');
    check('Buchung');
    await click('[data-move=mine]');

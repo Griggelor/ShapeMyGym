@@ -30,12 +30,12 @@
 <p>Bis zu 24 Zutrittsversuche mit bekanntem Testtarif bis zur Abspielposition. Beide Versionen erhalten dieselben Testverträge und Uhrzeiten. Die Quelle bleibt unverändert.</p><div id="result"></div></article>
 <footer>ShapeMyGym 3.27.0 · Lokales Labor · Uhrzeiten in Berlin · Keine Türbefehle oder Zahlungsauslösungen</footer>
 </main>
-<dialog id="settings"><div class="bar"><h2>Spiegelung einrichten</h2><button class="close">Schließen</button></div><p>Die Auswahl gilt je Standort für neue Signale. Speichern entzieht einem bestehenden Eingang den Schlüssel. Die Aufzeichnung bleibt nach einem Neustart aus.</p>
+<dialog id="settings" aria-labelledby="settings-title"><div class="bar"><h2 id="settings-title">Spiegelung einrichten</h2><button class="close">Schließen</button></div><p>Die Auswahl gilt je Standort für neue Signale. Speichern entzieht einem bestehenden Eingang den Schlüssel. Die Aufzeichnung bleibt nach einem Neustart aus.</p>
 <div class="tools"><button id="all">Alle</button><button id="none">Keine</button><button id="door">Nur Eingang & Zähler</button></div>
 <div id="checks"></div><button id="save" class="go">Auswahl speichern</button>
 <hr><h2>Externer Eingang</h2><p>Nur vorbereitete Testsignale über einen lokalen Adapter senden. Niemals einen Leser auf diese Adresse umstellen. Den Schlüssel wie ein Passwort schützen.</p><code id="url"></code>
 <div class="tools"><button id="issue">Schlüssel erzeugen</button><button id="revoke">Zugang entziehen</button></div><code id="key"></code><p id="keyhint"></p><div class="msg"></div></dialog>
-<dialog id="archive"><div class="bar"><h2>Archiv & Sicherung</h2><button class="close">Schließen</button></div>
+<dialog id="archive" aria-labelledby="archive-title"><div class="bar"><h2 id="archive-title">Archiv & Sicherung</h2><button class="close">Schließen</button></div>
 <p>Der Export enthält alle Ereignisse des Standorts. Die Sicherung enthält zusätzlich die Kanalauswahl und eine Prüfsumme. Zugangsschlüssel und Managerdaten bleiben außen vor.</p>
 <div class="tools"><button id="export">Ereignisse exportieren</button><button class="go" id="backup">Zwilling sichern</button></div>
 <hr><h2>Einlesen & prüfen</h2><p>Eine Ereignisdatei ergänzt das Archiv. Beim Wiederherstellen einer Sicherung wird der Inhalt ersetzt. Vorher die Spiegelung anhalten.</p>
@@ -43,5 +43,5 @@
 <hr><div class="tools"><button id="undo">Vorigen Stand holen</button><button id="clear" class="danger">Archiv leeren</button><button id="purge" class="danger">Restlos löschen</button></div>
 <p>Leeren und Wiederherstellen hinterlegen jeweils einen Rücksprung. Restloses Löschen entfernt auch diesen. Exporte und Sicherungen auf dem Gerät bleiben erhalten.</p><div class="msg"></div>
 </dialog>
-<dialog id="check"><h2 id="checktitle"></h2><p id="summary"></p><div class="tools"><button class="close">Abbrechen</button><button id="confirm" class="go">Übernehmen</button></div><div class="msg"></div></dialog>
+<dialog id="check" aria-labelledby="checktitle"><h2 id="checktitle"></h2><p id="summary"></p><div class="tools"><button class="close">Abbrechen</button><button id="confirm" class="go">Übernehmen</button></div><div class="msg"></div></dialog>
 </html>

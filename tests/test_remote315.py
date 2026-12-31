@@ -38,7 +38,13 @@ class RemoteTest(TestCase):
         self.restart()
         with self.db() as db:
             db.executemany("INSERT INTO users(login,role,site,demo) VALUES(?,?,?,?)",
-                [(name, role, site, name=="demo") for name, (role, site) in USERS.items()])
+                [(name, role, site, name=="demo") for name, (role, site) in USERS.items() if name!="demo"])
+
+    def add_demo_for_role_check(self):
+        # Nur für die Prüfung am laufenden Dienst. Ein gemischter Bestand muss
+        # beim Neustart abgewiesen werden.
+        with self.db() as db:
+            db.execute("INSERT INTO users(login,role,site,demo) VALUES('demo','admin','*',1)")
 
     def restart(self):
         setup(self.path, demo=False, profile="server-local")
@@ -76,6 +82,7 @@ class RemoteTest(TestCase):
                 "SELECT action FROM audit WHERE action LIKE 'Ferndienst%' ORDER BY id")]
 
     def test_handover_requires_second_ack_before_closing(self):
+        self.add_demo_for_role_check()
         case = self.request("report", "technik", kind="help")["case"]
         self.assertEqual(case["target"], "frueh")
         self.rejected(400, "close", "admin", case, outcome="resolved")
@@ -196,6 +203,7 @@ class RemoteTest(TestCase):
         self.assertEqual(self.request("board", site="Sued")["cases"][0]["level"], 2)
 
     def test_roles_and_sites(self):
+        self.add_demo_for_role_check()
         for who in ("finanzen", "mitglied", "demo"):
             self.rejected(403, "board", who)
             self.rejected(403, "report", who, kind="help")

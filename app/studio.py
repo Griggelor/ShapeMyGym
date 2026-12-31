@@ -47,15 +47,17 @@ def state(db,ctx,*,task_view=None,finance_view=None):
             c['paid']=c['id'] in paid
         out['tariffs']=rows(db,"SELECT * FROM tariffs WHERE site=?"+(" AND enabled=1" if m else "")+" ORDER BY id",(site,))
     if m or role in STAFF:
+        from . import operations
         out["docs"]=site_rows("docs")
         out["plans"]=site_rows("plans")
         out["courses"]=rows(db,"SELECT * FROM courses WHERE site=? ORDER BY starts",(site,))
         by_course={}
-        for cid,member_id in db.execute("SELECT course_id,member_id FROM bookings WHERE site=? ORDER BY id",(site,)):
-            by_course.setdefault(cid,[]).append(dict(member_id=member_id))
+        for cid,member_id,bid in db.execute("SELECT course_id,member_id,id FROM bookings WHERE site=? ORDER BY id",(site,)):
+            by_course.setdefault(cid,[]).append(dict(member_id=member_id,booking_id=bid))
         for c in out['courses']:
             bs=by_course.get(c["id"],[])
             c["booked"]=len(bs)
+            c["revision"]=operations._get(db,site,"courseVersion",c["id"]) or 0
             if m:
                 c["position"]=next((i+1 for i,b in enumerate(bs) if b['member_id']==mid),0)
             else:c['bookings']=bs
@@ -127,7 +129,7 @@ def memberdata(d,line=None):
             or any(not p or len(p)>63 or p[0]=="-" or p[-1]=="-" or not p.replace("-","").isalnum()
                    for p in labels)):
         invalid("MEMBER_EMAIL","email","Bitte eine vollständige E-Mail-Adresse eingeben, "
-                "zum Beispiel name@example.org.",line)
+                "zum Beispiel name@example.invalid.",line)
     birth=d.get("birth","")
     if birth!="" and date_field(birth,"birth","Geburtstag","MEMBER_BIRTH",line)>berlin().date():
         invalid("MEMBER_BIRTH_FUTURE","birth","Das Geburtsdatum darf nicht in der Zukunft liegen. "
@@ -340,6 +342,19 @@ def import_members(db,ctx,d):
         audit(db,ctx,"Import",str(len(staged)))
     return {"count":len(staged),"duplicates":dupes,"checksum":sha}
 
+def day_revision(db,site):
+    from . import operations
+    return operations._get(db,site,"dayTariff","revision") or dict(number=0,changed="")
+
+
+def _day_changed(db,site):
+    from . import operations
+    previous=day_revision(db,site)
+    # Bei zurückgestellter Spieluhr darf die letzte Sperrgrenze nicht zurückwandern.
+    operations._save(db,site,"dayTariff","revision",
+                     dict(number=previous["number"]+1,changed=max(now(),previous["changed"])))
+
+
 def tariff_values(d):
     kind=d.get("kind")
     if not isinstance(kind,str) or kind not in KINDS:
@@ -391,6 +406,41 @@ def course_values(d):
     return (text_field(d,"title","Titel"),text_field(d,"coach","Trainer/in"),
             start.isoformat(timespec="minutes"),int(places),text_field(d,"kind","Format"))
 
+def apply_booking(db,ctx,cid,mid,revision,intent,*,selection_id=None,team=False):
+    """Ein gemeinsamer Schreibweg für App, Team und isolierte Spielzüge."""
+    from . import member,operations
+    site=ctx["site"]
+    ensure(db.in_transaction and ctx["role"] in (*STAFF,"member"),"Kursauswahl prüfen.")
+    bound(db,ctx,"members",mid)
+    current=one(db,"""SELECT c.capacity,COUNT(b.id) AS booked,own.id AS booking_id,
+                   COUNT(CASE WHEN b.id<=own.id THEN 1 END) AS position
+                   FROM courses c
+                   LEFT JOIN bookings own ON own.site=c.site AND own.course_id=c.id AND own.member_id=?
+                   LEFT JOIN bookings b ON b.site=c.site AND b.course_id=c.id
+                   WHERE c.site=? AND c.id=? AND c.starts>? GROUP BY c.id""",
+                (mid,site,cid,berlin().strftime("%Y-%m-%dT%H:%M")))
+    ensure(current,"Termin nicht verfügbar. Bitte den Kursplan aktualisieren und einen zukünftigen Termin wählen.")
+    current["revision"]=operations._get(db,site,"courseVersion",cid) or 0
+    # Auch bei Wiederverwendung einer SQLite-Zeilennummer unterscheidet die
+    # Kursrevision eine Neuanmeldung von der ursprünglich gewählten Teilnahme.
+    bid=current["booking_id"]
+    if team and intent=="cancel":
+        ensure((selection_id is None or type(selection_id) is int) and selection_id==bid
+               and type(revision) is int and revision==current["revision"],
+               "Die Anmeldung hat sich geändert. Kursplan aktualisieren und Auswahl erneut prüfen.")
+        if bid is None:
+            return dict(id=cid,intent=intent,revision=revision,unchanged=True)
+    member.check_booking(current,revision,intent)
+    if intent=="cancel":
+        removed=db.execute("DELETE FROM bookings WHERE id=? AND site=? AND course_id=? AND member_id=?",
+                           (bid,site,cid,mid))
+        ensure(removed.rowcount==1,"Anmeldung geändert. Bitte den Kursplan aktualisieren.")
+    else:
+        db.execute("INSERT INTO bookings(site,member_id,course_id,created) VALUES(?,?,?,?)",(site,mid,cid,now()))
+    operations._save(db,site,"courseVersion",cid,revision+1)
+    return dict(id=cid,intent=intent,revision=revision+1)
+
+
 def handle(db,ctx,op,d):
     site=ctx['site'];role=ctx['role'];staff=role in STAFF
     if op=='task_page':
@@ -429,8 +479,12 @@ def handle(db,ctx,op,d):
     elif op=='tariff' and role=='admin':
         db.execute("INSERT INTO tariffs(site,name,kind,price,fee,months,visits,open_from,open_to) VALUES(?,?,?,?,?,?,?,?,?)",
                    (site,*tariff_values(d)))
+        if d["kind"]=="day":
+            _day_changed(db,site)
     elif op=='toggle_tariff' and role=='admin':
         t=bound(db,ctx,'tariffs',d['id']);db.execute("UPDATE tariffs SET enabled=1-enabled WHERE id=?",(t['id'],))
+        if t["kind"]=="day":
+            _day_changed(db,site)
     elif op=='contract' and (staff or role=='member'):
         return open_contract(db,ctx,d)
     elif op=='change' and (staff or role=='member'):
@@ -456,20 +510,11 @@ def handle(db,ctx,op,d):
         db.execute("INSERT INTO courses(site,title,coach,starts,capacity,kind) VALUES(?,?,?,?,?,?)",
                    (site,*course_values(d)))
     elif op in ("book","unbook") and (staff or role=='member'):
-        c=one(db,'SELECT * FROM courses WHERE id=? AND site=?',(selection(d,"id","Termin"),site))
-        ensure(c and c["starts"]>berlin().strftime("%Y-%m-%dT%H:%M"),"Termin nicht verfügbar. Bitte den Kursplan aktualisieren und einen zukünftigen Termin wählen.")
-        m=bound(db,ctx,'members',selection(d,"member_id","Mitglied"))
-        if op=='book':
-            db.execute("INSERT INTO bookings(site,member_id,course_id,created) VALUES(?,?,?,?)",(site,m["id"],c["id"],now()))
-        else:
-            removed=db.execute("DELETE FROM bookings WHERE site=? AND member_id=? AND course_id=?",
-                               (site,m['id'],c['id']))
-            if not removed.rowcount:
-                return {"ok":True}
-        # Alle Oberflächen teilen denselben Versionszähler, auch bei erneutem Buchen.
-        from . import operations
-        version=operations._get(db,site,"courseVersion",c["id"]) or 0
-        operations._save(db,site,"courseVersion",c["id"],version+1)
+        from . import member
+        ensure(staff and {"id","member_id","intent","request_id","revision"}<=d.keys()
+               and (op=="book" or "booking_id" in d),
+               "Bitte die Seite neu laden, den Kursplan aktualisieren und die Teilnahme erneut auswählen.")
+        return member.handle(db,ctx,"studio."+op,d)
     elif op=='lead' and staff:
         name,email,*_=memberdata(d)
         day=date_field(d.get("day"),"day","Termin")

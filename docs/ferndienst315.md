@@ -33,7 +33,7 @@ Ein aktives Konto kann eine Meldung auch dann übernehmen, wenn es bei der Erste
 
 ## Prüfpfad und Grenzen
 
-Nur das Profil `server-local` nimmt Ferndienstaufträge an. Die [Fachlogik](../app/remote315.py) prüft Konto, Rolle und Standort auf dem Server. Sie verwaltet pro Standort höchstens 64 offene Fälle. Die Ansicht zeigt die letzten acht Abschlüsse und je Fall die jüngsten 20 Schritte. Es gibt feste Meldungsarten und drei Prüfergebnisse. Freitexte, Fotos oder Kontaktdaten sind dafür nicht erforderlich.
+Nur das Profil `server-local` nimmt Ferndienstaufträge an. Die [Fachlogik](../app/remote315.py) prüft Konto, Rolle und Standort auf dem Server. Sie verwaltet pro Standort höchstens 64 offene Fälle. Für einen erkannten Leser- oder Kontaktfehler hält der Standortdienst Beginn und Ende unabhängig von der Zahl freier Plätze fest. Bei voller Liste stehen ausstehende aktuelle und bereits behobene Fälle getrennt über der Liste. Für eine nachträglich eingereihte Nachsicht gibt es keinen neuen Alarmversand. Die Ansicht zeigt die letzten acht Abschlüsse und je Fall die jüngsten 20 Schritte. Es gibt feste Meldungsarten und drei Prüfergebnisse. Freitexte, Fotos oder Kontaktdaten sind dafür nicht erforderlich.
 
 Jeder Schreibauftrag erhält eine Vorgangskennung. Ein identischer Auftrag mit derselben Kennung am selben Standort liefert den aktuellen Stand zum ursprünglichen Vorgang. Ein anderes Konto oder veränderter Inhalt unter dieser Kennung erzeugt einen Konflikt. Die Versionsnummer verhindert, dass zwei gleichzeitig geöffnete Ansichten denselben Stand überschreiben. Bei unklarer Antwort zuerst den Verlauf prüfen. Öffnet man ein neues Formular, entsteht eine neue Kennung.
 

@@ -13,7 +13,7 @@ python3 -B scripts/dauerstand344.py ../dauerprobe329.jsonl
 | 1 | `INVALID` | Datei, Quellstand oder Messfolge ist unbrauchbar. Auch ein erfolgreicher Kurzlauf fällt hierunter. |
 | 0 | `VERIFIED` | Der [bestehende Prüfer](../scripts/dauernachweis330.py) hat 8.641 Messungen und den geordneten Abschluss eines einzigen 72-Stunden-Protokolls bestätigt. |
 
-`samples` zählt geprüfte Messungen, `expectedSamples` das Soll. `elapsedMs` und `maxGapMs` zeigen die gemessene Zeit und die längste Messlücke in Millisekunden. Eine noch offene JSON-Zeile am Ende wird zurückgestellt. Selbst die letzte Messung allein genügt nicht. Nur bei bestätigtem Abschluss gilt `continuous72h=true`. Dann zeigt `backups`, ob die Sicherungsfunktion eingeschaltet war.
+`samples` zählt geprüfte Messungen, `expectedSamples` das Soll. `elapsedMs` und `maxGapMs` zeigen die gemessene Zeit und die längste Messlücke in Millisekunden. Eine noch offene JSON-Zeile am Ende wird zurückgestellt. Selbst die letzte Messung allein genügt nicht. Der Abschluss muss vollständig mit Zeilenumbruch vorliegen und darf nicht nach der Prüfuhr liegen. Die Regeln des [Auswerters](Dauerprobe329.md) gelten auch hier. Nur bei bestätigtem Abschluss gilt `continuous72h=true`. Dann zeigt `backups`, ob die Sicherungsfunktion eingeschaltet war.
 
 Die Zwischenprüfung vergleicht Startzeit plus gemessene Dauer mit der aktuellen Uhr. Sie toleriert vier Intervalle Rückstand (120 Sekunden einschließlich Einrichtung) und ein Intervall Vorlauf (30 Sekunden). Vor der ersten Messung zählt die Startzeit. Der Zwischenstand bestätigt weder die aktuelle Erreichbarkeit noch ein Weiterlaufen des Prozesses. Bei Änderungen während des Lesens ist ein erneuter Versuch vorgesehen. Ist der Stand weiterhin unklar, später erneut prüfen.
 

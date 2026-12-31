@@ -67,6 +67,127 @@
     $("#acc-manual input").value = token;
   }
 
+  async function until(predicate, what) {
+    const end=performance.now()+8000;
+    while(!predicate()&&performance.now()<end)await new Promise(r=>setTimeout(r,20));
+    expect(!unexpected&&predicate(),unexpected||what);
+  }
+
+  async function lastPlace() {
+    // Das Mitglied belegt den Platz zwischen Laden und Klick des zweiten Kontos.
+    await enter("service");
+    const starts=(await call("state")).courses[0].starts;
+    await call("studio.course",{starts,title:"Letzter Platz",coach:"Team",kind:"Kurs",capacity:1});
+    const course=(await call("state")).courses.find(c=>c.title==="Letzter Platz");
+    await enter("gast");
+    await click("nav [data-go=courses]");
+    const selector='[data-act=book][data-id="'+course.id+'"]';
+    const old=await waitFor(selector,"Platz buchen"),session=ui.token();
+    const other=await call("login",{login:"mitglied"});
+    auth(other.session,"Nord");
+    try {
+      await call("member.booking",{version:1,id:course.id,revision:0,intent:"book",request_id:"letzter-platz-347"});
+      await call("logout");
+    } finally {auth(session,"Nord")}
+    old.click();
+    const join=await waitFor(selector,"Auf die Warteliste",old);
+    await waitFor("#fit-issue","aktualisieren");
+    expect(join.closest("section").innerText.includes("0 auf der Warteliste"),"Ungewollter Warteplatz");
+    join.click();
+    await waitFor("#view","Warteplatz 1");
+    await enter("service");
+    await click("nav [data-go=courses]");
+    const cancel='[data-act=unbook][data-id="'+course.id+'-1"]';
+    await click(cancel);
+    await until(()=>!$(cancel),"Keine Abmeldung am Empfang");
+    const current=(await call("state")).courses.find(c=>c.id===course.id);
+    expect(current.revision===3&&current.booked===1&&current.bookings[0].member_id!==1,"Nachrücken prüfen");
+  }
+
+  async function delayedReader() {
+    await enter("admin");
+    await click("nav [data-go=access]");
+    for(const next of ["Sued","Nord","home","logout"]){
+      if(next==="logout")await click("nav [data-go=access]");
+      const manual=await waitFor("#acc-manual"),submit=manual.querySelector("button.primary");
+      manual.elements.code.value="SMG-"+"A".repeat(26);
+      let release,paused=false,scans=0;
+      const barrier=new Promise(r=>release=r),original=window.fetch;
+      window.fetch=async(url,options)=>{
+        const op=url==="/api/v1"?JSON.parse(options.body).op:"";
+        if(op==="access.scan")scans++;
+        const reply=await original(url,options);
+        if(op==="state"&&scans&&!paused){paused=true;await barrier}
+        return reply
+      };
+      try{
+        submit.click();
+        await until(()=>paused,"Nachladen nach einer Lesung fehlt");
+        if(next==="logout")await signOut();
+        else if(next==="home")await ui.go("home");
+        else{
+          const location=$("#location");
+          location.value=next;location.dispatchEvent(new Event("change"));
+          await waitFor("#acc-manual","",manual);
+          expect($("#location").value===next,"Standort nicht gewechselt");
+        }
+        const chosen=$("#acc-contract")?.value;
+        release();
+        await until(()=>!submit.disabled,"Leser kehrt nicht zurück");
+        expect(!$("#modal[open]")&&scans===1&&$("#acc-contract")?.value===chosen,
+               "Überholte Leserantwort bei "+next);
+      }finally{release();window.fetch=original}
+    }
+  }
+
+  async function cameraAbort() {
+    await enter("service");
+    await click("nav [data-go=access]");
+    await waitFor("#acc-camera");
+    const original=window.fetch,restore=[],proto=HTMLVideoElement.prototype;
+    function replace(object,name,value) {
+      const before=Object.getOwnPropertyDescriptor(object,name);
+      Object.defineProperty(object,name,{value,configurable:true,writable:true});
+      restore.push(()=>{if(before)Object.defineProperty(object,name,before);else delete object[name]})
+    }
+    let scans=0,stops=0,delay;
+    try{
+      window.fetch=(url,options)=>{
+        if(url==="/api/v1"&&JSON.parse(options.body).op==="access.scan")scans++;
+        return original(url,options)
+      };
+      replace(proto,"play",async()=>{});
+      replace(proto,"srcObject",null);
+      replace(navigator,"mediaDevices",{getUserMedia:async()=>{
+        await delay("start");return {getTracks:()=>[{stop:()=>stops++}]}
+      }});
+      replace(window,"BarcodeDetector",class {
+        async detect(){await delay("detect");return [{rawValue:"SMG-"+"A".repeat(26)}]}
+      });
+      for(const stage of ["start","detect"]){
+        let resume;
+        delay=phase=>phase===stage?new Promise(r=>resume=r):Promise.resolve();
+        const start=$("#acc-camera");
+        start.click();
+        await until(()=>!!resume,"Kamera nicht aufgerufen");
+        close();
+        ui.dialog("Folgeeingabe",'<input id="folgefeld" value="bleibt">');
+        resume();
+        await until(()=>!start.disabled,"Kamera kehrt nicht zurück");
+        expect($("#modal[open] #folgefeld")?.value==="bleibt"&&scans===0,"Abgebrochene Aufnahme verarbeitet");
+        close();
+      }
+      expect(stops===2,"Aufnahme nach Abbruch aktiv");
+      delay=()=>Promise.resolve();
+      await click("#acc-camera");
+      await waitFor("#modal[open]","Einlassprüfung");
+      expect(scans===1&&stops===3,"Neue Aufnahme nicht genau einmal beendet");
+    }finally{
+      window.fetch=original;
+      while(restore.length)restore.pop()()
+    }
+  }
+
   try {
     active = "Kurs buchen und absagen, Serviceanfrage zuordnen";
     await enter("gast");
@@ -93,6 +214,14 @@
     expect(Array.from(document.querySelectorAll(".listItem")).some(e =>
       e.innerText.includes("Rückfrage zum Kursplatz") && e.innerText.includes("Robin Berger")),
     "Serviceanfrage fehlt beim richtigen Mitglied");
+    await click("nav [data-go=members]");
+    const find=await waitFor("#find");
+    for (const search of ["M-0001","m-0001","  M-0001  ","0001","M-0011"]){
+      find.value=search;find.dispatchEvent(new Event("input"));
+      const ids=[...document.querySelectorAll("#matches [data-member]")].map(b=>b.dataset.member);
+      expect(ids.join(",")===(search==="M-0011"?"":"1"),"Mitgliedsnummer eindeutig suchen");
+    }
+    await lastPlace();
     completed.push(active);
 
     active = "Epassi am virtuellen Leser, Doppelscan abweisen";
@@ -100,12 +229,20 @@
     const epassi = await issue("TEST-EP");
     await enter("service");
     await openReader(epassi);
+    $("#acc-reader").value="Zweitleser";
     await click("#acc-manual button.primary");
     await waitFor("#modal[open]", "Erstbesuch bestätigt");
+    expect(document.getElementById($("#modal").getAttribute("aria-labelledby"))===$("#modal h2"),
+           "Einlassdialog ohne Titel");
+    await waitFor("#modal","Standort Nord · Leser Zweitleser");
     await waitFor("#modal", "Türkontakt · geöffnet");
     await click("#acc-replay");
     await waitFor("#modal[open]", "Code bereits verwendet");
     await waitFor("#modal", "Türkontakt · kein Impuls");
+    await waitFor("#modal","Standort Nord · Leser Zweitleser");
+    await waitFor("#modal","Tarifzeit im Test 12:00 Uhr");
+    await delayedReader();
+    await cameraAbort();
     completed.push(active);
 
     active = "Wellpass über Kapri-Testmeldung, fehlenden Türkontakt klären";

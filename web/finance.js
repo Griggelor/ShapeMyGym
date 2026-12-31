@@ -92,9 +92,11 @@ function mandates(s){
  table(['Vertrag','Status','Mandatsreferenz','Aktion'],cards.map(c=>{
  const m=s.finance.mandates.find(a=>a.contract_id===c.id);
  const on=m&&!m.revoked;
- return `<tr><td>${mem(s,c.member_id)} · #${c.id}<br><span class="muted small">${esc(c.tariff_name)}</span></td><td>${badge(on?'Aktiv':m?'Widerrufen':'Kein Mandat',on?'good':'neutral')}</td><td>${m?'TEST-'+m.id+' · '+berlinDay.format(new Date(m.created)):'—'}</td><td>${button(on?'Widerrufen':'Testmandat erteilen',on?'revoke_mandate':'mandate',c.id)}</td></tr>`
+ const eligible=['active','cancelled'].includes(c.status)&&(!c.end||s.finance.today<=c.end);
+ const action=on?button('Widerrufen','revoke_mandate',c.id):eligible?button('Testmandat erteilen','mandate',c.id):'Vertrag beendet';
+ return `<tr><td>${mem(s,c.member_id)} · #${c.id}<br><span class="muted small">${esc(c.tariff_name)}</span></td><td>${badge(on?'Aktiv':m?'Widerrufen':'Kein Mandat',on?'good':'neutral')}</td><td>${m?'TEST-'+m.id+' · '+berlinDay.format(new Date(m.created)):'—'}</td><td>${action}</td></tr>`
  }),'Keine privaten Abos vorhanden.')+
- '<p class="muted small">Der Beitragslauf kündigt fällige Einzüge an. Nach Rückgabe bleibt der automatische Wiederholungseinzug ausgesetzt.</p></section>';
+ '<p class="muted small">Für die Vorankündigung ist ein Testmandat schon vor Vertragsbeginn möglich. Nach Vertragsende bleibt der Widerruf möglich. Nach Rückgabe bleibt der automatische Wiederholungseinzug ausgesetzt.</p></section>';
 }
 function plan(s){
  return '<section class="card stack"><h2>Beitragsvorschau</h2><p class="muted small">Noch nicht erstellte Monatsbeiträge bis 95 Tage im Voraus. Bestehende Belege erscheinen unter Rechnungen.</p>'+
@@ -152,12 +154,12 @@ function correctionDialog(s,a,op){
    close();return partnerCommit("probe",data);
  };
 }
-function partnerActions(s,a){
+function partnerActions(s,a,pending){
  if(!partnerPay(s))return '';
  if(a.canReconcile){
    const rec=button('Abgleichen','refresh',a.id);
    if(sandbox(s))return rec;
-   return rec+(a.canCorrect?button('Erstatten','probe-refunded',a.id)+button('Rückbuchung','probe-returned',a.id):'')+
+   return rec+(a.canCorrect?(pending?'':button('Erstatten','probe-refunded',a.id))+button('Rückbuchung','probe-returned',a.id):'')+
      (a.canReverse?button('Rückbuchung aufheben','probe-reversed',a.id):'');
  }
  if(!activeAttempt(a))return '';
@@ -167,16 +169,19 @@ function partnerActions(s,a){
 }
 function payments(s,i=null,staff=true){
  const cols=['Zahlung','Zahlart','Betrag',...(s.partnerProfile?[]:['Gebühr']),'Status','Aktion'];
+ const bills=new Map(invoices(s).map(b=>[b.id,b]));
  return table(cols,s.finance.attempts.filter(a=>!i||a.invoice_id===i.id).map(a=>{
+ const bill=i||bills.get(a.invoice_id),pending=bill?.pending;
  let buttons='';
  if(staff&&a.reference&&a.status==='paid'){
-   buttons=button('Manuell erstatten','manual-refund',a.id);
+   if(!pending)buttons=bill?.announced?'SEPA angekündigt':button('Manuell erstatten','manual-refund',a.id);
  }else if(s.partnerProfile){
-   if(staff)buttons=partnerActions(s,a);
+   if(staff)buttons=partnerActions(s,a,pending);
  }else if(staff){
    if(['pending','unknown'].includes(a.status)) buttons=button('Bestätigt','paid',a.id)+button('Fehler','failed',a.id)+(a.status==='pending'?button('Unklar','unknown',a.id):'');
-   if(a.status==='paid') buttons=button('Erstatten','refund',a.id)+(a.method==='sepa'?button('Rückgabe','return',a.id):'');
+   if(a.status==='paid') buttons=(pending?'':button('Erstatten','refund',a.id))+(a.method==='sepa'?button('Rückgabe','return',a.id):'');
  }
+ if(staff&&pending&&a.status==='paid'&&(!s.partnerProfile||a.canCorrect))buttons+='<span class="muted small">Vor Erstattung offene Zahlung klären</span>';
  return `<tr><td>#${a.id} · ${number(a.invoice_id)}<br><span class="muted small">${berlinDay.format(new Date(a.created))}</span></td><td>${labels[a.method]}${a.reference?'<br><small>'+esc(a.reference)+'</small>':''}</td><td>${money(a.amount)}</td>${s.partnerProfile?'':'<td>'+money(a.fee)+'</td>'}<td>${badge(a.status==='returned'&&a.method!=='sepa'?'Rückbuchung':labels[a.status],a.status==='paid'&&!a.correctionCent?'good':'warn')}${a.correctionCent?'<br><small>Korrigiert '+money(a.correctionCent)+'</small>':''}</td><td><div class="row">${buttons||'—'}</div></td></tr>`;
  }));
 }

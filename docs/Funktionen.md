@@ -34,6 +34,14 @@ Die folgenden Beispiele beziehen sich auf die [Verwaltungsdemo](Einstieg323.md).
 
 Die [Assistenz](ai.md) unterstützt je nach Freigabe Leitung, Service und Finanzen mit Auswertungen und Vorschlägen. Die lokale Stichwortsuche funktioniert ohne Sprachmodell. Eine vorgeschlagene Prüfaufgabe muss ein Mensch freigeben. Die Auswahl der freigegebenen Werkzeuge gilt auch für den optionalen MCP-Zugang.
 
+## Am Empfang
+
+Eine angezeigte Mitgliedsnummer wie `M-0001` lässt sich direkt in die Suche kopieren. Der vollständige Präfix mit Nummer sucht genau dieses Mitglied im aktuellen Studio. Die Suche nach Namen, E-Mail und einem Teil der Ziffern bleibt verfügbar.
+
+Beim Einlass zeigt die Entscheidung Standort und Leser. „Doppelscan testen“ übernimmt Leser, Testfall und Tarifzeit des ersten Versuchs. Ein Standort- oder Ansichtswechsel verwirft überholte Dialoge. Eine bereits verarbeitete Lesung bleibt im Protokoll. Wird die Kamera vor der Erkennung geschlossen, löst eine verspätete Rückmeldung keine Lesung aus.
+
+Die [Kursvergabe](Verwaltungsvertrag325.md) unterscheidet Festplatz und Warteliste. Bei gleichzeitigen Änderungen den aktualisierten Kursplan prüfen und die gewünschte Teilnahme neu auswählen.
+
 ## Drei Abläufe mit überprüfbarem Ergebnis
 
 ### 1. Vom defekten Laufband zur Antwort im Mitgliedskonto

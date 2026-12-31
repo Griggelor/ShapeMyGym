@@ -91,6 +91,18 @@ class Configuration(unittest.TestCase):
         self.assertGreater(initial["freeBytes"],0)
         self.assertEqual(initial["diagnosticsBytes"],0)
         self.assertFalse(diagnostics.store_path(self.path).parent.exists())
+        from app import server
+        folder = self.path.parent/"Sicherungen"
+        folder.mkdir(mode=0o700,exist_ok=True)
+        (folder/(self.path.stem+"-2026-01-02T000000Z-000000.sqlite3")).touch()
+        def abort(*_):
+            self.assertEqual(storage._copies(self.path),initial["localCopies"])
+            raise OSError("Abbruch")
+        for stage in ("connect","_check_copy"):
+            with substitute(server,stage,abort), self.assertRaises(OSError):
+                backup(self.path)
+            self.assertFalse(list(folder.glob("*.part")))
+            self.assertEqual(self.req(catalogVersion=2)["storage"]["instance"]["localCopies"],initial["localCopies"])
         first = restore.create_backup(self.path)
         second = first.parent/backup(self.path)
         (first.parent/"fremd-2026-01-02T000000Z-000000.sqlite3").write_bytes(b"test")

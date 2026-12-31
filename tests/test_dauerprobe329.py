@@ -41,6 +41,19 @@ class Dauerprobe(unittest.TestCase):
             self.assertEqual(calls, [259200])
             self.assertEqual(trial.counters(259200)["intervalSeconds"], 30)
 
+    def test_final_write_counts_towards_shutdown(self):
+        import time
+        output = io.BytesIO()
+        def blocked(row):
+            if row["event"] == "sample" and row["number"] == 2:
+                time.sleep(1.05)
+            output.write((json.dumps(row)+"\n").encode())
+        self.assertEqual(trial.run(1,write=blocked),0)
+        self.assertGreaterEqual(json.loads(output.getvalue().splitlines()[-1])["shutdownMs"],1000)
+        from scripts import dauernachweis330 as record
+        output.seek(0)
+        self.assertEqual(record.verify(output,short=True)["samples"],2)
+
     def test_short_service_and_clean_shutdown(self):
         cmd = [sys.executable, "-B", "scripts/dauerprobe329.py", "--seconds", "1"]
         response = subprocess.run(cmd, cwd=trial.ROOT, capture_output=True, timeout=120)
@@ -169,6 +182,41 @@ class Dauerprobe(unittest.TestCase):
         self.assertEqual(result["elapsedMs"], 4000)
         self.assertGreater(result["maxClockDriftMs"], 30000)
         self.assertEqual([row["missed"] for row in events], [0, 2, 0])
+
+    def test_end_interval_agrees_with_verifier(self):
+        from datetime import datetime, timedelta, timezone
+        from scripts import dauernachweis330 as proof
+        # Eine leicht verspätete vorletzte Messung hält den Abstand innerhalb
+        # der zulässigen zwei Takte. Entscheidend bleibt der letzte Termin.
+        for duration in (2,trial.LONG):
+            period=trial.counters(duration)["intervalSeconds"]
+            for offset in (-1,0,1):
+                with self.subTest(period=period,offset=offset):
+                    def wait(clock,elapsed):
+                        if elapsed==duration-2*period:
+                            clock.advance(1.5*period)
+                        elif elapsed>duration-period and elapsed<duration:
+                            clock.value=(duration+period)+offset/1000
+                        return []
+                    result,events=self.measure(duration,wait)
+                    self.assertEqual(result["missedSamples"],int(offset>=0))
+                    self.assertEqual(result["elapsedMs"],(duration+period)*1000+offset)
+                    end=datetime.now(timezone.utc).replace(microsecond=0)
+                    begin=end-timedelta(seconds=duration+period)
+                    base=dict(version=trial.VERSION,source=trial.fingerprint(),run="ac"*16)
+                    lines=[dict(base,event="start",intervalSeconds=period,requestedSeconds=duration,
+                                startedUtc=begin.isoformat(),backups=False)]
+                    lines.extend(dict(row,run=base["run"]) for row in events)
+                    result["cleanStop"]=True
+                    lines.append(dict(base,event="summary",endedUtc=end.isoformat(),phase="done",
+                                      ok=True,continuous72h=duration==trial.LONG,**result))
+                    stream=io.BytesIO(b"".join(json.dumps(row).encode()+b"\n" for row in lines))
+                    if offset>=0:
+                        with self.assertRaises(ValueError):
+                            proof.verify(stream,short=duration!=trial.LONG)
+                    else:
+                        verified=proof.verify(stream,short=duration!=trial.LONG)
+                        self.assertEqual(verified["samples"],duration//period+1)
 
     def test_stopped_process_never_reaches_target(self):
         result, events = self.measure(5, lambda *_: [], alive=[None, 3])

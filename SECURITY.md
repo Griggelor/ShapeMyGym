@@ -26,6 +26,8 @@
 
 Die App-Sitzung endet nach höchstens 60 Minuten, bei früherem Ablauf der Gerätefreigabe entsprechend früher. Der Server beendet den Zugriff bereits nach **15 Minuten ohne erfolgreiche Fachanfrage**. Die automatische Statusabfrage des Testplatzes setzt diese Frist nicht zurück. Auch ein erneuter Login erzeugt eine eigene Sitzung. Eine bestätigte Abmeldung, der Widerruf oder ein Serverneustart erfordern eine neue Verbindung. Eine direkte Kennwortanmeldung bleibt von der Portalsitzung unabhängig.
 
+Beim Abschluss eines App-Vorgangs prüft auch der getrennte lokale Übungsmanager die Gültigkeit. Dafür müssen beide Module den [aktuellen Laboranschluss](docs/AppFreigaben343.md) unterstützen. Der Prüfzustand lebt im Managerprozess. Eine gemeinsame Sperrentscheidung für mehrere Rechner und ein öffentlich zugänglicher App-Dienst sind weiterhin offene Punkte.
+
 Für eine Pause auf einem gemeinsam genutzten Testgerät ausdrücklich abmelden und den Bildschirm sperren. Der Server prüft die Frist bei der nächsten Anfrage. Bereits sichtbare Inhalte, heruntergeladene Dokumente und Kopien außerhalb der App verschwinden dadurch nicht automatisch.
 
 - Bei Verlust eines Mitgliedergeräts unter **Geräte koppeln → Verlust absichern** offene Codes, App-Zugänge und ungenutzte Testausweise des Kontos sperren. Danach die Geräteübersicht kontrollieren.

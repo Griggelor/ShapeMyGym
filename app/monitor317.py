@@ -189,6 +189,8 @@ class Inbox:
         self.checked = self.good = None
         self.down = self.up = 0
         self.updated = time.monotonic()
+        # Eine beim Neustart bereits offene Störung hat keine belastbare Startuhr.
+        self.escalate_at = None
         private_folder(root)
         marker = root/"eingerichtet"
         ensure(not marker.is_symlink() and (self.path.exists() or not marker.exists()),
@@ -222,21 +224,27 @@ class Inbox:
     def active(db):
         return db.execute("SELECT * FROM incident WHERE ended IS NULL").fetchone()
 
-    def sample(self,kind,ts):
+    def sample(self,kind,ts,*,monotonic=None):
         ensure(kind=="ready" or kind in FAULTS)
         with self.guard:
+            instant=time.monotonic() if monotonic is None else monotonic
+            deadline=self.escalate_at
             ok = kind=="ready"
             down,up = (0,min(UP,self.up+1)) if ok else (min(DOWN,self.down+1),0)
             with self.db() as db:
                 row = self.active(db)
                 if row and up==UP:
+                    deadline=None
                     db.execute("UPDATE incident SET ended=? WHERE id=?",(ts,row["id"]))
                     db.execute("DELETE FROM incident WHERE rowid NOT IN (SELECT rowid FROM incident ORDER BY rowid DESC LIMIT 100)")
-                elif row and not ok and row["ack"] is None and not row["level"] and ts-row["at"]>=ESCALATE:
+                elif row and not ok and row["ack"] is None and not row["level"] and (
+                        deadline is None or instant>=deadline):
                     db.execute("UPDATE incident SET level=1,revision=revision+1 WHERE id=?",(row["id"],))
                 elif not row and down==DOWN:
+                    deadline=instant+ESCALATE
                     db.execute("INSERT INTO incident VALUES (?,?,?,0,1,NULL,NULL)",
                                ("PR-"+secrets.token_hex(6).upper(),kind,ts))
+            self.escalate_at=deadline
             self.down,self.up = down,up
             self.status,self.checked,self.updated = kind,ts,time.monotonic()
             if ok:self.good = ts

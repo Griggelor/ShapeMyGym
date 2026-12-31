@@ -112,9 +112,11 @@ function reply(c,isAdmin){
 function decision(c){
  const guest=c.status==='named';
  const person=guest?c.guest_name:c.host_name;
- if(!c.amount)return '<p class="notice warn">Für diesen Fall fehlt ein gültiger Tageskartentarif. Die Abrechnung bleibt gesperrt.</p>';
+ if(!c.amount)return '<p class="notice warn">Der Tarif zum Durchgang fehlt, ist uneindeutig oder wurde geändert. Die Abrechnung bleibt gesperrt.</p>';
  return `<form class="stack" data-case-form="bill">
    ${step(3,'Tageskarte prüfen')}
+   ${c.rate?`<p class="small">Zum Durchgang · ${E(c.rate.open_from)} bis ${E(c.rate.open_to)} Uhr (Berlin)<br>
+     Tageskarte ${money(c.rate.price)} + einmalige Startgebühr ${money(c.rate.fee)}</p>`:''}
    <div class="case-report row between"><span>${guest?'Gast':'Einlassende Person'} · <b>${E(person)}</b></span><b>${money(c.amount)}</b></div>
    <p class="small muted">${guest?'Prüfen Sie die Namensangabe und die Grundlage der Forderung.':
     'Eine fehlende Auskunft allein belegt keine Zahlungspflicht. Prüfen Sie Sachverhalt und Grundlage der Forderung gesondert.'} Es entsteht ein lokaler Testbeleg.</p>

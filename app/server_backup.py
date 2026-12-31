@@ -24,6 +24,14 @@ from . import operations, providers_state
 from .common import SITES, now, strict_json
 from restore import _schema, inspect_database
 
+DEFAULT_INTERVAL = 900
+
+
+def is_archive(path):
+    """Gemeinsame Dateiauswahl vor den getrennten Inhalts- und Profilprüfungen."""
+    return path.suffix.lower() == ".studioarchiv"
+
+
 _FORMAT = "shapemygym.server/1"
 _MAGIC = _FORMAT.encode("ascii") + b"\0"
 _KEY_MAGIC = b"shapemygym.key/1\0"

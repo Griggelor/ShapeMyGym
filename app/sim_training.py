@@ -230,18 +230,23 @@ class _Floor:
             self.device(g, "move", zone)
 
     def set_phase(self, g, phase, length, sid=None):
+        g.pop("sharedPause", None)
         g.update(phase=phase, since=self.now, due=self.now+length, station=sid, partner=None)
         if phase not in ("idle", "leave") and not g.get("finish"):
             g["due"] = min(g["due"], g["limit"])
 
-    def release(self, g):
-        """Zeit genau einmal verbuchen, auch bei manueller Unterbrechung."""
+    def record_phase(self, g):
         elapsed = self.now - g["since"]
         if elapsed and g["phase"] != "idle":
             route = g.setdefault("route", [])
             route.append(dict(phase=g["phase"], station=g["station"], minutes=elapsed,
                               motivation=g["motivation"]))
             del route[:-16]
+        return elapsed
+
+    def release(self, g):
+        """Zeit genau einmal verbuchen, auch bei manueller Unterbrechung."""
+        elapsed = self.record_phase(g)
         if g["phase"] in TRAIN:
             # Bei einer Pause oder einer Unterbrechung zählt die bereits geleistete
             # Gerätezeit. Ein Kurs folgt dagegen immer seinem gemeinsamen Zeitfenster.
@@ -255,8 +260,12 @@ class _Floor:
             station["waitMinutes"] = station.get("waitMinutes", 0) + elapsed
         elif g["phase"] == "chat":
             other = self.guests.get(str(g["partner"]))
-            if other and other["partner"] == g["member_id"]:
-                other.update(phase="rest", partner=None)
+            # Das erste Ende schließt beide Abschnitte. Der Rest der Pause
+            # behält die bestehende Frist und erhält keinen zweiten Sozialbonus.
+            if other and other["phase"] == "chat" and other["partner"] == g["member_id"]:
+                self.record_phase(other)
+                other.update(phase="rest", since=self.now, partner=None, sharedPause=True)
+            g.update(phase="rest", since=self.now, partner=None, sharedPause=True)
 
     def finish(self, g, reason):
         del self.guests[str(g["member_id"])]
@@ -445,7 +454,7 @@ class _Floor:
         if not self.life.get("social"):
             for g in self.guests.values():
                 if g["phase"] == "chat":
-                    g.update(phase="rest", partner=None)
+                    self.release(g)
             return
         group = [g for g in self.guests.values() if g["phase"] == "course"]
         if len(group) > 1:
@@ -457,7 +466,7 @@ class _Floor:
                     self.emit("training.group", dict(member_id=g["member_id"], count=len(group)))
         waiting = {}
         for g in self.guests.values():
-            if g["phase"] != "rest" or g["social"] >= 2 or g["due"]-self.now < 2:
+            if g["phase"] != "rest" or g.get("sharedPause") or g["social"] >= 2 or g["due"]-self.now < 2:
                 continue
             other = waiting.pop(g["zone"], None)
             if not other:
@@ -466,7 +475,8 @@ class _Floor:
             # Eine gemeinsame Pause endet für beide, sobald der erste weitergeht.
             due = min(other["due"], g["due"])
             for a, b in ((g, other), (other, g)):
-                a.update(phase="chat", partner=b["member_id"], due=due, social=a["social"]+1)
+                self.release(a)
+                a.update(phase="chat", since=self.now, partner=b["member_id"], due=due, social=a["social"]+1)
                 _change(a, 5, "Gemeinsame Trainingspause")
             self.emit("training.chat", dict(member_id=g["member_id"], id=other["member_id"], zone=g["zone"]))
 

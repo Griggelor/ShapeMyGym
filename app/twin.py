@@ -1,4 +1,5 @@
 """Digitaler Zwilling. Einwegdaten pro Standort, ohne Steuerung des Quellsystems."""
+from collections import deque
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
@@ -96,7 +97,7 @@ def observe(kind,data):
     try:sink(kind,data)
     except Exception:
         # Der Beobachter ist nie Teil der fachlichen Fehlerbehandlung.
-        sink.owner.lost+=1
+        if sink.owner is not None:sink.owner.lost+=1
 
 OPS={
     "member.message":("app","message"),"member.followup":("app","message"),
@@ -106,8 +107,7 @@ OPS={
     "ops.signal":("equipment","held"),"ops.release":("equipment","released"),
     "finance.dispatch":("finance","notice"),"finance.return":("sepa","returned"),
     "finance.mandate":("sepa","mandate"),"finance.sepa_notice":("sepa","notice"),
-    "incidents.close":("case","closed"),"studio.member":("studio","new"),
-    "studio.book":("courses","book"),"studio.unbook":("courses","cancel")
+    "incidents.close":("case","closed"),"studio.member":("studio","new")
 }
 FIXED={
     "life.spawn":("case","opened"),"life.detect":("case","reported"),
@@ -119,11 +119,13 @@ FIXED={
 }
 
 class Batch:
-    def __init__(self,owner,game):
+    def __init__(self,owner,game,readers=None):
         self.owner=owner
         self.game=game
-        self.rows=[]
+        self.rows=deque(maxlen=LIMIT)
+        self.displaced=0
         self.profiles={}
+        self.readers=readers or {}
 
     def add(self,ch,kind,d=None,profile="unknown",value=0,stamp=None):
         if ch not in self.owner.channels:return
@@ -132,19 +134,33 @@ class Batch:
         if type(mid) is int:
             alias=hashlib.blake2s(str(mid).encode(),key=self.owner.salt,digest_size=12).hexdigest()
         else:alias=""
-        if len(self.rows)>=LIMIT:
-            self.owner.lost+=1
-            return
-        self.rows.append(check_event(dict(id=secrets.token_hex(16),at=stamp or now(),channel=ch,
-            event=kind,profile=profile if profile in PROFILES else "unknown",alias=alias,value=value,source="lab")))
+        event=check_event(dict(id=secrets.token_hex(16),at=stamp or now(),channel=ch,
+            event=kind,profile=profile if profile in PROFILES else "unknown",alias=alias,value=value,source="lab"))
+        # Wie im Archiv bleiben die jüngsten Eingänge erhalten. Erst nach
+        # Bestätigung des Spielzugs zählen tatsächlich verdrängte Signale.
+        if len(self.rows)==self.rows.maxlen:self.displaced+=1
+        self.rows.append(event)
 
     def __call__(self,k,d):
+        if k=="physical" and d.get("action")=="foreign":
+            # Nur der fremde Leser kennt die dortige Entscheidung. Kein Profil,
+            # Alias oder Vertragsbezug aus dem auslösenden Studio übernehmen.
+            target=self.readers.get(d.get("event_site"))
+            if target and d.get("stage")=="scan":
+                observation={key:d.get(key) for key in ("clock","source","decision","pending")}
+                try:target("physical",dict(observation,action="scan"))
+                except Exception:target.owner.lost+=1
+            return
+        if self.owner is None or not self.owner.active:return
         if k=="profile":
             self.profiles[d["id"]]=d["kind"]
         elif k=="physical":
             op=d.get("action")
             cid=d.get("contract_id")
-            if op in ("visit","scan","expired","foreign","replay"):
+            if op in ("visit","scan","expired","replay"):
+                # Eine gescheiterte Kartenausgabe erreicht keinen Leser.
+                # Ältere Manager lieferten für echte Lesungen noch keine Stufe.
+                if d.get("stage")=="issue":return
                 prof=self.profiles.get(cid)
                 if not prof and type(cid) is int:
                     i=cid-(10 if self.owner.site=="Sued" else 0)
@@ -167,7 +183,9 @@ class Batch:
                 zone=d.get("zone") if op=="move" else op
                 if zone=="lockers":zone="locker"
                 self.add("world",zone if zone in ("cardio","weights","course","locker","exit") else "update",d)
-            elif op in ("book","unbook"):self.add("courses","book" if op=="book" else "cancel",d)
+            elif op in ("book","unbook"):
+                self.add("courses","cancel" if op=="unbook" else
+                         d["intent"] if d.get("intent") in ("book","wait") else "update",d)
             elif op=="new":self.add("studio","new",d)
             elif op=="notify":self.add("world","alarm")
             elif op not in ("config","advance"):self.add("world","update")
@@ -198,8 +216,8 @@ class Batch:
         elif k=="operation":
             op=d["op"]
             if op in OPS:self.add(*OPS[op])
-            elif op=="member.booking":
-                self.add("courses",d["intent"] if d["intent"] in ("book","wait","cancel") else "update")
+            elif op in ("member.booking","studio.book","studio.unbook"):
+                self.add("courses",d["intent"] if d.get("intent") in ("book","wait","cancel") else "update")
             elif op.startswith("incidents."):self.add("case","review")
             elif op in ("finance.start","finance.pay","finance.finish","finance.refund"):
                 state=d.get("status")
@@ -211,18 +229,24 @@ class Batch:
             elif op in ("ai.review","ops.publishReport","access.import","access.settle"):self.add("other","update")
 
 @contextmanager
-def collect(owner,game):
-    if not owner or not owner.active:
+def collect(owner,game,*,mirrors=None):
+    readers={site:Batch(mirror,game) for site,mirror in (mirrors or {}).items()
+             if mirror is not owner and mirror.active and "access" in mirror.channels}
+    if not readers and (not owner or not owner.active):
         yield None
         return
-    sink=Batch(owner,game)
+    sink=Batch(owner,game,readers)
     token=getattr(TAP,"sink",None)
     TAP.sink=sink
     try:yield sink
     finally:TAP.sink=token
 
 def commit(sink):
-    if sink and sink.rows:
+    if not sink:return
+    for target in sink.readers.values():
+        commit(target)
+    if sink.rows:
+        sink.owner.lost+=sink.displaced
         try:sink.owner.append(sink.rows,local=True)
         except Exception:sink.owner.lost+=len(sink.rows)
 

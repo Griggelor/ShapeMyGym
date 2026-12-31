@@ -1,5 +1,6 @@
 """Kontrollierte Messzeilen und ein echter Kurzlauf in Wegwerfverzeichnissen."""
 from datetime import datetime, timedelta, timezone
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -76,6 +77,34 @@ class Dauerstand(unittest.TestCase):
         self.assertEqual(self.check(prefix, 2, "INCOMPLETE")["samples"], 8641)
         for invalid in (data + b"{", data.replace(b'"cleanStop": true', b'"cleanStop": false')):
             self.check(invalid, 1, "INVALID")
+
+    def test_complete_record_utc_and_last_line(self):
+        data=fixture(8641,closed=True)
+        rows=data.splitlines(keepends=True)
+        past=fixture(8641,closed=True,age=5*86400)
+        with substitute(view.time,"time",NOW.timestamp):
+            self.assertTrue(view.proof.verify(io.BytesIO(past))["continuous72h"])
+            self.check(past,0,"VERIFIED")
+            self.check(data[:-1],2,"INCOMPLETE")
+            with self.assertRaises(ValueError):
+                view.proof.verify(io.BytesIO(data[:-1]))
+            for original,delta in ((data,365*86400),(past,3600)):
+                with self.subTest(delta=delta):
+                    lines=original.splitlines(keepends=True)
+                    last=json.loads(lines[-1])
+                    stamp=datetime.fromisoformat(last["endedUtc"])+timedelta(seconds=delta)
+                    altered=b"".join(lines[:-1])+line(dict(last,endedUtc=stamp.isoformat()))
+                    with self.assertRaises(ValueError):
+                        view.proof.verify(io.BytesIO(altered))
+                    self.check(altered,1,"INVALID")
+            first=json.loads(rows[0])
+            first["timing"]=2
+            first["startedUtc"]=(NOW-timedelta(seconds=trial.LONG+7)).isoformat()
+            summary=dict(json.loads(rows[-1]),setupMs=4000,shutdownMs=3000)
+            prefix=line(first)+b"".join(rows[1:-1])
+            self.check(prefix+line(summary),0,"VERIFIED")
+            self.check(prefix+line(dict(summary,shutdownMs=5000)),1,"INVALID")
+            self.check(prefix+line(dict(summary,setupMs=False)),1,"INVALID")
 
     def test_invalid_prefix_and_changed_input(self):
         data = fixture(2)

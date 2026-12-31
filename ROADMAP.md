@@ -6,7 +6,7 @@
 
 [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md)
 
-Für das begleitete Übungsstudio zuerst die Datenbank vor dem Schreiben prüfen, verbindliche Kurs- und Zahlungsentscheidungen sichern, verspätete Zutrittsmeldungen abgleichen und die Betriebsanzeigen verlässlich machen. Die Reihenfolge und Abnahmekriterien stehen bei den Karten. Erst anschließend die folgenden Etappen ausweiten.
+Die [Stabilisierung R4](docs/Stabilisierung349.md) deckt den ersten Abschnitt für die begleitete Übungsumgebung ab. Für 3.28 folgen ein eigenständiges App-Profil, gemeinsame Sperrentscheidungen für parallele Dienste und eine Wiederherstellung, die frühere Löschentscheidungen berücksichtigt. Danach den Ersatzbetrieb mit getrennten Rechnern und die Umschaltung des Schreibdiensts nachweisen. Der öffentliche App-Betrieb bleibt bis zur fachlichen und technischen Abnahme gesperrt.
 
 ## Projektziel
 

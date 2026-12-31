@@ -4,6 +4,8 @@
 
 Der Simulator 3.2.0 enthält eine feste Laborumgebung. Die Verwaltung 0.2.0 ist die erste Fassung mit einem eigenständigen Anschluss an diese Umgebung. Beide Programme lassen sich aus verschiedenen Ordnern desselben Rechners starten. Der Simulator kennt die laufende Verbindungsnummer und die vom Manager gemeldete Version. So kannst du z. B. eine offene Rücklastschrift mit der bisherigen Version erzeugen und die Folgeschritte mit einer neueren Fassung prüfen.
 
+Für aktuelle App-Aufträge bestätigt der Simulator beim Verbinden `memberCommit=1`. Der Manager hält den Prüfer nur für den laufenden App-Aufruf und ordnet ihn der Sitzung, dem Standort und der Fachfunktion zu. Ein Abbruch vor dem Speichern hinterlässt keine Erfolgsquittung. Bei unklarer Antwort nach der Bestätigung über die Auftragskennung den Stand abrufen. [App-Fristen und Geräte](AppFreigaben343.md)
+
 ## Die richtige Probe wählen
 
 | Fragestellung | Vorgehen | Aussage |

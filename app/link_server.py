@@ -53,6 +53,7 @@ class Hub:
         self.listener=self.worker=self.sock=self.reader=self.partner=None
         self.closed=threading.Event()
         self.brand=False
+        self.command_check=None
         self.facility=False
         self.operations=False
         self.generation=0
@@ -133,6 +134,8 @@ class Hub:
     def call(self,verb,emit=None,**data):
         if not self.connected or not self.partner.alive:raise wire.offline()
         t=diag.current()
+        if verb=="begin" and self.command_check is not None:
+            data["memberCheck"]=self.command_check
         self.seq+=1
         seq=self.seq
         try:
@@ -176,7 +179,7 @@ class Hub:
                 self.partner=providers.PartnerHost(lab_store.components(gw.path)[2],hello["callback"])
                 self.ticket=secrets.token_hex(32)
                 sock.settimeout(30)
-                wire.send(sock,wire.profile(type="welcome",ticket=self.ticket,
+                wire.send(sock,wire.profile(type="welcome",ticket=self.ticket,memberCommit=1,
                     generation=self.generation+1,slot=self.slot,clock=gw.initial_clock,
                     simulatorVersion=wire.SIM_VERSION,webPort=self.web_port,webKey=self.secret,
                     partnerPort=self.partner.port,partnerKey=self.partner.key))
@@ -228,7 +231,12 @@ class Hub:
             if not wire.auth(self.ticket,hello.get("ticket")) or not self.alive:return
             if wire.matches(wire.SUPPORT,support):t.ref=support
             try:
-                value=self.gateway.routed("manager",packet.get("session"),op,data)
+                # Der gemeinsame Schreiber hält gateway.guard bis zur Antwort.
+                self.command_check=packet.get("memberCheck")
+                try:
+                    value=self.gateway.routed("manager",packet.get("session"),op,data)
+                finally:
+                    self.command_check=None
                 response=dict(v=wire.V,result=value)
             except Exception as exc:
                 response=dict(v=wire.V,error=wire.error(describe(exc,op)))

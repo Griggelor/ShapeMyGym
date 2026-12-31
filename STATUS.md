@@ -9,6 +9,12 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R4
+
+Die [Stabilisierungsrunde](docs/Stabilisierung349.md) bearbeitet die 21 ursprünglich priorisierten Fachbefunde aus R3. Im [Backlog](docs/BACKLOG.md) sind jetzt 45 von 85 Karten erledigt. Von den 40 offenen Punkten betreffen 17 die höchste Priorität. Die Zuordnung bezieht sich auf den jeweiligen Testumfang der Karte. Für 3.28 gibt es noch keine stabile Ausgabe.
+
+Zusätzlich zu Fachtests und Browserläufen prüft ein [Kandidatenbericht](scripts/kandidat349.py) die Identität und den Start des konkreten Gesamtpakets. Der [Betriebsnachweis](docs/Dauerstand344.md) unterscheidet den Quellstand der laufenden Messung vom aktuellen Code. Frühere Messungen zählen ausschließlich für die jeweilige Ausgabe.
+
 ## Entwicklungsstand 3.27.0 R3
 
 [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md) · Die lokale Testausgabe bleibt auf neue synthetische Bestände beschränkt. Keine stabile Freigabe. Die offenen fachlichen Befunde und fehlenden Abnahmen werden getrennt geführt.

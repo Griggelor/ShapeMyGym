@@ -11,7 +11,6 @@ import sqlite3
 import tempfile
 from pathlib import Path
 from contextlib import contextmanager, closing
-from functools import lru_cache
 
 from app import db
 from app.betriebsschutz331 import private_directory, private_opener
@@ -74,16 +73,9 @@ def _lock(target, shared, size):
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
-def _schema(conn):
-    sql = """SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'
-             ORDER BY type, name"""
-    return [(kind, name, ' '.join(text.split()) if text else '') for kind, name, text in conn.execute(sql)]
-
-
-@lru_cache(maxsize=1)
-def _reference():
-    with db.reference_database() as conn:
-        return _schema(conn)
+# Bisherige Namen für die Übernahme- und Archivwerkzeuge beibehalten.
+_schema = db.schema
+_reference = db.reference_schema
 
 
 def check_site_links(conn):
@@ -93,23 +85,12 @@ def check_site_links(conn):
 
 
 def inspect_database(conn, mode):
-    conn.execute("PRAGMA trusted_schema=OFF")
-    ensure(_schema(conn) == _reference(), "Fremde Datei oder abweichende Datenbankstruktur.")
-    db.check_site_keys(conn,preparing_restore=True)
-    db.check_site_links(conn)
+    ensure(mode in ("demo","leer"), "Unbekannter Startmodus.", code="START_MODE")
+    db.inspect_contents(conn,preparing_restore=True,mode=mode)
     ensure([r[0] for r in conn.execute("PRAGMA integrity_check")] == ["ok"],
            "Die Sicherung ist beschädigt.")
-    ensure(not conn.execute("PRAGMA foreign_key_check").fetchone(), "Fehlerhafte Datenverweise.")
-    meta = dict(conn.execute("SELECT key,value FROM meta"))
-    ensure(meta.get("mode") == mode and meta.get("version") == "1",
-           "Falscher Datenbestand oder unbekannte Datenbankversion.")
-    from app.settings322 import verify_history
-    verify_history(conn)
     from app.altfaelle3222 import verify_history as verify_cases
     verify_cases(conn)
-    if mode == "leer":
-        ensure(not conn.execute("SELECT 1 FROM users WHERE demo!=0").fetchone(),
-               "Demokonto im Arbeitsbereich erkannt.")
     return {t: conn.execute("SELECT COUNT(*) FROM " + t).fetchone()[0]
             for t in ("members", "contracts", "fin_invoices")}
 

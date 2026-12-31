@@ -4,6 +4,7 @@ import re
 from datetime import timedelta
 
 from . import facility
+from .access import VISIT_SQL
 from .common import SITES, audit, berlin, eligible, ensure, iso, now, one, rows
 from .operations import _all, _digest, _get, _identifier, _key, _save, _text
 
@@ -83,8 +84,8 @@ def _metrics(db,ctx,site,days):
         COUNT(CASE WHEN amount>paid+credit AND due<? THEN 1 END) AS overdue,
         COUNT(CASE WHEN review!='' OR dispute=1 OR i.id IN (SELECT invoice_id FROM fin_attempts WHERE status='unknown') THEN 1 END) AS checkPayment
         FROM fin_invoices i WHERE site=?""",(day,site)))
-    visits=dict(db.execute("""SELECT day,COUNT(*) FROM access_events WHERE site=? AND day BETWEEN ? AND ?
-             AND decision='granted' AND (door IN ('opened','open_alarm') OR resolution='used') GROUP BY day""",(site,days[0],day)))
+    visits=dict(db.execute(f"""SELECT day,COUNT(*) FROM access_events WHERE site=? AND day BETWEEN ? AND ?
+             AND {VISIT_SQL} GROUP BY day""",(site,days[0],day)))
     trend=[visits.get(d,0) for d in days]
     result.update(today=trend[-1],week=sum(trend[-7:]),previous=sum(trend[:7]))
     result["unresolved"]=db.execute("SELECT COUNT(*) FROM access_events WHERE site=? AND pending=1",(site,)).fetchone()[0]

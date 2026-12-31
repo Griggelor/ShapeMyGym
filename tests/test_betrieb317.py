@@ -96,6 +96,71 @@ class Report(unittest.TestCase):
         store.write_report(self.root/ops.recovery317.REPORT,dict(ok=True))
         self.assertTrue(ops.maintenance_fault(self.root))
 
+    def test_archive_capacity(self):
+        for count,state in ((3686,'normal'),(3687,'warning'),(4096,'full'),(4097,'blocked')):
+            with self.subTest(count=count):
+                store.write_report(self.root/ops.SIGNAL,dict(stamp=int(time.time()),task='idle',
+                    mirror=True,port=1,initial=False,archives=count,freeMiB=512))
+                store.write_report(self.root/store.INFO,dict(ok=True,code='OK',at=now(),latest=now(),
+                    sameDevice=False,freeMiB=256,total=1,copied=1,unchanged=0,rejected=0,
+                    empty=0,kept=1,bytes=100,targetCount=count))
+                before={p.name:p.read_bytes() for p in self.root.iterdir() if p.is_file()}
+                report=ops.overview(self.root)
+                for side,free in (('sourceCapacity',512),('mirrorCapacity',256)):
+                    self.assertEqual(report[side],dict(count=count,limit=4096,state=state,
+                        freeMiB=free,seconds=max(0,4096-count)*900))
+                self.assertEqual(before,{p.name:p.read_bytes() for p in self.root.iterdir() if p.is_file()})
+        for unknown in (None,-1,True,"abc"):
+            self.assertIsNone(ops.capacity(unknown,0))
+
+    def test_setup_and_age_at_both_targets(self):
+        profile=secrets.token_hex(8)
+        (self.root/'profil.id').touch(mode=0o600)
+        (self.root/'profil.id').write_text(profile)
+        def signal(initial):
+            store.write_report(self.root/ops.SIGNAL,dict(stamp=int(time.time()),task='idle',
+                               mirror=True,port=1,initial=initial))
+        def reports(source,copy):
+            r=ops.recovery317._report()
+            if source:
+                r.update(ok=True,code='BACKUP_OK',ready=True,createdAt=source,checked=1)
+            else:
+                r.update(code='BACKUP_EMPTY')
+            a=dict(ok=bool(copy),code='OK' if copy else 'EMPTY',at=now(),latest=copy,sameDevice=True,
+                   freeMiB=100,total=1,copied=int(bool(copy)),unchanged=0,rejected=0,
+                   empty=int(not copy),kept=int(bool(copy)),bytes=100 if copy else 0)
+            ops.recovery317._publish(self.root,profile,r)
+            store.write_report(self.root/store.INFO,a)
+        signal(True)
+        reports(None,None)
+        self.assertFalse(ops.maintenance_fault(self.root))
+        signal(False)
+        reports(now(),now())
+        self.assertFalse(ops.maintenance_fault(self.root))
+        old=(datetime.now(timezone.utc)-timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        for bad in (None,old):
+            for name in ('rehearsal','archive'):
+                with self.subTest(name=name,old=bool(bad)):
+                    reports(bad,now()) if name=='rehearsal' else reports(now(),bad)
+                    self.assertTrue(ops.maintenance_fault(self.root))
+                    row=ops.overview(self.root)[name]
+                    self.assertTrue(row['reportFresh'])
+                    self.assertFalse(row['dataFresh'])
+                    self.assertFalse(row['fresh'])
+        reports(now(),now())
+        self.assertFalse(ops.maintenance_fault(self.root))
+
+    def test_maintenance_observes_committed_setup_after_restart(self):
+        from betrieb317 import Maintenance
+        with serve(self.root) as server:
+            observer=Maintenance(self.root,0,None)
+            observer.publish()
+            self.assertTrue(ops.state(self.root)['initial'])
+            server.service.request('','setup',dict(password=secrets.token_urlsafe(27)))
+            for worker in (observer,Maintenance(self.root,0,None)):
+                worker.publish()
+                self.assertFalse(ops.state(self.root)['initial'])
+
     def test_no_stale_success(self):
         record=dict(ok=True,code='OK',at='2026-01-01T10:00:00Z',latest=now(),sameDevice=True,
                     freeMiB=100,total=1,copied=1,unchanged=0,rejected=0,empty=0,kept=1,bytes=100)

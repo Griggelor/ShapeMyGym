@@ -143,7 +143,7 @@ def _copies(path):
                     return None  # Lesetransaktion begrenzen, keine Teilsumme melden
                 if pattern.fullmatch(item.name):
                     info = item.stat(follow_symlinks=False)
-                    if stat.S_ISREG(info.st_mode):
+                    if stat.S_ISREG(info.st_mode) and info.st_size > 0:
                         count += 1
                         size += info.st_size
     except FileNotFoundError:

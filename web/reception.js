@@ -154,7 +154,10 @@
       ${front(s)?"<th>Mitglied</th>":""}<th>Prüfung</th><th>Türkontakt</th></tr></thead><tbody>${data.map(e=>
       `<tr><td>#${esc(e.id)}<br><small>${esc(e.reader)}</small></td><td>${esc(time(e.created))}</td>
         ${front(s)?`<td>${e.member_id?`<button class="ghost sm" data-member="${esc(e.member_id)}">${esc(names(s,e.member_id))}</button>`:"–"}<br><small>${esc(e.kind?partner(e.kind):"")}</small></td>`:""}
-        <td>${state(e.decision)}<br><small>${esc(e.reason)}</small></td><td>${esc(move(e.door))}<br>${e.pending?badge("Prüfen","warn"):e.resolution?badge("Geklärt","good"):""}</td></tr>`).join("")}</tbody></table></div>`}
+        <td>${state(e.decision)}<br><small>${esc(e.reason)}</small>
+          ${e.decision==="unclear"&&e.first_visit!=null?"<br><small>Partnerregistrierung bestätigt</small>":""}</td>
+        <td>${esc(move(e.door))}<br>${e.pending?badge("Prüfen","warn"):e.resolution==="used"?
+          badge("Besuch bestätigt","good"):e.resolution==="failed"?badge("Kein Besuch","neutral"):""}</td></tr>`).join("")}</tbody></table></div>`}
       </section>`;
   }
   function portal(s){
@@ -181,7 +184,13 @@
   function partners(s){
     const rs=s.access.reports;
     const open=rs.filter(r=>r.status==="open");
-    const fmt = r => r.status==="resolved"?badge("Geklärt","good"):r.status==="open"?badge("Prüfen","warn"):badge("Stimmt","good");
+    const fmt = r => r.pendingVisits?badge("Vorläufig · "+r.pendingVisits+" offen","warn"):
+      r.status==="open"?badge("Prüfen","warn"):(r.amendments||[]).some(a=>!a.reviewed)?
+      badge("Nachtrag prüfen","warn"):r.status==="resolved"?badge("Geklärt","good"):badge("Stimmt","good");
+    const notes = r => (r.amendments||[]).map(a=>`<div class="stack">
+      <small>Besuch #${esc(a.event)} nachträglich bestätigt · ${esc(time(a.at))}</small>
+      ${a.reviewed?badge("Nachtrag geprüft","good"):billing(s)?
+        `<button class="sm" data-acc-settle="${r.id}" data-acc-event="${esc(a.event)}">Nachtrag prüfen</button>`:""}</div>`).join("");
     return `<div class="stack"><div class="grid three">${stat("Monatsberichte",rs.length,s.ctx.site)}
       ${stat("Abweichende Berichte",open.length,"Noch ungeklärt")}${stat("Offene Einheiten",s.access.summary.difference,"Absolute Abweichungen")}</div>
       <section class="card stack"><div class="row between"><h2>Gutschriften je Netzwerk</h2>${billing(s)?`<div class="row"><button id="acc-download">CSV exportieren</button><button class="primary" id="acc-import">Berichte importieren</button></div>`:""}</div>
@@ -190,10 +199,10 @@
       ${billing(s)?"<th>Gutschrift</th><th>Auszahlung</th>":""}<th>Status</th></tr></thead><tbody>
       ${rs.map(r=>`<tr><td>${esc(partner(r.partner))}<br><small>${esc(r.period)} · #${r.id}</small></td><td>${r.expected}<br><small>${r.visits} − ${r.excluded}</small></td>
       <td>${r.credited}</td><td>${r.difference}</td>${billing(s)?`<td>${money(r.credit)}<br><small>Soll ${money(r.unit*r.credited)}</small></td><td>${money(r.payout)}</td>`:""}
-      <td>${fmt(r)}${r.resolution?`<br><small>${esc(r.resolution)}</small>`:""}${r.status==="open"&&billing(s)?`<button class="sm" data-acc-settle="${r.id}">Klären</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:"<p>Noch keine Berichte.</p>"}</section>
+      <td>${fmt(r)}${r.resolution?`<br><small>${esc(r.resolution)}</small>`:""}${r.status==="open"&&billing(s)?`<button class="sm" data-acc-settle="${r.id}">Klären</button>`:""}${notes(r)}</td></tr>`).join("")}</tbody></table></div>`:"<p>Noch keine Berichte.</p>"}</section>
       <section class="card stack"><h2>Lokale Zutritte zum Vergleich</h2>
-      <p class="muted">Freigabe, Türbewegung und Vergütung sind getrennte Nachweise. Ein Wiedereintritt kann zur gleichen Vergütung gehören.</p>
-      ${s.access.visits.length?s.access.visits.map(v=>`<div class="row between"><strong>${esc(partner(v.partner))} · ${esc(v.period)}</strong><span>${v.approved} ${v.approved===1?"Freigabe":"Freigaben"} · ${v.moved} ${v.moved===1?"Öffnung":"Öffnungen"}</span></div>`).join(""):"<p>Keine bestätigten Partnerzutritte.</p>"}</section></div>`;
+      <p class="muted">Besuche umfassen auch manuelle Bestätigungen. Diese ändern weder das Türsignal noch die Vergütung.</p>
+      ${s.access.visits.length?s.access.visits.map(v=>`<div class="row between"><strong>${esc(partner(v.partner))} · ${esc(v.period)}</strong><span>${v.approved} ${v.approved===1?"Freigabe":"Freigaben"} · ${v.moved} ${v.moved===1?"Öffnung":"Öffnungen"}${Number.isInteger(v.visits)?" · "+v.visits+(v.visits===1?" Besuch":" Besuche"):""}</span></div>`).join(""):"<p>Keine bestätigten Partnerzutritte.</p>"}</section></div>`;
   }
   function render(s){
     if(s.page==="partners") return partners(s);
@@ -221,55 +230,92 @@
     if(reason.includes("Zeitfenster")||reason.includes("Tarifzeit"))return "Die im Vertrag angegebenen Zutrittszeiten prüfen.";
     return "Bitte Vertragsstatus und Zutrittsprotokoll mit dem Studioteam prüfen.";
   }
-  async function check(s,payload,op="scan"){
-    if(!mayScan(s))return;
+  let scanNumber=0,cameraNumber=0;
+  function readerView(s){
+    const stamp=ui.viewStamp(),session=ui.token(),site=s.ctx.site;
+    const view=document.getElementById("view"),page=view?.dataset.page;
+    const reader=by("reader"),contract=by("contract"),test=args(s),choice=contract?.value;
+    const active=()=>session===ui.token()&&site===ui.site()&&
+      document.getElementById("view")?.dataset.page===page;
+    const same=()=>{
+      const current=args(s);
+      return active()&&view===document.getElementById("view")&&reader===by("reader")&&
+        test.reader===current.reader&&test.scenario===current.scenario&&test.clock===current.clock&&
+        choice===by("contract")?.value;
+    };
+    return {stamp,active,same,test,choice,valid:()=>ui.viewStamp()===stamp&&same()};
+  }
+  async function check(s,payload,op="scan",replay=null){
+    const origin=readerView(s),number=++scanNumber;
+    if(!mayScan(s)||!origin.valid())return;
     if(sandbox(s)&&s.partnerProfile.wellpass&&!confirm("Testcode in "+s.ctx.site+" prüfen? Bei einem Wellpass-Vertrag wird der EGYM-Testserver angesprochen. Ein erfolgreicher Zutritt kann dort einen Testbesuch auslösen.")){
       if(by("video"))close();
       return;
     }
-    const test=args(s), r=await call("access."+op,{...test,...payload});
-    const oldChoice=by("contract")?.value;
-    if(by("replay")||by("active")||by("kapri-input")||by("video")) close();
-    await refresh();
-    if(oldChoice&&by("contract")){by("contract").value=oldChoice;by("contract").onchange()}
+    const modal=()=>document.querySelector("#modal[open] .modal-inner"),source=modal();
+    const valid=()=>number===scanNumber&&origin.valid()&&modal()===source;
+    const test=replay||origin.test,r=await call("access."+op,{...test,...payload},valid);
+    if(!valid())return;
+    if(source)close();
+    const redraw=()=>number===scanNumber&&origin.same()&&!modal();
+    if(!await window.fitRefresh(redraw)||ui.viewStamp()!==origin.stamp+1||!origin.active()||
+       number!==scanNumber||modal())return;
+    for(const field of ["reader","scenario","clock"]){
+      if(by(field)&&test[field]!==undefined)by(field).value=test[field];
+    }
+    if(origin.choice&&by("contract")){by("contract").value=origin.choice;by("contract").onchange()}
+    const reader=ui.readerAt(r.id)||r.reader||(op==="scan"?test.reader:"im Protokoll prüfen");
+    const scenario=by("scenario")?.selectedOptions?.[0]?.textContent;
     dialog("Einlassprüfung",`<div class="stack"><div class="row">${state(r.decision)}<span>Vorgang #${r.id}</span></div>
+      <p>Standort ${esc(s.ctx.site)} · Leser ${esc(reader)}${scenario?" · "+esc(scenario):""}</p>
       <h2>${esc(r.reason)}</h2>${test.clock?msg("Tarifzeit im Test "+test.clock+" Uhr"):""}<p>Türkontakt · ${esc(move(r.door))}</p>
       ${r.pending?msg("Den Vorgang unter „Offene Zutrittsfälle“ prüfen und erst nach Abgleich einen neuen Versuch starten.",true):""}
       ${r.decision==="denied"&&!r.pending?msg(denialHelp(s,r.reason),true):""}
       ${r.ref?`<p class="small">${esc(ui.support(r))}</p>`:""}
       <p class="small muted">Simulation ohne Wirkung auf eine reale Tür.</p>
       <div class="row"><button class="primary" data-close>Fertig</button>${payload.token&&!sandbox(s)?'<button id="acc-replay">Doppelscan testen</button>':""}</div></div>`);
-    listen("replay",()=>check(s,payload));
+    listen("replay",()=>check(s,payload,op,test));
   }
   async function camera(s){
     if(!window.BarcodeDetector || !navigator.mediaDevices?.getUserMedia){
       ui.browserIssue("CAMERA","Dieser Browser unterstützt keine QR-Kamera. Bitte Code einfügen oder USB-Leser nutzen.");return;
     }
+    const origin=readerView(s),number=++cameraNumber;
+    if(!origin.valid())return;
     const detector=new BarcodeDetector({formats:["qr_code"]});
     const modal=dialog("Testcode scannen",'<video id="acc-video" muted playsinline style="width:100%"></video><p class="muted">Nur SMG-Testcodes werden ausgewertet.</p>');
+    const video=by("video");
+    const active=()=>cameraNumber===number&&modal.open&&video===by("video")&&origin.valid();
     let media;
-    const stop=()=>media?.getTracks().forEach(t=>t.stop());
-    modal.addEventListener("close",stop,{once:true});
+    const stop=()=>{
+      if(!media)return;
+      media.getTracks().forEach(t=>t.stop());
+      video.srcObject=null;media=null;
+    };
+    // Ein vorheriger Dialog kann sein close-Ereignis erst nach dem Öffnen
+    // dieses Fensters verschicken. Nur die eigene Aufnahme beenden.
+    const closed=()=>{if(!active())stop()};
+    modal.addEventListener("close",closed);
     try{
       media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});
-      if(!modal.open)return;
-      const video=by("video");
+      if(!active())return;
       video.srcObject=media;
       await video.play();
-      while(modal.open){
+      while(active()){
         const found=await detector.detect(video);
-        if(!modal.open)break;
+        if(!active())break;
         const qr=found.find(x=>/^SMG-[A-Z2-7]{26}$/.test(x.rawValue));
-        if(qr){stop();await check(s,{token:qr.rawValue});break}
+        if(qr){stop();return check(s,{token:qr.rawValue})}
         await new Promise(resolve=>setTimeout(resolve,220));
       }
     }catch(error){
-      if(modal.open) close();
+      if(!active())return;
+      close();
       if(["NotFoundError","NotAllowedError","NotReadableError"].includes(error.name)){
         return ui.browserIssue("CAMERA","Keine Kamera verfügbar oder freigegeben. Bitte Code einfügen oder USB-Leser nutzen.");
       }
       throw error;
-    }finally{stop()}
+    }finally{modal.removeEventListener("close",closed);stop()}
   }
   function importDialog(s){
     dialog("Monatsberichte importieren",`<div class="stack">
@@ -388,6 +434,7 @@
     document.querySelectorAll("[data-acc-case]").forEach(b=>b.onclick=()=>{
       const e=s.access.pending.find(x=>x.id===Number(b.dataset.accCase));
       dialog("Vorgang #"+e.id,`<div class="stack"><p>${esc(e.reason)}</p>
+        ${e.called?msg("Bestätige den tatsächlichen Besuch vor Ort. Eine Registrierung beim Partner allein zählt nicht als Besuch."):""}
         ${msg("Nur nach Abgleich entscheiden. Bei nachgewiesenem Fehlschlag wird ein verbrauchtes Kartenrecht einmalig zurückgegeben.",true)}
         <div class="row"><button id="acc-used">${e.door==="open_alarm"?"Türschluss bestätigt":"Besuch bestätigt"}</button>
         ${e.door!=="open_alarm"?'<button id="acc-failed">Kein Besuch</button>':""}</div></div>`);
@@ -401,12 +448,12 @@
       download("Abgleich-"+s.ctx.site+".csv",[columns,...csv].join("\r\n")+"\r\n");
     });
     document.querySelectorAll("[data-acc-settle]").forEach(b=>b.onclick=()=>{
-      const id=Number(b.dataset.accSettle);
-      dialog("Partnerfall #"+id,`<div class="stack"><p>Der Abgleich dokumentiert das Ergebnis. Die importierten Zahlen bleiben unverändert.</p>
+      const id=Number(b.dataset.accSettle),event=Number(b.dataset.accEvent);
+      dialog(event?"Nachtrag zu Besuch #"+event:"Partnerfall #"+id,`<div class="stack"><p>Der Abgleich dokumentiert das Ergebnis. Die importierten Zahlen bleiben unverändert.</p>
         <label>Ergebnis<select id="acc-reason"><option>Nachzahlung gebucht</option><option>Differenz bestätigt</option><option>Manuell abgeglichen</option></select></label>
         <div><button class="primary" id="acc-resolved">Als geklärt markieren</button></div></div>`);
       listen("resolved",async()=>{
-        await call("access.settle",{id,reason:by("reason").value});close();await refresh();toast("Fall abgeschlossen.");
+        await call("access.settle",{id,...(event?{event}:{}),reason:by("reason").value});close();await refresh();toast(event?"Nachtrag geprüft.":"Fall abgeschlossen.");
       });
     });
   }

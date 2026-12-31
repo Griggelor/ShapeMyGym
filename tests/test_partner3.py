@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 from app import db, finance, providers, providers_state as state, providers_wire as wire
 from app.common import AppError, one
+from tests.ersatz import substitute
 
 
 class Partner3(unittest.TestCase):
@@ -41,6 +43,74 @@ class Partner3(unittest.TestCase):
 
     def pay(self, **args):
         return finance.handle(self.db, self.ctx, "pay", dict(invoice_id=self.iid, method="card", **args))
+
+    def test_receipt_without_second_admission_after_ticket_expiry(self):
+        from app import access
+        from app.common import SITES, sim_time
+        for n,site in enumerate(SITES):
+            cid = n*10+6
+            ctx = dict(self.ctx,site=site)
+            def call(op,**data):
+                return access.handle(self.db,ctx,op,data)
+            with self.scope(site):
+                call("link",contract_id=cid,code="123456789")
+                call("checkin",contract_id=cid)
+                ticket = call("issue",contract_id=cid)
+                with substitute(access,"time",SimpleNamespace(time=lambda:ticket["expires"]-.05)):
+                    event = call("scan",token=ticket["token"],clock="12:00")
+                self.assertEqual((event["decision"],event["door"],event["pending"]),("unclear","none",1))
+            self.db.close()
+            self.restart(self.path)
+            db.setup(self.manager,simulator=True)
+            self.db = db.connect(self.manager)
+            self.addCleanup(self.db.close)
+            before = self.backend.snapshot()
+            log = len(self.log)
+            original = self.backend.exchange
+            def mismatch(request):
+                answer = original(request)
+                self.assertEqual(request["op"],"admission_check")
+                answer["result"]["receipt"] += 1
+                return answer
+            with substitute(self.backend,"exchange",mismatch),self.scope(site):
+                with self.assertRaisesRegex(AppError,"Partnerquittung"):
+                    call("resolve",id=event["id"],resolution="used")
+                self.assertEqual(len(access.view(self.db,ctx)["pending"]),1)
+            resolution = ("used","failed")[n]
+            with self.scope(site):
+                call("resolve",id=event["id"],resolution=resolution)
+                with self.assertRaises(AppError):
+                    call("resolve",id=event["id"],resolution=resolution)
+                self.assertEqual(self.db.execute("""SELECT decision,door,first_visit,pending,resolution
+                    FROM access_events WHERE id=?""",(event["id"],)).fetchone()[:],
+                    ("unclear","none",1,0,resolution))
+            self.assertEqual([x["op"] for x in self.log[log:]],["admission_check","admission_check"])
+            self.assertEqual(self.backend.snapshot(),before)
+            self.restart(self.path)
+            with self.scope(site),sim_time(elapsed=300):
+                call("checkin",contract_id=cid)
+                fresh = call("issue",contract_id=cid)["token"]
+                result = call("scan",token=fresh,clock="12:00")
+                self.assertEqual((result["door"],result["first_visit"]),("opened",False))
+                self.assertEqual(call("scan",token=fresh,clock="12:00")["door"],"none")
+                self.assertEqual(self.db.execute("""SELECT COUNT(*) FROM access_events
+                    WHERE site=? AND contract_id=? AND door='opened'""",(site,cid)).fetchone()[0],1)
+
+    def test_late_simulation_without_partner_commit_keeps_first_visit(self):
+        from app import access
+        def call(op,**data):
+            return access.handle(self.db,self.ctx,op,data)
+        with self.scope():
+            call("link",contract_id=6,code="123456789")
+            call("checkin",contract_id=6)
+            ticket = call("issue",contract_id=6)
+            event = call("scan",token=ticket["token"],clock="12:00",scenario="late")
+            call("resolve",id=event["id"],resolution="used")
+        self.restart(self.path)
+        with self.scope():
+            call("checkin",contract_id=6)
+            ticket = call("issue",contract_id=6)
+            self.assertIs(call("scan",token=ticket["token"],clock="12:00")["first_visit"],True)
 
     def test_creation_get_and_conflicting_retries(self):
         ref = "a" * 64

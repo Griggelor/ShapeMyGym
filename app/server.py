@@ -45,16 +45,36 @@ class LoginWindow:
         return self.reserve(('member',site,identity))
 
 
+def _check_copy(dst):
+    ensure(dst.execute("PRAGMA journal_mode=DELETE").fetchone()[0].lower()=="delete",
+           "Sicherungsdatei konnte nicht abgeschlossen werden.")
+    ensure(dst.execute("PRAGMA integrity_check").fetchone()[0]=="ok","Sicherung konnte nicht geprüft werden.")
+    ensure(not dst.execute("PRAGMA foreign_key_check").fetchone(),"Zuordnungen der Sicherung prüfen.")
+
+
 def backup(path):
+    import os
     from app.betriebsschutz331 import private_directory, reserve_database
     folder=path.parent/"Sicherungen"
     private_directory(folder, windows_mode=0o777)
     name=path.stem+'-'+now().replace(':','')+'-'+secrets.token_hex(3)+'.sqlite3'
     target=folder/name
-    ensure(reserve_database(target), "Sicherungsdatei bereits vorhanden.")
-    with closing(connect(path)) as db,closing(connect(target)) as dst:
-        db.backup(dst)
-        ensure(dst.execute("PRAGMA integrity_check").fetchone()[0]=="ok","Sicherung konnte nicht geprüft werden.")
+    staged=target.with_suffix('.part')
+    ensure(reserve_database(staged), "Arbeitsdatei bereits vorhanden.")
+    try:
+        with closing(connect(path)) as db,closing(connect(staged)) as dst:
+            db.backup(dst)
+            _check_copy(dst)
+        # Beide Varianten scheitern bei belegtem Ziel, auch bei Konkurrenz.
+        try:
+            if os.name=="nt":
+                staged.rename(target)
+            else:
+                os.link(staged,target)
+        except FileExistsError:
+            ensure(False, "Sicherungsdatei bereits vorhanden.")
+    finally:
+        staged.unlink(missing_ok=True)
     return name
 
 class Service:
@@ -70,6 +90,7 @@ class Service:
         self.path=Path(path).resolve()
         self.sessions={}
         self.guard=threading.RLock()
+        self.journals=None
         self.failures=[]
         self.member_logins=LoginWindow()
 
@@ -77,7 +98,12 @@ class Service:
         t=diag.current()
         if t:t.step="connect"
         with closing(connect(self.path)) as db:
-            if op!="ai.infer":db.execute("BEGIN" if op=="diagnostics" or (op in ("vertrag.legacyList","vertrag.legacyDetail","leitung.board","finanz.page","studio.task_page","studio.profileCatalog","studio.profileRead") and not self.simulator) else "BEGIN IMMEDIATE")
+            if op!="ai.infer":
+                # Der Monatsexport schreibt ins Audit. Freigaben prüfen erneut unter Schreibsperre.
+                reading=op in ("vertrag.legacyList","vertrag.legacyDetail","leitung.board","finanz.page",
+                               "finanz.summary","finanz.chunk","finanz.abort","finanz.compare",
+                               "studio.task_page","studio.profileCatalog","studio.profileRead")
+                db.execute("BEGIN" if op=="diagnostics" or (reading and not self.simulator) else "BEGIN IMMEDIATE")
             try:
                 if t:t.step="authorize"
                 app_site=data.get("_site") if member_deadline is not None else None
@@ -168,9 +194,13 @@ class Service:
                 self.sessions[token]=(u['login'],u['version'],time.monotonic()+3600*6)
             return {"session":token,"site":SITES[0] if u["site"]=="*" else u["site"],"role":u["role"]}
         if op=="logout":
-            with self.guard:self.sessions.pop(token,None)
+            with self.guard:
+                self.sessions.pop(token,None)
+                if self.journals and isinstance(token,str):
+                    self.journals.logout(hashlib.sha256(token.encode()).digest())
             return {}
         ctx=self.context(db,token,d.pop("_site",None))
+        ctx=self.journal_context(ctx,token,op)
         t=diag.current()
         if t:t.step="execute"
         if op=="diagnostics":
@@ -182,6 +212,17 @@ class Service:
             engine=game(db,ctx,self.backend)
             return engine.request(op,d,lambda:self.dispatch(db,ctx,op,d))
         return self.dispatch(db,ctx,op,d)
+
+    def journal_context(self,ctx,token,op):
+        if op not in ("finanz.chunk","finanz.abort","finanz.compare","finanz.close"):
+            return ctx
+        # Nur innerhalb des Managers. Weder Sitzung noch Bindung an den Simulator geben.
+        with self.guard:
+            if token not in self.sessions:raise SessionExpired()
+            if self.journals is None:
+                from .finanz319 import JournalTransfers
+                self.journals=JournalTransfers()
+        return dict(ctx,_journal=hashlib.sha256(token.encode()).digest())
 
     def context(self,db,token,site):
         with self.guard:
@@ -207,7 +248,7 @@ class Service:
             return dict(finance=finanzlisten3221.view(db,ctx,d))
         if op.startswith("finanz."):
             from . import finanz319
-            return finanz319.handle(db,ctx,op,d)
+            return finanz319.handle(db,ctx,op,d,transfers=self.journals)
         if op=="member.calendar":
             from . import member_calendar
             return member_calendar.export(db,ctx,d)

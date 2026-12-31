@@ -136,6 +136,17 @@ class Probe:
         self.request("logout")
 
 
+def expired_slots(due, elapsed_ms, period, duration):
+    """Zähle nur Solltermine bis einschließlich der Schlussmessung."""
+    slot = elapsed_ms // (period * 1000)
+    return max(0, min(slot, duration // period + 1) - due // period)
+
+
+def timing_matches(span, measured, drift):
+    # Ganze Sekunden im UTC-Stempel und vier abgerundete Millisekundenwerte.
+    return abs(span-measured) <= drift+1004
+
+
 def measure(probe, proc, result, *, clock=time.monotonic, wall=time.time, sleep=time.sleep, write=emit):
     """Feste Termine einschließlich Endmessung. Ausgelassene Termine nie nachholen."""
     duration, period = result["requestedSeconds"], result["intervalSeconds"]
@@ -155,10 +166,11 @@ def measure(probe, proc, result, *, clock=time.monotonic, wall=time.time, sleep=
         drift = abs(wall() - wall_start - elapsed)
         gap = now - previous
         previous = now
-        missed = max(0, min(int(elapsed // period) * period, duration) - due)
-        if missed > 0:
-            due += missed
-            result["missedSamples"] += missed // period
+        elapsed_ms = int(elapsed * 1000)
+        missed = expired_slots(due, elapsed_ms, period, duration)
+        if missed:
+            due = min(duration, due + missed * period)
+            result["missedSamples"] += missed
         running = proc.poll() is None
         errors = probe.sample(elapsed) if running else ["process"]
         if errors and not failing:
@@ -167,19 +179,20 @@ def measure(probe, proc, result, *, clock=time.monotonic, wall=time.time, sleep=
         result["samples"] += 1
         result["failedSamples"] += int(failing)
         result["errors"] += len(errors)
-        result["elapsedMs"] = int(elapsed * 1000)
+        result["elapsedMs"] = elapsed_ms
         result["maxGapMs"] = max(result["maxGapMs"], int(gap * 1000))
         result["maxClockDriftMs"] = max(result["maxClockDriftMs"], int(drift * 1000))
         for group in errors:
             result["failures"][group] += 1
+        sampled = clock()
         write(dict(event="sample", number=result["samples"], elapsedMs=result["elapsedMs"],
                    gapMs=int(gap * 1000), driftMs=int(drift * 1000),
-                   latencyMs=int((clock() - now) * 1000), failed=errors, missed=missed // period))
+                   latencyMs=int((sampled - now) * 1000), failed=errors, missed=missed))
         if not running:
             return
         if due == duration and elapsed >= duration:
             result["completed"] = True
-            return
+            return sampled
         due = min(duration, due + period)
 
 
@@ -211,7 +224,12 @@ def run(duration, *, write=emit):
     output = write
     run_id = secrets.token_hex(16)
 
+    latency = 0
+
     def write(row):
+        nonlocal latency
+        if row.get("event") == "sample":
+            latency = row["latencyMs"]
         output(dict(row, run=run_id))
 
     phase = "start"
@@ -219,7 +237,9 @@ def run(duration, *, write=emit):
     try:
         code = fingerprint()
         result["backups"] = available()
-        write(dict(event="start", version=VERSION, source=code, startedUtc=timestamp(), requestedSeconds=duration,
+        started = time.monotonic()
+        first = timestamp()
+        write(dict(event="start", timing=2, version=VERSION, source=code, startedUtc=first, requestedSeconds=duration,
                    intervalSeconds=result["intervalSeconds"], backups=result["backups"]))
         with tempfile.TemporaryDirectory(prefix="ShapeMyGym-Dauerprobe-") as directory:
             root = Path(directory)
@@ -238,7 +258,8 @@ def run(duration, *, write=emit):
                     probe = Probe(info, result["backups"])
                     probe.setup()
                     phase = "measurement"
-                    measure(probe, proc, result, write=write)
+                    result["setupMs"] = int((time.monotonic() - started) * 1000)
+                    shutdown = measure(probe, proc, result, write=write)
                     require(result["completed"])
                     phase = "finish"
                     probe.finish()
@@ -249,16 +270,23 @@ def run(duration, *, write=emit):
             phase = "cleanup"
         phase = "source"
         require(fingerprint() == code)
+        result["shutdownMs"] = int((time.monotonic() - shutdown) * 1000)
         phase = "done"
     except KeyboardInterrupt:
         phase = "cancelled"
     except Exception:
         # Nur die feste Phasenkennung ausgeben. Prozess- und HTTP-Fehler können lokale Daten enthalten.
         pass
+    end = timestamp()
+    if phase == "done":
+        span = int((datetime.fromisoformat(end)-datetime.fromisoformat(first)).total_seconds())*1000
+        total = result["setupMs"] + result["elapsedMs"] + latency + result["shutdownMs"]
+        if not timing_matches(span,total,result["maxClockDriftMs"]):
+            phase = "timing"
     ok = (phase == "done" and result["completed"] and result["cleanStop"] and
           not result["errors"] and not result["missedSamples"] and
           result["maxGapMs"] <= 2000 * result["intervalSeconds"] and result["maxClockDriftMs"] <= 30000)
-    write(dict(event="summary", version=VERSION, source=code, endedUtc=timestamp(), phase=phase, ok=ok,
+    write(dict(event="summary", version=VERSION, source=code, endedUtc=end, phase=phase, ok=ok,
                continuous72h=ok and duration == LONG, **result))
     return 0 if ok else 1
 

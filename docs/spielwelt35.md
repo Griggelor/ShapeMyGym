@@ -10,6 +10,10 @@
 4. Öffne das Gerät aus dem Trainingsplan und löse einen Defekt aus. Verfolge, wer den Satz unterbricht, eine andere Station wählt oder auf den nächsten Kurs wartet. Repariere die Station. Im Ferndienst entfallen persönliche Hilfe, Pausenangebot und Umleitung.
 5. Drücke **Weiter** mit 1 oder 5 Spielminuten pro Sekunde. Für längere Läufe gibt es 15 und 60. Unter **Spielmodus** kannst du ganze Tage vorziehen. Vergleiche anschließend in **Bilanz** die abgeschlossenen Besuche, die Rückkehrquote und die Wartezeiten der neun Stationen. Eine Säule wählt einen Spieltag aus. Ein Klick auf eine Station bringt dich zurück zur Karte.
 
+## Standort wechseln
+
+Während des Wechsels zeigt die Auswahl weiter das bestätigte Studio. Aktionen und der Aufruf des Zwillings warten auf die neue Standortantwort. Schlägt das Laden fehl, nennt die Meldung den weiterhin aktiven Standort. Erst nach erfolgreichem Wechsel gehören Auswahl, Marke, Gastliste und Verweis zum Zwilling zusammen zum neuen Studio.
+
 ## Spielzeit und Bewegung
 
 Die Uhr gehört zum Standort und läuft auch bei geschlossenem Browser weiter, solange die Simulation gestartet ist. Mit **Pause** in der Zeitleiste hältst du die Spielzeit an. Das kleine Pausensymbol neben dem Zoom stoppt nur die Animation. Im Zeitraffer kann die Karte mehrere Zwischenschritte überspringen. Ab einem Sprung von mehr als zwölf Minuten zeichnet sie direkt den bestätigten Zustand. Die Simulation bearbeitet weiterhin jede fällige Phase.

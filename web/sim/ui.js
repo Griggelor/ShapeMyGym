@@ -99,7 +99,8 @@ function closeDialog(){
 }
 function popup(title,body){
  closeDialog();
- $('dialog').innerHTML=`<div class="section-title"><h2>${esc(title)}</h2>${btn('closeDialog','×','close')}</div><div class="stack dialogbody">${body}</div>`;
+ $('dialog').innerHTML=`<div class="section-title"><h2 id="game-dialog-title">${esc(title)}</h2>${btn('closeDialog','×','close')}</div><div class="stack dialogbody">${body}</div>`;
+ $('dialog').setAttribute('aria-labelledby','game-dialog-title');
  $('dialog').showModal();$('dialog').scrollTop=0;
 }
 const msg=(text,c='')=>`<div class="message ${c}">${text}</div>`;

@@ -174,24 +174,54 @@ class EdgeHub:
         require(site in SITES)
         age, seen = self._seen(site)
         prefix = _prefix(site)
-        alarm = bool(one(db, "SELECT 1 FROM meta WHERE key GLOB ?", (prefix+"alarm.*",)))
+        waiting = remote315.deferred(db, site)
+        alarm = bool(waiting["active"] or one(db, "SELECT 1 FROM meta WHERE key GLOB ?", (prefix+"alarm.*",)))
         return dict(enabled=self.enabled, online=bool(self.enabled and seen and age < STALE),
-                    seen=seen, age=age if seen else None, pending=len(_pending(db,site)), alarm=alarm)
+                    seen=seen, age=age if seen else None, pending=len(_pending(db,site)), alarm=alarm,
+                    deferred=waiting)
 
     def _alarm(self, db, site, kind, active):
-        key = _prefix(site)+"alarm."+kind
-        if not active:
+        """Beginn und Ende auch ohne freien Fallplatz im selben Schreibvorgang sichern."""
+        prefix = _prefix(site)
+        key = prefix+"alarm."+kind
+        queue = prefix+"deferred."+kind
+        marker = one(db, "SELECT value FROM meta WHERE key=?", (key,))
+        queued = one(db, "SELECT value FROM meta WHERE key=?", (queue,))
+        ts = int(time.time())
+        if active and not (marker or queued):
+            db.execute("INSERT INTO meta VALUES(?,?)", (queue,json.dumps(dict(kind=kind,start=ts))))
+        elif not active and queued:
+            span = strict_json(queued["value"])
+            span["end"] = ts
+            target = prefix+"deferred.review."+str(time.time_ns())+"."+secrets.token_hex(6)
+            db.execute("UPDATE meta SET key=?,value=? WHERE key=?", (target,json.dumps(span),queue))
+        elif not active and marker:
+            live = "live."+marker["value"]
+            case = remote315._get(db, site, live)
+            if case:
+                case.setdefault("interruption",dict(start=case["created"]))["end"] = ts
+                remote315._put(db,site,live,case)
             db.execute("DELETE FROM meta WHERE key=?", (key,))
-            return
-        if one(db, "SELECT 1 FROM meta WHERE key=?", (key,)):
-            return
-        if len(remote315._live(db,site)) >= remote315.MAX_OPEN:
-            return  # Der nächste Prüflauf versucht die noch offene Meldung erneut.
+        if active and not marker:
+            self._dispatch(db,site,queue)
+
+    def _dispatch(self, db, site, key):
+        item = one(db,"SELECT value FROM meta WHERE key=?", (key,))
+        if not item or len(remote315._live(db,site)) >= remote315.MAX_OPEN:
+            return False
+        span = strict_json(item["value"])
+        kind = span.pop("kind")
+        review = "end" in span
         enabled = getattr(getattr(self.service.engine, "alarm", None), "enabled", False)
-        ctx = dict(site=site, user="Standortdienst", alarm=enabled)
+        ctx = dict(site=site, user="Standortdienst", alarm=enabled and not review)
         case = remote315._report(db,ctx,remote315._team(db,site),{"kind":kind},int(time.time()))
+        case["interruption"] = span
+        case["retrospective"] = review
         remote315._put(db,site,"live."+case["id"],case)
-        db.execute("INSERT INTO meta VALUES(?,?)", (key,case["id"]))
+        if not review:
+            db.execute("INSERT INTO meta VALUES(?,?)", (_prefix(site)+"alarm."+kind,case["id"]))
+        db.execute("DELETE FROM meta WHERE key=?", (key,))
+        return True
 
     def tick(self, db):
         if not self.enabled:
@@ -199,13 +229,20 @@ class EdgeHub:
         for site in SITES:
             prefix = _prefix(site)
             armed = one(db,"SELECT 1 FROM meta WHERE key=?", (prefix+"armed",))
-            self._alarm(db,site,"reader",bool(armed and self._seen(site)[0]>=STALE))
+            # Ein Neustart ohne erstes Signal ist noch keine Entwarnung.
+            if armed and self._seen(site)[0] >= STALE:
+                self._alarm(db,site,"reader",True)
             db.execute("""DELETE FROM meta WHERE key GLOB ? AND NOT EXISTS
                 (SELECT 1 FROM access_events WHERE site=? AND pending=1 AND ?||id=meta.key)""",
                 (prefix+"wait.*",site,prefix+"wait."))
             pending = _pending(db,site)
             if not pending or any(time.time()-p["instant"]>=CONTACT for p in pending):
                 self._alarm(db,site,"contact",bool(pending))
+            # Aktuelle Störungen zuerst. Nachsichten in begrenzten Gruppen übernehmen.
+            for item in db.execute("SELECT key FROM meta WHERE key GLOB ? ORDER BY key LIMIT 4",
+                                   (prefix+"deferred.review.*",)).fetchall():
+                if not self._dispatch(db,site,item["key"]):
+                    break
 
     def exchange(self, message, mac):
         require(self.enabled and type(message) is dict and type(mac) is str

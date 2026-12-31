@@ -150,13 +150,14 @@ def report(path, ref="", *, only_issues=False, limit=500):
                     skipped += 1
                 elif not only_issues or row["level"] != "INFO":
                     result.append(row)
-                    if len(result) >= limit:
+                    if len(result) > limit:
                         break
     except (OSError, sqlite3.Error, ValueError):
         available = False
     return dict(version=VERSION, python=".".join(map(str, sys.version_info[:3])),
                 platform=choice(sys.platform,{"linux","win32","darwin"},"other"),
-                keep_days=KEEP_DAYS, max_rows=LIMIT, available=available, skipped=skipped, events=result)
+                keep_days=KEEP_DAYS, max_rows=LIMIT, available=available, skipped=skipped,
+                truncated=len(result)>limit, events=result[:limit])
 
 
 class Trace:

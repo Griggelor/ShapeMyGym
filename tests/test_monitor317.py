@@ -32,11 +32,13 @@ class Events(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         self.inbox = m.Inbox(self.root)
         self.t = int(time.time())-600
+        self.elapsed = 0
 
     def send(self,*steps):
         for kind in steps:
             self.t += 2
-            self.inbox.sample(kind,self.t)
+            self.elapsed += 2
+            self.inbox.sample(kind,self.t,monotonic=self.elapsed)
         return self.inbox.board()
 
     def test_onset_and_recovery(self):
@@ -62,6 +64,24 @@ class Events(unittest.TestCase):
         later = self.send(*["server"]*4)["current"]
         self.assertNotEqual(item["id"],later["id"])
         self.assertIsNone(later["ack"])
+
+    def test_clock_changes_do_not_move_escalation(self):
+        for jump in (-60,60):
+            item=self.send(*["offline"]*3)["current"]
+            self.t+=jump
+            self.assertEqual(self.send(*["offline"]*9)["current"],item)
+            escalated=self.send("offline")["current"]
+            self.assertEqual((escalated["revision"],escalated["level"]),(2,1))
+            self.assertEqual(self.send("offline")["current"],escalated)
+            self.inbox.ack(ref(escalated))
+            self.assertIsNotNone(self.send("ready")["current"]["ack"])
+            self.assertIsNone(self.send("ready")["current"])
+
+    def test_open_unacknowledged_alarm_after_restart(self):
+        self.send(*["channel"]*3)
+        self.inbox=m.Inbox(self.root)
+        self.assertEqual(self.send("channel")["current"]["level"],1)
+        self.assertEqual(self.send("channel")["current"]["revision"],2)
 
     def test_superseded_revision(self):
         item = self.send(*["tls"]*3)["current"]

@@ -44,6 +44,14 @@ def initialize(db, names):
         audit(db,dict(site=site,user="admin"),"Standortprofil","Ersteinrichtung · Version 1")
 
 
+def confirmed_revision(value, digest, requested):
+    """Frühere Quittungen bestehen nur aus dem Abgleichswert."""
+    if value == digest:
+        return None
+    ensure(value == digest+"."+str(requested+1),"Diese Vorgangskennung wurde anders benutzt.")
+    return requested+1
+
+
 def handle(db, ctx, op, d):
     ensure(ctx["role"] == "admin", "Nur die Studioleitung darf Standortprofile bearbeiten.",
            status=403, code="ACCESS_DENIED")
@@ -69,8 +77,8 @@ def handle(db, ctx, op, d):
     digest = hashlib.sha256(json.dumps([ctx["user"],d],sort_keys=True).encode()).hexdigest()
     prior = one(db, "SELECT value FROM meta WHERE key=?", (key,))
     if prior:
-        ensure(prior["value"] == digest, "Diese Vorgangskennung wurde anders benutzt.")
-        return dict(previous, repeat=True)
+        confirmed = confirmed_revision(prior["value"], digest, d["revision"])
+        return dict(previous, repeat=True, confirmedRevision=confirmed)
     ensure(previous["revision"] == d["revision"], "Das Profil wurde inzwischen geändert. Bitte aktualisieren.",
            status=409, code="DB_CONFLICT")
     others = labels(db,(s for s in SITES if s != site))
@@ -84,8 +92,8 @@ def handle(db, ctx, op, d):
     else:
         profile["photoLimits"] = limits
     current = _save(db,site,previous,profile)
-    db.execute("INSERT INTO meta VALUES (?,?)",(key,digest))
+    db.execute("INSERT INTO meta VALUES (?,?)",(key,digest+"."+str(current["revision"])))
     mode = "Ferndienst" if profile["unstaffed"] else "Besetzt"
     audit(db,ctx,"Standortprofil",f"{mode} · Version {current['revision']} · {profile['window']} s · {profile['days']} Tage"
           f" · Fotos je Standort {limits['site']} · je Mitglied {limits['member']}")
-    return dict(current, repeat=False)
+    return dict(current, repeat=False, confirmedRevision=current["revision"])

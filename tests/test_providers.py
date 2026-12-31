@@ -200,6 +200,58 @@ class TestProviders(unittest.TestCase):
             self.assertEqual(one(self.conn, "SELECT COUNT(*) AS n FROM access_reports WHERE status='open' AND site='Nord'")["n"], 3)
             self.assertEqual(one(self.conn, "SELECT COUNT(*) AS n FROM access_reports WHERE site='Sued'")["n"], 1)
 
+    def test_monthly_review_before_and_after_settlement(self):
+        def statement(period):
+            return next(r for r in access.view(self.conn,self.ctx)["reports"]
+                        if r["partner"]=="wellpass" and r["period"]==period)
+
+        def original(period):
+            return one(self.conn,"""SELECT * FROM access_reports WHERE site='Nord'
+                        AND partner='wellpass' AND period=?""",(period,))
+
+        for n,(when,resolution) in enumerate((("before","used"),("after","used"),("after","failed")),1):
+            period = f"2031-0{n}"
+            with self.scope(),sim_time(period+"-20T14:00",elapsed=n*1000):
+                scan = self.visit("scan",token=self.prepare(6),clock="12:00",scenario="no_contact")
+                self.assertEqual(scan["pending"],1)
+                if when=="before":
+                    self.visit("resolve",id=scan["id"],resolution=resolution)
+            with self.scope(),sim_time(f"2031-0{n+1}-01T00:01"):
+                result = providers.settle_month(self.conn,self.ctx,period)
+                report = original(period)
+                self.assertEqual(result.get("pending",0),int(when=="after"))
+                self.assertEqual(statement(period)["preliminary"],when=="after")
+                self.assertEqual((report["visits"],statement(period)["pendingVisits"]),
+                                 (int(when=="before"),int(when=="after")))
+                self.assertEqual(statement(period)["amendments"],[])
+                if when=="after":
+                    self.visit("resolve",id=scan["id"],resolution=resolution)
+            self.conn.close()
+            db.setup(self.path,simulator=True)
+            self.conn = db.connect(self.path)
+            self.addCleanup(self.conn.close)
+            with self.scope(),sim_time(f"2031-0{n+1}-01T00:02"):
+                for _ in range(2):
+                    again = providers.settle_month(self.conn,self.ctx,period)
+                    self.assertEqual((again["new"],again["duplicates"]),(0,2))
+                summary = statement(period)
+                self.assertEqual(summary["pendingVisits"],0)
+                self.assertFalse(summary["preliminary"])
+                if when=="after" and resolution=="used":
+                    amendment, = summary["amendments"]
+                    self.assertEqual((amendment["event"],amendment["reviewed"]),(scan["id"],""))
+                    details = dict(id=report["id"],event=scan["id"],reason="Manuell abgeglichen")
+                    for forbidden in (dict(self.ctx,site="Sued"),dict(self.ctx,role="service")):
+                        with self.assertRaises(AppError):
+                            access.handle(self.conn,forbidden,"settle",details)
+                    self.visit("settle",**details)
+                    with self.assertRaises(AppError):
+                        self.visit("settle",**details)
+                    self.assertTrue(statement(period)["amendments"][0]["reviewed"])
+                else:
+                    self.assertEqual(summary["amendments"],[])
+                self.assertEqual(original(period),report)
+
     def test_context_isolated_and_scope_checked(self):
         def step(site):
             with providers.use(self.backend, site, config={"payment": "unknown" if site == "Nord" else "failed"}):

@@ -55,7 +55,9 @@ Ab 3.26.0 ergänzt die Probe alle Zeilen um dieselbe zufällige Laufkennung. Zu 
 python -B scripts/dauernachweis330.py ../dauerprobe329.jsonl
 ```
 
-Der [Auswerter](../scripts/dauernachweis330.py) verlangt standardmäßig genau einen vollständigen Lauf über 72 Stunden mit 8.641 lückenlosen Messungen, passendem Quellstand und fehlerfreiem Abschluss. Er prüft das Intervall jeder einzelnen Zeile, verstrichene Zeit, Latenz, Zeitabstände, Abweichungen zur Systemuhr sowie die zugehörigen Maximalwerte und Summen. Fremde Zeilen, mehrere aneinandergehängte Läufe, fehlende Stichproben und widersprüchliche Endwerte ergeben einen Fehler.
+Der [Auswerter](../scripts/dauernachweis330.py) verlangt standardmäßig genau einen vollständigen Lauf über 72 Stunden mit 8.641 lückenlosen Messungen, passendem Quellstand und fehlerfreiem Abschluss. Er prüft das Intervall jeder einzelnen Zeile, verstrichene Zeit, Latenz, Zeitabstände, Abweichungen zur Systemuhr sowie die zugehörigen Maximalwerte und Summen. Ein Messpunkt genau am Beginn des Folgeintervalls zählt als verspätet, auch bei der Schlussmessung. Das Format mit `timing=2` misst Einrichtung und Abschluss gesondert. Der Abschluss schließt das Schreiben der letzten Probe ein. Die UTC-Spanne muss zur Summe der Messzeiten passen. Zulässig sind die gemessene Uhrabweichung sowie 1.004 Millisekunden für Rundungen. Bei älteren Protokollen mit identischem Quellprüfwert ohne Einzelzeiten bleiben höchstens zehn zusätzliche Minuten für Einrichtung und Abschluss. Jede Zeile einschließlich der letzten muss mit einem Zeilenumbruch enden. Der Abschluss darf nicht in der Zukunft liegen.
+
+Fremde Zeilen, mehrere aneinandergehängte Läufe, fehlende Stichproben und widersprüchliche Endwerte ergeben einen Fehler.
 
 Bei kurzen Funktionsprüfungen muss der Kurzmodus ausdrücklich angegeben werden. GitHub prüft zusätzlich, dass dasselbe Kurzprotokoll im normalen Prüfmodus abgelehnt wird.
 

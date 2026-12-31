@@ -148,7 +148,7 @@ def _candidates(vault, key, ident, copy, report):
     rejected = set()
     latest_empty = ''
     for path in vault.iterdir():
-        if path.suffix.lower() != '.studioarchiv':
+        if not backup.is_archive(path):
             continue
         need(report['checked'] < LIMIT, 'BACKUP_LIMIT')
         report['checked'] += 1

@@ -80,7 +80,10 @@
   await click('visit');check((await state()).events[0].allowed,'Zutritt nach Zahlung');done();
   test='QR aus der Verwaltung am Spielleser';
   const qr=(await post('access.issue',{contract_id:4})).token;
-  await click('scan');q('#qr').value=qr;await click('submitScan');
+  await click('scan');
+  check(document.getElementById(q('#dialog').getAttribute('aria-labelledby'))===q('#dialog h2')&&
+        q('#dialog h2').textContent.trim(),'Leserdialog ohne Titel');
+  q('#qr').value=qr;await click('submitScan');
   check((await state()).people.find(p=>p.id===4).visits===9,'Kartenverbrauch');done();
   test='Epassi mit abweichendem Konto und falschem Netz';
   await pick(5);await change('#scenario','wrong_account');await click('visit');
@@ -98,7 +101,30 @@
   await click('config');await change('#protocol','qr');await change('#configClock','05:59');
   q('#settings button[type=submit]').click();await until(()=>!q('#site').disabled);
   check((await state()).config.clock==='05:59'&&(await state()).config.protocol==='qr','Konfiguration fehlt');
-  await click('game');await change('#site','Sued');site='Sued';
+  await click('game');
+  const original=window.fetch,prior=document.title;
+  let release,seen=false;
+  const barrier=new Promise(resolve=>release=resolve);
+  window.fetch=async(url,options)=>{
+    const body=url==='/api/v1'?JSON.parse(options.body):{};
+    if(body.op==='sim.state'&&body._site==='Sued'){
+      seen=true;
+      await barrier;
+      return new Response(JSON.stringify({error:'Übungsfehler'}),{status:503})
+    }
+    return original(url,options)
+  };
+  try{
+    const picker=q('#site');
+    picker.value='Sued';
+    const pending=picker.onchange({target:picker});
+    check(seen&&picker.disabled&&picker.value==='Nord'&&q('#mirrorBtn').disabled,'Wechsel ohne bestätigten Standort');
+    release();await pending;
+    check(!picker.disabled&&picker.value==='Nord'&&document.title===prior&&!q('#mirrorBtn').disabled&&
+          q('#notice').textContent.includes('Nord'),'Fehler beim Standortwechsel');
+    q('#notice').hidden=true
+  }finally{release();window.fetch=original}
+  await change('#site','Sued');site='Sued';
   check((await state()).config.protocol==='kapri'&&q('#panel').innerText.includes('Anna Urban'),'Standorttrennung');done();
   test='Doppelscan und Protokoll';
   await click('special');await click('replay');await click('log');

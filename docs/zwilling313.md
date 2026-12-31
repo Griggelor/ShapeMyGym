@@ -10,6 +10,14 @@
 4. Bei Ereignis 27 sind um 17.40 Uhr eine Freigabe und ein Doppelsignal zu sehen. Bis dorthin gibt es sieben Freigaben, eine Ablehnung und ein Doppelsignal. Die letzte Messung von acht Personen stammt von 16.35 Uhr. Der Zähler ist kein hochgerechneter aktueller Wert. Ein leeres Messfeld bedeutet unbekannt.
 5. Mit **Zum Ende** aufholen und **Vergleich starten**. Die beiden Instanzen verarbeiten die Tarifproben im Hintergrund. Das Ergebnis enthält beobachtete Entscheidungen, A, B und deren Übereinstimmung. **Bericht speichern** exportiert diesen Prüfauftrag. Details und alternative Managerpfade stehen im [Vergleich](vergleich313.md).
 
+## Standortwechsel und Beobachtung
+
+Bei einem Standortwechsel leert der Zwilling Zeit, Zählwerte und Bericht. Wiedergabe, Archiv und Vergleich werden nach einer bestätigten Antwort für das gewählte Studio wieder verfügbar. Der Bericht gehört zum letzten abgeschlossenen Prüfauftrag dieses Standorts. `node tests/browser/standort347.js` prüft die Anzeige isoliert mit synthetischen Antworten.
+
+Im Labor zählt erst die tatsächliche Leserprüfung. Scheitert bereits die Kartenausgabe, bleibt das im Spielverlauf sichtbar und erzeugt keine Leserablehnung. Bei `foreign` gilt ausschließlich die Aufnahmeeinstellung am prüfenden Leser. Eine dort unbekannte Karte erscheint ohne Alias und mit unbekanntem Profil. Weder der Tarif noch das Pseudonym des anderen Studios werden übernommen.
+
+Die Kursfolge unterscheidet bestätigte Plätze, Wartelistenanmeldungen und Absagen. Für ältere Spielantworten ohne eindeutiges Buchungsergebnis zeigt der Zwilling eine Aktualisierung. Bei mehr als 2.000 lokalen Eingängen bleiben die jüngsten 2.000 in Eingangsreihenfolge erhalten, auch wenn ein Zeitsprung die Grenze in einer einzigen Gruppe überschreitet.
+
 ## Aufzeichnung
 
 Der Zwilling ist anfangs ausgeschaltet. Unter **Kanäle & Eingang** eine Auswahl speichern und anschließend **Spiegelung starten**. Ohne einen gesonderten externen Schlüssel werden Ereignisse aus dem lokalen Spielverbund beobachtet. Die Anzeige aktualisiert sich etwa alle 1,8 Sekunden. Im Schalter **Nur Eingang & Zähler** sind Zutritt, Durchgang und Personenzähler enthalten. Auch den Sensor bzw. den Zähler selbst im Spiel aktivieren. Der Filter im Zwilling aktiviert keine Spielereignisse.

@@ -13,7 +13,7 @@ const signals=(d,loc)=>{
  return `<div class="srv-lines"><section class="card stack">
   <div class="row between"><h3>Standortdienst</h3>${linked(e.enabled,e.online)}</div>
   <div><strong>${E(loc)}</strong><p class="small muted">${e.seen?'Letzter Kontakt · '+stamp(e.seen):'Kein Lesersignal'}</p></div>
-  <span class="small">${e.enabled?((e.pending===1?'1 Kontaktprüfung offen':e.pending+' Kontaktprüfungen offen')+(e.alarm?' · Störung prüfen':'')):'Im Testverbund verfügbar'}</span>
+  <span class="small">${e.enabled?((e.pending===1?'1 Kontaktprüfung offen':e.pending+' Kontaktprüfungen offen')+(e.alarm?' · Störung prüfen':'')+(e.deferred?.active?' · Ohne Fallplatz '+e.deferred.active:'')+(e.deferred?.review?' · Zur Nachsicht '+e.deferred.review:'')):'Im Testverbund verfügbar'}</span>
  </section><section class="card stack">
   <div class="row between"><h3>Alarmempfänger</h3>${linked(a.enabled,a.connected)}</div>
   <div><strong>${a.enabled?a.pending+' ausstehend':'Separater Testprozess'}</strong>
@@ -42,6 +42,13 @@ function startup(b,detail=false){
   ${detail?`<div class="smg-start-grid">${keys.map(k=>row(bootChecks[k],b.age==null?'Unbekannt':missing.includes(k)?'Prüfen':'OK')).join('')}</div>
   <p class="small">Der lokale Prüfdienst und eine verbundene externe Kontrollstelle sind getrennte Nachweise. Den Empfang am zweiten Rechner prüfen.</p>`:''}</section>`
 }
+function capacity(label,c,short=false){
+ if(!c||short&&c.state==='normal')return '';
+ const status={normal:'Im Rahmen',warning:'90 % erreicht · Aufteilung planen',full:'Grenze erreicht',blocked:'Vollständige Archivprüfung gesperrt'};
+ const space=c.freeMiB==null?'Freier Platz unbekannt':num(c.freeMiB/1024)+' GiB frei';
+ return `<p class="small ${c.state==='normal'?'muted':'smg-hint'}"><strong>${label} · ${status[c.state]}</strong><br>
+   ${c.count} von ${c.limit} Archiven · ${space} · ca. ${num(c.seconds/3600)} h bis zur Dateigrenze im 15-Minuten-Takt</p>`
+}
 function operations(o){
  if(!o)return '';
  const {watch:w,monitor:m,rehearsal:r,archive:a}=o;
@@ -49,8 +56,8 @@ function operations(o){
  const restored=r&&r.fresh&&r.ok&&r.ready&&!r.fallback;
  const seen=m.enabled&&m.connected;
  const copying=o.mirror&&o.task==='copy',run=o.task==='restore';
- const recovering=run?'Prüfung läuft':!r?'Ausstehend':!r.fresh?'Prüfung fällig':r.fallback?'Stand prüfen':r.ok?'Start bestätigt':r.code==='BACKUP_EMPTY'?'Noch leer':'Fehler';
- const copyState=copying?'Kopiert':o.copyDue?'Pausiert':!o.mirror?'Optional':!a?'Ausstehend':!a.fresh?'Prüfung fällig':!a.ok?'Ziel prüfen':a.sameDevice?'Selbes Laufwerk':'Geprüft';
+ const recovering=run?'Prüfung läuft':!r?'Ausstehend':r.reportFresh===false?'Prüfbericht veraltet':r.ok&&r.dataFresh===false?'Archiv zu alt':!r.fresh?'Prüfung fällig':r.fallback?'Stand prüfen':r.ok?'Start bestätigt':r.code==='BACKUP_EMPTY'?'Noch leer':'Fehler';
+ const copyState=copying?'Kopiert':o.copyDue?'Pausiert':!o.mirror?'Optional':!a?'Ausstehend':a.reportFresh===false?'Prüfbericht veraltet':a.ok&&a.dataFresh===false?'Kopie zu alt':!a.fresh?'Prüfung fällig':!a.ok?'Ziel prüfen':a.sameDevice?'Selbes Laufwerk':'Geprüft';
  const copyGood=a&&a.ok&&a.fresh&&!a.sameDevice;
  const jobs=w.services.map(v=>{
    const live=!old&&v.state==='running';
@@ -66,6 +73,7 @@ function operations(o){
  ${o.center?(o.center.active?`<p class="small ${o.center.due?'smg-hint':'muted'}">${o.center.lan?'Privates Netz · '+o.center.peers+(o.center.peers===1?' zugelassene Adresse':' zugelassene Adressen'):'Nur dieser Rechner'} · Zertifikate bis ${stamp(o.center.expiresAt)} · ${o.center.maintenance?'Wechsel ab 03 Uhr bei Fälligkeit':'Wechsel bei Fälligkeit zum Start'}${o.center.due?' · Erneuerung fällig':''}${o.center.renewed?' · Geräte neu koppeln':''}</p>`:'<p class="smg-hint">Aktueller Prüfstand der Zentrale fehlt. Zertifikate und Startfenster prüfen.</p>'):''}
  ${o.center?.prepared?'<p class="small smg-hint">Profilwechsel vorgemerkt. Vor dem Stopp alle Folgeprofile verteilen und mit Starter 59 den Stand prüfen.</p>':''}
  ${startup(o.startup)}
+ ${capacity('Quelle',o.sourceCapacity,true)}${capacity('Zweitziel',o.mirrorCapacity,true)}
  <div class="smg-jobs">${jobs||'<p class="muted small">Aufsicht startet …</p>'}</div>
  <div class="smg-detail">
  <article><span>Kontrollstelle</span>
@@ -87,10 +95,12 @@ function details(o){
  dialog('Betriebsprüfung · Beide Studios',`<div id="ops-info" class="stack">
   ${startup(o.startup,true)}
   <h3>Wiederherstellung</h3><p>${msg}</p>
+  ${capacity('Quelle',o.sourceCapacity)}
   ${row('Zuletzt geprüft',stamp(r?.at))}${row('Verwendeter Stand',stamp(r?.createdAt))}
   ${r?row('Geprüft / übersprungen',r.checked+' / '+r.rejected)+row('Prüfdauer',num(r.durationMs/1000)+' s')+row('Ergebnis',E(r.code)):''}
   <p class="small muted">Bei der Ersteinrichtung kann das erste Archiv noch leer sein. Jede neue Sicherung löst eine Probe aus. Der laufende Server wird dabei nicht umgeschaltet.</p>
   <h3>Zweitkopie</h3>
+  ${capacity('Zweitziel bei letzter Kopierprüfung',o.mirrorCapacity)}
   ${a?row('Neu / bereits vorhanden',a.copied+' / '+a.unchanged)+row('Leer / fehlerhaft',a.empty+' / '+a.rejected)+row('Zeitgruppen der Quelle',a.kept+' Archive')+row('Frei am Ziel',a.freeMiB===null?'Unbekannt':num(a.freeMiB/1024)+' GiB')+row('Ergebnis',E(a.code)):'<p>Für das Zweitziel einen eigenen privaten Ordner zuordnen. Anleitung im Handbuch.</p>'}
   <p class="small muted">Die Zweitkopie enthält verschlüsselte Archive ohne Schlüssel und Hinweisfotos. Bei gleichem Laufwerk können Original und Kopie gemeinsam ausfallen. Es wird nichts automatisch gelöscht.</p>
   ${o.center?'<p class="small">Mit <strong>58_Archivvorschau.cmd</strong> die letzten tatsächlich gestarteten Sicherungen prüfen. Für den Vergleich beider Ablagen das zugeordnete Zweitziel mit --target angeben. Mit <strong>62_Uebernahme.cmd</strong> Beträge und offene Vorgänge je Studio mit der Rückspielkopie vergleichen. Starter 63 zeigt eine Übung mit zwei Archivständen.</p>':''}

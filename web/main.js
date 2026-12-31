@@ -3,6 +3,8 @@
 const {esc:E,money,day,badge,toast,call,refresh,go,form,download,dialog,close,icon:I,brand,auth,token,site}=window.ui;
 const $=id=>document.getElementById(id);
 let s,page,seq=0,connection;
+ui.viewStamp=()=>seq;
+ui.readerAt=id=>s?.access?.events?.find(e=>e.id===id&&e.site===site())?.reader;
 const linked=()=>connection?.mode==='manager';
 const buildText=sim=>linked()?
  'Manager '+E(connection.managerVersion)+' · Verbund mit Simulator '+E(connection.simulatorVersion):
@@ -219,8 +221,8 @@ function home(){
  </div>`
 }
 function memberRows(q=''){
- const query=q.toLowerCase();
- return table(['Mitglied','Nummer','Tarife','Geburtstag',''],s.members.filter(m=>(m.name+' '+m.email+' '+ref(m.id)).toLowerCase().includes(query)).map(m=>`<tr><td><div class="person"><span class="avatar">${initial(m.name)}</span><div>${member(m.id)}<p class="muted small">${E(m.email)}</p></div></div></td><td>M-${ref(m.id)}</td><td>${s.contracts.filter(c=>c.member_id===m.id&&c.status!=='revoked').map(c=>badge(c.tariff_name)).join(' ')||'—'}</td><td>${day(m.birth)}</td><td>${act('Vertrag +','contract',m.id)}</td></tr>`),'Keine passenden Mitglieder.')
+ const query=q.trim().toLowerCase(),number=/^m-[0-9]{4,}$/.test(query);
+ return table(['Mitglied','Nummer','Tarife','Geburtstag',''],s.members.filter(m=>number?query==='m-'+ref(m.id):(m.name+' '+m.email+' '+ref(m.id)).toLowerCase().includes(query)).map(m=>`<tr><td><div class="person"><span class="avatar">${initial(m.name)}</span><div>${member(m.id)}<p class="muted small">${E(m.email)}</p></div></div></td><td>M-${ref(m.id)}</td><td>${s.contracts.filter(c=>c.member_id===m.id&&c.status!=='revoked').map(c=>badge(c.tariff_name)).join(' ')||'—'}</td><td>${day(m.birth)}</td><td>${act('Vertrag +','contract',m.id)}</td></tr>`),'Keine passenden Mitglieder.')
 }
 function people(){
  return `<div class="stack">${modules.vertrag.board(s)}${card('Mitgliederverzeichnis','<input id="find" type="search" placeholder="Name, E-Mail oder Nummer" aria-label="Mitglieder suchen"><div id="matches">'+memberRows()+'</div>',plus('Mitglied','member'))}
@@ -266,6 +268,59 @@ function contractDetail(id){
 function portal(){
  return `<div class="stack"><div class="hero">${gymMark}<div class="copy stack"><h2>Hallo, ${E(name(uid()).split(' ')[0])}!</h2><p>Deine Mitgliedschaft in ${E(s.brand?.label||s.ctx.site)}</p><div class="row"><button id="member-app" class="primary" data-act="mobileApp">App-Vorschau ${I('chev')}</button>${act('Geräte koppeln','devices')}${route('shop','Tarif buchen')}${act('Service fragen','task')}</div></div></div>
  ${modules.access.portal(s)}${card('Meine Verträge',agreements(s.contracts))}${modules.finance.portal(s)}${card('Trainingspläne',journal(uid(),'plans'))}</div>`
+}
+// Ein erneuter Klick nach fehlender Antwort bleibt derselbe Auftrag, solange
+// dieselbe Kursfassung angezeigt wird. Eine neue Ansicht braucht neue Absichten.
+const courseOrders=new WeakMap();
+function participation(action,id){
+ const [courseId,mid]=id.split('-').map(Number);
+ const course=s.courses.find(c=>c.id===courseId);
+ const stamp=seq,session=token(),loc=site(),personal=own();
+ const valid=()=>stamp===seq&&session===token()&&loc===site()&&page==='courses';
+ if(!course||course.site!==loc||!Number.isSafeInteger(course.revision)){
+  toast('Bitte den Kursplan mit der aktuellen Programmversion neu laden.',true);return
+ }
+ const intent=action==='unbook'?'cancel':course.booked>=course.capacity?'wait':'book';
+ const title={book:'Platz buchen',wait:'Auf die Warteliste',cancel:'Absagen'}[intent];
+ async function submit(memberId){
+  if(!valid())return;
+  const command=personal?'member.booking':'studio.'+action;
+  const data={id:course.id,revision:course.revision,intent};
+  if(personal)data.version=1;
+  else{
+   data.member_id=memberId;
+   if(intent==='cancel'){
+    const entry=course.bookings.find(b=>b.member_id===memberId);
+    if(!entry?.booking_id)return refresh();
+    data.booking_id=entry.booking_id
+   }
+  }
+  if(!courseOrders.has(course))courseOrders.set(course,new Map());
+  const orders=courseOrders.get(course),target=intent+'-'+memberId;
+  if(!orders.has(target))orders.set(target,key());
+  data.request_id=orders.get(target);
+  const form=$('edit');
+  const current=()=>valid()&&form===$('edit');
+  let result;
+  try{result=await call(command,data,current)}
+  catch(error){
+   if(!current())return;
+   if(error.uncertain){
+    ui.issue({error:'Die Bestätigung fehlt. Dieselbe Auswahl erneut senden oder den Kursplan aktualisieren.'});
+    return
+   }
+   if(error.status!==400&&error.status!==409)throw error;
+   close();
+   if(await refresh())ui.issue({error:error.message});
+   return
+  }
+  if(!current())return;
+  close();
+  if(await refresh())toast(result.duplicate?'Auftrag bereits bestätigt. Der aktuelle Kursplan ist geladen.':
+    {book:'Kursplatz gebucht.',wait:'Auf der Warteliste eingetragen.',cancel:'Teilnahme abgesagt.'}[intent])
+ }
+ if(personal||intent==='cancel')return submit(personal?uid():mid);
+ return editor('Teilnahme eintragen',select('Mitglied','member_id',mopts()),title,d=>submit(Number(d.member_id)))
 }
 function courses(){
  return `<div class="stack"><div class="row between"><p class="muted">Bei voller Belegung rückst du nach einer Absage automatisch nach.</p>${staff()?plus('Termin anlegen','course'):''}</div><div class="grid two">${s.courses.map(c=>{
@@ -485,8 +540,7 @@ async function action(a,id){
  case 'cancel':return editor('Vertrag kündigen',field('Optionales Enddatum','end','date','','')+'<p class="muted">Ohne Angabe gilt der frühestmögliche Termin der hinterlegten Testregel.</p>'+checked('confirm','Ich bestätige die Testkündigung.'),'Kündigung bestätigen',save('change',{id,action:a}));
  case 'revoke':return editor('Vertrag widerrufen','<p class="notice warn full">Das Testrecht erlischt sofort. Bereits gezahlte Beträge werden zur Erstattungsprüfung markiert.</p>'+checked('confirm','Diesen Testvertrag widerrufen.'),'Widerruf bestätigen',save('change',{id,action:a}));
  case 'course':return editor('Neuer Termin',field('Titel','title')+field('Trainer/in','coach')+field('Beginn','starts','datetime-local')+field('Plätze','capacity','number','8')+select('Format','kind',options({Kurs:'Kurs',Einzeltermin:'Einzeltermin'})),'Eintragen',save('course'));
- case 'book':return own()?run('book',{id,member_id:uid()}):editor('Teilnahme eintragen',select('Mitglied','member_id',mopts()),'Buchen',save('book',{id}));
- case 'unbook':return run('unbook',{id:id.split('-')[0],member_id:id.split('-')[1]});
+ case 'book':case 'unbook':return participation(a,id);
  case 'user':return editor('Lokales Konto anlegen',field('Anmeldename','login')+field('Kennwort · mind. 10 Zeichen','password','password')+select('Rolle','role',options(roles))+select('Nur für Mitgliederkonten','member_id','<option value="-1">Kein Mitglied</option>'+mopts())+checked('confirm','Studioleitung erhält Zugriff auf beide Standorte. Alle anderen Rollen gelten nur für '+s.ctx.site+'.'),'Konto anlegen',save('user'));
  case 'password':return editor('Kennwort ändern',field('Aktuell','old','password')+field('Neu · mind. 10 Zeichen','password','password'),'Ändern',async d=>{await call('studio.password',d);await action('logout');toast('Kennwort geändert. Bitte neu anmelden.')});
  case 'diagnostics':return ui.diagnostics();
@@ -561,18 +615,18 @@ function draw(){
  if(page==='tasks')modules.aufgaben321.bind(s,tasks);
  if(page==='portal'){modules.finance.bind(s);modules.access.bind(s)}
 }
-window.fitRefresh=async()=>{
+window.fitRefresh=async(beforeDraw=()=>true)=>{
  const stamp=++seq,session=token(),loc=site();
  const changed=s&&s.ctx.site!==loc;
  modules.aufgaben321.pause(changed||page!=='tasks');
  if(changed&&$('view'))$('view').textContent='Standort wird geladen …';
  if($('aufgaben321'))$('aufgaben321').inert=true;
  const financeView=modules.finance.request(page,loc,session,changed?null:s?.simClock?.invoice);
- const valid=()=>stamp===seq&&session===token()&&loc===site();
+ const valid=()=>stamp===seq&&session===token()&&loc===site()&&beforeDraw();
  let data;
  try{data=await call('state',{taskView:'summary',financeView},valid)}
  catch(e){if(valid())throw e;return}
- if(stamp!==seq||session!==token()||loc!==site()||data.ctx.site!==loc)return;
+ if(!valid()||data.ctx.site!==loc)return;
  s=data;
  if(s.simulator&&sessionStorage.getItem('simView')==='faelle'){
   sessionStorage.removeItem('simView');page='incidents'
@@ -580,7 +634,8 @@ window.fitRefresh=async()=>{
  if(s.simulator&&nav(s.ctx.role).includes('operations')&&modules.operations.open(sessionStorage.getItem('simView'))){
   sessionStorage.removeItem('simView');page='operations'
  }
- draw()
+ draw();
+ return true
 };
 window.fitGo=async p=>{if(!nav(s.ctx.role).includes(p))return;close();page=p;window.scrollTo(0,0);await refresh()};
 // Auf schmalen Bildschirmen erhält jede Tabellenzelle ihre Spaltenüberschrift.

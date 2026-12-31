@@ -146,6 +146,27 @@ class Archive(unittest.TestCase):
         self.assertTrue(overview(self.root)['copyDue'])
         self.assertTrue(fresh(reply['at'],60))
 
+    def test_mixed_case_replicate_and_rehearse(self):
+        from app import archiv320,recovery317
+        (self.vault/'leer.studioarchiv').unlink()
+        key=self.root/'server.key'
+        snapshot=backup.stage_backup(self.root/'bestand')
+        snapshot.created-=3600
+        backup.seal_backup(snapshot,self.vault/'alt.StudioArchiv',key)
+        current=self.vault/'echt.studioarchiv'
+        moved=self.vault/'neu.STUDIOARCHIV'
+        current.rename(moved)
+        self.assertEqual(set(store.inventory(self.root)),set(archiv320._inventory(self.vault,None)))
+        first=self.run_copy()
+        self.assertEqual((first['copied'],first['total']),(2,2))
+        self.assertEqual({f.read_bytes() for f in self.target.glob('*.studioarchiv')},
+                         {f.read_bytes() for f in self.vault.iterdir()})
+        checked=recovery317.run(self.root)
+        self.assertTrue(checked['ok'])
+        self.assertEqual((checked['checked'],checked['createdAt']),(2,first['latest']))
+        again=self.run_copy()
+        self.assertEqual((again['unchanged'],again['copied']),(2,0))
+
     def test_lost_medium_and_wrong_medium(self):
         holding=self.folder/'verschoben'
         self.target.rename(holding)

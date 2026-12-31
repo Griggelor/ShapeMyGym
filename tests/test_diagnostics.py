@@ -189,6 +189,36 @@ class Retention(unittest.TestCase):
         finally:
             diag.LIMIT=orig
 
+    def test_lookahead_only_counts_matching_safe_events(self):
+        from app import lab,lab_store
+        from types import SimpleNamespace
+        with diag.trace(self.path,"info") as trace:
+            trace.record("api","finish","OK",level="WARN")
+        row=diag.report(self.path)["events"][0]
+        self.assertEqual(row["level"],"WARN")
+        def fill(path,n):
+            with diag._open(path) as db:
+                db.execute("DELETE FROM events")
+                data=[row]*n+[dict(row,level="INFO"),dict(row,ref="SMG-000000000001")]
+                db.executemany("INSERT INTO events(ts,ref,record) VALUES(?,?,?)",
+                    [(int(time.time()),r["ref"],json.dumps(dict(r,stack=PRIVATE))) for r in data])
+                db.execute("INSERT INTO events(ts,ref,record) VALUES(?,?,?)",(int(time.time()),row["ref"],"invalid"))
+        for limit in (60,500):
+            for n in (limit-1,limit,limit+1):
+                fill(self.path,n)
+                report=diag.report(self.path,row["ref"],only_issues=True,limit=limit)
+                self.assertEqual(report["truncated"],n>limit)
+                self.assertEqual(len(report["events"]),min(n,limit))
+                self.assertEqual(report["skipped"],1)
+                self.assertNotIn(PRIVATE,json.dumps(report))
+            other=lab_store.components(self.path)[1]
+            for left,right,cut in ((limit-1,1,False),(limit-1,2,True),(limit+1,0,True)):
+                fill(self.path,left)
+                fill(other,right)
+                report=lab.Gateway.diagnostics(SimpleNamespace(path=self.path),
+                            dict(ref=row["ref"],issues=True,export=limit==500))
+                self.assertEqual((len(report["events"]),report["truncated"],report["skipped"]),(limit,cut,2))
+
     def test_diagnostics_cannot_prevent_commit(self):
         diag.store_path(self.path).parent.write_text("blocked",encoding="utf-8")
         with build(self.path) as srv:

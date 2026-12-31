@@ -132,6 +132,7 @@ def migrate_legacy(path, manager):
                 accounts.put((site, member), account)
                 accounts.put((site, account), member)
             for site, member in source.execute("""SELECT DISTINCT site,member_id FROM access_events
-                       WHERE kind='wellpass' AND decision='granted'"""):
+                       WHERE kind='wellpass' AND (decision='granted' OR
+                             (decision='unclear' AND pending=0 AND first_visit IN (0,1)))"""):
                 ensure(site in SITES and type(member) is int and member > 0, "Ungültiger Testbesuch.")
                 admitted.put((site, "wellpass", member), True)

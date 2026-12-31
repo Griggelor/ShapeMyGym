@@ -1,6 +1,8 @@
 """ShapeMyGym 3.17 · Beaufsichtigter Testbetrieb mit eigener Kontrollstelle und Rückspielproben."""
 import argparse
-from contextlib import contextmanager, ExitStack
+from contextlib import contextmanager, ExitStack, closing
+import sqlite3
+import shutil
 import os
 from pathlib import Path
 import signal
@@ -37,9 +39,29 @@ class Maintenance:
         self.process=None
         self.last=0
 
+        self.configured=False
+        self.archives=None
+
+    def before_setup(self):
+        # Nur der Hilfsprozess prüft den Einrichtungsstand. Die Kontrollstelle
+        # und der HTTP-Status erhalten ausschließlich ein Ja/Nein.
+        if self.configured:return False
+        path=self.root/'bestand'/'manager.sqlite3'
+        if path.parent.is_symlink() or path.is_symlink() or not path.is_file():return False
+        try:
+            with closing(sqlite3.connect(path.absolute().as_uri()+'?mode=ro',uri=True,timeout=.25)) as db:
+                db.execute("PRAGMA trusted_schema=OFF")
+                self.configured=db.execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
+            return not self.configured
+        except (sqlite3.Error,OSError,ValueError):
+            return False
+
     def publish(self):
+        try:free=shutil.disk_usage(self.root/'sicherungen').free//1048576
+        except OSError:free=None
         archiv317.write_report(self.root/SIGNAL,
-            dict(stamp=int(time.time()),task=self.task,mirror=self.mirror is not None,port=self.port))
+            dict(stamp=int(time.time()),task=self.task,mirror=self.mirror is not None,port=self.port,
+                 initial=self.before_setup(),archives=self.archives,freeMiB=free))
         self.last=time.monotonic()
 
     def tick(self):
@@ -50,19 +72,21 @@ class Maintenance:
             if code is None:finish(self.process)
             if code!=0:
                 record=recovery317.status(self.root) if self.task=='restore' else archiv317.status(self.root)
-                if not record or record['code'] not in ('BACKUP_EMPTY','EMPTY'):
+                if not record or record['code'] not in ('BACKUP_EMPTY','EMPTY') or not self.before_setup():
                     self.failed_until=t+45
                     self.next_check=min(self.next_check,t+60)
             self.process=None
         if not self.pending:
+            self.archives=None
             marker=self.root/'sicherung.aktiv'
             if not marker.is_file():
                 self.task='waiting'
                 return
             signature=tuple((p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in archiv317.inventory(self.root))
+            self.archives=len(signature)
             if not signature:
                 # Bereits beobachtete Sicherungen sind verschwunden.
-                self.task='failure' if self.previous or (self.root/recovery317.REPORT).exists() else 'waiting'
+                self.task='waiting' if self.before_setup() and not self.previous else 'failure'
                 return
             changed=signature!=self.previous
             scheduled=t>=self.next_check

@@ -16,6 +16,7 @@ from .errors import describe
 from .partner_manager import PartnerService
 from .server import Handler, mount
 from restore import lock_database
+from .server_backup import DEFAULT_INTERVAL
 
 DAILY = 'server.1.daily.'
 MIN_FREE = 64 * 1024 * 1024
@@ -171,7 +172,7 @@ def private_db(path):
 
 
 class Engine:
-    def __init__(self,service,*,key=None,vault=None,interval=900,alarm=False):
+    def __init__(self,service,*,key=None,vault=None,interval=DEFAULT_INTERVAL,alarm=False):
         self.service=service
         service.engine=self
         self.path=service.path
@@ -422,7 +423,7 @@ def validate_existing(folder):
 
 
 @contextmanager
-def serve(root,port=0,*,key=None,vault=None,interval=900,alarm=False,edge=False,team=None,team_port=0,betrieb317=False,
+def serve(root,port=0,*,key=None,vault=None,interval=DEFAULT_INTERVAL,alarm=False,edge=False,team=None,team_port=0,betrieb317=False,
           bind='127.0.0.1',peers=()):
     from . import netz318
     bind,peers=netz318.validate(bind,peers)

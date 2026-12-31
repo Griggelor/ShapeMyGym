@@ -169,7 +169,7 @@ def _inventory(folder, cancel):
         _poll(cancel)
         if p.name.startswith('.shapemygym-') and p.suffix.lower() == '.part':
             raise _Stop('CHANGED')
-        if p.suffix.lower() == '.studioarchiv':
+        if backup.is_archive(p):
             _check(len(entries) < LIMIT, 'LIMIT')
             entries[p] = _identity(p)
     return entries

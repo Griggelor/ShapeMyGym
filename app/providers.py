@@ -273,10 +273,51 @@ def scenario(network, selected):
     return value
 
 
-def admission(c, proof, first, selected, digest):
-    data = dict(scenario=selected if selected in lab.FAULTS else "normal", first=first,
+def _admission_data(c, proof, first, selected):
+    return dict(scenario=selected if selected in lab.FAULTS else "normal", first=first,
                 member=c["member_id"], receipt=proof["id"] if proof else 0, contract=c["id"],
                 proof=_proof(c, proof["issued"]) if proof else "")
+
+
+def admission_reference(c, proof, first, selected, digest):
+    """Nur reguläre Wellpass-Anfragen im lokalen Labor können den Erstbesuch verbuchen."""
+    if not active() or not proof or c["kind"]!="wellpass":
+        return None
+    data = _admission_data(c,proof,first,selected)
+    if data["scenario"]!="normal":
+        return None
+    key = lab.signature([c["site"],"admission",digest])
+    request = dict(v=lab.VERSION,site=c["site"],op="admission",provider=c["kind"],id=key,data=data)
+    return dict(key=key,digest=lab.signature(request),first=first)
+
+
+def read_admission(entry, original):
+    """Vorhandene lokale Quittung abgleichen. Der Prüfweg löst keinen Besuch aus."""
+    message = ("Partnerquittung zum ursprünglichen Check-in fehlt oder widerspricht dem Vorgang. "
+               "Den zugehörigen lokalen Partnerbestand prüfen. Der Zugang bleibt gesperrt.")
+    ensure(active() and entry["kind"]=="wellpass" and type(original) is dict
+           and set(original)=={"key","digest","first"} and type(original["first"]) is bool
+           and lab.reference(original["key"]) and lab.reference(original["digest"]),
+           message,code="PROVIDER_MISMATCH")
+
+    def valid(result):
+        return result=={"status":"missing"} or (
+            set(result)=={"status","site","network","member","receipt","firstAdmission"}
+            and result["status"]=="ok" and result["site"]==entry["site"]
+            and result["network"]==entry["kind"] and result["firstAdmission"] is original["first"]
+            and lab.integer(result["member"]) and result["member"]==entry["member_id"]
+            and lab.integer(result["receipt"]) and result["receipt"]==entry["proof_id"])
+
+    try:
+        result = _call(entry["site"],"admission_check","wellpass",original["key"],
+                       dict(key=original["key"],digest=original["digest"]),valid)
+    except AppError as exc:
+        raise AppError(message,code=exc.code) from exc
+    return result.get("firstAdmission")
+
+
+def admission(c, proof, first, selected, digest):
+    data = _admission_data(c,proof,first,selected)
 
     def valid(result):
         if result.get("status") in ("ok", "late"):
@@ -426,13 +467,17 @@ def settle_month(db, ctx, period, discrepancy=False):
            and type(discrepancy) is bool, "Standort, Berichtsmonat und Testfall prüfen.")
     lines = [";".join(access.COLUMNS)]
     out = dict(new=0, duplicates=0, differences=0, visits=0)
+    pending = one(db,"""SELECT COUNT(*) AS n FROM access_events WHERE site=? AND pending=1
+                         AND kind IN ('epassi','wellpass') AND substr(day,1,7)=?""",(site,period))["n"]
+    if pending:
+        out["pending"] = pending
     for network in lab.NETWORKS:
         if one(db, "SELECT id FROM access_reports WHERE site=? AND partner=? AND period=?",
                (site, network, period)):
             out["duplicates"] += 1
             continue
-        count = one(db, """SELECT count(*) AS visits FROM access_events WHERE site=? AND kind=?
-                       AND substr(day,1,7)=? AND (door IN ('opened','open_alarm') OR resolution='used')""",
+        count = one(db, f"""SELECT count(*) AS visits FROM access_events WHERE site=? AND kind=?
+                       AND substr(day,1,7)=? AND {access.VISIT_SQL}""",
                     (site, network, period))["visits"]
         data = dict(period=period, visits=count, discrepancy=discrepancy)
         fields = ("visits", "excluded", "credited", "unit", "credit", "payout")

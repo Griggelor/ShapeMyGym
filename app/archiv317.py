@@ -96,7 +96,7 @@ def retention(stamps,at):
 def inventory(root):
     folder=root/'sicherungen'
     private_folder(folder)
-    return sorted(folder.glob('*.studioarchiv'))
+    return sorted(p for p in folder.iterdir() if backup.is_archive(p))
 
 
 class EmptyArchive(Exception):
@@ -159,6 +159,7 @@ def replicate(root,target):
                 except (ValueError,OSError,backup.BackupError):report['rejected']+=1
             check_binding(root,target)
             report['freeMiB']=shutil.disk_usage(target).free//1048576
+            report['targetCount']=sum(1 for path in target.iterdir() if backup.is_archive(path))
             report['latest']=max(stamps).strftime('%Y-%m-%dT%H:%M:%SZ') if stamps else None
             report['kept']=retention(stamps,datetime.now(timezone.utc))
             if report['code']!='SPACE':
@@ -180,6 +181,10 @@ def status(root):
             and (v['sameDevice'] is None or type(v['sameDevice']) is bool)
             and (v['freeMiB'] is None or type(v['freeMiB']) is int)
             and all(type(v[k]) is int and v[k]>=0 for k in ('total','copied','unchanged','rejected','empty','kept','bytes'))):
-            return {k:v[k] for k in ('code','ok','at','latest','sameDevice','freeMiB','total','copied','unchanged','rejected','empty','kept','bytes')}
+            result={k:v[k] for k in ('code','ok','at','latest','sameDevice','freeMiB','total','copied','unchanged','rejected','empty','kept','bytes')}
+            if 'targetCount' in v:
+                if type(v['targetCount']) is not int or v['targetCount']<0:return None
+                result['targetCount']=v['targetCount']
+            return result
     except (OSError,ValueError,TypeError,KeyError):pass
     return None

@@ -78,6 +78,13 @@ def _live(db, site):
         "SELECT value FROM meta WHERE key GLOB ?", (store.prefix(store.REMOTE,site)+"live.*",))]
 
 
+def deferred(db, site):
+    prefix = store.prefix(store.EDGE,site)+"deferred."
+    row = one(db, """SELECT count(*) AS total, count(*) FILTER (WHERE key GLOB ?) AS review
+                     FROM meta WHERE key GLOB ?""", (prefix+"review.*",prefix+"*"))
+    return dict(active=row["total"]-row["review"], review=row["review"])
+
+
 def _counts(cases):
     pending = [c for c in cases if c["state"]!="accepted"]
     return dict(open=len(cases), waiting=len(pending), escalated=sum(c["level"]>0 for c in pending))
@@ -151,7 +158,7 @@ def _board(db, site, team, ts):
     cases.sort(key=lambda c:(c["state"]=="accepted", -c["level"], c["created"], c["id"]))
     cases.extend(_get(db, site, "closed."+cid) for cid in _get(db, site, "recent", []))
     return dict(site=site, now=ts, roster=_roster(db,site,team), contacts=team,
-                cases=cases, summary=counts)
+                cases=cases, summary=counts, deferred=deferred(db,site))
 
 
 def _save_roster(db, ctx, team, data):

@@ -14,7 +14,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(lists[0], lists[1])
         for event, body in zip(("push", "pull_request"), lists):
             block = workflow.split("  " + event + ":\n", 1)[1]
-            self.assertIn("    paths:\n" + body, re.split(r"^  [a-z_]+:", block, 1, re.M)[0])
+            self.assertIn("    paths:\n" + body, re.split(r"^  [a-z_]+:", block, maxsplit=1, flags=re.M)[0])
             patterns = re.findall(r"'([^']+)'", body)
             for path in ("app/common.py", "app/server_backup.py", "scripts/pgabsicht342.py",
                          "app/finanz319.py", "scripts/monatsabgleich315.py", "studio.py",

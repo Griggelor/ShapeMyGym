@@ -11,6 +11,8 @@ const done={roster:'Dienstplan gespeichert',report:'Testmeldung eingegangen',ack
 const ref=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');
 const fmt=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit'});
 const stamp=v=>fmt.format(new Date(v*1000));
+const interruption=c=>c.interruption?
+ `<p class="small">${c.retrospective?'Nachsicht · ':''}Störung ab ${stamp(c.interruption.start)}${c.interruption.end!=null?' bis '+stamp(c.interruption.end):' · noch aktiv'}</p>`:'';
 const options=(choices,selected)=>Object.entries(choices).map(([v,n])=>`<option value="${E(v)}" ${selected===v?'selected':''}>${E(n)}</option>`).join('');
 const btn=(action,text,css='sm',id='')=>`<button type="button" class="${css}" data-rd="${action}" data-id="${E(id)}">${text}</button>`;
 const render=()=>'<section id="rd-root" class="stack" aria-label="Ferndienst" aria-busy="true"><div class="card">Meldungen werden geladen …</div></section>';
@@ -36,7 +38,7 @@ function bind(s){
      ${c.due?`<br>Frist ${stamp(c.due)} · <b data-rd-due="${c.due}"></b>`:'<br>Die Studioleitung muss die Meldung noch übernehmen.'}`;
   return `<article class="card rd-case${!closed&&!accepted&&c.level?' rd-escalated':''}" data-case="${E(c.id)}">
    <div class="row between"><small class="mono">${E(c.id)}</small>${status}</div>
-   <h3>${E(kinds[c.kind])}</h3>
+   <h3>${E(kinds[c.kind])}</h3>${interruption(c)}
    <div class="rd-detail">${detail}</div>
    <div class="row between">${btn('history','Verlauf','ghost sm',c.id)}<div class="row">${buttons}</div></div></article>`;
  }
@@ -54,6 +56,7 @@ function bind(s){
    <div class="rd-columns">
     <div class="stack rd-cases">
      <div class="row between"><h2>Offene Meldungen</h2>${btn('refresh',I('refresh')+'<span>Aktualisieren</span>','sm')}</div>
+     ${board.deferred?.active||board.deferred?.review?`<p class="notice warn">Warten auf einen freien Fallplatz · ${board.deferred.active} aktiv · ${board.deferred.review} zur Nachsicht</p>`:''}
      ${k.open?board.cases.filter(c=>c.state!=='closed').map(caseCard).join(''):
        '<div class="card rd-quiet"><strong>Keine offenen Meldungen</strong><p>Mit einer Testmeldung lässt sich die Annahmefrist prüfen.</p></div>'}
      ${completed.length?`<div class="row between"><h2>Zuletzt abgeschlossen</h2>${badge(completed.length===1?'1 Fall':completed.length+' Fälle')}</div>`+completed.map(caseCard).join(''):''}
@@ -66,7 +69,7 @@ function bind(s){
       <p class="muted small">Ohne Quittung wechselt die Meldung zum Ersatzkontakt und anschließend zur Leitung. Bei einer Übergabe bleibt die bisherige Schicht bis zur Annahme zuständig.</p>
      </section>
      <section class="card stack"><h3>Lokale Übung · ${E(loc)}</h3>
-      <p>Meldungen erscheinen im Alarmfenster. Eine Weiterleitung setzt einen separat eingerichteten Testempfänger voraus. Kein Notruf, keine Türschaltung.</p>
+      <p>Aktuelle Meldungen erscheinen im Alarmfenster. Eine Nachsicht bleibt im Ferndienst. Eine Weiterleitung setzt einen separat eingerichteten Testempfänger voraus. Kein Notruf, keine Türschaltung.</p>
       <small class="muted">Serverstand <span data-rd-time></span> · Berlin<br>Abgleich alle fünf Sekunden bei geöffneter Ansicht.</small>
      </section>
     </aside>
@@ -110,7 +113,7 @@ function bind(s){
  function history(c){
   const list=c.events.map(h=>`<li><strong>${E(actions[h.event])}</strong>
     <p class="small muted">${stamp(h.at)} · ${E(h.actor||'System')}${h.target?' → '+E(h.target):''}</p></li>`).join('');
-  dialog('Verlauf · '+c.id,`<div class="stack"><h3>${E(kinds[c.kind])}</h3>
+  dialog('Verlauf · '+c.id,`<div class="stack"><h3>${E(kinds[c.kind])}</h3>${interruption(c)}
    <p class="small muted">${E(loc)} · ${c.revision>20?'Letzte 20 Schritte · ':''}Berliner Ortszeit</p>
    <ol class="rd-history">${list}</ol>
    ${c.outcome?`<div class="notice">${E(outcomes[c.outcome])}</div>`:''}</div>`)

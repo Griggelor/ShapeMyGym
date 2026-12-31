@@ -133,6 +133,63 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(a.world, b.world)
         self.assertEqual(len(a.endings()), 16)
 
+    def test_chat_has_one_interval_for_both_guests_after_jump_and_reload(self):
+        for site, start, duration, rest in (("Nord",21,2,1), ("Sued",20,3,2)):
+            with self.subTest(site=site):
+                minute, jump, resume = [Studio(n=30,site=site,social=True) for _ in range(3)]
+                minute.advance(start,single=True)
+                event = next(v for k,v in minute.log if k=="training.chat")
+                pair = event["member_id"],event["id"]
+                for mid in pair:
+                    guest = minute.guest(mid)
+                    self.assertEqual((guest["phase"],guest["phaseMinutes"],guest["remaining"]),
+                                     ("chat",0,duration))
+                minute.advance(duration,single=True)
+                jump.advance(start+duration)
+                resume.advance(start+1)
+                resume.roundtrip()
+                resume.sync()
+                resume.advance(duration-1)
+                for other in (jump,resume):
+                    self.assertEqual(other.game,minute.game)
+                    self.assertEqual(other.log,minute.log)
+                    self.assertEqual(other.world,minute.world)
+                pauses = []
+                for mid in pair:
+                    route = minute.guest(mid)["route"]
+                    self.assertEqual([r["minutes"] for r in route if r["phase"]=="chat"],[duration])
+                    self.assertEqual(sum(r["minutes"] for r in route),start+duration)
+                    pauses.extend(r["minutes"] for r in route if r["phase"]=="rest")
+                self.assertEqual(pauses,[rest])
+
+    def test_interrupted_chat_ends_together_without_second_bonus(self):
+        for interruption in ("redirect","disable"):
+            with self.subTest(interruption=interruption):
+                s = Studio(n=3,social=True)
+                for g in s.game["training"]["guests"].values():
+                    g.update(phase="rest",due=5)
+                s.sync()
+                s.advance(1)
+                pair = [g["member_id"] for g in s.data()["guests"] if g["phase"]=="chat"]
+                self.assertEqual(len(pair),2)
+                motivation = [s.guest(mid)["motivation"] for mid in pair]
+                if interruption=="redirect":
+                    s.act("redirect",pair[0])
+                else:
+                    s.life["social"] = False
+                    s.sync()
+                    s.life["social"] = True
+                s.roundtrip()
+                s.sync()
+                s.advance(1)
+                self.assertEqual([s.guest(mid)["motivation"] for mid in pair],motivation)
+                self.assertEqual(sum(k=="training.chat" for k,v in s.log),1)
+                for mid in pair:
+                    guest = s.guest(mid)
+                    self.assertEqual((guest["partner"],guest["social"]),(None,1))
+                    self.assertEqual([r["minutes"] for r in guest["route"] if r["phase"]=="chat"],[1])
+                    self.assertEqual(sum(r["minutes"] for r in guest["route"])+guest["phaseMinutes"],2)
+
     def test_high_load_has_no_duplicate_training_or_locker(self):
         s = Studio(n=30, social=True)
         s.world["config"]["lockerCount"] = 8

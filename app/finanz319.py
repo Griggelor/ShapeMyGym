@@ -1,11 +1,16 @@
 """Prüfung des privaten Nebenbuchs. Kein Bankzugriff und keine externe Zustellung."""
 from collections import defaultdict
+from contextlib import contextmanager, nullcontext
+import base64
 import csv
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import io
 import json
 import re
+import secrets
+import threading
+import time
 
 from scripts import monatsabgleich315 as comparison
 from . import finance
@@ -13,10 +18,16 @@ from .common import (AppError, TZ, addmonths, audit, ensure, iso, now, one,
                      strict_json, today)
 
 _LIMIT = 1_000_000
+_FILE_LIMIT = 16 * 1024 * 1024
+_PART = 192 * 1024
+_LIFETIME = 120
+_RESTART = 'Übertragung unvollständig, abgelaufen oder nicht zugeordnet. Gegenjournal erneut abgleichen.'
 _MAX = 2 ** 53 - 1
 _FORMAT = {
     'finanz.summary': {'site', 'month'},
     'finanz.export': {'site', 'month', 'digest'},
+    'finanz.chunk': {'site', 'month', 'digest', 'upload', 'size', 'offset', 'chunk'},
+    'finanz.abort': {'site', 'month', 'digest', 'upload'},
     'finanz.compare': {'site', 'month', 'digest', 'csv'},
     'finanz.close': {'site', 'month', 'digest', 'csv', 'source', 'revision', 'confirmed'},
     'finanz.manual': {'site', 'invoice_id', 'version', 'amount', 'reference', 'method', 'confirmed'},
@@ -130,9 +141,13 @@ def _classify(row):
     return kind, fee
 
 
-def _month(db, site, month):
+def _check_month(month):
     ensure(isinstance(month, str) and re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', month)
            and '1900-01' <= month <= today()[:7], 'Monat bis einschließlich heute auswählen.')
+
+
+def _month(db, site, month):
+    _check_month(month)
     end = addmonths(date.fromisoformat(month+'-01'), 1)
     cutoff = datetime(end.year, end.month, 1, tzinfo=TZ).astimezone(
         timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -140,6 +155,8 @@ def _month(db, site, month):
                 manual=0, net=0, afterFees=0, **dict.fromkeys(comparison.SIGN, 0))
     per_bill = defaultdict(int)
     payments = defaultdict(int)
+    last_movement = {}
+    chronology = {}
     records = {}
     movements = 0
     hash_value = hashlib.sha256(f'319/{site}/{month}\n'.encode())
@@ -157,7 +174,14 @@ def _month(db, site, month):
         iid, amount = r['invoice_id'], r['amount']
         per_bill[iid] += amount
         if r['attempt_id'] is not None:
-            payments[r['attempt_id']] -= amount
+            aid = r['attempt_id']
+            payments[aid] -= amount
+            # Bei gleicher Sekunde entscheidet die Journalnummer. Eine Korrektur
+            # braucht bereits im betrachteten Zeitraum einen früheren Eingang.
+            previous = last_movement.get(aid)
+            if (previous is None and kind != 'zahlung') or (previous is not None and stamp < previous):
+                chronology[aid] = iid
+            last_movement[aid] = stamp
         manual_id = r['request_id'] if r['method'] in finance.MANUAL else None
         line = (r['id'], r['created'], iid, r['contract_id'], r['attempt_id'],
                 r['code'], amount, fee, r['method'], manual_id)
@@ -180,7 +204,7 @@ def _month(db, site, month):
     ensure(all(abs(n) <= _MAX for n in sums.values()) and sums['opening'] + movements == sums['closing'],
            'Monatssummen außerhalb des Prüfbereichs.')
     # Aktuelle Sperren bis zum Stichtag, unabhängig vom historischen Forderungssaldo.
-    issues = []
+    issues = [dict(invoice=iid, attempt=aid, reason='chronology') for aid, iid in chronology.items()]
     for a in db.execute("""SELECT a.id,a.invoice_id,a.status,a.amount,
             COALESCE(SUM(-l.amount),0) AS balance,
             COALESCE(SUM(CASE WHEN l.code='Zahlung' THEN -l.amount ELSE 0 END),0) AS income
@@ -196,12 +220,17 @@ def _month(db, site, month):
               or not 0 <= a['balance'] <= a['amount']
               or (a['balance'] > 0) != (a['status'] == 'paid')):
             issues.append(dict(invoice=a['invoice_id'], attempt=a['id'], reason='amount'))
-    for i in db.execute("""SELECT i.id,i.review,i.dispute,i.amount,i.paid,i.credit,
-            SUM(l.amount) AS ledger,
-            SUM(CASE WHEN l.attempt_id IS NOT NULL THEN -l.amount ELSE 0 END) AS payments,
-            SUM(CASE WHEN l.attempt_id IS NULL AND l.amount>0 THEN l.amount ELSE 0 END) AS charges
-            FROM fin_invoices i LEFT JOIN fin_ledger l ON l.invoice_id=i.id
-            WHERE i.site=? AND i.created<? GROUP BY i.id ORDER BY i.id""", (site, cutoff)):
+    # Einmal je Beleg summieren. Der heutige Belegstand berücksichtigt auch
+    # nach dem Monatswechsel gebuchte Zahlungen und Korrekturen.
+    for i in db.execute("""WITH totals AS (
+            SELECT l.invoice_id, SUM(l.amount) AS ledger,
+                SUM(CASE WHEN l.attempt_id IS NOT NULL THEN -l.amount ELSE 0 END) AS payments,
+                SUM(CASE WHEN l.attempt_id IS NULL AND l.amount>0 THEN l.amount ELSE 0 END) AS charges
+            FROM fin_ledger l JOIN fin_invoices i ON i.id=l.invoice_id
+            WHERE i.site=? AND i.created<? GROUP BY l.invoice_id)
+            SELECT i.id,i.review,i.dispute,i.amount,i.paid,i.credit,t.ledger,t.payments,t.charges
+            FROM fin_invoices i LEFT JOIN totals t ON t.invoice_id=i.id
+            WHERE i.site=? AND i.created<? ORDER BY i.id""", (site, cutoff, site, cutoff)):
         if (i['ledger'] != finance._balance(i) or i['paid'] != i['payments'] or
                 i['amount'] != i['charges']):
             issues.append(dict(invoice=i['id'], reason='balance'))
@@ -217,20 +246,120 @@ def _month(db, site, month):
                 revision=len(history), complete=month < today()[:7]), records, prefix
 
 
-def _compare(raw, result, records):
-    ensure(isinstance(raw, str) and 0 < len(raw.encode('utf-8')) <= _LIMIT,
-           'Gegenjournal im UTF-8-Format bis 1 MB wählen.')
-    raw = raw.removeprefix('\ufeff')
+class JournalTransfers:
+    """Einmalige, kurzlebige CSV-Puffer eines Managers. Keine Dateien oder DB-Einträge."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.pending = {}
+        self.reserved = 0
+
+    def _remove(self, ticket):
+        pending = self.pending.pop(ticket)
+        pending['timer'].cancel()
+        pending['data'].close()
+        self.reserved -= pending['size']
+
+    def _expire(self, ticket):
+        with self.lock:
+            if ticket in self.pending:
+                self._remove(ticket)
+
+    def logout(self, session):
+        with self.lock:
+            for ticket, pending in list(self.pending.items()):
+                if pending['owner'][0] == session:
+                    self._remove(ticket)
+
+    @staticmethod
+    def _owner(ctx, d):
+        return ctx['_journal'], ctx['site'], ctx['role'], d['month'], d['digest']
+
+    def _find(self, ticket, ctx, d):
+        pending = self.pending.get(ticket) if isinstance(ticket, str) else None
+        ensure(pending and pending['owner'] == self._owner(ctx, d), _RESTART)
+        if time.monotonic() >= pending['until']:
+            self._remove(ticket)
+            raise AppError(_RESTART)
+        return pending
+
+    def abort(self, ctx, d):
+        with self.lock:
+            self._find(d['upload'], ctx, d)
+            self._remove(d['upload'])
+        return {}
+
+    def append(self, ctx, d):
+        _check_month(d['month'])
+        ticket, size, offset, part = d['upload'], d['size'], d['offset'], d['chunk']
+        ensure(isinstance(d['digest'], str) and re.fullmatch('[a-f0-9]{64}', d['digest']), _STALE)
+        ensure(type(size) is int and 0 < size <= _FILE_LIMIT,
+               'Nicht leeres Gegenjournal mit höchstens 16 MiB wählen.')
+        ensure(type(offset) is int and 0 <= offset < size and offset % _PART == 0
+               and isinstance(part, str) and 0 < len(part) <= 4 * (_PART // 3), _RESTART)
+        try:
+            block = base64.b64decode(part, validate=True)
+        except ValueError:
+            raise AppError(_RESTART) from None
+        ensure(len(block) == min(_PART, size-offset), _RESTART)
+        with self.lock:
+            if offset == 0 and ticket == '':
+                ensure(len(self.pending) < 4 and self.reserved + size <= 2 * _FILE_LIMIT,
+                       'Zu viele laufende Journalprüfungen. In zwei Minuten erneut versuchen.')
+                ticket = secrets.token_hex(16)
+                timer = threading.Timer(_LIFETIME, self._expire, (ticket,))
+                timer.daemon = True
+                timer.start()
+                self.pending[ticket] = dict(owner=self._owner(ctx, d), size=size, data=io.BytesIO(),
+                                            until=time.monotonic()+_LIFETIME, timer=timer)
+                self.reserved += size
+            pending = self._find(ticket, ctx, d)
+            if pending['size'] != size or pending['data'].tell() != offset:
+                self._remove(ticket)
+                raise AppError(_RESTART)
+            pending['data'].write(block)
+        return dict(upload=ticket, received=offset+len(block))
+
+    @contextmanager
+    def consume(self, ctx, d):
+        ticket = d['csv']['upload']
+        with self.lock:
+            pending = self._find(ticket, ctx, d)
+            self.pending.pop(ticket)
+            pending['timer'].cancel()
+        try:
+            with pending['data'] as stream:
+                ensure(stream.tell() == pending['size'], _RESTART)
+                stream.seek(0)
+                yield stream
+        finally:
+            with self.lock:
+                self.reserved -= pending['size']
+
+
+def _compare(stream, result, records):
+    with stream.getbuffer() as data:
+        start = 3 if data[:3] == b'\xef\xbb\xbf' else 0
+        source = hashlib.sha256(data[start:]).hexdigest()
     try:
-        external = comparison.parse(io.StringIO(raw, newline=''),
-                                    'Gegenjournal', result['site'], result['month'])
+        with io.TextIOWrapper(stream, encoding='utf-8-sig', newline='') as text:
+            external = comparison.parse(text, 'Gegenjournal', result['site'], result['month'])
     except comparison.Invalid as exc:
         raise AppError(str(exc), code='FIN_CSV') from None
     diff = comparison.compare_records(external, records, result['site'], result['month'])
-    return dict(report=diff, source=hashlib.sha256(raw.encode('utf-8')).hexdigest())
+    return dict(report=diff, source=source)
 
 
-def handle(db, ctx, op, d):
+def _journal(ctx, d, transfers):
+    raw = d['csv']
+    if isinstance(raw, dict):
+        ensure(set(raw) == {'upload'} and transfers and '_journal' in ctx, _RESTART)
+        return transfers.consume(ctx, d)
+    ensure(isinstance(raw, str) and 0 < len(raw.encode('utf-8')) <= _LIMIT,
+           'Direktübertragung bis 1 MB. Größere Gegenjournale in der Monatsprüfung auswählen.')
+    return io.BytesIO(raw.encode('utf-8'))
+
+
+def handle(db, ctx, op, d, *, transfers=None):
     ensure(ctx['role'] in finance.STAFF, 'Nur für Leitung und Finanzen.', code='ACCESS_DENIED', status=403)
     ensure(op in _FORMAT and set(d) == _FORMAT[op] and d['site'] == ctx['site'],
            'Standort und Felder des Auftrags prüfen.')
@@ -243,10 +372,17 @@ def handle(db, ctx, op, d):
         return _manual(db, ctx, d)
     if op == 'finanz.refund':
         return _refund(db, ctx, d)
-    info, records, prefix = _month(db, ctx['site'], d['month'])
-    if op == 'finanz.summary':
-        return info
-    ensure(d['digest'] == info['digest'], _STALE, code='FIN_STALE')
+    if op in ('finanz.chunk', 'finanz.abort'):
+        ensure(transfers and '_journal' in ctx, _RESTART)
+        return transfers.append(ctx, d) if op == 'finanz.chunk' else transfers.abort(ctx, d)
+    with _journal(ctx, d, transfers) if 'csv' in d else nullcontext() as stream:
+        info, records, prefix = _month(db, ctx['site'], d['month'])
+        if op == 'finanz.summary':
+            return dict(info, limits=dict(bytes=_FILE_LIMIT, direct=_LIMIT, part=_PART, rows=comparison.MAX_ROWS))
+        ensure(d['digest'] == info['digest'], _STALE, code='FIN_STALE')
+        if stream is not None:
+            ensure(info['count'] <= comparison.MAX_ROWS, 'Höchstens 100.000 Buchungen je Monatsprüfung.')
+            checked = _compare(stream, info, records)
     if op == 'finanz.export':
         buf = io.StringIO()
         out = csv.writer(buf, delimiter=';')
@@ -255,7 +391,6 @@ def handle(db, ctx, op, d):
             out.writerow([ctx['site'], day, key, bill, kind, amount, fee, 'EUR'])
         audit(db, ctx, op, f"{info['month']} · {info['count']} Buchungen")
         return dict(csv='\ufeff'+buf.getvalue())
-    checked = _compare(d['csv'], info, records)
     if op == 'finanz.compare':
         return checked
     ensure(d['source'] == checked['source'] and type(d['revision']) is int and

@@ -479,7 +479,8 @@ class World(sim_engine.Game):
             target["build"]=sim_build.view(self.state)
             target["campaign"]=sim_campaign.view(self.state)
             target["series"]=sim_shifts.view(self)
-        if type(answer) is dict and not (answer.get("duplicate") or answer.get("repeat")):
+        if type(answer) is dict and not (answer.get("duplicate") or answer.get("repeat")
+                                         or op=="studio.unbook" and answer.get("unchanged")):
             with self.clock():twin.observe("operation",dict(op=op,intent=d.get("intent"),status=answer.get("status")))
         return answer
 
@@ -536,7 +537,8 @@ class Gateway:
             ctx=channel.call("begin",session=session,site=site,op=op,tick=tick)
             tx=lab_store.begin(db)
             game=World(db,ctx,channel)
-            with twin.collect(getattr(self,"mirrors",{}).get(ctx["site"]),game) as sink:
+            mirrors=getattr(self,"mirrors",{})
+            with twin.collect(mirrors.get(ctx["site"]),game,mirrors=mirrors) as sink:
                 yield game
             changed=lab_store.dirty(db)
             if changed:db.commit()
@@ -597,6 +599,7 @@ class Gateway:
         events=out["events"]+reports[1]["events"]
         out["available"]=all(r["available"] for r in reports)
         out["skipped"]=sum(r["skipped"] for r in reports)
+        out["truncated"]=len(events)>options["limit"] or any(r["truncated"] for r in reports)
         out["events"]=sorted(events,key=lambda e:e["utc"],reverse=True)[:options["limit"]]
         return out
 

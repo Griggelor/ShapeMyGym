@@ -117,9 +117,26 @@ def _save(db, ctx, c, action):
                 duplicate=False, invoice_id=c["invoice_id"])
 
 
-def _tariff(db, ctx):
-    return one(db, """SELECT id,price,fee FROM tariffs WHERE site=? AND kind='day' AND enabled=1
-                     ORDER BY id DESC LIMIT 1""", (ctx["site"],))
+def _rates(db, ctx):
+    site = ctx["site"]
+    revision = studio.day_revision(db, site)
+    rows = [dict(r) for r in db.execute("""SELECT id,price,fee,open_from,open_to,enabled
+                     FROM tariffs WHERE site=? AND kind='day'""",(site,))]
+    # Ein Altbestand mit mehreren Tarifen hat keinen belegten Wechselzeitpunkt.
+    if not revision["number"] and len(rows) != 1:
+        return revision, []
+    return revision, [r for r in rows if r.pop("enabled")]
+
+
+def _tariff(rates, at):
+    revision, rows = rates
+    if at <= revision["changed"]:
+        return None
+    clock = _utc(at).replace(tzinfo=timezone.utc).astimezone(TZ).strftime("%H:%M")
+    applicable = [t for t in rows if t["open_from"] <= clock < t["open_to"]]
+    if len(applicable) != 1:
+        return None
+    return dict(applicable[0],revision=revision["number"])
 
 
 def _amount(tariff):
@@ -147,7 +164,7 @@ def report(db, ctx, p):
             _number(confidence, 0, 100)
         # Standortübergreifend eindeutige Fallnummer verhindert Verwechslung nach Standortwechsel.
         cid = (_get(db, PREFIX + "sequence") or 0) + 1
-        tariff = _tariff(db, ctx)
+        tariff = _tariff(_rates(db, ctx), p["at"])
         c = dict(id=cid, revision=0, status="open", source=p["source"], at=p["at"],
                  reader=p["reader"], window=_number(p.get("window"), 1, 300),
                  direction=p.get("direction", "entry"), kind=p.get("kind", "intruder"),
@@ -217,8 +234,14 @@ def view(db, ctx):
                           if c["host_id"] == ctx["member_id"] and c["status"] in ("asked", "expired")]}
     used = _reserved(cases)
     events = _events(db, ctx, cases)
+    rates = _rates(db, ctx)
     for c in cases:
-        c.pop("tariff")
+        tariff = c.pop("tariff")
+        if not c["invoice_id"] and tariff != _tariff(rates,c["at"]):
+            c["amount"] = 0
+            tariff = None
+        c["rate"] = ({k:tariff[k] for k in ("price","fee","open_from","open_to")}
+                     if tariff and "open_from" in tariff else None)
         c["candidates"] = _candidates(c, events, used)
         c["hint"] = ""
         if c["direction"] != "entry":
@@ -232,7 +255,7 @@ def view(db, ctx):
             c.update(dispute=bool(i["dispute"]), open_amount=max(0, i["amount"]-i["paid"]-i["credit"]),
                      stage=i["stage"], paid=i["paid"] >= i["amount"] and not i["credit"],
                      credited=bool(i["credit"]))
-    return {"cases": cases, "days": facility.get(db, ctx["site"])["profile"]["days"], "amount": _amount(_tariff(db, ctx))}
+    return {"cases": cases, "days": facility.get(db, ctx["site"])["profile"]["days"], "amount": _amount(_tariff(rates, now()))}
 
 
 def _confirm_event(db, ctx, cases, c, event_id):
@@ -246,7 +269,7 @@ def _confirm_event(db, ctx, cases, c, event_id):
 def _charge(db, ctx, c):
     """Verbrauchte Tageskarte als Belegträger ohne neues Guthaben oder Mandat."""
     site, cid, tariff = ctx["site"], c["id"], c["tariff"]
-    ensure(tariff and tariff == _tariff(db, ctx) and c["amount"] > 0,
+    ensure(tariff and tariff == _tariff(_rates(db, ctx), c["at"]) and c["amount"] == _amount(tariff) > 0,
            "Tageskartentarif fehlt oder hat sich geändert. Keine Abrechnung.")
     if c["target"] == "guest":
         name = c["guest_name"]

@@ -24,14 +24,36 @@ function tell(message,bad=false){
  const el=document.querySelector('dialog[open] .msg')||$('feedback');
  el.textContent=message;el.classList.toggle('bad',bad);
 }
-let poll=null;
-async function run(fn){
- if(poll)await poll;
- if(busy)return;
- busy=true;
- try{tell('');await fn()}catch(err){tell(err.message,true)}finally{busy=false}
+let poll=null,generation=0;
+const ready=()=>model.site===site&&!!model.revision;
+function reset(){
+ generation++;
+ pause();model={};rows=[];filtered=[];follow=true;pos=0;more=40;accept=null;
+ lastRev=lastFrozen='';
+ for(const name of ['history','result','focus','metrics','chart','time','count','progress','lost','key','keyhint','summary','checks']){
+  $(name).textContent='';
+ }
+ $('source').value='all';
+ $('channel').innerHTML='<option value="all">Alle Kanäle</option>';
+ $('position').value=$('position').max=0;
+ $('more').hidden=$('report').hidden=$('start').hidden=true;
+ $('power').className='go';$('power').textContent='Spiegelung starten';
+ $('status').textContent='Verbinde …';$('status').className='';
+ for(const name of ['power','compare','source','channel','speed','options','files','position','home','next','play','live']){
+  $(name).disabled=true;
+ }
 }
-function bind(name,fn){$(name).onclick=()=>run(fn)}
+async function run(fn){
+ const requested=generation;
+ if(poll)await poll;
+ if(busy||requested!==generation)return;
+ busy=true;
+ try{tell('');await fn()}catch(err){
+  if(!ready())$('status').textContent='Verbindung prüfen';
+  tell(err.message,true)
+ }finally{busy=false}
+}
+function bind(name,fn){$(name).onclick=()=>{if(ready()&&!$(name).disabled)return run(fn)}}
 function avatar(e){
  const c=$('portrait').getContext('2d'),n=parseInt((e.alias||e.id).slice(0,4),16);
  const dye=['#ffae79','#76eabe','#c2adff','#74c1fc'][n%4],skin=['#ffce99','#9d684e','#edac79'][n%3];
@@ -86,10 +108,19 @@ function comparison(){
  <table><thead><tr><th>Zeit</th><th>Testtarif</th><th>Aufnahme</th><th>A · ${esc(v[0])}</th><th>B · ${esc(v[1])}</th><th>A / B</th></tr></thead><tbody>${r.map(x=>`<tr><td>${day(x)} · ${clock(x)}</td><td>${profiles[x.profile]}</td><td class="${x.observed!==x.second?'warn':''}">${eventNames[x.observed]}</td><td>${eventNames[x.first]}</td><td>${eventNames[x.second]}</td><td class="${x.same?'positive':'bad'}">${x.same?'Gleich':'Abweichung'}</td></tr>`).join('')}</tbody></table>`;
 }
 async function refresh(){
+ const requested=generation;
  if(!token)token=(await api('login',{login:'admin'})).session;
+ if(requested!==generation)return;
  const old=model;
- model=await call('view',{since:model.revision||''});
+ const next=await call('view',{since:model.revision||''});
+ if(requested!==generation)return;
+ if(next.site!==site||!next.revision||!old.labels&&!Array.isArray(next.events)){
+  throw Error('Das Archiv konnte dem gewählten Standort nicht zugeordnet werden.');
+ }
+ model=next;
  if(!old.labels){
+  tell('');
+  for(const name of ['source','channel','speed','options','files'])$(name).disabled=false;
   $('channel').innerHTML='<option value="all">Alle Kanäle</option>'+Object.entries(model.labels).map(([v,k])=>`<option value="${v}">${k}</option>`).join('');
  }
  if(model.events){
@@ -144,13 +175,10 @@ async function preview(document){
 document.querySelectorAll('.close').forEach(el=>el.onclick=()=>el.closest('dialog').close());
 $('settings').onclose=()=>{$('key').textContent=''};
 $('site').onchange=async()=>{
- if(poll)await poll;
  const next=$('site').value;
  if(busy){$('site').value=site;return}
- site=next;model={};rows=[];filtered=[];follow=true;pause();$('source').value='all';
- $('history').innerHTML=$('result').innerHTML=$('focus').innerHTML=$('metrics').innerHTML=$('chart').innerHTML='';
- $('status').textContent='Verbinde …';$('power').disabled=$('compare').disabled=true;
- run(refresh);
+ site=next;reset();
+ await run(refresh);
 };
 $('position').oninput=e=>move(+e.target.value);
 $('play').onclick=play;$('next').onclick=()=>move(pos+1);$('home').onclick=()=>move(0);
@@ -189,13 +217,17 @@ bind('compare',async()=>{
  if(!follow&&lastFrozen!==model.revision)throw Error('Neue Signale eingetroffen. Bitte „Zum Ende“ wählen und Zeitpunkt neu setzen.');
  await change('compare',{source:$('source').value,channel:$('channel').value,until:pos});await refresh();
 });
-bind('report',()=>download('Vergleich',{site,...model.job}));
+bind('report',()=>{
+ if(ready()&&model.job?.state==='done'&&model.job.result)download('Vergleich',{site,...model.job});
+});
 let lastFrozen='';
+reset();
 run(refresh);
 setInterval(async()=>{
  if(busy||document.querySelector('dialog[open]'))return;
  if(poll)return;
- poll=refresh().catch(e=>{$('status').textContent='Verbindung prüfen';tell(e.message,true)});
+ const requested=generation;
+ poll=refresh().catch(e=>{if(requested===generation){$('status').textContent='Verbindung prüfen';tell(e.message,true)}});
  await poll;poll=null;
 },1800);
 })();

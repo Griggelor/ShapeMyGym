@@ -46,7 +46,26 @@ Die Antwort enthält `revision` und `profile`. Bei einem neuen Demobestand kann 
 
 Der Dienst antwortet bei Erfolg mit HTTP 200, Profil, neuer Revision und `repeat: false`. Wird derselbe Auftrag derselben Leitung am selben Standort mit derselben Kennung über den anderen Pfad wiederholt, meldet er `repeat: true`. Profil, Quittung und Journal bleiben unverändert. Das gilt auch nach Neustart und erneuter Anmeldung. Eine geänderte Nutzlast unter derselben Kennung wird abgelehnt. Ein neuer Auftrag mit veralteter Profilrevision ergibt HTTP 409 und `DB_CONFLICT`.
 
+Bei `studio.profileSet` und `studio.brandSet` benennt `confirmedRevision` die ursprünglich bestätigte Fassung. `revision` beziehungsweise `brand.revision` und die Profildaten zeigen den aktuellen Stand. Wird nach einer zweiten Änderung der erste Auftrag wiederholt, erhält die Oberfläche die bestätigte Revision 1 neben dem aktuellen Stand 2. Bei alten Quittungen ohne gespeicherte Revision ist `confirmedRevision` gleich `null`. Der Abgleich des Auftrags bleibt erforderlich.
+
 Die Quittungsregeln liegen bei der jeweiligen [Fachfunktion](../app/facility.py). Für Aufträge ohne solche Quittung gibt es keine allgemeine Zusage zur Wiederholbarkeit. Bei unklarer Bestätigung zuerst den aktuellen Stand prüfen.
+
+## Kursentscheidung in Portal und Verwaltung
+
+Die aktuelle Oberfläche liest in `state.courses` zu jedem Kurs die `revision`. Das Portal verwendet denselben [Mitgliederauftrag](mitglied38.md) wie die App. `member.booking` mit `version=1` bleibt unverändert. Kurs, angemeldetes Mitglied und die gelesene Revision bestimmen gemeinsam, auf welche Teilnahme sich eine Absage bezieht.
+
+Für Leitung und Service gelten die folgenden Felder zusätzlich zu `op` und `_site`.
+
+| Auftrag | Pflichtfelder |
+| --- | --- |
+| `studio.book` | `id` des Kurses, `member_id`, `revision`, `intent` mit `book` für einen festen Platz oder `wait` für die Warteliste und eine eindeutige `request_id` |
+| `studio.unbook` | Dieselben Nummern, `revision`, `intent` mit `cancel`, `request_id` und die `booking_id` der ausgewählten Zeile aus `bookings` |
+
+Die Nummern und die Revision als ganze Zahlen senden. Eine ausdrücklich leere Auswahl mit `booking_id=null` kann nur bei weiterhin fehlender Teilnahme und unveränderter Revision als unverändert bestätigt werden. Die Absage einer bestehenden Teilnahme verlangt die passende Nummer und Revision. SQLite kann Zeilennummern erneut vergeben.
+
+Bei veraltetem Kursstand, veränderter Platzart oder fehlenden Pflichtfeldern den Kursplan neu laden und die Entscheidung erneut einholen. Ein älteres Fenster mit ausschließlich Kurs- und Mitgliedsnummer muss aktualisiert werden. Das gilt für beide HTTP-Pfade. Bei fehlender Bestätigung den unveränderten Auftrag im selben Konto und Standort mit derselben Kennung wiederholen. Die gespeicherte Quittung enthält dann `duplicate=true` und die ursprüngliche Revision des Ergebnisses. Die heutige Belegung separat abrufen. Eine wiederholte Absage löscht keine spätere Anmeldung.
+
+Die lokale Probe `python3 -B -m unittest -q tests.test_buchung347` verwendet eigene Testverzeichnisse. Die sichtbaren Portal- und Empfangswege sind Teil der Standardgruppe von `tests/browser/headless.py`.
 
 ## Eingaben und Dienstgrenzen
 

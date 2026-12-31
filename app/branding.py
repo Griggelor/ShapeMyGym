@@ -5,6 +5,7 @@ import json
 import re
 from . import facility
 from .common import AppError, SITES, audit, ensure, one, strict_json
+from .settings322 import MAX_REVISION
 
 FORMAT = "shapemygym.brand/1"
 FIELDS = {"format","site","operator","name","accent","logo"}
@@ -17,14 +18,16 @@ def _defaults(site):
 
 
 def stored(site, raw):
-    """Schlüssel und Standort des gespeicherten Auftritts müssen zusammenpassen."""
-    message = "Standort des gespeicherten Studioauftritts prüfen."
+    """Ein gespeicherter Auftritt entspricht dem Importformat plus bestätigter Revision."""
     try:
         data = strict_json(raw)
+        ensure(type(data) is dict and data.keys()==FIELDS | {"revision"})
+        revision = data.pop("revision")
+        ensure(type(revision) is int and 1 <= revision <= MAX_REVISION)
+        return dict(validate(site, data), revision=revision)
     except (ValueError,TypeError,RecursionError) as exc:
-        raise AppError(message,code="START_VERSION") from exc
-    ensure(type(data) is dict and data.get("site")==site, message, code="START_VERSION")
-    return data
+        raise AppError("Gespeicherten Studioauftritt, Standort und Version prüfen.",
+                       code="START_VERSION") from exc
 
 
 def view(db, site):
@@ -74,18 +77,18 @@ def handle(db, ctx, op, d):
            and d["confirmed"] is True,"Änderung des Auftritts bestätigen.")
     rid=d["request_id"]
     ensure(type(rid) is str and re.fullmatch(r"[a-zA-Z0-9_-]{12,72}",rid),"Vorgangskennung prüfen.")
-    ensure(type(d["revision"]) is int and d["revision"]>=0,"Markenversion prüfen.")
+    ensure(type(d["revision"]) is int and 0 <= d["revision"] < MAX_REVISION,"Markenversion prüfen.")
     profile=validate(site,d["profile"])
     key="brand.receipt.1."+site+"."+rid
     digest=hashlib.sha256(json.dumps([ctx["user"],d],sort_keys=True).encode()).hexdigest()
     prior=one(db,"SELECT value FROM meta WHERE key=?",(key,))
     if prior:
-        ensure(prior["value"]==digest,"Diese Vorgangskennung wurde anders benutzt.")
-        return dict(brand=previous,repeat=True)
+        confirmed=facility.confirmed_revision(prior["value"],digest,d["revision"])
+        return dict(brand=previous,repeat=True,confirmedRevision=confirmed)
     ensure(previous["revision"]==d["revision"],"Der Auftritt wurde zwischenzeitlich geändert. Bitte neu laden.",
            status=409,code="DB_CONFLICT")
     current=dict(profile,revision=previous["revision"]+1)
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)",("brand.1."+site,json.dumps(current)))
-    db.execute("INSERT INTO meta VALUES (?,?)",(key,digest))
+    db.execute("INSERT INTO meta VALUES (?,?)",(key,digest+"."+str(current["revision"])))
     audit(db,ctx,"Studioauftritt",f"Version {current['revision']} · "+("Eigenes Logo" if profile["logo"] else "Standardsymbol"))
-    return dict(brand=dict(current,label=previous["label"]),repeat=False)
+    return dict(brand=dict(current,label=previous["label"]),repeat=False,confirmedRevision=current["revision"])

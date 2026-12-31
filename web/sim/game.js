@@ -487,14 +487,32 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='qr')command('submitScan');
  if(e.key==='Enter'&&e.target.id==='newName')command('submitNew');
 });
-$('mirrorBtn').onclick=()=>window.open('/static/sim/twin.html#'+secret+'~'+site,'_blank','noopener');
-$('site').onchange=e=>guard(async()=>{
+$('mirrorBtn').onclick=()=>{
+ if(!busy&&s?.site===site)window.open('/static/sim/twin.html#'+secret+'~'+site,'_blank','noopener');
+};
+$('site').onchange=e=>{
  const n=e.target.value;
- const next=await api('sim.state',{},n);
- site=n;sessionStorage.setItem('sim-site',site);s=next;
- selection=0;tab='entry';zone='';gym.reset();courseId=0;reports={};logFilter='';group='';
- $('banner').hidden=true;world.zoom(0);render();
-});
+ // Während des Wechsels bleibt auch im Auswahlfeld der bestätigte Stand sichtbar.
+ $('site').value=site;
+ if(busy||active||n===site)return;
+ return guard(async()=>{
+  const expected=stamp;
+  $('mirrorBtn').disabled=true;
+  try{
+   const next=await api('sim.state',{},n);
+   if(expected!==stamp||next.site!==n||!next.people?.length)throw Error('Standortantwort prüfen.');
+   sessionStorage.setItem('sim-site',n);site=n;s=next;
+   selection=0;tab='entry';zone='';gym.reset();courseId=0;reports={};logFilter='';group='';
+   $('banner').hidden=true;world.zoom(0);render();
+  }catch(error){
+   if(error instanceof TypeError)showConnection(false);
+   throw Error('Standortwechsel fehlgeschlagen. Aktiv bleibt '+site+'. '+error.message);
+  }finally{
+   $('site').value=site;
+   $('mirrorBtn').disabled=false;
+  }
+ });
+};
 async function polling(){
  if(bridge.waiting())return;
  try{if(!document.hidden&&!busy&&!active&&(['game','simulation','board','season','events','campaign'].includes(page)||s.game.running))await refresh()}

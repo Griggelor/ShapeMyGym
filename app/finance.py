@@ -143,8 +143,26 @@ def _update(db,iid,**changes):
 def _busy(db,iid):
     return one(db,"SELECT * FROM fin_attempts WHERE invoice_id=? AND status IN ('pending','unknown')",(iid,))
 
+def check_refund(db,iid):
+    """Nur für neue Erstattungsaufträge. Bereits eingetretene Wirkungen weiter abgleichen."""
+    ensure(not _busy(db,iid),'Vor der Erstattung die offene Zahlung dieses Belegs klären.',
+           code='PAYMENT_BUSY')
+
+def _fee(data,amount,previous=None):
+    fee=number(data.get('fee',0),0,amount,field='fee')
+    if 'fee' in data and previous and previous['status'] in ('paid','returned','refunded'):
+        ensure(fee==previous['fee'],'Die Gebühr weicht vom bestätigten Eingang ab. Zahlung prüfen.',
+               code='DB_CONFLICT',status=409,field='fee')
+    return fee
+
 def _mandate(db,cid):
     return one(db,"SELECT * FROM fin_mandates WHERE contract_id=? AND revoked=''",(cid,))
+
+def _can_grant_mandate(contract,day):
+    # Vorinformationen dürfen vor Vertragsbeginn vorbereitet werden. Deshalb
+    # gilt hier das Vertragsende und nicht die heutige Zutrittsberechtigung.
+    return (contract['kind'] in SUB and contract['status'] in ('active','cancelled')
+            and (not contract['end'] or day<=contract['end']))
 
 def _invoice_mandate(db,i,cache=None,active=None):
     """Neue Mandate gelten nur für Belege der aktuellen Vertragsparteien."""
@@ -225,6 +243,8 @@ def _finish(db,ctx,aid,result,fee=0):
     if result in ('returned','refunded'):
         ensure(a['status']=='paid','Nur bestätigte Zahlungen können zurückgebucht werden.')
         ensure(result!='returned' or a['method']=='sepa','Rücklastschrift nur für SEPA.')
+        if result=='refunded':
+            check_refund(db,i['id'])
         result=providers.payment(i['site'],a,result)
         _book(db,i['id'],'Rücklastschrift' if result=='returned' else 'Erstattung',a['amount'],a['id'])
         changes={'paid':i['paid']-a['amount'],'stage':0}
@@ -478,7 +498,7 @@ def _handle(db,ctx,op,d):
         c=_get(db,ctx,'contracts',d.get('contract_id'))
         previous=_mandate(db,c['id'])
         if op=='mandate':
-            ensure(c['status']!='revoked' and c['kind'] in SUB,'Mandat nur für laufende private Abos.')
+            ensure(_can_grant_mandate(c,today()),'Mandat nur für private Abos bis zum letzten Vertragstag.')
             ensure(not previous,'Dieses Mandat besteht bereits.')
             db.execute("INSERT INTO fin_mandates(contract_id,created) VALUES(?,?)",(c['id'],now()))
         else:
@@ -495,7 +515,7 @@ def _handle(db,ctx,op,d):
         ensure(a['method'] not in MANUAL, 'Den manuellen Eingang im Zahlungsprotokoll prüfen.')
         result={'return':'returned','refund':'refunded'}.get(op,d.get('result'))
         ensure(op!='finish' or result in ('unknown','paid','failed'),'Als Zahlungsstatus unknown, paid oder failed senden. Unklare Zahlungen zuerst abgleichen.',code='PAYMENT_STATUS')
-        fee=number(d.get('fee',0),0,a['amount'],field='fee')
+        fee=_fee(d,a['amount'],a if result=='paid' else None)
         final=_finish(db,ctx,a['id'],result,fee)
         return {'attempt_id':a['id'],'status':final['status'],'invoice_id':i['id']}
     if op=='dispatch':
@@ -524,11 +544,11 @@ def _handle(db,ctx,op,d):
         default=_balance(i)
         old=None
         if isinstance(key,str):
-            old=one(db,'SELECT amount FROM fin_attempts WHERE invoice_id=? AND request_id=?',(iid,key))
+            old=one(db,'SELECT amount,status,fee FROM fin_attempts WHERE invoice_id=? AND request_id=?',(iid,key))
             if old:
                 default=old['amount']
         amount=number(d.get('amount',default),field='amount')
-        fee=number(d.get('fee',0),0,amount,field='fee') if staff and op=='pay' and not old else 0
+        fee=_fee(d,amount,old) if staff and op=='pay' else 0
         aid=_create(db,i,method,amount,key)
         latest=_attempt(db,ctx,aid)[0]
         if op=='pay' and not old and latest['status']=='pending':

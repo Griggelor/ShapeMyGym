@@ -25,6 +25,7 @@ class Node:
         self.provider=backend
         self.db=connect(path)
         self.ctx=None
+        self.before_commit=None
         self.backup_ready=False
 
     def begin(self,d):
@@ -38,13 +39,14 @@ class Node:
             sim_actions._guard(db,ctx)
         else:
             ctx=self.service.context(db,d["session"],d["site"])
-        self.ctx=ctx
+        self.ctx=self.service.journal_context(ctx,d.get("session"),d["op"])
         return ctx
 
     def process(self,verb,d,emit):
         db=self.db
         if verb=="abort":
             db.rollback()
+            self.before_commit=None
             self.ctx=None
             self.backup_ready=False
             return
@@ -53,7 +55,10 @@ class Node:
             if d.get("receipt"):
                 ensure(db.in_transaction)
                 db.execute("INSERT OR REPLACE INTO meta VALUES('lab.receipt',?)",(d["receipt"],))
+            if self.before_commit is not None:
+                self.before_commit()
             db.commit()
+            self.before_commit=None
             self.ctx=None
             return
         if verb=="receipt":

@@ -261,13 +261,19 @@ def _book(db, ctx, c, action, data):
         ensure(mid not in course["bookings"], "Schon für diesen Kurs angemeldet.")
     else:
         ensure(mid in course["bookings"], "Keine Anmeldung zu diesem Kurs.")
-    studio.handle(db, ctx, action, {"id": course_id, "member_id": mid})
+    # Der Simulator entscheidet innerhalb derselben Spielzugtransaktion. Die
+    # Wiederholungsquittung gehört zum äußeren Spielzug mit seiner request_id.
+    from . import operations
+    revision = operations._get(db, ctx["site"], "courseVersion", course_id) or 0
+    intent = "cancel" if action=="unbook" else "wait" if len(course["bookings"])>=course["capacity"] else "book"
+    studio.apply_booking(db, ctx, course_id, mid, revision, intent)
+    audit(db, ctx, action, "Lokal verarbeitet")
     if action == "unbook":
         reason, position = "Vom Kurs abgemeldet", None
     else:
         position = len(course["bookings"]) + 1
         reason = "Kursplatz gebucht" if position <= course["capacity"] else "Auf der Warteliste"
-    return dict(course_id=course_id, reason=reason, position=position)
+    return dict(course_id=course_id, reason=reason, position=position, intent=intent)
 
 
 def perform(db, ctx, action, params, config):

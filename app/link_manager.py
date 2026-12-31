@@ -2,12 +2,13 @@
 from contextlib import closing
 from pathlib import Path
 import socket
+import secrets
 import threading
 from . import link_protocol as wire, providers, diagnostics as diag
 from .manager_node import Node
 from .link_trial import TestContext
 from .common import AppError,ensure,sim_time
-from .errors import describe
+from .errors import describe, SessionExpired
 from .server import mount
 from restore import lock_database
 
@@ -27,6 +28,9 @@ class Manager:
         self.worker=self.sock=self.failure=None
         self.peer=self.ticket=""
         self.generation=0
+        self.can_check=False
+        self.checks={}
+        self.check_lock=threading.Lock()
 
     def start(self,port,secret):
         self.worker=threading.Thread(target=self._serve,args=(port,secret),daemon=True,name="Manager-Fachdienst")
@@ -48,7 +52,21 @@ class Manager:
                     managerVersion=wire.MANAGER_VERSION,simulatorVersion=self.config["simulatorVersion"],
                     peer=self.peer if not self.stopped.is_set() else "")
 
-    def request(self,session,op,data):
+    def request(self,session,op,data,*,member_deadline=None):
+        if member_deadline is None:
+            return self._request(session,op,data)
+        ensure(self.can_check,"Simulator für App-Buchungen aktualisieren.",code="PROVIDER_MISMATCH")
+        ensure(op.startswith("member.") or op=="access.issue")
+        tag=secrets.token_hex(16)
+        with self.check_lock:
+            self.checks[tag]=(session,op,data.get("_site"),member_deadline)
+        try:
+            return self._request(session,op,data,memberCheck=tag)
+        finally:
+            with self.check_lock:
+                self.checks.pop(tag,None)
+
+    def _request(self,session,op,data,**extra):
         ensure(not op.startswith(("sim.","link.")) and "_adapter" not in data,
                "Spielbefehle nur über den Simulator ausführen.",code="ACCESS_DENIED",status=403)
         if self.stopped.is_set():raise wire.offline()
@@ -56,7 +74,7 @@ class Manager:
         try:
             with closing(wire.connect(self.config["port"],timeout=120)) as sock, sock.makefile("rb") as reader:
                 wire.send(sock,dict(v=wire.V,type="command",ticket=self.ticket))
-                wire.send(sock,dict(op=op,data=data,session=session,support=t.ref if t else None),wire.MAX_REQUEST)
+                wire.send(sock,dict(op=op,data=data,session=session,support=t.ref if t else None,**extra),wire.MAX_REQUEST)
                 answer=wire.read(reader,wire.MAX_REPLY)
                 if answer.get("v")!=wire.V:raise ValueError()
         except (ValueError,OSError):
@@ -95,6 +113,7 @@ class Manager:
                and type(welcome["generation"]) is int and welcome["generation"]>0,
                wire.MISMATCH,code="PROVIDER_MISMATCH")
         provider.attach(welcome["partnerPort"],welcome["partnerKey"])
+        self.can_check=welcome.get("memberCommit")==1
         self.generation=welcome["generation"]
         self.ticket=welcome["ticket"]
         self.peer=f'http://{wire.ADDRESS}:{welcome["webPort"]}/spiel#'+welcome["webKey"]
@@ -121,6 +140,20 @@ class Manager:
                     wire.send(sock,dict(answer,v=wire.V,type="answer",seq=seq),
                               wire.BACKUP_BYTES if message["verb"]=="snapshot" else wire.MAX_REPLY)
 
+    def _commit_check(self,node,request):
+        tag=request.get("memberCheck")
+        if tag is None:
+            return None
+        def verify():
+            with self.check_lock:
+                record=self.checks.get(tag)
+                if not record or record[:3]!=(request["session"],request["op"],request["site"]):
+                    raise SessionExpired()
+                node.service.context(node.db,record[0],record[2])
+                if not record[3]():
+                    raise SessionExpired()
+        return verify
+
     def _execute(self,node,message,trial):
         events=[]
         def emit(kind,data):
@@ -132,6 +165,8 @@ class Manager:
                     ensure(node.ctx and node.ctx["role"]=="admin" and node.ctx["demo"])
                     value=trial.command(message["verb"],message["data"],emit)
                 else:
+                    if message["verb"]=="begin":
+                        node.before_commit=self._commit_check(node,message["data"])
                     value=node.process(message["verb"],message["data"],emit)
                 return dict(result=value,events=events)
             except Exception as exc:

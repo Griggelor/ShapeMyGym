@@ -22,7 +22,7 @@ Eine Person stellt innerhalb einer Minute fünf Verbindungen her und meldet sich
 
 Der Server prüft am Eingang und unmittelbar vor Abschluss der App-Transaktion, ob die Sitzung noch gilt. Endet die Frist während einer Buchung, nimmt die Transaktion die Buchung und deren Quittung zurück. Der Zugriff endet. Eine erfolgreiche Fachanfrage verlängert die Inaktivitätsfrist nach dem Speichern. Bei einer zwischenzeitlich beendeten Portalsitzung wird der davon abhängige Geräteplatz ebenfalls freigegeben.
 
-Diese zweite Prüfung betrifft die Verwaltung mit eigener SQLite-Transaktion und die Mitglieder-App der Testzentrale. Im getrennten Übungsmanager der Spielwelt gilt die Frist am Eingang. Das Laborprotokoll überträgt keinen zusätzlichen Fristprüfer. Bei einem Verbindungsabbruch kann ein bereits bestätigter Auftrag gespeichert sein. Vor einer Wiederholung den Buchungsstand und die Quittung prüfen.
+Die zweite Prüfung gilt auch im getrennten Übungsmanager. Die Verwaltung prüft die lokale App-Frist und die übergeordnete Sitzung unmittelbar vor ihrem Datenbankabschluss. Zwischen Simulator und Manager wird nur eine kurzlebige Vorgangszuordnung für diese Zusatzprüfung übertragen. Die App kann keine Frist setzen. Meldet das Labor die Unterstützung beim Verbindungsaufbau nicht, bleiben solche App-Aufträge gesperrt. Beide Module aktualisieren. Bei einem Verbindungsabbruch kann ein bereits bestätigter Auftrag gespeichert sein. Vor einer Wiederholung den Buchungsstand und die Quittung prüfen.
 
 ## Nachvollziehen
 

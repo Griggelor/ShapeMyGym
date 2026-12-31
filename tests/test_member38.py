@@ -273,11 +273,15 @@ class Members(unittest.TestCase):
 
     def test_staff_changes_invalidate_selection_even_after_restore_of_capacity(self):
         item = self.course()
-        self.call("studio.book",user="service",id=item["id"],member_id=5)
+        self.call("studio.book",user="service",id=item["id"],member_id=5,
+                  revision=item["revision"],intent="book",request_id="team-buchen-38")
         self.assertRaises(AppError,self.book,item)
         full = self.app()["courses"][0]
         self.assertRaises(AppError,self.book,item,intent="wait")
-        self.call("studio.unbook",user="service",id=item["id"],member_id=5)
+        course=next(c for c in self.call("state",user="service")["courses"] if c["id"]==item["id"])
+        self.call("studio.unbook",user="service",id=item["id"],member_id=5,
+                  revision=full["revision"],intent="cancel",request_id="team-storno-38",
+                  booking_id=course["bookings"][0]["booking_id"])
         self.assertRaises(AppError,self.book,full,intent="wait")
         self.assertRaises(AppError,self.book,item)
         fresh = self.app()["courses"][0]
@@ -298,7 +302,8 @@ class Members(unittest.TestCase):
 
     def test_noop_unbook_preserves_course_revision_and_member_selection(self):
         item = self.course()
-        result = self.call("studio.unbook",user="service",id=item["id"],member_id=5)
+        result = self.call("studio.unbook",user="service",id=item["id"],member_id=5,
+                           revision=item["revision"],intent="cancel",request_id="team-leer-38",booking_id=None)
         self.assertTrue(result["ok"])
         self.assertEqual(self.app()["courses"][0],item)
         self.book(item)

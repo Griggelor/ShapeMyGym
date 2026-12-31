@@ -14,7 +14,13 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Testausgabe 3.27.0 R3
+## Testausgabe 3.27.0 R4
+
+[Stabilisierung auf dem Weg zu 3.28](docs/Stabilisierung349.md) · [Aktuelles Backlog](docs/BACKLOG.md) · [Abnahmeplan](ROADMAP.md)
+
+**Nur mit neuen, synthetischen Übungsbeständen einsetzen.** Bei Kursen ist die Warteliste eine eigene Entscheidung. Eine abgelaufene App-Buchung wird auch im getrennten Manager zurückgenommen. Der Ferndienst merkt sich kurze Ausfälle bei voller Liste. Vor einer Datenübernahme prüft die Verwaltung Struktur und Zuordnungen. Die Freigabe für echte Standorte, einen öffentlich erreichbaren App-Dienst und parallelen Schreibbetrieb steht aus.
+
+## Frühere Testausgabe 3.27.0 R3
 
 **Nur mit neuen Übungsbeständen starten.** Das [Gesamtreview](docs/Gesamtreview345.md) beschreibt offene Fehler bei Kursen, Zahlungen und der Übernahme bestehender Datenbanken. Frühere Einzelpakete können beim Monatsabgleich scheitern. Die korrigierte Ausgabe enthält das fehlende Modul. Die Freigabe für den Studiobetrieb steht aus.
 

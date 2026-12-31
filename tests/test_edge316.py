@@ -222,5 +222,106 @@ class EdgeTests(unittest.TestCase):
         self.assertEqual(self.reader.status()["openings"],0)
 
 
+class DeferredEdgeTests(unittest.TestCase):
+    def setUp(self):
+        from app import db
+        from types import SimpleNamespace
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name)/"manager.sqlite3"
+        db.setup(self.path, demo=False, profile="server-local")
+        self.site = SITES[0]
+        self.service = SimpleNamespace(engine=SimpleNamespace(alarm=SimpleNamespace(enabled=True)))
+        self.reopen()
+        self.db.execute("INSERT INTO users(login,role,site,demo) VALUES('admin','admin','*',0)")
+        self.db.execute("INSERT INTO meta VALUES(?, '1')", (edge._prefix(self.site)+"armed",))
+
+    def reopen(self):
+        from app import db
+        if hasattr(self,"db"):
+            self.db.commit()
+            self.db.close()
+        self.db = db.connect(self.path)
+        self.db.execute("BEGIN IMMEDIATE")
+        self.addCleanup(self.db.close)
+        self.hub = edge.EdgeHub(self.path.parent,self.service,0,enabled=True)
+
+    def occupy(self, n):
+        team = remote315._team(self.db,self.site)
+        for _ in range(n):
+            case = remote315._report(self.db,dict(site=self.site,user="admin"),team,dict(kind="help"),int(time.time()))
+            remote315._put(self.db,self.site,"live."+case["id"],case)
+
+    def free(self):
+        cid = next(c["id"] for c in remote315._live(self.db,self.site) if c["kind"]=="help")
+        self.db.execute("DELETE FROM meta WHERE key=?", (edge.store.prefix(edge.store.REMOTE,self.site)+"live."+cid,))
+
+    def disconnect(self):
+        self.hub.seen[self.site] = (time.monotonic()-15,edge.now())
+        self.hub.tick(self.db)
+        self.hub.tick(self.db)
+        self.assertTrue(self.hub.status(self.db,self.site)["alarm"])
+        self.assertEqual(len(remote315._live(self.db,self.site)),64)
+        self.assertEqual(remote315._live(self.db,SITES[1]),[])
+        self.assertEqual(remote315.deferred(self.db,SITES[1]),dict(active=0,review=0))
+
+    def pulse(self):
+        self.hub.seen[self.site] = (time.monotonic(),edge.now())
+        self.hub._alarm(self.db,self.site,"reader",False)
+        self.hub.tick(self.db)
+        self.assertFalse(self.hub.status(self.db,self.site)["alarm"])
+
+    def readers(self):
+        self.hub.tick(self.db)
+        cases = remote315._live(self.db,self.site)
+        self.assertLessEqual(len(cases),64)
+        return [c for c in cases if c["kind"]=="reader"]
+
+    def test_63_places_and_restart(self):
+        self.occupy(63)
+        self.disconnect()
+        before, = self.readers()
+        self.reopen()
+        self.hub.tick(self.db)
+        self.assertTrue(self.hub.status(self.db,self.site)["alarm"])
+        self.disconnect()
+        self.pulse()
+        after, = self.readers()
+        self.assertEqual(before["id"],after["id"])
+        self.assertIn("end",after["interruption"])
+
+    def test_64_free_before_recovery(self):
+        self.occupy(64)
+        self.disconnect()
+        self.assertEqual(remote315.deferred(self.db,self.site),dict(active=1,review=0))
+        self.reopen()
+        self.free()
+        self.disconnect()
+        case, = self.readers()
+        self.assertFalse(case["retrospective"])
+        self.assertNotIn("end",case["interruption"])
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM meta WHERE key GLOB 'alarm.1.active.*'").fetchone()[0],1)
+        self.pulse()
+        self.assertIn("end",self.readers()[0]["interruption"])
+
+    def test_64_two_completed_outages_review_without_delivery(self):
+        self.occupy(64)
+        for _ in range(2):
+            self.disconnect()
+            self.pulse()
+        self.reopen()
+        self.assertEqual(self.hub.status(self.db,self.site)["deferred"],dict(active=0,review=2))
+        self.assertFalse(self.readers())
+        for n in (1,2):
+            self.free()
+            self.assertEqual(len(self.readers()),n)
+        remote315.tick(self.db,now_ts=int(time.time())+600)
+        for case in self.readers():
+            self.assertTrue(case["retrospective"])
+            self.assertLessEqual(case["interruption"]["start"],case["interruption"]["end"])
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM meta WHERE key GLOB 'alarm.1.*'").fetchone()[0],0)
+        self.assertEqual(remote315.deferred(self.db,self.site),dict(active=0,review=0))
+
+
 if __name__=="__main__":
     unittest.main()

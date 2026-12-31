@@ -16,7 +16,7 @@ from app import netz318
 from app.betriebsschutz331 import private_directory, replace_status, remove_status
 from app.common import AppError, ensure
 from app.daemon315 import serve
-from app.server_backup import available, create_key, BackupError
+from app.server_backup import available, create_key, BackupError, DEFAULT_INTERVAL
 
 ROOT=Path(__file__).resolve().parent
 LIVE='laufend.json'
@@ -149,7 +149,7 @@ def main():
     parser.add_argument('--port',type=int,default=0,help='Lokaler Port, 0 für automatische Wahl')
     parser.add_argument('--key',type=Path,help='Vorhandene Schlüsseldatei')
     parser.add_argument('--vault',type=Path,help='Ziel für verschlüsselte Sicherungen')
-    parser.add_argument('--interval',type=int,default=900,help='Sicherungsintervall 60 bis 86400 Sekunden')
+    parser.add_argument('--interval',type=int,default=DEFAULT_INTERVAL,help='Sicherungsintervall 60 bis 86400 Sekunden')
     parser.add_argument('--auto-backup',action='store_true',help='Lokales Testziel und Schlüssel einrichten')
     parser.add_argument('--betrieb317',action='store_true',help='Status des beaufsichtigten Verbunds')
     parser.add_argument('--edge',action='store_true',help='Standortdienste im lokalen Test zulassen')

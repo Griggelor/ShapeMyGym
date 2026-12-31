@@ -20,6 +20,12 @@ FRONT = ("admin", "service")
 MONITOR = FRONT + ("tech",)
 BILLING = ("admin", "finance")
 PARTNERS = ("epassi", "wellpass")
+# Ein bestätigter Besuch ist von Freigabe und Sensorsignal unabhängig.
+# Der Offenalarm zählt bereits vor der Bestätigung des Türschlusses einmal.
+VISIT_SQL = """((decision='granted' AND door IN ('opened','open_alarm'))
+             OR (decision IN ('granted','unclear') AND COALESCE(pending,0)=0 AND resolution='used'))"""
+ADMISSION = "admission350"
+AMENDMENT = "visitAmendment350"
 READERS = ("Eingang", "Zweitleser")
 WINDOW = 60
 SINGLE = 10
@@ -226,6 +232,7 @@ def _scan(db, ctx, token, reader, scenario, clock="", *, partners=None):
     c = _contract(db, ctx, t["contract_id"]) if t else None
 
     reserved=None
+    review=None
 
     def stop(text, *, unclear=False, called=0, code=None):
         code = code or {
@@ -239,7 +246,13 @@ def _scan(db, ctx, token, reader, scenario, clock="", *, partners=None):
             "Besuchsnachweis passt nicht":"PARTNER_RECEIPT",
         }.get(text, "SCAN_DENIED")
         event("access","response" if called else "validate",code)
-        return _event(db, site, c, reader, "unclear" if unclear else "denied", text, called=called, reserved=reserved)
+        reference = providers.admission_reference(c,*review,digest) if unclear and review else None
+        result = _event(db, site, c, reader, "unclear" if unclear else "denied", text,
+                        called=called, reserved=reserved, proof=review[0]["id"] if reference else None)
+        if reference:
+            from .operations import _save
+            _save(db,site,ADMISSION,result["id"],reference)
+        return result
 
     if not t:
         return stop("Code für diesen Standort unbekannt")
@@ -327,9 +340,11 @@ def _scan(db, ctx, token, reader, scenario, clock="", *, partners=None):
                             AND member_id=? AND used=0 AND issued<=? AND expires>? ORDER BY id DESC LIMIT 1""",
                         (site, c["id"], c["kind"], c["member_id"], stamp, stamp))
             first = not one(db, """SELECT 1 FROM access_events WHERE site=? AND member_id=? AND kind=?
-                                 AND decision='granted'""", (site, c["member_id"], c["kind"]))
+                                 AND (decision='granted' OR (decision='unclear' AND pending=0
+                                      AND first_visit IN (0,1)))""", (site,c["member_id"],c["kind"]))
             called = 1
             scenario = providers.scenario(c["kind"], scenario)
+            review = proof,first,scenario
             try:
                 resp = _partner_response(c, proof, first, scenario, digest)
             except (TimeoutError, InterruptedError):
@@ -370,17 +385,31 @@ def _scan(db, ctx, token, reader, scenario, clock="", *, partners=None):
 
 
 def _resolve(db, ctx, d):
-    e = one(db, "SELECT * FROM access_events WHERE site=? AND id=? AND pending=1", (ctx["site"], d.get("id")))
+    from .operations import _get, _save
+    e = one(db, f"SELECT *,{VISIT_SQL} AS counted FROM access_events WHERE site=? AND id=? AND pending=1",
+            (ctx["site"],d.get("id")))
     ensure(e, "Kein offener Vorgang gefunden.")
     resolution = d.get("resolution")
     ensure(resolution in ("used", "failed"), "Ergebnis des Abgleichs wählen.")
     ensure(e["door"] != "open_alarm" or resolution == "used", "Türschluss bestätigen.")
+    reference = _get(db,e["site"],ADMISSION,e["id"])
+    first = providers.read_admission(e,reference) if reference is not None else e["first_visit"]
     if e["spent"] and resolution == "failed":
         db.execute("UPDATE contracts SET visits=visits+1 WHERE id=? AND site=? AND visits>=0",
                    (e["contract_id"], ctx["site"]))
-    db.execute("UPDATE access_events SET pending=0, resolution=? WHERE id=?", (resolution, e["id"]))
+    db.execute("UPDATE access_events SET pending=0, resolution=?,first_visit=? WHERE id=?",
+               (resolution,first,e["id"]))
     db.execute("UPDATE access_proofs SET used=1 WHERE contract_id=?", (e["contract_id"],))
-    audit(db, ctx, "access.resolve", f"Vorgang {e['id']} · {resolution}")
+    if resolution=="used" and not e["counted"] and e["kind"] in PARTNERS:
+        report = one(db,"""SELECT id FROM access_reports
+                            WHERE site=? AND partner=? AND period=?""",(e["site"],e["kind"],e["day"][:7]))
+        if report:
+            # Der Originalbericht einschließlich seiner Bewertung bleibt unverändert.
+            _save(db,e["site"],AMENDMENT,e["id"],dict(event=e["id"],report=report["id"],
+                  partner=e["kind"],period=e["day"][:7],at=now(),reviewed=""))
+            audit(db,ctx,"access.amendment",f"Bericht {report['id']} · Nachtrag zu Vorgang {e['id']}")
+    proof = " · Partnerregistrierung bestätigt" if reference and first is not None else ""
+    audit(db, ctx, "access.resolve", f"Vorgang {e['id']} · {resolution}"+proof)
     return {"resolved": True}
 
 
@@ -485,15 +514,33 @@ def view(db, ctx):
             result["networks"].append({"contract_id": link["id"], "linked": bool(_linked(db, {**link,"site":site})),
                                        "valid_until": ok["until"]})
     if role in BILLING + ("service",):
+        from .operations import _all
         fields = "id,site,partner,period,visits,excluded,expected,credited,difference,status,created"
         if role in BILLING:
             fields += ",unit,credit,payout,resolution"
         result["reports"] = rows(db, f"""SELECT {fields} FROM access_reports WHERE site=?
                                           ORDER BY period DESC,partner""", args)
+        pending = {(network,period):count for network,period,count in db.execute("""
+            SELECT kind,substr(day,1,7),COUNT(*) FROM access_events
+            WHERE site=? AND pending=1 AND kind IN ('epassi','wellpass')
+            GROUP BY kind,substr(day,1,7)""",args)}
+        reports = {}
+        for r in result["reports"]:
+            r["pendingVisits"] = pending.get((r["partner"],r["period"]),0)
+            r["preliminary"] = bool(r["pendingVisits"])
+            r["amendments"] = []
+            reports[r["id"],r["partner"],r["period"]] = r
+        for entry in _all(db,site,AMENDMENT):
+            report = reports.get((entry["report"],entry["partner"],entry["period"]))
+            if report:
+                report["amendments"].append({k:entry[k] for k in ("event","at","reviewed")})
         result["summary"]["difference"] = sum(abs(r["difference"]) for r in result["reports"] if r["status"] == "open")
-        result["visits"] = rows(db, """SELECT kind AS partner,substr(day,1,7) AS period,
-            COUNT(*) AS approved,COUNT(CASE WHEN door='opened' OR door='open_alarm' OR resolution='used' THEN 1 END) AS moved
-            FROM access_events WHERE site=? AND kind IN ('epassi','wellpass') AND decision='granted'
+        result["visits"] = rows(db, f"""SELECT kind AS partner,substr(day,1,7) AS period,
+            COUNT(CASE WHEN decision='granted' THEN 1 END) AS approved,
+            COUNT(CASE WHEN door IN ('opened','open_alarm') THEN 1 END) AS moved,
+            COUNT(CASE WHEN {VISIT_SQL} THEN 1 END) AS visits
+            FROM access_events WHERE site=? AND kind IN ('epassi','wellpass')
+            AND (decision='granted' OR {VISIT_SQL})
             GROUP BY partner,period ORDER BY period DESC""", args)
     return result
 
@@ -538,6 +585,17 @@ def handle(db, ctx, op, d, *, partners=None):
         ensure(role in BILLING, "Keine Finanzberechtigung.")
         reason = d.get("reason")
         ensure(reason in ("Nachzahlung gebucht", "Differenz bestätigt", "Manuell abgeglichen"), "Klärungsgrund wählen.")
+        if "event" in d:
+            from .operations import _get, _save
+            ensure(type(d["event"]) is int and type(d.get("id")) is int,"Nachtrag wählen.")
+            item = _get(db,ctx["site"],AMENDMENT,d["event"])
+            ensure(item and not item["reviewed"] and item["report"]==d["id"]
+                   and item["event"]==d["event"] and one(db,"""SELECT id FROM access_reports
+                   WHERE id=? AND site=? AND partner=? AND period=?""",
+                   (d["id"],ctx["site"],item["partner"],item["period"])),"Kein offener Nachtrag.")
+            _save(db,ctx["site"],AMENDMENT,d["event"],dict(item,reviewed=now()))
+            audit(db,ctx,"access.settle",f"Bericht {d['id']} · Nachtrag zu Vorgang {d['event']} · {reason}")
+            return {"resolved":True}
         changed = db.execute("""UPDATE access_reports SET status='resolved',resolution=?
                          WHERE id=? AND site=? AND status='open'""", (reason, d.get("id"), ctx["site"]))
         ensure(changed.rowcount == 1, "Kein offener Bericht.")
