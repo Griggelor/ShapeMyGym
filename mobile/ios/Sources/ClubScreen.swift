@@ -10,6 +10,7 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
     private var closed = false
     private var active = Set<Int>()
     private var starting: Task<Void, Never>?
+    private var booted = false
 
     init(connection: ManagerConnection?) {
         self.connection = connection
@@ -50,10 +51,23 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
             guard let list else { self.leave("Lokale Schutzregeln konnten nicht geladen werden."); return }
             self.start(list)
         }
+        // Der erste Start umfasst Schutzregeln und den neuen WebKit-Prozess.
+        watchStartup(seconds: 45, message: "Die lokale Ansicht konnte nicht geladen werden.")
+    }
+
+    private func watchStartup(seconds: UInt64, message: String) {
+        starting?.cancel()
         starting = Task { [weak self] in
-            do { try await Task.sleep(nanoseconds: 12_000_000_000) } catch { return }
-            self?.leave("App konnte nicht gestartet werden. Bitte Paket prüfen.")
+            do { try await Task.sleep(nanoseconds: seconds * 1_000_000_000) } catch { return }
+            guard !Task.isCancelled, let self, !self.closed, !self.booted else { return }
+            self.leave(message)
         }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        // Die lokale Seite kann sich schon vor didFinish angemeldet haben.
+        guard webView === page, !closed, !booted, webView.url == ClubFiles.index else { return }
+        watchStartup(seconds: 12, message: "App konnte nicht gestartet werden. Bitte Paket prüfen.")
     }
 
     private func start(_ rules: WKContentRuleList) {
@@ -139,6 +153,7 @@ final class ClubScreen: UIViewController, WKNavigationDelegate, WKScriptMessageH
         }
         switch op {
         case "boot" where body.isEmpty:
+            booted = true
             starting?.cancel()
             waiting.stopAnimating()
             respond(id, Reply(status: 200, body: [

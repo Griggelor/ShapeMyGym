@@ -31,7 +31,15 @@ final class ClubUITests: XCTestCase {
         ).firstMatch
         // Bei der ersten Demo startet zusätzlich der WebKit-Prozess im Simulator.
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
-        XCTAssertTrue(marker.waitForExistence(timeout: 45))
+        guard marker.waitForExistence(timeout: 60) else {
+            let failure = app.staticTexts["port-warning"]
+            if failure.exists {
+                XCTFail("Demo wurde vor der Anzeige beendet. " + failure.label)
+            } else {
+                XCTFail("Die Webansicht zeigt die Offline-Kennzeichnung nicht an.")
+            }
+            return
+        }
     }
 
     private func openLocal(_ port: String, in app: XCUIApplication) {

@@ -4041,6 +4041,7 @@
       "imports": [
         "app.common",
         "app.db",
+        "app.loopback_http",
         "app.netz318",
         "app.remote315",
         "app.verwaltung325",

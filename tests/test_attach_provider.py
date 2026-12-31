@@ -39,6 +39,24 @@ class LoopbackResponse(unittest.TestCase):
         self.assertEqual(sum(name=="shutdown" for name, _ in conn.actions), 1)
         self.assertEqual(sum(n for name, n in conn.actions if name == "recv"), 16384)
 
+    def test_tls_rejection_flushes_before_discard_and_keeps_transport_intact(self):
+        from app import loopback_http, team316
+        from types import SimpleNamespace
+        conn = RecordingSocket(bytes)
+        output = SimpleNamespace(write=lambda b:conn.actions.append(("reply", json.loads(b))),
+                                 flush=lambda:conn.actions.append(("flush", None)))
+        handler = SimpleNamespace(connection=conn, wfile=output, send_response=lambda code:None,
+                                  send_header=lambda k,v:None, end_headers=lambda:None, close_connection=False)
+        with substitute(loopback_http, "monotonic", lambda:0):
+            team316.Transport.reply(handler, 403, {"status":"abgelehnt"})
+        self.assertEqual(conn.actions[:2], [("reply", {"status":"abgelehnt"}), ("flush", None)])
+        self.assertTrue(handler.close_connection)
+        self.assertNotIn("shutdown", [name for name, _ in conn.actions])
+        self.assertEqual(sum(n for name,n in conn.actions if name == "recv"), 16384)
+        conn.actions.clear()
+        team316.Transport.reply(handler, 200, {"ok":True})
+        self.assertEqual(conn.actions, [("reply", {"ok":True})])
+
     def test_discard_uses_one_deadline_for_all_reads(self):
         from app import loopback_http
         conn = RecordingSocket(lambda size: b"x")

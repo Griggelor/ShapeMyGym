@@ -315,6 +315,13 @@ class Transport(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+        if status >= 400:
+            # Früh abgelehnte Anfragen können noch Daten im TLS-Kanal haben.
+            # Die Antwort ist vollständig. Den TLS-Kanal bis zum Ende erhalten.
+            from .loopback_http import discard_pending
+            self.close_connection = True
+            self.wfile.flush()
+            discard_pending(self.connection)
 
     def do_HEAD(self):
         # Reine Geräteprobe nach dem Profilwechsel, ohne Sitzung oder Kontrollimpuls.

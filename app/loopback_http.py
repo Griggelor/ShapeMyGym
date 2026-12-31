@@ -11,6 +11,14 @@ def _finish_rejection(conn):
         # eintreffenden POST-Daten verwerfen. Die Schreibseite zuerst
         # schließen, damit der Client bereits die ganze Antwort lesen kann.
         conn.shutdown(socket.SHUT_WR)
+    except OSError:
+        return
+    discard_pending(conn)
+
+
+def discard_pending(conn):
+    """Einen bereits beantworteten Auftrag abschließen. Restdaten nie auswerten."""
+    try:
         until = monotonic() + 0.1
         remaining = 16384
         while remaining:

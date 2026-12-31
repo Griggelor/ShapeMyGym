@@ -53,6 +53,14 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 
 Einzelne Tests setzen Windows-Paketdateien, eine bestimmte Plattform oder native Bibliotheken voraus. Ein übersprungener Fall gilt für die betreffende Plattform weiterhin als offen.
 
+## Verwaltung ohne Simulationsdateien
+
+`python -B scripts/ci_archiv.py` liest den eingecheckten Stand aus Git in zwei frische Verzeichnisse. Eine Kopie enthält ausschließlich die im Modulverzeichnis aufgeführten Backend- und lokalen Testpartnermodule, die Webdateien von Verwaltung und Mitgliedern sowie den Rückspielhelfer und zwei Testdateien. Simulator, Manager-Labor, digitaler Zwilling und native App-Projekte fehlen.
+
+Der erste Prozess bucht über `/api/v1` je einen Platz in Nord und Sued. Der zweite öffnet denselben Bestand und muss die beiden Anfragen als Wiederholungen erkennen. Die Kursbelegung und die Versionsnummer dürfen sich nicht erneut ändern. Beide Python-Prozesse starten ohne Drittanbieterpakete und ohne den ursprünglichen Projektpfad. Ein weiterer Test kontrolliert am Server eine manuelle Testzahlung von 44,90 Euro und deren Storno nach Wiederanlauf. Danach durchläuft das vollständige Archiv die übrigen Proben.
+
+Dieser Versuch klärt die Abhängigkeit von der Spielwelt. Die Verwaltung liefert noch die Webvorschau der Mitglieder aus und enthält lokalen Testpartnercode. Eine getrennt installierbare Serverausgabe bleibt ein eigenes Ziel.
+
 ## Browser
 
 Für einen sichtbaren Lauf `python -B tests/browser/run.py` aufrufen. Sobald die Seite geöffnet ist, den Test im selben Tab bis zum Ergebnis laufen lassen. Die ausgegebene lokale Startadresse gehört ausschließlich zu dieser Sitzung. Sie darf nicht in öffentliche Fehlerberichte gelangen. Mit `--leitung`, `--simulator`, `--member` oder `--pilot` lassen sich Bereiche getrennt prüfen. Die [Browseranleitung](../tests/browser/README.md) beschreibt die Szenarien.
@@ -105,6 +113,12 @@ python -B -m unittest -v tests.test_kapri_api tests.test_partner3 tests.test_att
 ```
 
 Der lokale Geräteempfänger und die Zahlungsadapter müssen eine abgelehnte Meldung mit dem vorgesehenen HTTP-Status beantworten. Ein Verbindungsabbruch gilt als Fehler. Bei einer frühen Ablehnung schließen die Adapter zuerst die Schreibseite der Verbindung. Bereits unterwegs befindliche Restdaten werden anschließend für höchstens 100 Millisekunden und insgesamt maximal 16 KiB verworfen. Sie gelangen in keine Fachfunktion.
+
+Der verschlüsselte Zugang für Team und App sendet bei Ablehnung ebenfalls zuerst die vollständige Statusantwort. Die TLS-Verbindung bleibt während des begrenzten Verwerfens offen. Ein vorzeitiges Schließen kann unter Windows dazu führen, dass der Client keinen HTTP-Status erhält. Die Fristen und Mengengrenzen für Restdaten gelten auch hier. Die gezielten Tests umfassen die Reihenfolge der Schreibvorgänge und den Transport mit Testzertifikaten.
+
+```sh
+python -B -m unittest -v tests.test_attach_provider.LoopbackResponse tests.test_app319
+```
 
 Bei einer bestätigten Testbuchung muss ein unabhängiger Leser die Änderung bereits sehen können. Eine zweite Prüfung öffnet den Partnerbestand nach dem Beenden erneut. Für die [Zutrittsprüfung](protokolle34.md) bleibt die Antwortfrist von 750 Millisekunden bestehen.
 
