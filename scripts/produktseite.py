@@ -30,6 +30,12 @@ def build(dest, repository):
     for name in ("index.html", "site.css"):
         file = dest / name
         text = file.read_text(encoding="utf-8")
+        if name == "index.html":
+            ids = re.findall(r'\sid="([^"]+)"', text)
+            if len(ids) != len(set(ids)):
+                raise ValueError("Doppelte HTML-Kennung auf der Produktseite.")
+            if set(re.findall(r'href="#([^"]+)"', text)) - set(ids):
+                raise ValueError("Interner Verweis ohne Ziel auf der Produktseite.")
         for item in ASSETS:
             if not item.endswith(".md"):
                 text = text.replace("../" + item, item)

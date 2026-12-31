@@ -20,7 +20,7 @@ from scripts.produktseite import build
 REPOSITORY = "Beispiel/ShapeMyGym"
 WIDTHS = (390, 768, 1366)
 PROBE = r"""
-function check(frame) {
+async function check(frame) {
   const d = frame.contentDocument;
   const one = selector => d.querySelector(selector);
   const all = selector => Array.from(d.querySelectorAll(selector));
@@ -42,6 +42,17 @@ function check(frame) {
   expect(frame.contentWindow.innerWidth === Number(frame.width), 'Fensterbreite');
   expect(one('.building').naturalWidth > 0, 'Studiobild');
   fits('Startseite');
+  const ids = all('[id]').map(element => element.id);
+  expect(new Set(ids).size === ids.length, 'Doppelte HTML-Kennung');
+  for (const use of all('use')) expect(one(use.getAttribute('href')), 'Fehlendes Symbol');
+  const copy = one('button#copy');
+  expect(copy && visible(copy), 'Startbefehl kopieren');
+  copy.click();
+  for (let i=0; i<50 && !one('#copied').textContent; i++)
+    await new Promise(done => setTimeout(done, 20));
+  expect(one('#copied').textContent.includes('markiert') &&
+         frame.contentWindow.getSelection().toString() === one('.command code').textContent,
+         'Markierung bei gesperrter Zwischenablage');
   const menu = one('.burger');
   const nav = one('#nav');
   const mobile = Number(frame.width) < 920;
@@ -110,7 +121,7 @@ window.addEventListener('load', async () => {
   for (const frame of document.querySelectorAll('iframe')) {
     try {
       await frame.contentDocument.fonts.ready;
-      check(frame);
+      await check(frame);
       results.push(frame.width);
     } catch (error) {
       results.push(frame.width + ' px: ' + error.message);
@@ -123,6 +134,7 @@ window.addEventListener('load', async () => {
 
 class LocalHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
+        self.send_header("Permissions-Policy", "clipboard-write=()")
         self.send_header("Content-Security-Policy", "default-src 'self'")
         super().end_headers()
 
