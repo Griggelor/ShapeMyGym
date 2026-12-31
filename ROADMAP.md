@@ -12,7 +12,7 @@ Ein Studio soll den täglichen Betrieb auf eigenen Rechnern organisieren können
 
 | Etappe | Prüffall für den Abschluss |
 | --- | --- |
-| 1. Grenzen der Anwendungen | Die Mitglieder-App bucht den letzten Kursplatz. Eine zeitgleiche zweite Buchung kommt genau einmal auf die Warteliste. Die Simulation verändert den Verwaltungsbestand dabei nicht. |
+| 1. Grenzen der Anwendungen | App und Portal konkurrieren um den letzten Kursplatz. Nur eine Buchung gelingt. Das zweite Mitglied kann sich anschließend einmal auf die Warteliste setzen lassen. Die Simulation verändert den Verwaltungsbestand dabei nicht. |
 | 2. Einstellungen und Speicher | Zwei Teamplätze ändern dieselbe Profilversion. Eine Änderung wird bestätigt. Der zweite Platz erkennt den Konflikt. Nach einem Neustart bleibt die bestätigte Fassung sichtbar. |
 | 3. Ersatzbetrieb | Ein zweiter Rechner übernimmt den letzten geprüften Bestand. Die Leitung kann Dauer und Datenstand der Übernahme ablesen. Der bisherige Rechner darf nach seiner Rückkehr keine veralteten Änderungen schreiben. |
 | 4. Paralleler Dienstbetrieb | Bei Ausfall und Wechsel der Instanz bleiben widerrufene Sitzungen gesperrt. Wiederholte Buchungen, Eintrittsmeldungen und Tagesläufe wirken jeweils nur einmal. |
@@ -20,13 +20,26 @@ Ein Studio soll den täglichen Betrieb auf eigenen Rechnern organisieren können
 
 Die Etappen beschreiben Ziele. Die konkreten Prüfungen für Last, Buchhaltung, ältere Verträge, Barrierefreiheit und echte Geräte stehen im [Entwicklungsplan](docs/ENTWICKLUNGSZIEL.md).
 
+## Welche Prüfungen kommen als Nächstes?
+
+Die [Architekturprobe](scripts/architekturprobe.py) verbindet an beiden Standorten App-Zugang, Portal, Team und einen getrennten Simulator über lokale HTTP-Dienste. Sie prüft Konkurrenz um den letzten Platz, freiwillige Warteliste, Storno, Nachrücken und Wiederanlauf. Das ist eine Teilabnahme der ersten Etappe. Im Verwaltungsbetrieb ist dabei genau ein Dienst für die Buchungen zuständig.
+
+| Priorität | Als Nächstes in GitHub Actions | Woran wir einen Fehler erkennen |
+| --- | --- | --- |
+| 1 | Einen älteren und den aktuellen App-Vertrag gegen dieselbe Serverfassung prüfen. Profil und Berechtigungen während einer Sitzung wechseln. | Ein Client übersieht den Versionskonflikt oder kann nach dem Entzug weiter schreiben. |
+| 2 | Bei den [großen Testbeständen](docs/ErweiterteTests.md) während des Blätterns Zahlung und Storno auslösen. Teilansichten mit einem festen Vergleichsstand abgleichen. | Belege fehlen, erscheinen doppelt oder die Summe gehört zu einer anderen Version. |
+| 3 | Einen laufenden Auftrag unterbrechen, die Sicherung in ein frisches Ziel übernehmen und denselben Auftrag erneut schicken. | Eine bestätigte Buchung geht verloren, wirkt doppelt oder die alte Instanz darf weiter schreiben. |
+| 4 | Nach Einführung eines gemeinsamen Speichers zwei Dienste starten und den führenden Dienst während eines Auftrags beenden. | Sperren, Sitzungswiderrufe oder bereits ausgestellte Belege gehen beim Wechsel verloren. |
+
+Den durchgehenden 72-Stunden-Test und Stromausfall auf unabhängigen Rechnern planen. Eine Reihe kurzer Läufe auf wechselnden GitHub-Rechnern zeigt keine Langzeitstabilität eines konkreten Systems.
+
 ## 1. Vier getrennte Anwendungen
 
 | Bereich | Vorhanden | Nächster prüfbarer Schritt |
 | --- | --- | --- |
 | Frontend | Eigene Dateiliste der Verwaltung und getrennte Rezeption | Alle Geschäftsvorgänge ausschließlich über den versionierten Backend-Vertrag ausführen. |
 | Backend | Serverseitige Rollen, Standortrechte und kontrollierte Eingaben | Versionierte Schnittstellen und für jede Änderung eine Kompatibilitätsprüfung liefern. |
-| Studio und Simulation | Eigene Spielstände, lokale Testpartner, getrennter Managerstart | Simulation mit eigenem Datenverzeichnis vollständig abkoppeln. Den Abbruch eines Prozesses ohne Wirkung auf andere Bestände nachweisen. |
+| Simulator und digitaler Zwilling | Eigene Spielstände, lokale Testpartner, getrennter Managerstart und Ereigniswiedergabe | Simulation mit eigenem Datenverzeichnis vollständig abkoppeln. Den Abbruch eines Prozesses ohne Wirkung auf andere Bestände nachweisen. |
 | Handy-App | Eigene Auslieferungsliste, Android- und iOS-Projekte sowie Offline-Demo | Auf physischen Geräten Kopplung, Widerruf, Foto, Rückkehr aus dem Hintergrund und Update prüfen. |
 
 ## 2. Zentrale Speicher- und Variablenverwaltung
@@ -52,6 +65,6 @@ Die lokale SQLite-Datei bleibt an einen verantwortlichen Dienst gebunden. Für p
 
 ## 4. Abnahme und Verteilung
 
-Die Veröffentlichung des Quellcodes dient dem Testen und der Weiterentwicklung. Für eine Verteilung als Produkt bleiben Marken- und Domainprüfung, dauerhafte App-Kennungen, Signierung und Nutzungsbedingungen gesonderte Aufgaben. Die [Hinweise zu Drittkomponenten](DRITTKOMPONENTEN.md) gelten für die jeweils genannten Bestandteile.
+Die [Privatlizenz 1.0](LICENSE.md) erlaubt die kostenlose private Nutzung. Jede gewerbliche oder produktive Nutzung erfordert vorab eine gesonderte kostenpflichtige Lizenz. Die technische Freigabe für den Echtbetrieb steht aus. Die [Produktseite](site/index.html) zeigt die Module mit Beispieldaten. Marken- und Domainprüfung, dauerhafte App-Kennungen und Signierung bleiben eigene Aufgaben. Die [Hinweise zu Drittkomponenten](DRITTKOMPONENTEN.md) gelten für die jeweils genannten Bestandteile.
 
 Vor jeder Veröffentlichung die [Dateiprüfung](docs/Freigabe323.md) und die [Tests](docs/Tests.md) durchführen. Private Prüflisten, Betriebsprofile, Schlüssel, Sicherungen und Daten bleiben außerhalb des Projekts. Für echte Partner, Zahlungen und Zutrittsgeräte gelten getrennte Freigaben. Der [Status](STATUS.md) beschreibt die Grenzen der Testumgebung.

@@ -62,7 +62,8 @@ sections = [
     ('Fehler und Support','docs/diagnose.md'), ('Beiträge und Mahnwesen','docs/finance.md'), ('Zutritt und Firmenfitness','docs/access.md'),
     ('KI und MCP','docs/ai.md'), ('Sicherung','docs/sicherung.md'),
     ('Browserprüfung','tests/browser/README.md'),('Teststand','STATUS.md'),('Roadmap','ROADMAP.md'),
-    ('Architektur','docs/entwicklung.md'),('Git und Paketbau','docs/git.md')]
+    ('Architektur','docs/entwicklung.md'),('Git und Paketbau','docs/git.md'),
+    ('Privatlizenz 1.0', 'LICENSE.md'), ('Drittkomponenten', 'DRITTKOMPONENTEN.md')]
 # Zusätzliche Fachkapitel bei der nächsten Auslieferung automatisch einschließen.
 known = {path for _, path in sections}
 if len(known) != len(sections):

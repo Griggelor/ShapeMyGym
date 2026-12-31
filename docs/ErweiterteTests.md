@@ -1,0 +1,53 @@
+# Plattformen und Last prüfen
+
+Der [zusätzliche Workflow](../.github/workflows/extended.yml) prüft in sechs Jobs die entpackte Quelle, beide nativen App-Projekte und große Datenbestände. Die [regulären Tests](Tests.md) kontrollieren weiterhin bei jedem Push die Fachlogik unter Windows und Linux sowie die Browserabläufe.
+
+## Was bedeutet ein grüner Lauf?
+
+| Job | Prüfkriterium | Grenze |
+| --- | --- | --- |
+| Quellarchiv auf Linux ARM64, Windows 11 ARM und macOS | Drei Rechner entpacken jeweils den getesteten Commit, starten den Webdienst und prüfen beide Standorte. | Diese Probe verwendet Python auf dem jeweiligen Rechner. Die separat verteilte Windows-x64-Laufzeit muss zusätzlich geprüft werden. |
+| Große Bestände | Salden, Teilansichten, standortbezogene Belegung und Fotoquote stimmen auch bei mehreren Tausend Einträgen. | Die Laufzeiten hängen vom Rechner ab. Der Test misst einzelne Abfragen, keine Zahl gleichzeitiger Nutzer. |
+| Android | Gradle baut den verbundenen Piloten und seine Instrumentierungs-APK. Die Signaturen und die verpackten Webdateien werden geprüft. | Der Test läuft ohne Emulator. Die Bedienung auf einem Android-Gerät bleibt offen. |
+| iOS | Xcode kompiliert die App und das UI-Testziel für den Simulator. Die Paketkennung und die verpackten Webdateien werden geprüft. | Der Standardlauf startet die UI-Tests nicht. Eine signierte Ausgabe für ein Gerät ist ein eigener Arbeitsschritt. |
+
+Die drei Archivprüfungen verwenden einen Pfad mit Leerzeichen und Umlaut. Die Kopie muss die Privatlizenz, die Hinweise zu Drittkomponenten, die Einführung, den Starter, die Mitgliederansicht und den Starttest enthalten. Anschließend prüfen zwei Prozesse pro Teststandort die Konkurrenz um den letzten Kursplatz. Nach dem Aktualisieren kann das zweite Mitglied der Warteliste beitreten. Eine Wiederholung nach Neustart darf keine zusätzliche Buchung erzeugen. Der getrennte Simulator verändert nur seinen eigenen Bestand.
+
+Die mobilen Prüfungen lesen die HTML-, CSS- und JavaScript-Dateien direkt aus der gebauten App und vergleichen sie mit der [lokalen Vorschau](../mobile/Vorschau/index.html). Fehlende, zusätzliche oder geänderte Dateien in der Mitgliederansicht führen zum Fehler. Die Testpakete verbleiben auf dem jeweiligen Runner. Der Workflow hat nur Lesezugriff auf die Projektinhalte und veröffentlicht keine Apps oder Testdaten.
+
+## Auslösen und Auswerten
+
+Am Montag um 04:23 Uhr UTC ist ein wöchentlicher Lauf eingeplant. Bei Push auf `main` und bei Pull Requests lösen Änderungen an den Mobilprojekten, den Lizenzdateien, den beteiligten Testskripten und dem Workflow selbst die Prüfungen aus. Die genaue Auswahl steht unter `paths`. Bei anderen Änderungen lässt sich der Lauf vorab von Hand starten.
+
+In GitHub **Actions → Plattformen und Last → Run workflow** öffnen, den gewünschten Stand auswählen und bei Bedarf Zusatzprüfungen aktivieren.
+
+- **ios_ui** startet vier UI-Tests auf einem verfügbaren iPhone-Simulator. Geprüft werden der erneute Demostart, eine Hinweisvorschau, die Reaktion auf einen ungültigen Port und der Wechsel in den Hintergrund. Das verwendete Modell und die Plattformversion stehen im Jobprotokoll.
+- **lint** führt nach dem Android-Bau zusätzlich `:app:lintDebug` aus.
+
+Die beiden Zusatzschritte erscheinen ohne Auswahl als übersprungen. Für einen Gerätenachweis gelten die Anleitungen zum [Android-Piloten](android311.md) und zum [iOS-Piloten](ios311.md). Kamera, Gerätewechsel und reale Partneranbindungen benötigen gesonderte Abnahmen.
+
+## Messwerte lesen
+
+Im Job **Große Bestände** legt die erste Probe je Standort 2.000 zusätzliche Rechnungen mit Zahlungen und 2.000 Nachrichten an. Sie vergleicht unter anderem die Finanzsummen der Gesamtansicht mit denen der Teilansichten. Die Übersicht und die abgefragten Seiten für Belege und Zahlungen müssen kleiner bleiben als die vollständige Antwort.
+
+Eine zweite Datenbank enthält je Standort 2.000 zusätzliche Dokumente, 2.000 Nachrichten und 24 synthetische Fotos. Der 25. Anhang muss abgewiesen werden. Die Probe prüft ferner die gezählten Bytes, die Trennung der beiden Standorte und das Fehlen der eingefügten Inhalte in der Speicherübersicht.
+
+Die Zusammenfassung zeigt die Größe der Antworten in Byte und den Median aus sieben Messungen. Die prozentuale Verringerung bezieht sich auf die übertragene Datenmenge der Übersicht gegenüber der Vollansicht. Ein Lauf mit kurzen Antwortzeiten liefert keine Zusage für den Produktivbetrieb.
+
+## Auf dem eigenen Rechner wiederholen
+
+Im Git-Klon mit Python 3.12 oder 3.13 ausführen. Die Archivprobe verwendet den letzten Commit. Die Lastprobe verwendet den aktuellen Arbeitsstand. Beide legen nur vorübergehende Übungsbestände an.
+
+```sh
+python -B scripts/ci_archiv.py
+python -B scripts/ci_last.py
+```
+
+Der [Paketvergleich](../scripts/ci_mobil.py) erwartet ein gebautes Pilotpaket. Für Android ist dies die Debug-APK des Gradle-Projekts. Für iOS den Pfad zur Simulator-App im eigenen Build-Verzeichnis einsetzen.
+
+```sh
+python -B scripts/ci_mobil.py android mobile/android/app/build/outputs/apk/debug/app-debug.apk
+python -B scripts/ci_mobil.py ios Build/Products/Debug-iphonesimulator/ShapeMyGym.app
+```
+
+Die [Android-Werkzeuge](https://developer.android.com/build/releases/agp-8-13-0-release-notes) verwenden Gradle 8.13 mit der [Prüfsumme der Binärdistribution](https://gradle.org/release-checksums/). Die iOS-Prüfung verwendet Apples [Build für Testziele](https://developer.apple.com/library/archive/technotes/tn2339/_index.html). Die verfügbaren [GitHub-Runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) und die darauf installierten Werkzeuge können sich ändern. Bei einem Fehler zuerst den betroffenen Schritt und die Version der Werkzeuge prüfen.

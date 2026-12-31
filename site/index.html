@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShapeMyGym – Studioverwaltung und Simulation für den Eigenbetrieb</title>
+  <meta name="description" content="Erkunde das Zusammenspiel von Server, Verwaltungsfrontend, Studiosimulation, digitalem Zwilling und Mitglieder-App. Mit einem interaktiven Beispiel für die letzte Kursbuchung.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../Marke/ShapeMyGym-Adler.svg">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.02M6 17.5h.02M15 6.5h3M15 17.5h3"/></symbol>
+  <symbol id="frontend" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M7 21h10M12 17v4M2 7h20M8 7v10"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10m-4.5-17.5 9 5"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M10 5h4M11 19h2"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5v15L19 12z" fill="currentColor"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6v15c-2-2-6-3-10-2V4c4-1 8 0 10 2 2-2 6-3 10-2v15c-4-1-8 0-10 2z"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/></symbol>
+  <symbol id="activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H4a1 1 0 0 0-1 1v11h2"/></symbol>
+</svg>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header id="kopf">
+  <div class="wrap bar">
+    <a class="brand" href="#start" aria-label="ShapeMyGym Startseite"><img src="../Marke/ShapeMyGym-auf-Hell.svg" width="207" height="40" alt="ShapeMyGym"></a>
+    <nav id="nav" aria-label="Hauptmenü">
+      <a href="#module">Module</a><a href="#architektur">Architektur</a><a href="#anbindungen">Anbindungen</a><a href="#lizenz">Lizenz</a>
+    </nav>
+    <div class="bar-actions">
+      <a class="btn dark doclink" aria-label="Dokumentation" href="../README.md"><svg><use href="#book"/></svg>Dokumentation</a>
+      <button class="burger" aria-controls="nav" aria-expanded="false" aria-label="Menü öffnen"><svg><use href="#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="inhalt">
+  <section class="wrap hero" id="start" aria-labelledby="headline">
+    <div class="intro">
+      <p class="eyebrow"><span class="line"></span>Software für Fitnessstudios</p>
+      <h1 id="headline">Dein Studio.<br><em>Dein System.</em></h1>
+      <p class="lead">Verwalte Mitglieder, simuliere eine ganze Schicht und verfolge jeden Check-in im digitalen Zwilling. Auf deinem eigenen Server.</p>
+      <div class="buttons">
+        <a class="btn primary" href="#module"><svg><use href="#layers"/></svg>Module entdecken</a>
+        <button class="btn ghost demo"><svg><use href="#play"/></svg>Demo starten</button>
+      </div>
+      <p class="version">Version 3.24.0 <span></span> Lokale Testausgabe mit Beispieldaten</p>
+    </div>
+    <figure class="model" aria-label="Interaktives Studiomodell mit vier Beispielen">
+      <img class="building" src="studio.webp" width="1536" height="1024" fetchpriority="high" alt="Zweistöckiges Modell eines Fitnessstudios mit Empfang, Drehkreuzen, Krafttraining, Cardio und Kursraum">
+      <button class="pin cardio" data-spot="0" aria-label="Cardio und Wartung" aria-pressed="false"><svg><use href="#plus"/></svg></button>
+      <button class="pin course" data-spot="1" aria-label="Kursraum und Buchung" aria-pressed="false"><svg><use href="#plus"/></svg></button>
+      <button class="pin gate" data-spot="2" aria-label="Empfang und Zutritt" aria-pressed="true"><svg><use href="#plus"/></svg></button>
+      <button class="pin weights" data-spot="3" aria-label="Krafttraining und Trainingsplan" aria-pressed="false"><svg><use href="#plus"/></svg></button>
+      <figcaption class="notice spot2" aria-live="polite">
+        <span><svg><use href="#check"/></svg></span>
+        <div><strong>Zutritt bestätigt</strong><small>Studio Nord · 17:40 Uhr</small></div>
+      </figcaption>
+    </figure>
+  </section>
+  <section id="module" class="modules">
+    <div class="wrap">
+      <p class="eyebrow"><span class="line"></span>Module</p>
+      <h2>Vier Perspektiven auf dein Studio.</h2>
+      <div class="choices" aria-label="Modul auswählen" role="group">
+        <button data-module="0" aria-pressed="true"><svg><use href="#server"/></svg><span>Server<small>Backend &amp; Daten</small></span></button>
+        <button data-module="1" aria-pressed="false"><svg><use href="#frontend"/></svg><span>Frontend<small>Studioverwaltung</small></span></button>
+        <button data-module="2" aria-pressed="false"><svg><use href="#cube"/></svg><span>Simulator<small>Digitaler Zwilling</small></span></button>
+        <button data-module="3" aria-pressed="false"><svg><use href="#phone"/></svg><span>App<small>Mitgliederportal</small></span></button>
+      </div>
+      <div class="module-view">
+        <article class="module-desc" aria-live="polite">
+          <h3 id="mod-title">Wo die Buchung zählt</h3>
+          <p id="mod-text">Der Server prüft für jeden Vorgang Standort, Sitzung und Berechtigung. Bei zwei Anfragen auf den letzten Kursplatz bestätigt er genau eine Buchung.</p>
+          <ul id="bullets"><li>Standortprofile mit Versionsverlauf</li><li>Sicherung und Wiederherstellung</li><li>Getrennte Rollen für Team und Mitglieder</li></ul>
+          <a id="mod-link" class="textlink" href="../docs/Systemaufbau.md">Serveraufbau lesen</a>
+        </article>
+        <div class="example">
+          <div class="example-top"><strong id="board">Buchungsjournal</strong><span>Beispiel</span></div>
+          <div class="board-body" id="board-body">
+            <div class="summary"><svg><use href="#cal"/></svg><div><strong>Yoga am Abend</strong><small>Studio Nord · 18:30 Uhr</small></div><b>12 / 12</b></div>
+            <div class="row"><time>17:40</time>Letzter Platz vergeben <b>Bestätigt</b></div>
+            <div class="row"><time>17:40</time>Zweite Anfrage <b>Ausgebucht</b></div>
+            <div class="row"><time>17:41</time>Warteliste gewählt <b>Platz 1</b></div>
+          </div>
+          <button class="demo textlink"><svg><use href="#play"/></svg>Kursbuchung durchspielen</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="architecture" id="architektur">
+    <div class="wrap">
+      <p class="eyebrow"><span class="line"></span>Architektur</p>
+      <h2>Was passiert beim Buchen?</h2>
+      <p class="summary-text">App und Verwaltung arbeiten mit demselben Bestand. In der Spielwelt kannst du denselben Kurs unabhängig durchspielen.</p>
+      <div class="map" aria-label="Zwei getrennte Datenwege">
+        <div class="lane">
+          <div class="lane-title">Verwaltungsdemo</div>
+          <div class="pair">
+            <div><svg><use href="#frontend"/></svg>Frontend<small>Team am Empfang</small></div>
+            <div><svg><use href="#phone"/></svg>App<small>Gekoppeltes Mitglied</small></div>
+          </div>
+          <div class="join" aria-hidden="true"></div>
+          <div class="node"><svg><use href="#server"/></svg><div><strong>Server</strong><small>Prüft die freien Plätze</small></div></div>
+          <div class="store">Gemeinsamer Kursbestand</div>
+        </div>
+        <div class="lane lab">
+          <div class="lane-title">Getrennter Testbetrieb</div>
+          <div class="pair">
+            <div><svg><use href="#cube"/></svg>Simulator<small>Erzeugt Besuche</small></div>
+            <div><svg><use href="#activity"/></svg>Digitaler Zwilling<small>Zeigt den Verlauf</small></div>
+          </div>
+          <div class="join" aria-hidden="true"></div>
+          <div class="node"><svg><use href="#server"/></svg><div><strong>Labor mit eigenem Manager</strong><small>Verarbeitet die Testschicht</small></div></div>
+          <div class="store">Separater Spielstand mit Testpartnern</div>
+        </div>
+      </div>
+      <div class="arch-foot"><p>Heute speichert ein zuständiger Dienst die Daten lokal. Automatische Übernahme und mehrere schreibende Server sind Entwicklungsziele.</p><a class="textlink" href="../docs/Architektur_Eigenbetrieb.md">Architekturplan lesen</a></div>
+    </div>
+  </section>
+  <section id="anbindungen" class="wrap integrations">
+    <div>
+      <p class="eyebrow"><span class="line"></span>Anbindungen</p>
+      <h2>Welche Systeme passen dazu?</h2>
+      <p>Die Testadapter bilden typische Abläufe aus dem Studio nach. Eine Freigabe mit echten Anbieterkonten oder Geräten steht noch aus.</p>
+      <a class="textlink" href="../docs/protokolle34.md">Protokolle und Prüfgrenzen</a>
+    </div>
+    <div class="partners">
+      <details open><summary>EGYM Wellpass <span>Adaptertest</span></summary><p>Konto, Karten und Eintritt lassen sich am lokalen Testpartner prüfen. Der Test umfasst auch eine abgelehnte Freigabe und einen Folgebesuch.</p></details>
+      <details><summary>Mollie <span>Adaptertest</span></summary><p>Zahlung, Erstattung und Rückbuchung lassen sich lokal durchspielen. Die Mandatsprüfung liest einen Teststatus. Sie löst keine SEPA-Lastschrift aus.</p></details>
+      <details><summary>Epassi &amp; Hansefit <span>Simulation</span></summary><p>Die Spielwelt prüft Mitgliedschaft und Check-in nach einem Referenzformat von Sport Alliance / Magicline. Es besteht kein direkter Anbieterzugang.</p></details>
+      <details><summary>Kapri Online <span>Virtueller Leser</span></summary><p>Ein lokaler Empfänger verarbeitet sieben Ereignisarten. So kannst du QR-Codes, Gerätezeiten und doppelte Meldungen testen. Die Probe betätigt keine reale Tür.</p></details>
+      <details><summary>Lokale KI &amp; MCP <span>Optional</span></summary><p>Die Assistenz kann freigegebene Funktionen über das Model Context Protocol nutzen. Rollen und Standorte begrenzen den Zugriff. Vorschläge für Prüfaufgaben bestätigt ein Mensch.</p></details>
+    </div>
+  </section>
+  <section id="lizenz" class="license"><div class="wrap cols">
+    <div><p class="eyebrow"><span class="line"></span>Lizenz &amp; Einstieg</p>
+      <h2>Privat ausprobieren.</h2>
+      <p>Die Privatlizenz erlaubt dir, ShapeMyGym kostenlos zu Hause zu testen und für dich anzupassen. Für jede gewerbliche oder produktive Nutzung brauchst du vorher eine separate kostenpflichtige Lizenz. Das gilt auch für die interne Erprobung im Studio.</p>
+      <a class="textlink" href="../LICENSE.md">Privatlizenz 1.0 lesen</a>
+    </div>
+    <div class="install"><h3>Dein erster lokaler Start</h3>
+      <p>Öffne nach dem Entpacken ein Terminal im Projektordner. Verwende Python 3.12 oder 3.13 mit SQLite und SSL.</p>
+      <div class="command"><code>python -X utf8 -B studio.py</code><button aria-label="Startbefehl kopieren" id="copy"><svg><use href="#copy"/></svg></button></div>
+      <span id="copied" role="status"></span>
+      <p>Version 3.24.0 ist für lokale Tests mit erfundenen Daten bestimmt. Eine Betriebslizenz ersetzt die technische Freigabe nicht.</p>
+      <a class="textlink" href="../docs/Einstieg323.md">Erste Schritte</a>
+    </div>
+  </div></section>
+</main>
+<footer class="wrap"><a href="#start" aria-label="Zum Seitenanfang"><img src="../Marke/ShapeMyGym-auf-Hell.svg" width="166" height="32" alt="ShapeMyGym"></a><a href="../README.md">Projekt</a><a href="../ROADMAP.md">Roadmap</a><a href="../docs/Tests.md">Tests</a><a href="../DRITTKOMPONENTEN.md">Drittkomponenten</a><a href="../LICENSE.md">Lizenz</a></footer>
+<dialog id="walk" aria-labelledby="walk-title">
+  <button class="close" aria-label="Demo schließen"><svg><use href="#close"/></svg></button>
+  <p class="eyebrow">Interaktive Beispieldaten</p><h2 id="walk-title">Der letzte Kursplatz</h2>
+  <div class="demo-top"><strong>Yoga am Abend</strong><span id="fill">11 / 12</span></div>
+  <p class="demo-sub">Studio Nord · Kursbeginn um 18:30 Uhr</p>
+  <div class="seats" aria-hidden="true"></div>
+  <div class="scene" aria-live="polite"><strong id="perspective"></strong><p id="explain"></p></div>
+  <div class="demo-actions"><button class="btn primary" id="next">Platz buchen</button><button class="btn ghost" id="reset">Neu starten</button></div>
+</dialog>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 ShapeMyGym ist der Produktname. In jedem Standortprofil lässt sich ein eigener öffentlicher Auftritt hinterlegen. In der Demo verwenden beide Studios zunächst die Produktmarke. Das fiktive **Beispielstudio** mit dem Betreiber **Musterbetrieb** lässt sich zum Vergleich nur in Studio Süd einrichten.
 
+Ein Wechsel des Studiologos ändert die [Nutzungsrechte](../LICENSE.md) an der Software nicht. Name und Adlerlogo dürfen als Bestandteil der erlaubten Nutzung angezeigt werden. Die Privatlizenz erlaubt keine Vermarktung eigener Angebote unter den Kennzeichen von ShapeMyGym.
+
 ## In wenigen Schritten zum eigenen Logo
 
 1. Im Manager als **Studioleitung** anmelden und oben den gewünschten Standort wählen. Das Paket enthält die zwei Standortkennungen `Nord` und `Sued`.

@@ -12,6 +12,10 @@ Für den ersten Rundgang genügt [die Vorschau](../mobile/Vorschau/index.html) o
 
 Alle drei verwenden Version 3.24.0 und Build 32400. Die Testkennungen sind eigenständig. Wer bereits eine andere Ausgabe verwendet, sollte für die Abnahme ein separates Testgerät oder ein separates Profil wählen. Eine automatische Datenübernahme ist nicht vorgesehen.
 
+## App-Kopien und Nutzung im Studio
+
+Die [Privatlizenz](../LICENSE.md) erlaubt die private Erprobung und eigene Anpassungen für den persönlichen Gebrauch. Die Veröffentlichung eines App-Pakets oder seine Weitergabe an Dritte ist dadurch nicht gestattet. Eine gesonderte Betreiberlizenz kann die Installation und Nutzung durch Mitglieder einschließen. Maßgeblich ist der vereinbarte Umfang. Die App-Projekte der Version 3.24.0 bleiben Testausgaben.
+
 ## Oberfläche prüfen und neu erzeugen
 
 Die verbindlichen Webdateien liegen unter `web/`. Der Generator erstellt die Beispieldaten aus einer frischen temporären Datenbank. Die Vorschau und die beiden Plattformprojekte erhalten jeweils 18 identische Dateien. Die Android-Demo bettet diese Oberfläche in eine einzelne HTML-Datei ein. Sie fordert im Manifest keine Berechtigungen an.

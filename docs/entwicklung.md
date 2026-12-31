@@ -97,6 +97,8 @@ Für ein optionales Fremdclient-Experiment steht `scripts/check_mcp_sdk.py` bere
 
 ## Komponenten und Herkunft
 
+Bei Änderungen an einzelnen Modulen gilt die [Privatlizenz](../LICENSE.md) auch für enthaltene geschützte Teile von ShapeMyGym. Eigene Anpassungen für die persönliche Nutzung sind erlaubt. Die Privatlizenz gestattet keine Veröffentlichung eigener Programmpakete. Beim Einbinden neuer Fremdkomponenten deren Herkunft und Bedingungen prüfen und die [Übersicht](../DRITTKOMPONENTEN.md) mit den zugehörigen Lizenztexten aktualisieren.
+
 Die private portable Ausgabe verwendet CPython 3.13 für Windows x64, native Erweiterungen und zugehörige Bibliotheken einschließlich SQLite, OpenSSL, libffi und Microsoft-Laufzeit.
 
 Der kleine eigene Konsolenstarter in `scripts/winmain.S` übergibt die Unicode-Befehlszeile an `Py_Main`. `scripts/build_launcher.py` baut ihn mit GNU Binutils auf einem x86-64-Linux-System und ersetzt dabei `runtime/python.exe`. Die Datei ist unsigniert. `runtime/python313._pth` begrenzt den Python-Suchpfad auf die ZIP-Bibliothek, das Laufzeitverzeichnis und den Projektordner.

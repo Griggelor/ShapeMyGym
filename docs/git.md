@@ -2,6 +2,12 @@
 
 Das Quellprojekt enthält die Programme, Tests, Dokumentation und die Build-Anleitungen. Die vorgefertigten Laufzeiten, Benutzerdaten, privaten Betreiberprofile und signierten Android-Pakete bleiben außerhalb von Git. Die öffentliche Historie beginnt mit einem eigenständigen Quellstand für ShapeMyGym 3.24.0. Die lokale Entwicklungsversion im bisherigen privaten Bundle hat eine eigene Historie. Für die Weiterentwicklung den aktuellen GitHub-Zweig verwenden. Die [Testanleitung](Tests.md) nennt die Abhängigkeiten für den Quellklon.
 
+## Nutzungsrechte vor dem Bau prüfen
+
+Die [Privatlizenz 1.0](../LICENSE.md) erlaubt den privaten Bau eigener Fassungen. Wer für ein Unternehmen oder im Auftrag eines Studios testet, braucht bereits vor dieser Erprobung eine gesonderte kostenpflichtige Lizenz. Der Bau eines Archivs oder einer APK erteilt keine Erlaubnis für deren Weitergabe.
+
+Für die hier beschriebene Fassung gehören `LICENSE.md`, `DRITTKOMPONENTEN.md` und die dort verzeichneten Lizenztexte in die portable Ausgabe. Bei einem älteren Paket die zugehörigen Bedingungen prüfen. Der gleiche Versionsname allein ordnet frühere Fassungen keiner späteren Lizenz zu.
+
 ## Aus dem portablen Paket entwickeln
 
 Die Datei `Quelle.bundle` enthält den Zweig `main` für eine lokale Entwicklungskopie. Für den Betrieb der portablen Ausgabe wird Git nicht benötigt. Im entpackten Projektordner mit installiertem Git und einem freien Zielpfad ausführen.

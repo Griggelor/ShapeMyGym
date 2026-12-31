@@ -12,10 +12,16 @@ Der Startmodus bestimmt, welche Prozesse laufen und welcher Datenbestand sich ä
 | --- | --- | --- |
 | Verwaltungsfrontend | Die Rolle bestimmt die Navigation. Die Oberfläche erfasst Eingaben, zeigt Vorschauen und holt Bestätigungen ein. | [Navigation und Ansichten](../web/main.js), [Anfragen](../web/shell.js), [Empfang](../web/reception.js) |
 | Backend | Der Dienst prüft Sitzung und Standort. Die Fachmodule prüfen Rechte und Geschäftsregeln und speichern die Ergebnisse. | [HTTP und Fachaufrufe](../app/server.py), [Verträge](../app/vertrag319.py), [Zutritt](../app/access.py), [Beiträge](../app/finance.py) |
-| Studio und Simulation | Die Spielwelt steuert Zeit, Gäste, Geräte und Vorfälle. Der Laboradapter übermittelt Fachaufträge an die Verwaltung. | [Labor](../app/lab.py), [Spieluhr](../app/sim_engine.py), [Besuche](../app/sim_actions.py), [Darstellung](../web/sim/world.js) |
+| Simulator und digitaler Zwilling | Die Spielwelt steuert Zeit, Gäste, Geräte und Vorfälle. Der Laboradapter übermittelt Fachaufträge an die Laborverwaltung. Der [Zwilling](zwilling313.md) macht die Ereignisse auf einer Zeitachse vergleichbar. | [Labor](../app/lab.py), [Spieluhr](../app/sim_engine.py), [Besuche](../app/sim_actions.py), [Darstellung](../web/sim/world.js) |
 | Mitglieder-App | Mitglieder sehen eigene Ausweise, Kurse, Trainingsdaten und Nachrichten. Die Offline-Vorschau enthält feste Beispiele. | [Mitgliederansicht](../web/member.js), [App-Zugang](../app/mobile.py), [Schnittstelle](Mitglieder-App.openapi.json) |
 
 Die [Auslieferungslisten](../app/webassets3223.py) umfassen 34 Dateien für die Verwaltung, 30 für die Spielwelt und 16 für die Mitgliederansicht. Vier Dateien teilen sich Verwaltung und Mitgliederansicht. Die Listen legen fest, welche Dateien ein Dienst ausliefert. Für die Freigabe einer Aktion ist das Backend zuständig. Am Einzelplatz lädt derselbe Dienst Verwaltung und Mitgliederansicht. Der gemeinsame Laborstart ergänzt die Spielwelt. Nur der getrennte Simulator beschränkt sich auf die 30 Labordateien.
+
+### Was passiert beim letzten freien Kursplatz?
+
+Das Mitglied kann im Portal oder in der gekoppelten App buchen. Für beide Zugänge entscheidet der Server über denselben Kursbestand. Kommen zwei Anfragen gleichzeitig an, bestätigt er eine Buchung. Das andere Mitglied kann anschließend die Warteliste wählen. Storniert der Empfang die erfolgreiche Buchung, rückt das wartende Mitglied nach. Ein Kurs mit derselben Kennung im getrennten Simulator bleibt unverändert. Die [Architekturprobe](../scripts/architekturprobe.py) prüft genau diesen Ablauf für beide Standorte.
+
+Die [statische Produktseite](../site/index.html) führt den Ablauf mit Beispieldaten vor. Sie gehört zu keinem der laufenden Dienste.
 
 ## Einzelplatz und Mitgliederportal
 

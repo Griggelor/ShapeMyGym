@@ -2,11 +2,17 @@
 
 # ShapeMyGym 3.24.0
 
-**Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wie wirkt sich eine ausstehende Zahlung auf den Zutritt aus? Wer kümmert sich um ein defektes Laufband? Mit ShapeMyGym kannst du solche Fälle aus Sicht der Mitglieder, des Teams und der Studioleitung durchspielen.
+**Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wo bilden sich zur Stoßzeit Warteschlangen? Wie kommt die Meldung über ein defektes Laufband vom Mitglied zum Serviceteam? Mit ShapeMyGym kannst du solche Abläufe in zwei virtuellen Studios durchspielen.
 
-[Funktionsüberblick](docs/Funktionen.md) · [Systemaufbau](docs/Systemaufbau.md) · [Tests](docs/Tests.md) · [Projektstand](STATUS.md) · [Roadmap](ROADMAP.md)
+**[Produktseite](site/index.html)** · [Funktionen](docs/Funktionen.md) · [Systemaufbau](docs/Systemaufbau.md) · [Tests](docs/Tests.md) · [Roadmap](ROADMAP.md) · [Lizenz](LICENSE.md)
 
-> **Lokaler Testbetrieb mit erfundenen Daten.** Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und ein öffentlicher Serverbetrieb sind für diese Ausgabe nicht freigegeben.
+Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpacke es und öffne `site/index.html` lokal im Browser. GitHub zeigt beim Klick auf die HTML-Datei den Quelltext.
+
+> **Private Nutzung ist kostenlos.** Für jede gewerbliche oder produktive Nutzung brauchst du vorab eine gesonderte kostenpflichtige Lizenz. Das gilt auch für den internen Test eines Fitnessstudios. [ShapeMyGym-Privatlizenz 1.0](LICENSE.md)
+>
+> **3.24.0 ist eine lokale Testausgabe.** Verwende nur erfundene Daten. Echte Mitgliederdaten, Zahlungen, Partnermeldungen, Türsteuerungen und öffentlicher Serverbetrieb sind auch mit einer kostenpflichtigen Lizenz für diese Ausgabe nicht freigegeben. [Projektstand und offene Abnahmen](STATUS.md)
+
+<p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
 ## Die erste Schicht starten
 
@@ -36,11 +42,26 @@ Der Dienst läuft auf `127.0.0.1`. Falls sich der Browser nicht öffnet, verwend
 
 **Portables Paket.** Das Quellprojekt enthält weder eine mitgelieferte Python-Laufzeit noch eine fertige APK. Wenn du die separate portable Ausgabe hast, entpacke sie in einen neuen Ordner und starte mit `Start_Windows.cmd` oder `sh Start_Linux.sh`. Weitere Starter stehen in [START_HIER.txt](START_HIER.txt).
 
-## Was ist schon möglich?
+## Wie arbeiten die vier Bereiche zusammen?
 
-- **Verwaltung und App** verbinden Verträge, Beiträge, Kurse, Trainingspläne und Mitgliederpost. Die [Praxisbeispiele](docs/Funktionen.md) zeigen, wie ein Mitglied eine Störung meldet und wie das Team antwortet.
-- **Simulation und Testpartner** bilden Zutritt, Warteschlangen, Geräteausfälle und verzögerte Zahlungsantworten nach. Der [digitale Zwilling](docs/zwilling313.md) macht ausgewählte Ereignisse im Zeitverlauf sichtbar.
-- **Eigenbetrieb** lässt sich mit einer [Testzentrale](docs/einrichtung318.md), getrennten Geräteprofilen, Überwachung und Rückspielproben erproben. Automatische Übernahme und parallele Schreibzugriffe mehrerer Server sind [Entwicklungsziele](docs/Architektur_Eigenbetrieb.md).
+| Bereich | Was du ausprobieren kannst |
+| --- | --- |
+| [Server und Backend](docs/Systemaufbau.md) | Der Dienst prüft Rollen und Standort, verarbeitet Buchungen und speichert Belege. Mit der [Testzentrale](docs/einrichtung318.md) kannst du Überwachung, Sicherung und Wiederanlauf erproben. |
+| [Verwaltungsfrontend](docs/Funktionen.md) | Bearbeite Verträge als Servicekraft, prüfe Zahlungseingänge im Bereich Finanzen und vergleiche als Studioleitung die Aufgaben beider Standorte. |
+| [Simulator](docs/spielwelt35.md) und [digitaler Zwilling](docs/zwilling313.md) | Simuliere Gäste, Warteschlangen und Geräteausfälle. Vergleiche auf der Zeitachse, wann der Leser den Zutritt freigab und wann der Sensor einen Durchgang meldete. |
+| [Mitglieder-App](docs/Mobil323.md) | Teste Kursbuchungen, Trainingspläne und Meldungen. Im gekoppelten Testbetrieb erreicht eine Nachricht die Verwaltung. Die Offline-Vorschau bleibt getrennt. |
+
+**Anbindungen.** Die [Protokollprüfungen](docs/protokolle34.md) decken unter anderem Testabläufe für EGYM Wellpass und Mollie ab. Epassi und Hansefit werden lokal nach einem Referenzformat simuliert. Der [Kapri-Prüfstand](docs/kapri34.md) arbeitet mit einem virtuellen Leser. Die Freigabe mit realen Anbietern und Geräten steht aus.
+
+**Nächste Schritte.** Die [Architektur für den Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) beschreibt die Voraussetzungen für automatische Übernahme und parallele Schreibzugriffe mehrerer Server. Die [Plattform- und Lasttests](docs/ErweiterteTests.md) zeigen, was GitHub bereits automatisch prüft und wo noch echte Geräte nötig sind.
+
+## Welche Nutzung ist erlaubt?
+
+Der Quellcode ist öffentlich einsehbar (Source Available). Die [Privatlizenz 1.0](LICENSE.md) erlaubt dir als Privatperson, die Simulation zu spielen, den Quellcode zu untersuchen und für dich anzupassen. Sie erlaubt keine Weitergabe eigener Programmpakete. Die Rechte nach den GitHub-Nutzungsbedingungen, etwa für Forks auf der Plattform, bleiben erhalten.
+
+Ein Verein braucht auch dann eine kostenpflichtige Lizenz, wenn er echte Mitgliedschaften ehrenamtlich verwaltet. Möchte er ausschließlich mit erfundenen Daten für einen nicht gewerblichen Zweck üben, kann er dafür eine gesonderte kostenlose Erlaubnis anfragen. Eine Betreiberlizenz kann Beschäftigte und Mitglieder einschließlich App-Nutzung abdecken.
+
+Für Lizenzanfragen wende dich über dieses GitHub-Projekt an die Projektverwaltung. Persönliche Angaben, Vertragsunterlagen und Zugangsdaten gehören nicht in öffentliche Beiträge. Für [Drittkomponenten](DRITTKOMPONENTEN.md) gelten die jeweils eigenen Bedingungen.
 
 ## Hinweise zur Version und zur Entwicklung
 

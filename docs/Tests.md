@@ -33,6 +33,8 @@ Die letzte Zeile prüft, ob die verschlüsselte Sicherung und das OpenSSL-Progra
 | Standort und Marke | `python -B -m unittest -v tests.test_standorte323 tests.test_brand314 tests.test_wordmark324 tests.test_produkt324` | Standortwechsel, Betreiberprofil, Wortmarke und App-Kennungen bleiben konsistent. |
 | Alle Fachbereiche | `python -X utf8 -B -m unittest discover -s tests -v` | Fehler und fehlgeschlagene Prüfungen brechen den Lauf ab. Übersprungene Fälle im Protokoll prüfen. |
 | Zusammenspiel | `python -B -m app.sim_cases` | Die Szenarien laufen mit beiden Standorten, dem Labor und der Verwaltung. |
+| Architektur | `python -B scripts/architekturprobe.py` | Genau eine Zusage für den letzten Platz, bewusste Warteliste und korrektes Nachrücken in beiden Studios. |
+| Produktseite | `python -B tests/browser/produktseite.py` | Chrome prüft den statischen Aufbau und die Bedienung in drei Fensterbreiten. |
 | Betrieb am Empfang | `python -B scripts/schichttest.py` | Die Schichtaufgaben werden in beiden Teststudios abgeschlossen. |
 | Monatsverlauf | `python -B scripts/spielmonat.py` | Zwei 35-Tage-Läufe prüfen Ankünfte und Belegsalden. |
 | Server | `python -B scripts/serverprobe315.py --seconds 65` | Neustart, Zurückweisung abgelaufener Sitzungen und Rückspiel in einem eigenen Testverzeichnis. |
@@ -51,11 +53,27 @@ python -B tests/browser/headless.py standard leitung simulator member pilot
 python -B tests/browser/headless.py --all
 ```
 
+## Was zeigt die Buchungsprobe?
+
+Die [Architekturprobe](../scripts/architekturprobe.py) startet lokale Dienste in einem temporären Verzeichnis. Das Mitgliederportal und ein gekoppelter App-Zugang senden zwei konkurrierende Buchungen über `/api` und `/v1/booking`. Das zweite Mitglied wählt nach dem Konflikt die Warteliste. Die Verwaltung storniert die erfolgreiche Buchung. Die Probe kontrolliert, ob der Platz einmal nachbesetzt wird und Wiederholungen auch nach Neustart keine zweite Buchung auslösen. Gleiche Kurskennungen im Simulator dürfen daran nichts ändern. Der Test spricht HTTP und ersetzt die Bedienprüfung auf dem Gerät nicht.
+
+## Die Produktseite separat testen
+
+Für den lokalen Rundgang im entpackten Projekt [site/index.html](../site/index.html) öffnen. Für eine eigenständige statische Ausgabe im Projektordner folgenden Befehl ausführen. `Konto` durch den GitHub-Kontonamen ersetzen. Das Ziel muss leer sein und außerhalb des Projekts liegen.
+
+```sh
+python -B scripts/produktseite.py ../produktseite --repository Konto/ShapeMyGym
+```
+
+Der [Export](../scripts/produktseite.py) enthält nur die Produktseite, ihre Grafiken, lokale Schriften und Lizenzhinweise. Die Dokumentation verweist dann auf den Zweig `main`. Die interaktive Buchung ist ein Beispiel im Browser. Sie benötigt weder Backend noch Mitgliederdaten. Der [Chrome-Test](../tests/browser/produktseite.py) prüft den Export separat von der Verwaltung.
+
 ## Automatische Prüfung auf GitHub
 
 Der [Workflow](../.github/workflows/test.yml) läuft bei Push und Pull Request und kann manuell gestartet werden. Er trennt schnelle Prüfungen, die Fachtests unter Linux und Windows, die Simulation und die Browserläufe. In GitHub unter **Actions** den betreffenden Commit öffnen. Der erste fehlerhafte Schritt zeigt, welcher lokale Befehl wiederholt werden sollte. Die Jobs benötigen keine produktiven Zugangsdaten.
 
 Unter Linux läuft die vollständige Sammlung je Python-Version in einem Prozess. Die Windows-Läufe verteilen die gleiche Sammlung auf vier getrennte Rechner je Python-Version. Innerhalb einer Gruppe laufen die Tests nacheinander. Mit `python -B scripts/testgruppe.py 2 4` lässt sich etwa die zweite Gruppe des betreffenden Commits nachstellen. Alle vier Gruppen zusammen decken die vollständige Sammlung ab.
+
+Der zweite Workflow für [Plattformen und Last](ErweiterteTests.md) prüft zusätzlich ARM64, macOS, native App-Pakete und große Bestände. Er läuft wöchentlich, bei Änderungen an ausgewählten Dateien oder auf Anforderung. Die jeweiligen Protokolle zeigen, welche Geräte- und Simulatorprüfungen tatsächlich gelaufen sind.
 
 Für öffentliche Fehlerberichte genügen Commit, Plattform, Python-Version, Testname, erwartetes Verhalten und das abweichende Ergebnis mit synthetischen Testdaten. Die [Hinweise zur Veröffentlichung](Freigabe323.md) erläutern die zusätzliche Prüfung mit einer privaten Suchliste. Diese Liste gehört weder in die Versionsverwaltung noch in öffentliche Protokolle.
 
