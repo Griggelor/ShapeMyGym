@@ -14,6 +14,14 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
+## Testpakete 3.27.0 R2
+
+- **[Verwaltung und Offline-Vorschau einzeln](docs/Modulpaket335.md).** Für einen Schreibtisch ohne Spielwelt lässt sich die Verwaltung separat ausgeben. Die Vorschau startet im Browser ohne Verbindung zum Studio. Die vollständige portable Ausgabe bleibt verfügbar.
+- **[Speicher und Einstellungen](docs/Betriebsplan336.md).** Die Studioleitung kann Belegung und Fotoquoten beider Standorte, Sicherungen und das Zweitziel in einem lokalen Bericht prüfen.
+- **[Ersatzbetrieb](docs/Journalwahl337.md).** Zwei getrennte Kopien eines Kontrolljournals bewerben sich bei derselben Stelle um die Übernahme. Im Datenbanklabor werden außerdem [gemeinsame Kursfreigaben](docs/Kurszugang338.md) und die [letzten Bestätigungen nach einem Prozessabbruch](docs/PGBeleg334.md) geprüft.
+
+R2 ergänzt Werkzeuge und Prüfungen. Die laufende Anwendung bleibt auf Version 3.27.0. Der reguläre Server verwaltet seinen eigenen SQLite-Bestand.
+
 ## Neu in der Testausgabe 3.27.0
 
 - **[Netzzugänge und Sitzungen](SECURITY.md).** Wer die App am Testplatz verwendet, braucht eine gesonderte Freigabe. Der App-Server beendet den Zugriff nach 15 Minuten ohne erfolgreiche Fachanfrage. Das Abfragen des Verbindungsstatus hält die Sitzung nicht offen.

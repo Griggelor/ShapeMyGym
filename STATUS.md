@@ -9,6 +9,16 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R2
+
+Die [Verwaltung und die Browser-Vorschau](docs/Modulpaket335.md) lassen sich getrennt exportieren. Bei der lokalen Prüfung startete die Verwaltung ohne Simulator mit der eingebetteten Linux-Laufzeit. Der [Betriebsplan](docs/Betriebsplan336.md) prüft Speicherplatz, Inhaltsgruppen und Zuordnung der Archivkopie ohne neue Netzwerkverbindung.
+
+In der [Übergabeprobe](docs/Journalwahl337.md) konkurrierten zwei getrennte Kopien um die sechs nachzuführenden Aufträge. Ein Ziel durfte übernehmen. Das andere blieb gesperrt. Die lokale SQLite-Probe endete mit zehn Quittungen. Im PostgreSQL-Job prüfen wir zusätzlich die Auswahl, die [Kursfreigabe](docs/Kurszugang338.md) über zwei Anmeldedienste und den [Nachweis fehlender Belege](docs/PGBeleg334.md) nach dem Abbruch beider bestätigenden Prozesse.
+
+Für R1 bestanden alle 15 [regulären Jobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53026830903) und neun [Plattform- und Lastjobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53026830926), einschließlich sechs zusätzlicher Wiederanläufe in Windows. Je Python-Version bestanden unter Linux 1.607 und unter Windows 1.597 von 1.617 Fachtests. Die übrigen Fälle waren jeweils übersprungen. In der entpackten Linux-Ausgabe bestanden 1.609, acht waren übersprungen.
+
+Die R2-Werkzeuge ändern weder den Servercode noch die mobile Anwendung. Die [Dauerprobe](docs/Dauerprobe329.md) bindet das Ergebnis an den geprüften Dienst und die Messprogramme. Der Versuch für den R1-Dienst begann am 31.12.2026 um 20:39 Uhr MEZ. Das endgültige Ergebnis, die Prüfläufe auf unabhängigen Rechnern und die Geräteabnahmen stehen aus. Der Lauf prüft die neuen Werkzeuge nicht mit.
+
 ## Neu in 3.27.0
 
 Die [Schutzmaßnahmen](SECURITY.md) grenzen die App-Verbindungen, die Zeit ohne erfolgreiche Fachanfrage und die Verwendung lokaler Dateien ein. Der [Kursadapter](docs/PGKurse331.md) prüft die Vergabe des letzten Platzes bei getrennten Anmeldedatenbanken. Der [neue Windows-Job](docs/ErweiterteTests.md) startet eine isolierte Laufzeit und eine unabhängige Kopie des Projekts.

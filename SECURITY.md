@@ -38,6 +38,12 @@ Die lokalen Browserdienste begrenzen die Anzahl gleichzeitig bearbeiteter Verbin
 
 Die [Testanleitung](docs/Tests.md) führt die Prüfungen für TLS, Sitzungen, Dateirechte, App-Dialoge und Browser auf. Diese Prüfungen kontrollieren definierte Anforderungen im Testbetrieb. Eine unabhängige Sicherheitsabnahme, ein produktionsfähiger Netzzugang, Geräte- und Wiederanlaufprüfungen stehen aus. Der eingesetzte [Python-HTTP-Server](https://docs.python.org/3/library/http.server.html) ist für eine öffentliche Produktivbereitstellung ungeeignet. Hinweise zur Behandlung von API-Antworten und Eingabegrößen bietet der [OWASP-Leitfaden](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
 
+## Grenzen der zusätzlichen Werkzeuge
+
+[Verwaltung und Offline-Vorschau](docs/Modulpaket335.md) lassen sich getrennt und ohne Datenbestand ausgeben. Die [Speicherübersicht](docs/Betriebsplan336.md) wertet eine eigene Testzentrale lokal aus. Sie öffnet keinen Serverport. Auch zusammengefasste Belegungsdaten nur im berechtigten Team verwenden.
+
+Der zusätzliche [Kurszugang](docs/Kurszugang338.md) gilt ausschließlich im Datenbanklabor. Eine Abmeldung sperrt dort die verknüpften Freigaben an beiden Diensten. Die Begrenzung neuer Freigaben zählt pro Konto und Standort. Sie ersetzt keine übergreifende Kontrolle fehlgeschlagener Anmeldeversuche. Die lokale Mitglieder-App hat weiterhin ihren eigenen Zugang.
+
 ## Vertrauliche Hinweise
 
 Für einen vertraulichen Hinweis die private Meldefunktion des Repositorys verwenden, sofern sie verfügbar ist. Andernfalls zunächst über einen bereits bekannten privaten Kontaktweg einen geschützten Austausch vereinbaren. Keine persönlichen Daten, Geräteprofile, Datenbanken, Sitzungskennungen, Bildschirmfotos oder vertraulichen Einzelheiten in öffentliche Issues eintragen.

@@ -22,6 +22,10 @@ Die [Roadmap](../ROADMAP.md) hält die Ergebnisse zu Vertragswechsel, Profilkonf
 
 Die [Kursprobe](PGKurse331.md) prüft in einem separaten Cluster das Nachrücken sowie die Rekonstruktion aus bestätigten Belegen. Bei der Übernahme müssen die Zugriffsrechte der beiden Standorte erhalten bleiben. Die [Sicherheitsanforderungen](../SECURITY.md) gelten auch für jedes weitere Serverprofil. Ein zukünftiger Zugang von einem persönlichen Telefon braucht einen eigenen Anmeldeweg sowie den Nachweis, dass eine Sperre am nächsten Server sofort wirkt.
 
+### Fortschritt mit den Werkzeugen in R2
+
+Der [Modulexport](Modulpaket335.md) bietet eine Verwaltung ohne Spielwelt und eine unabhängige Vorschau. Die [Speicherübersicht](Betriebsplan336.md) führt den Katalog und den tatsächlichen Platzbedarf zusammen. Bei der Übernahme sind [Zielauswahl](Journalwahl337.md), [Belegabgleich](PGBeleg334.md) und [Zugang zur Kursvergabe](Kurszugang338.md) getrennte Prüfungen. Die Übernahme des vollständigen laufenden Studios auf einem unabhängigen Ersatzrechner ist weiterhin eine eigene Abnahme.
+
 ## Schwerpunkte
 
 - Der [Architekturplan](Architektur_Eigenbetrieb.md) und die [Roadmap](../ROADMAP.md) beschreiben die Trennung von Verwaltungsoberfläche, Backend, Simulation und Mitglieder-App sowie die Abnahme für den Eigenbetrieb.
