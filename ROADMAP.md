@@ -30,6 +30,8 @@ Die Etappen beschreiben Ziele. Die konkreten Prüfungen für Last, Buchhaltung, 
 | 4 · Parallele Dienste | Zwei lokale Verwaltungsprozesse teilen ausgewählte Sitzungen und Quittungen. Je Standort wirken Buchung, Tageslauf und virtueller Eintritt nur einmal. Das [PostgreSQL-Labor](docs/PGSpeicher330.md) prüft die Schreibgeneration und den [geplanten Wechsel](docs/PGWechsel330.md) zwischen zwei Prozessen. Die Rückkehrprobe baut eine frische lesende Kopie auf. | Anbindung der Studiovorgänge, unvorbereiteter Ausfall der führenden Datenbank, Netzwerkpartition, Rückkehr und unabhängiger Zugriff auf den Dienst. |
 | 5 · Praxis | Die [Dauerprobe](docs/Dauerprobe329.md) trennt einen kurzen Funktionstest vom durchgehenden 72-Stunden-Lauf. Die [Auswertung](scripts/dauernachweis330.py) verlangt einen einheitlichen Quellstand und alle Messpunkte. | Echter Langzeitlauf, Kaltstart, Stromausfall, Wiederherstellungszeit, Hardware- und Geräteabnahme. |
 
+Der [Prüfstand 3.26.0](STATUS.md) enthält Messwerte, die zugehörigen GitHub-Läufe und die Freigabeentscheidung. Die technischen Kurzproben, die Abnahme der fertigen Pakete und die Prüfung auf unabhängigen Rechnern bleiben getrennte Schritte.
+
 ### Nächste Schritte
 
 1. Den Geltungsbereich der Journalsperre auf getrennte Rechner erweitern. Ein zweites Abbild des Journals darf dort keine konkurrierende Übernahme ermöglichen. Weitere Fachvorgänge und den Abgleich größerer Bestände einbeziehen.

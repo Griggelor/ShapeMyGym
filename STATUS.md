@@ -33,11 +33,34 @@ Die [Privatlizenz 1.0](LICENSE.md) gilt für die Fassung mit diesem Lizenztext. 
 - Die portable Ausgabe enthält ein neu erzeugtes Handbuch. Die Android-Testausgabe verwendet eine eigene Offline-Signatur. Plattformen und Grenzen sind in der [App-Anleitung](docs/Mobil323.md) beschrieben.
 - Das Quellprojekt startet mit einer eigenen Historie. Tests, Beispielreihen und Journale sind auf die neuen Standortschlüssel abgestimmt.
 
-## Wie wird geprüft?
+## Prüfergebnisse der Testausgabe 3.26.0
 
-Die [Testanleitung](docs/Tests.md) erklärt die Prüfungen im Quellklon, die Browsergruppen und den Ablauf auf GitHub. Eine erfolgreiche lokale Paketprobe deckt einen anderen Umfang ab als ein Lauf auf einem GitHub-Runner. Die portable Ausgabe 3.25.0 bestand unter Linux x64 1.501 Fachtests. In der früheren portablen Referenzausgabe 3.24.0 wurden unter Linux x64 1.433 Fachtests, 244 Browserprüfungen in 19 Gruppen und 80 gekoppelte Szenarien bestanden. Die Ergebnisse neuer Änderungen sind im jeweiligen Workflow-Lauf zu prüfen.
+Am 31. Dezember 2026 bestanden für den [Quellstand 24218208](https://github.com/Griggelor/ShapeMyGym/commit/242182085589917dcc7f9be2b00c6438615ff2521924a6894263b37f9b07f528) alle 13 Jobs der [regulären Prüfung](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368616) und alle acht Jobs für [Plattformen und Last](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368585). Die beiden Bedienprüfungen liefen auf den jeweils letzten Änderungen der Mobilprojekte. Alle Messungen verwendeten synthetische Daten.
 
-Die bisherigen [erweiterten Prüfungen](docs/ErweiterteTests.md) haben die Start- und Buchungsprobe aus dem Quellarchiv auf Linux ARM64, Windows 11 ARM64 und macOS 26 Intel bestanden. Die Android-Prüfung hat beide Debug-Pakete gebaut. Xcode 26.6 hat die iOS-Simulator-App und das UI-Testziel kompiliert. Beide Plattformen bestätigten die 18 Webdateien des Piloten. Die separaten Bedienläufe für [iOS](docs/iOSprobe330.md) und [Android](docs/Androidprobe330.md) werden je Quellstand ausgewertet. Der Test mit je 2.000 zusätzlichen Rechnungen pro Standort bestätigte identische Finanzsummen. Die kompakte Übersicht übertrug dabei rund 99 Prozent weniger Daten als die Vollansicht. Dieser Wert beschreibt die Antwortgröße, nicht die Zahl gleichzeitig möglicher Zugriffe.
+| Umgebung | Je Python-Version erfasst | Bestanden | Übersprungen |
+| --- | ---: | ---: | ---: |
+| Linux, Python 3.12 und 3.13 | 1.547 | 1.541 | 6 |
+| Windows, Python 3.12 und 3.13 | 1.547 | 1.530 | 17 |
+
+Die Windows-Zahlen summieren die vier Gruppen jeder Python-Version. Zu den Auslassungen gehören plattform- und laufzeitabhängige Fälle sowie vier PostgreSQL-Integrationstests. Diese vier wurden im eigenen Datenbankjob ausgeführt. Eine übersprungene Prüfung zählt nicht als bestanden. Die [Testanleitung](docs/Tests.md) erklärt, wie sich die einzelnen Prüfungen wiederholen lassen.
+
+### Anwendungen und Daten
+
+- **Verwaltung und Simulator.** Auf Linux ARM64, Windows 11 ARM64 und macOS Intel genügten 144 Dateien für den [isolierten Verwaltungstest](scripts/ci_archiv.py). Je ein Platz in Nord und Sued blieb nach einem Prozesswechsel genau einmal belegt. Auch manuelle Zahlung, erneute Anfrage und Storno bestanden. Der gemischte Betrieb von 3.25.0 und 3.26.0 erreichte in beiden Richtungen neun von neun Vergleichswerten.
+- **Oberflächen.** Die 19 Browsergruppen bestanden 244 Prüfungen. In der Spielwelt liefen 80 Szenarien mit 360 Prüfschritten und zwei simulierte 35-Tage-Läufe.
+- **Mobilgeräte.** Die [Android-Bedienprobe auf 86b65166](https://github.com/Griggelor/ShapeMyGym/actions/runs/53014417963) bestätigte im Android-35-Emulator Bildvorschau, Ausweis, Timer, Unterbrechung und Profilwechsel. Die [iOS-Bedienprobe auf 6407b1fe](https://github.com/Griggelor/ShapeMyGym/actions/runs/53016621957) bestand alle vier Tests im iPhone-Simulator. Beide Paketprüfungen verglichen jeweils 18 Webdateien. Die separate Offline-APK und die reale Kamera wurden dabei nicht auf Geräten abgenommen.
+- **Finanzen.** Pro Standort wurden 2.000 zusätzliche Mitglieder, 4.000 Mandatsdatensätze, 1.800 simulierte Lastschriften und 3.811 exportierte Buchungszeilen geprüft. Die Abfrage früherer Lastschriftfehler erfolgt einmal pro Standort.
+- **Wiederherstellung.** Der [Wechsel von Linux auf Windows](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368585/job/164162078176) bestätigte zunächst neun Tabellen. In einer zweiten Probe ergänzte das Journal sechs nach der Sicherung erfasste Aufträge. Nach acht Wiederholungen blieben zwei Buchungen und insgesamt 89,80 Euro an simulierten Zahlungen. Das gemessene Rückspiel von 389 Millisekunden umfasst weder Datenübertragung noch Auswahl und Start eines Ersatzrechners.
+
+### Was der Datenbankwechsel belegt
+
+Das [PostgreSQL-Labor](https://github.com/Griggelor/ShapeMyGym/actions/runs/53017368585/job/164161781754) bestätigte zwei parallele Transaktionen und jeweils zwei Prozessabbrüche vor und nach dem Festschreiben. Die Bereitschaftsinstanz holte 21.064 Byte Rückstand auf. Die Quelle wurde vor der Schreibfreigabe der nächsten Generation gestoppt. Vom Stopp bis zum Ende der Nachprüfung vergingen in diesem Lauf 261,1 Millisekunden. Die anschließend neu aufgebaute Lesekopie wies zwei Schreibversuche ab und bestätigte nach Aufholung alle acht Quittungen.
+
+Der Versuch verwendete Testeinheiten auf **einem Rechner**. Er belegt weder die Replikation der gesamten Studioverwaltung noch eine garantierte Ausfallzeit. Getrennte Journaldateien können derzeit getrennte Schreibfreigaben ermöglichen. Dafür fehlt die gemeinsame Entscheidung bei einer unterbrochenen Verbindung.
+
+### Freigabeentscheidung
+
+Die Version bleibt eine **Testausgabe**. Die [Dauerprobe](docs/Dauerprobe329.md) lieferte auf GitHub 19 fehlerfreie Messpunkte in 18 Sekunden. Die Auswertung wies diesen Kurzlauf als 72-Stunden-Nachweis zurück. Ein vollständiger Lauf über 8.641 Messpunkte mit demselben Dienststand, die Abnahme des endgültigen portablen Pakets sowie die verbleibenden [Betriebs- und Geräteprüfungen](ROADMAP.md) stehen aus.
 
 Im öffentlichen Quellstand verwenden auch E-Mail-Platzhalter der Mitgliedereingabe reservierte Beispieladressen. Die mitgelieferten Beispieldaten, Nachrichten und Personen sind erfunden. In den Drittkomponenten bleiben die Angaben zu Herkunft, Urhebern und Lizenzen erhalten. Der Quellstand enthält keine vorgefertigte App, private Prüfliste oder Datenbank.
 
