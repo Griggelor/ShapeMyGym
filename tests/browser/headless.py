@@ -1,10 +1,13 @@
 """Reale Browsertests mit isoliertem Profil und ohne Startadressen im CI-Protokoll."""
 import argparse
+from contextlib import contextmanager
+import errno
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 import run
 
@@ -13,9 +16,28 @@ MODES = ("standard", "leitung", "simulator", "altfaelle", "listen", "member", "p
          "analysis", "events", "training", "night", "partner")
 
 
+@contextmanager
+def browser_profile():
+    """Nach dem Browserende können Unterprozesse noch kurz Profildaten schreiben."""
+    folder = tempfile.mkdtemp(prefix="studio-browser-")
+    try:
+        yield folder
+    finally:
+        for attempt in range(8):
+            try:
+                shutil.rmtree(folder)
+                break
+            except OSError as exc:
+                if exc.errno == errno.ENOENT and not Path(folder).exists():
+                    break
+                if attempt == 7 or exc.errno not in (errno.ENOENT, errno.ENOTEMPTY, errno.EBUSY):
+                    raise
+                time.sleep(0.05 * (attempt + 1))
+
+
 def check(mode, binary):
     print("Browsertest", mode, flush=True)
-    with tempfile.TemporaryDirectory(prefix="studio-browser-") as folder:
+    with browser_profile() as folder:
         process = None
 
         def start(address):
