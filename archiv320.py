@@ -13,6 +13,7 @@ import webbrowser
 
 from app import archiv320, zentrale318
 from app.server import Handler, LocalServer
+from app.loopback_http import LoopbackHandler
 from app.common import AppError, ensure, strict_json
 
 LOCAL = '127.0.0.1'
@@ -90,7 +91,9 @@ class Server(LocalServer):
         pass
 
 
-class Page(Handler):
+# Die allgemeine Ausgabe beibehalten, aber frühe Fehlerantworten am
+# lokalen HTTP-Fenster vor dem Schließen vollständig abschließen.
+class Page(Handler, LoopbackHandler):
     timeout = 5
 
     def do_GET(self):

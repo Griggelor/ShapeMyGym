@@ -12,6 +12,10 @@ name: Plattformen und Last
       - 'scripts/architekturprobe.py'
       - 'scripts/lastprobe322.py'
       - 'scripts/speicherprobe3223.py'
+      - 'archiv320.py'
+      - 'app/loopback_http.py'
+      - 'tests/test_archivfenster320.py'
+      - 'tests/test_attach_provider.py'
       - 'tests/test_architektur322.py'
       - 'tests/test_standorte323.py'
   pull_request:
@@ -25,6 +29,10 @@ name: Plattformen und Last
       - 'scripts/architekturprobe.py'
       - 'scripts/lastprobe322.py'
       - 'scripts/speicherprobe3223.py'
+      - 'archiv320.py'
+      - 'app/loopback_http.py'
+      - 'tests/test_archivfenster320.py'
+      - 'tests/test_attach_provider.py'
       - 'tests/test_architektur322.py'
       - 'tests/test_standorte323.py'
   schedule:

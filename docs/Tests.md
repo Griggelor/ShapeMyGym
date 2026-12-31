@@ -77,6 +77,16 @@ Der zweite Workflow für [Plattformen und Last](ErweiterteTests.md) prüft zusä
 
 Für öffentliche Fehlerberichte genügen Commit, Plattform, Python-Version, Testname, erwartetes Verhalten und das abweichende Ergebnis mit synthetischen Testdaten. Die [Hinweise zur Veröffentlichung](Freigabe323.md) erläutern die zusätzliche Prüfung mit einer privaten Suchliste. Diese Liste gehört weder in die Versionsverwaltung noch in öffentliche Protokolle.
 
+## Archivfenster unter Windows
+
+Bei einer früh abgewiesenen Anfrage können Teile des Inhalts erst nach der Antwort eintreffen. Das lokale Archivfenster schließt zuerst die Schreibseite der Verbindung. Es verwirft noch eintreffende Daten höchstens 100 Millisekunden lang und bis zu insgesamt 16 KiB. So kann der Client die vollständige Fehlermeldung lesen. Die Bedingungen für die Abweisung bleiben unverändert.
+
+```sh
+python -B -m unittest -v tests.test_archivfenster320 tests.test_attach_provider.LoopbackResponse
+```
+
+Der Test erwartet den genauen HTTP-Status und den vollständigen Antworttext. Er prüft außerdem den Verbindungsabschluss, den unveränderten Auftragsstand und die nächste reguläre Anfrage. Ein Verbindungsabbruch führt zum Fehler. Die Probe wiederholt die fehlgeschlagene Anfrage nicht.
+
 ## Lokale Partner und Geräte auf Windows prüfen
 
 ```sh

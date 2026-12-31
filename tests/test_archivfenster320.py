@@ -59,6 +59,26 @@ class ArchiveViewer(unittest.TestCase):
             self.request(dict(op='state'),code=403,**headers)
         self.assertTrue(self.request(dict(op='state'))['mirror'])
 
+    def test_rejected_post_completes_response_before_close(self):
+        # Bei einer frühen Ablehnung kann der POST-Inhalt noch unterwegs sein.
+        # Der Client muss die vollständige Antwort auch unter Windows erhalten.
+        from unittest.mock import patch
+        from app import loopback_http
+
+        finished = threading.Event()
+        original = loopback_http._finish_rejection
+
+        def finish(conn):
+            original(conn)
+            finished.set()
+
+        with patch.object(loopback_http, "_finish_rejection", finish):
+            reply = self.request(dict(op='state'), code=403, Origin='null')
+            self.assertEqual(reply, {"error": "Auftrag abgewiesen. Bitte neu laden."})
+            self.assertTrue(finished.wait(2), "Abgewiesener Auftrag wurde sofort geschlossen")
+        self.assertEqual(self.calls, [])
+        self.assertTrue(self.request(dict(op='state'))['mirror'])
+
     def test_only_read_job_with_current_revision(self):
         for req in (dict(op='run',revision=0,target='neu'),dict(op='run',revision=False),
                     dict(op='delete',revision=0),dict(op='state',path='x')):
