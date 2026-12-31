@@ -1,0 +1,150 @@
+name: Plattformen und Last
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/extended.yml'
+      - 'LICENSE.md'
+      - 'DRITTKOMPONENTEN.md'
+      - 'mobile/**'
+      - 'scripts/ci_*.py'
+      - 'scripts/check_portable.py'
+      - 'scripts/lastprobe322.py'
+      - 'scripts/speicherprobe3223.py'
+      - 'tests/test_architektur322.py'
+      - 'tests/test_standorte323.py'
+  pull_request:
+    paths:
+      - '.github/workflows/extended.yml'
+      - 'LICENSE.md'
+      - 'DRITTKOMPONENTEN.md'
+      - 'mobile/**'
+      - 'scripts/ci_*.py'
+      - 'scripts/check_portable.py'
+      - 'scripts/lastprobe322.py'
+      - 'scripts/speicherprobe3223.py'
+      - 'tests/test_architektur322.py'
+      - 'tests/test_standorte323.py'
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      ios_ui:
+        description: Vier UI-Tests auf einem iPhone-Simulator zusätzlich ausführen
+        type: boolean
+        default: false
+      lint:
+        description: Android-Lint zusätzlich ausführen
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extended-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  source:
+    name: Quellarchiv und Standorttrennung · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, windows-11-arm, macos-15]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        if: runner.os != 'Windows'
+        with:
+          python-version: '3.13'
+      - name: Frisch entpacken und in einer isolierten Kopie prüfen
+        run: python -B scripts/ci_archiv.py
+
+  load:
+    name: Große Bestände · Salden, Teilansichten und Speicher
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -B scripts/ci_last.py
+
+  android:
+    name: Android · Pilot und Instrumentierungs-APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Gradle 8.13 mit veröffentlichter Prüfsumme einrichten
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://services.gradle.org/distributions/gradle-8.13-bin.zip -o gradle.zip
+          echo '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  gradle.zip' | sha256sum -c -
+          unzip -q gradle.zip
+          echo "$RUNNER_TEMP/gradle-8.13/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Debug-App und Gerätetest bauen, Signaturen und Oberfläche prüfen
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p mobile/android :app:assembleDebug :app:assembleDebugAndroidTest
+          out=mobile/android/app/build/outputs/apk
+          apk="$out/debug/app-debug.apk"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" verify "$apk"
+          "$signer" verify "$out/androidTest/debug/app-debug-androidTest.apk"
+          python3 -B scripts/ci_mobil.py android "$apk"
+      - name: Android-Lint
+        if: github.event_name == 'workflow_dispatch' && inputs.lint
+        run: gradle --no-daemon -p mobile/android :app:lintDebug
+
+  ios:
+    name: iOS · App und UI-Testziel für den Simulator
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Swift-Projekt und UI-Tests bauen, Paket prüfen
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -quiet -project mobile/ios/ShapeMyGym.xcodeproj -scheme ShapeMyGym \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/SMG" CODE_SIGNING_ALLOWED=NO build-for-testing
+          products="$RUNNER_TEMP/SMG/Build/Products"
+          test -n "$(find "$products" -name 'ShapeMyGymUITests.xctest' -type d -print)"
+          python3 -B scripts/ci_mobil.py ios "$products/Debug-iphonesimulator/ShapeMyGym.app"
+      - name: UI-Tests auf einem verfügbaren iPhone-Simulator
+        if: github.event_name == 'workflow_dispatch' && inputs.ios_ui
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for runtime in sorted(devices, reverse=True):
+              for phone in devices[runtime]:
+                  if ".iOS-" in runtime and phone["name"].startswith("iPhone"):
+                      print(runtime, phone["name"], file=sys.stderr)
+                      print(phone["udid"])
+                      sys.exit(0)
+          sys.exit("Kein verfügbarer iPhone-Simulator.")')
+          xcodebuild -project mobile/ios/ShapeMyGym.xcodeproj -scheme ShapeMyGym \
+            -configuration Debug -destination "platform=iOS Simulator,id=$device" \
+            -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/SMG-UI" test

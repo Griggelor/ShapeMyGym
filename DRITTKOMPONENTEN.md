@@ -1,6 +1,12 @@
 # Komponenten und Nutzungsbedingungen
 
-ShapeMyGym enthält eigenen Anwendungscode, Markenmaterial und die folgenden mitgelieferten Komponenten.
+## Eigene Bestandteile von ShapeMyGym
+
+Die [ShapeMyGym-Privatlizenz 1.0](LICENSE.md) regelt die Nutzung der geschützten eigenen Bestandteile. Dazu zählen auch Dokumentation, Beispiele, die eigenen Grafiken und einzelne Module. Die private Nutzung ist kostenlos. Vor einer gewerblichen oder produktiven Nutzung ist eine gesonderte kostenpflichtige Lizenz erforderlich.
+
+## Komponenten mit eigenen Lizenzen
+
+Für die folgenden Bestandteile gelten die jeweils angegebenen Bedingungen. Die Privatlizenz schränkt die darin gewährten Rechte nicht ein.
 
 | Bestandteil | Hinweise im Projekt |
 | --- | --- |
@@ -13,5 +19,3 @@ ShapeMyGym enthält eigenen Anwendungscode, Markenmaterial und die folgenden mit
 Die portable Ausgabe enthält zusätzlich die Lizenz- und Herkunftstexte der Python-Laufzeiten und ihrer Komponenten in den jeweiligen Laufzeitverzeichnissen. Das Quellprojekt benötigt keine mitgelieferte Binärlaufzeit.
 
 Bezeichnungen der Anbieter kennzeichnen die entsprechenden Testprofile und Schnittstellen. Eine geschäftliche Partnerschaft oder Freigabe durch die Anbieter wird damit nicht erklärt.
-
-Für den eigenen Anwendungscode und die ShapeMyGym-Grafiken wird mit dieser Ausgabe keine gesonderte Open-Source-Lizenz festgelegt.

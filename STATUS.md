@@ -9,6 +9,10 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Nutzungsrahmen
+
+Die [Privatlizenz 1.0](LICENSE.md) gilt für die Fassung mit diesem Lizenztext. Private Nutzung ist kostenlos. Gewerbliche oder produktive Nutzung setzt vorab eine gesonderte kostenpflichtige Lizenz voraus. Für 3.24.0 gilt auch mit einer solchen Vereinbarung weiterhin der technische Teststand. Die Erprobung erfolgt ausschließlich mit erfundenen Daten. Hinweise zu den [Drittkomponenten](DRITTKOMPONENTEN.md) gelten unabhängig davon.
+
 ## Hinweise zur Ausgabe
 
 - Der Projektname ist **ShapeMyGym**. Die Wortmarke mit dem kreisenden Adler lässt sich vom Auftritt des einzelnen Studios trennen. [Betreiberprofil und Logo](docs/marke314.md) sind je Standort einstellbar.
