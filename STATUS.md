@@ -11,7 +11,9 @@
 
 ## Entwicklungsstand 3.27.0 R6
 
-Im [Backlog](docs/BACKLOG.md) sind 53 von 86 Karten erledigt. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
+Im [Backlog](docs/BACKLOG.md) sind 54 von 86 Karten erledigt. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
+
+Nach dem Paketbau bestanden beide alten Spielschichten je dreimal unter beiden Windows-Laufzeiten. Die Frist der Kurzprobe wurde unter Windows mit Python 3.12 überschritten. Der [Vergleich gleichzeitiger Rollen](docs/ErweiterteTests.md#gleichzeitige-rollen) ist jetzt Teil der erweiterten Tests.
 
 Bei R5 bestanden lokal 1.772 von 1.780 Tests der entpackten Ausgabe. Acht waren plattform- oder datenbankabhängig ausgelassen. Chrome bestand die neue Startseite mit 390, 768 und 1.366 Pixeln. Die Wiederholung einer alten Schicht wich in einem Windows-Job ab. R5 wurde deshalb nicht als stabile Ausgabe übernommen. Das separate 72-Stunden-Protokoll von R5 ist nicht auf den geänderten Dienst von R6 übertragbar.
 

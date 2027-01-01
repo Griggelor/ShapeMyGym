@@ -24,6 +24,13 @@ class Clock:
 
 
 class Dauerprobe(unittest.TestCase):
+    def test_timing_output_keeps_only_measured_steps(self):
+        phases=[{"Nord.remote.report":19,"private":12,"/health/live":False,
+                 "Sued.server.status":-1,"Nord.remote.board":"private"}]
+        self.assertEqual(kurzlauf351.timings(json.dumps(phases)),[{"Nord.remote.report":19}])
+        for raw in (b"private",b"{}",b"[1]",b"[{},{},{}]",b"[]"):
+            self.assertEqual(kurzlauf351.timings(raw),[])
+
     def test_explicit_duration_required(self):
         calls = []
 

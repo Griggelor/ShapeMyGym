@@ -2,7 +2,7 @@
 
 [Stabilisierung 3.27.0 R6](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**33 offene und 53 erledigte Punkte.** Offen sind 3 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
+**32 offene und 54 erledigte Punkte.** Offen sind 2 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
 **Als Nächstes** die Trennung von App und Verwaltung sowie die Widerrufsentscheidung für parallele Dienste festlegen. Dazu gehören die Datenlöschung nach einer Wiederherstellung und der kontrollierte Schreibwechsel zum Ersatzsystem. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
@@ -19,8 +19,8 @@
 | Datenschutz und Support [DAT](#dat) | 2 | 0 | 0 | 3 |
 | Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
-| Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 3 |
-| **Gesamt** | 16 | 14 | 3 | 53 |
+| Qualität und Produktsteuerung [QS](#qs) | 1 | 7 | 1 | 4 |
+| **Gesamt** | 16 | 13 | 3 | 54 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -1052,6 +1052,8 @@ P2 · Abnahme · Offen
 
 **Abnahme** · Bei gleicher Datenmenge einen und zwei Dienste vergleichen. Nutzerzahl, Hardware, Durchsatz, 95. und 99. Perzentil, Fehlerrate und vereinbarte Grenzwerte veröffentlichen. Keine fehlenden oder doppelten Quittungen. Alle vollständigen Exporte stimmen mit dem Ausgangsstand überein.
 
+**Zwischenstand** · Die [Rollenprobe](ErweiterteTests.md#gleichzeitige-rollen) prüft in drei Serien 960 Vorgänge. Ein zweiter Dienst brachte keinen verlässlichen Durchsatzvorteil. Grenzwerte und ein Vergleich mit getrennten Servern auf Zielhardware sind offen.
+
 ### QS-04
 
 **Wartung und Störungsübergabe bis zur Erledigung verfolgen**
@@ -1118,6 +1120,8 @@ P2 · Befund · Offen
 
 **Zwischenstand** · 3.27.0 R6 · Bei R5 lieferten beide Windows-Laufzeiten je zehn Starts und zwanzig Messungen. Größter Abstand 1.469 ms mit 3.12 und 1.801 ms mit 3.13. Zehn Teilprotokolle je Laufzeit wurden abgewiesen. Die Ursache der früheren Überschreitung bleibt offen.
 
+**Messung** · R6 · Bei 3.12 unter Windows dauerte die erste Abfragefolge 2.391 ms, die zweite 2.265 ms. Keine Pause zwischen beiden Folgen, null Fachfehler, ein verpasster Termin. Der Lauf unter 3.13 bestand mit maximal 1.695 ms Abstand. Die Kurzprobe misst jetzt die acht HTTP-Aufrufe separat. Fristen und Langzeitprotokoll bleiben unverändert.
+
 ### QS-09
 
 **Herkunft und Aktualisierung der Testpakete nachvollziehbar machen**
@@ -1180,10 +1184,12 @@ P2 · Befund · Erledigt
 
 **Ältere Schicht unter Windows wiederholbar prüfen**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · Der [Windows-Lauf mit Python 3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53124675105/job/164507545152) meldete bei einer alten Schicht abweichende Eintritte und Wartezeiten. Die Prüfdaten blieben unverändert. Im Wegwerflabor genügte eine um 2,1 Sekunden verzögerte lokale Partnerantwort, um ähnliche Abweichungen zu erzeugen. Das ursprüngliche Protokoll enthält keinen Beleg für die genaue Ursache.
 
 **Änderung** · Nur die isolierte Wiederholung verwendet die vorgegebene Antwortzeit des Testpartners. Reguläre Vorgänge messen weiterhin die echte Antwortdauer. Eine absichtlich verspätete Antwort bleibt auch in der Probe zu spät. Bei Abweichung enthält der Test jetzt die betroffene Referenz und Kennzahlen.
 
 **Abnahme** · Beide alten Referenzen mit unveränderten Kennzahlen in mindestens drei frischen Wiederholungen unter Windows 3.12 und 3.13 prüfen. Die Fehlerprobe mit verzögertem Laborprozess muss reproduzierbar bleiben. Abweichungen im normalen Betrieb weiterhin erkennen.
+
+**Nachweis** · 3.27.0 R6 · Beide Aufnahmen bestanden je drei frische Prozesse unter Windows mit [Python 3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53126096397/job/164511955569) und [Python 3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53126096397/job/164511955493). Im ersten Job scheiterte anschließend der unabhängige Kurzlauf QS-08. Die lokale Verzögerungsprobe und 87 Schicht- und Partnerprüfungen bestanden.

@@ -62,3 +62,22 @@ python -B scripts/ci_mobil.py ios Build/Products/Debug-iphonesimulator/ShapeMyGy
 ```
 
 Die [Android-Werkzeuge](https://developer.android.com/build/releases/agp-8-13-0-release-notes) verwenden Gradle 8.13 mit der [Prüfsumme der Binärdistribution](https://gradle.org/release-checksums/). Die iOS-Prüfung verwendet Apples [Build für Testziele](https://developer.apple.com/library/archive/technotes/tn2339/_index.html). Die verfügbaren [GitHub-Runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) und die darauf installierten Werkzeuge können sich ändern. Bei einem Fehler zuerst den betroffenen Schritt und die Version der Werkzeuge prüfen.
+
+## Gleichzeitige Rollen
+
+Mit `python -B scripts/rollenlast353.py` laufen je Standort fünf Aufgaben gleichzeitig. Ein Mitglied bucht und storniert, ein zweites meldet einen Defekt mit Foto. Die Buchhaltung ändert Mandate und exportiert parallel. Die Administration sichert den Bestand. Auf jeden neuen Mitgliederauftrag folgt die Wiederholung mit gleicher Kennung. Jede der 16 Runden wartet auf die vorherige. Je Konfiguration sind das 160 Aufrufe mit 250 zusätzlichen Verträgen je Studio.
+
+Eine neue temporäre SQLite-Datei wird von einem oder zwei Dienstobjekten im selben Prozess genutzt, jeweils mit zwei Arbeitsthreads. Zwischen beiden Messungen wird der Bestand frisch aufgebaut. Die Gesamtdauer eines Auftrags beginnt vor der Übergabe an den Threadpool und endet mit der Antwort. Die Wartezeit endet beim Beginn der Bearbeitung. Die Ausgabe trennt beide Zeiten und enthält zusätzlich Werte pro Vorgangsart. Alle 32 Exporte werden zeilenweise abgeglichen. Die Probe prüft auch die Quittungszahl je Standort, Wiederholungen, Mandatsstatus, Buchungsbestand, Integrität der Arbeitsdatenbank und 32 verschiedene Sicherungsdateien.
+
+Am 1. Januar 2027 liefen drei Serien in einer Linux-x64-Umgebung mit CPython 3.12.16 auf einer gemeinsam genutzten virtuellen Maschine (angezeigter Prozessor AMD EPYC 9V74, etwa 9,7 GiB RAM). Parallel liefen weitere Regressionstests. Bei 960 Aufrufen gab es keine Abweichung. Zeiten in Millisekunden, Perzentile nach aufsteigendem Rang mit Aufrundung.
+
+| Serie | Dienste | Aufrufe/s | Gesamt p95 | Gesamt p99 | Warten p95 | Warten p99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 128,3 | 108,23 | 127,06 | 75,37 | 117,98 |
+| 1 | 2 | 184,4 | 57,97 | 64,21 | 35,56 | 44,19 |
+| 2 | 1 | 177,4 | 66,58 | 77,58 | 50,03 | 67,11 |
+| 2 | 2 | 97,6 | 108,09 | 143,81 | 70,46 | 80,15 |
+| 3 | 1 | 190,6 | 50,83 | 100,81 | 42,21 | 60,42 |
+| 3 | 2 | 168,3 | 61,33 | 78,75 | 39,65 | 48,66 |
+
+Die Rangfolge wechselt. Ein zweiter Dienst allein begründet keine Kapazitätszusage. Es fehlen vereinbarte Grenzwerte und separate Rechner mit Netzwerk und dem tatsächlichen Speichersystem. Die Prüfung deckt weder die Dauerlast noch die automatische Übernahme ab.

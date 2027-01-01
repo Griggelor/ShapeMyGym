@@ -111,6 +111,8 @@ jobs:
 
       - name: Mandatswechsel und Testeinzüge für große Mitgliederbestände
         run: python -B scripts/mandatsprobe330.py
+      - name: Zehn parallele Nutzer mit Buchungen, Fotos, Mandaten, Exporten und Sicherungen
+        run: python -B scripts/rollenlast353.py
       - name: Ältere Sicherung und getrenntes Journal vorbereiten
         id: fortschritt
         run: python -B scripts/journalprobe330.py --quelle
