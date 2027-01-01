@@ -2,7 +2,7 @@
 
 [Prüfbericht R8b](Pruefstand360.md) · [Stabilisierung 3.27.0 R6](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**32 offene und 55 erledigte Punkte.** Offen sind 2 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
+**33 offene und 55 erledigte Punkte.** Offen sind 3 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
 **Als Nächstes** die [Gerätefreigaben](Mitgliederverbund359.md) für das dauerhafte App-Profil, die [Wiederherstellung](Wiederanlauf356.md) mit unabhängigem Entscheidungsstand und den [Schreibwechsel](Schreibwechsel357.md) auf getrennten Rechnern nachweisen. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
@@ -17,10 +17,10 @@
 | Verfügbarkeit, Betrieb und Freigabe [BET](#bet) | 5 | 1 | 0 | 8 |
 | Server und Zugriffsrechte [SEC](#sec) | 4 | 0 | 0 | 1 |
 | Datenschutz und Support [DAT](#dat) | 2 | 0 | 0 | 3 |
-| Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
+| Simulation und digitaler Zwilling [SIM](#sim) | 0 | 2 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
 | Qualität und Produktsteuerung [QS](#qs) | 1 | 7 | 1 | 5 |
-| **Gesamt** | 16 | 13 | 3 | 55 |
+| **Gesamt** | 16 | 14 | 3 | 55 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -698,6 +698,8 @@ P1 · Abnahme · Offen
 
 **Zwischenstand** · Am 01.01.2027 um 12:54:15 Uhr MEZ begann ein eigener [R8b-Versuch](Pruefstand360.md) mit aktivierten Sicherungen. Nur das abgeschlossene Protokoll des passenden Dienststands darf zur Abnahme herangezogen werden.
 
+**Zwischenstand** · Die [Serverkorrektur in R8c](Nachpruefung361.md) ändert den Dienststand. Für diesen Stand ist ein neuer vollständiger Lauf nötig.
+
 ### BET-10
 
 **Kaltstart mit unabhängiger Kontrollstelle abnehmen**
@@ -781,6 +783,8 @@ P1 · Ausbau · Offen
 **Zwischenstand** · 3.27.0 R6 · Ein [getrenntes Übungsprofil](Mitgliederdienst352.md) prüft sechs Mitgliederwege mit kurzlebigen Identitäten auf dem eigenen Rechner. Sieben Tests je Linux-Laufzeit. Eine Betriebsabnahme für ein eigenständiges Zielsystem und der öffentliche Zugang stehen aus.
 
 **Zwischenstand** · R8 · Die beiden App-Prozesse im [Verbund](Mitgliederverbund359.md) verwenden eine eigene Testidentität und ausschließlich Mitgliederwege. Eine unabhängige Betriebsabnahme des Zielprofils fehlt.
+
+**Prüfhinweis** · Der [Ablauf des Zeitfensters](Nachpruefung361.md) wurde im lokalen App-Verbund korrigiert.
 
 ### SEC-02
 
@@ -995,6 +999,18 @@ P2 · Abnahme · Offen
 **Änderung** · Getrennte, freigegebene anonyme Vergleichsreihen für ruhige und stark belegte Zeiträume festlegen. Aussagen auf die gemessenen Szenarien beschränken.
 
 **Abnahme** · Für beide Standorte Belegung, Aufenthaltsdauer und Wartezeit je Zeitfenster vergleichen. Toleranzen und Zahl der Wiederholungen vorab festlegen. Bericht zeigt Abweichungen und Ausreißer einschließlich einer unabhängigen Vergleichswoche.
+
+### SIM-07
+
+**Zeitüberschreitungen bei Anmeldung und Spielkonfiguration unter Windows klären**
+
+P2 · Befund · Offen
+
+**Beleg und Folge** · Der [Zusatzlauf mit Python 3.13](Nachpruefung361.md) meldete zwei Zeitüberschreitungen. Die anschließende Dateisperre ließ sich mit einer kontrolliert verzögerten Diagnose nachstellen. Die genaue Ursache der langen Antwortzeiten ist unbekannt.
+
+**Änderung** · R8c wartet auf laufende Aufträge und beendet ungenutzte Leseverbindungen. Für die Latenz die Zeiten für Diagnose, Aufruf des Verwaltungsprozesses und Rückgabe getrennt erfassen.
+
+**Abnahme** · Unter beiden Windows-Laufzeiten Anmeldung, Konfiguration und den Abbruch mit offener Anfrage wiederholt prüfen. Die fünf Sekunden für eine reguläre Anfrage bleiben bestehen. Die abgebrochene Verbindung darf keinen offenen Datenbankzugriff hinterlassen. Den fachlichen Ausgang nach dem Neustart abgleichen.
 
 ## KI
 

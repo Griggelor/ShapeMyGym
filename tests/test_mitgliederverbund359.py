@@ -167,3 +167,19 @@ class Verbund(unittest.TestCase):
                     a.call(old,first["device"],"member.home",dict(version=1))
                 items = group.MemberService(coord,clock).call(keep,other["device"],"devices.account",dict(version=1))
                 self.assertEqual(len(items["items"]),2)
+
+
+class Frist(unittest.TestCase):
+    def test_exact_deadlines_survive_clock_precision_changes(self):
+        import sqlite3
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript(group.SCHEMA)
+            # Crossing a power of two can change the spacing between clock readings.
+            for start in (1.001, 100.003, 500.002, 1997.003, 16355.005, 32747.003):
+                with self.subTest(start=start):
+                    db.execute("DELETE FROM windows359")
+                    db.execute("INSERT INTO windows359 VALUES('probe', ?, ?)",(b"test",start))
+                    group.expire(db,1,start+59.999)
+                    self.assertEqual(db.execute("SELECT COUNT(*) FROM windows359").fetchone()[0],1)
+                    group.expire(db,1,start+60)
+                    self.assertEqual(db.execute("SELECT COUNT(*) FROM windows359").fetchone()[0],0)

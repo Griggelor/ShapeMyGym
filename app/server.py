@@ -1,5 +1,5 @@
 """Loopback HTTP UI. All requests with side effects carry a per-launch secret."""
-import hashlib,json,threading,secrets,sqlite3,time,re
+import hashlib,json,threading,secrets,socket,sqlite3,time,re
 from pathlib import Path
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
@@ -427,8 +427,45 @@ class Handler(BaseHTTPRequestHandler):
 
 class LocalServer(LocalWindow):
     driver=None
+    daemon_threads=False
+    block_on_close=True
+
+    def __init__(self,*args,**kwargs):
+        self._connections = set()
+        self._closing = False
+        self._drain = threading.Condition()
+        super().__init__(*args,**kwargs)
+
+    @staticmethod
+    def _finish_read(request):
+        # One request per connection. Wake idle readers without stopping the reply.
+        try:
+            request.shutdown(socket.SHUT_RD)
+        except OSError:
+            pass  # The worker may already have closed its socket.
+
+    def _serve_request(self,request,address):
+        with self._drain:
+            self._connections.add(request)
+            stopping = self._closing
+        try:
+            if stopping:
+                self._finish_read(request)
+            super()._serve_request(request,address)
+        finally:
+            with self._drain:
+                self._connections.discard(request)
+                self._drain.notify_all()
 
     def server_close(self):
+        # Finish accepted work before closing pairing, simulator and backend.
+        # Idle browser connections must not cost the normal 20 s read timeout.
+        with self._drain:
+            self._drain.wait_for(lambda: not self._connections,timeout=.25)
+            self._closing = True
+            pending = tuple(self._connections)
+        for request in pending:
+            self._finish_read(request)
         try:
             super().server_close()
         finally:

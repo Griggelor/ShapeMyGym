@@ -61,7 +61,9 @@ def expire(ctrl, generation, now):
     # über einen Rechnerneustart mit zurückgesetzter Uhr oder kopiertem Katalog.
     cursor = ctrl.execute("UPDATE clock359 SET stamp=? WHERE id=1 AND stamp<=?", (now, now))
     require(cursor.rowcount == 1)
-    ctrl.execute("DELETE FROM windows359 WHERE stamp<=?", (now-60,))
+    # Compare against the actual expiry. Subtracting from now can round below
+    # the original stamp even when now is precisely stamp + 60.
+    ctrl.execute("DELETE FROM windows359 WHERE stamp + 60 <= ?", (now,))
     ctrl.execute("DELETE FROM grants359 WHERE generation!=? OR until<=? OR idle<=?",
                  (generation, now, now))
 

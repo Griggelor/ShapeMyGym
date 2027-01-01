@@ -9,6 +9,10 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R8c
+
+Die [Nachprüfung](docs/Nachpruefung361.md) beschreibt den korrigierten Gerätewechsel an der Minutengrenze und den Abschluss laufender Simulatoraufträge. Die ursprünglichen Zeitüberschreitungen bleiben offen. Im [Backlog](docs/BACKLOG.md) sind 55 von 88 Karten erledigt. Von den 33 offenen Aufgaben haben 16 die erste Priorität. Eine stabile Ausgabe ist nicht freigegeben.
+
 ## Entwicklungsstand 3.27.0 R8b
 
 [Prüfergebnisse, Paketvergleich und Nachweise auf GitHub](docs/Pruefstand360.md) · Im [Backlog](docs/BACKLOG.md) sind 55 von 87 Karten erledigt. Von den 32 offenen Punkten haben 16 die erste Priorität. QS-14 ist abgenommen. Bei QS-08 überschritt die Windows-Kurzprobe unter Python 3.12 die Messfrist. Der 72-Stunden-Nachweis und die reale Umschaltung auf getrennten Rechnern stehen aus. Keine stabile Freigabe.

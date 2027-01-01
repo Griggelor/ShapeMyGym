@@ -397,3 +397,72 @@ class Testkanal(unittest.TestCase):
         self.assertTrue(self.http("/labor/neu-03", request)["duplicate"])
         self.http("/api", dict(query, op="sim.config", config=dict(bridge=False)))
         self.http("/labor/neu-03", query, 400)
+
+
+class Kanalende(unittest.TestCase):
+    def test_idle_socket_and_pending_login_drain_before_backend_close(self):
+        import socket
+        import sqlite3
+        from contextlib import contextmanager
+        from app import diagnostics as diag
+        from tests.ersatz import substitute
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name)/"spiel.sqlite3"
+            server = build(path,simulator=True)
+            idle, held, release, done = (threading.Event() for _ in range(4))
+            original, serve = diag._open, server._serve_request
+
+            @contextmanager
+            def pause(target):
+                with original(target) as db:
+                    trace = diag.current()
+                    if trace and trace.op == "login" and not held.is_set():
+                        held.set()
+                        if not release.wait(10):
+                            raise TimeoutError
+                    yield db
+
+            def accepted(*args):
+                idle.set()
+                return serve(*args)
+
+            def end():
+                server.server_close()
+                done.set()
+
+            server._serve_request = accepted
+            listener = threading.Thread(target=server.serve_forever,kwargs={"poll_interval":.02})
+            listener.start()
+            closer = threading.Thread(target=end)
+            try:
+                with substitute(diag,"_open",pause), closing(socket.create_connection(server.server_address,timeout=3)), \
+                     closing(http.client.HTTPConnection(server.addr,timeout=10)) as client:
+                    self.assertTrue(idle.wait(3))
+                    client.request("POST","/api",json.dumps(dict(op="login",login="admin")),
+                                   {"Origin":"http://"+server.addr,"X-Start":server.secret,
+                                    "Content-Type":"application/json"})
+                    self.assertTrue(held.wait(5))
+                    server.shutdown()
+                    listener.join(3)
+                    closer.start()
+                    try:
+                        self.assertFalse(done.wait(.45))
+                        self.assertTrue(server.service.backend.alive)
+                    finally:
+                        release.set()
+                    reply = client.getresponse()
+                    self.assertEqual(reply.status,200)
+                    self.assertTrue(json.loads(reply.read())["session"])
+                    self.assertTrue(done.wait(5))
+            finally:
+                release.set()
+                if listener.is_alive():
+                    server.shutdown()
+                    listener.join(5)
+                if closer.ident is None:
+                    closer.start()
+                closer.join(5)
+            self.assertFalse(closer.is_alive())
+            with closing(sqlite3.connect(diag.store_path(path),timeout=.1)) as db:
+                db.execute("BEGIN EXCLUSIVE")
+                db.rollback()
