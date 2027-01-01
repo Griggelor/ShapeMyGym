@@ -1,8 +1,8 @@
 # ShapeMyGym · Backlog
 
-[Stabilisierung 3.27.0 R6](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
+[Prüfbericht R8b](Pruefstand360.md) · [Stabilisierung 3.27.0 R6](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**33 offene und 54 erledigte Punkte.** Offen sind 3 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
+**32 offene und 55 erledigte Punkte.** Offen sind 2 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
 **Als Nächstes** die [Gerätefreigaben](Mitgliederverbund359.md) für das dauerhafte App-Profil, die [Wiederherstellung](Wiederanlauf356.md) mit unabhängigem Entscheidungsstand und den [Schreibwechsel](Schreibwechsel357.md) auf getrennten Rechnern nachweisen. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
@@ -19,8 +19,8 @@
 | Datenschutz und Support [DAT](#dat) | 2 | 0 | 0 | 3 |
 | Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
-| Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 4 |
-| **Gesamt** | 16 | 14 | 3 | 54 |
+| Qualität und Produktsteuerung [QS](#qs) | 1 | 7 | 1 | 5 |
+| **Gesamt** | 16 | 13 | 3 | 55 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -696,6 +696,8 @@ P1 · Abnahme · Offen
 
 **Abnahme** · Genau ein Lauf über mindestens 259.200 Sekunden, 8.641 Punkte, beide Standorte, null Fehler, null Auslassungen, maximal 60 Sekunden Messabstand, maximal 30 Sekunden Uhrabweichung und geordnetes Ende. Beide Prüfer stimmen überein. Bei deaktivierter Sicherung bleibt deren Dauerbetrieb offen.
 
+**Zwischenstand** · Am 01.01.2027 um 12:54:15 Uhr MEZ begann ein eigener [R8b-Versuch](Pruefstand360.md) mit aktivierten Sicherungen. Nur das abgeschlossene Protokoll des passenden Dienststands darf zur Abnahme herangezogen werden.
+
 ### BET-10
 
 **Kaltstart mit unabhängiger Kontrollstelle abnehmen**
@@ -1056,6 +1058,8 @@ P1 · Abnahme · Offen
 
 **Messung** · R6 · Die vier Fachtestserien im [Paketquellstand](https://github.com/Griggelor/ShapeMyGym/actions/runs/53126096397) erreichten je 50 Abschaltungen. Unter Windows 3.12 und 3.13 lag das Maximum bei 234 und 207 ms, unter Linux bei jeweils 214 ms. Die entpackte private Linux-Ausgabe erreichte 50 von 50 mit höchstens 565 ms. Der zusätzliche Windows-Nachbau prüft nun fünf Gruppen zu zehn Starts. Ein Nachweis am konkreten privaten Windows-Paket bleibt offen.
 
+**Zwischenstand** · R8b · [Paket- und Plattformprüfungen](Pruefstand360.md). Das konkrete Windows-Paket auf dem Zielgerät mit 67_Paketpruefung.cmd in einer unbenutzten Kopie prüfen. Die getrennte Windows-Laufzeit auf GitHub hat ein anderes Paketmanifest.
+
 ### QS-03
 
 **Last aus mehreren Rollen gleichzeitig messen**
@@ -1146,6 +1150,8 @@ P2 · Befund · Offen
 
 **Zwischenstand** · R8 · Der erneute Windows-Versuch von R7a scheiterte vor der ersten Stichprobe. Der [Kurzlauf](Kurzpruefung358.md) unterscheidet nun sechs Einrichtungsschritte und prüft einen tatsächlichen Abbruch.
 
+**Messung** · R8b · Im [Windows-Lauf mit 3.12](Pruefstand360.md) brauchten die erste und zweite Abfragefolge 2.827 und 1.344 ms. Ein verpasster Termin bei null Fachfehlern. Die Zeitanteile vor und nach dem protokollierten Abschluss der Fachtransaktion weiter aufschlüsseln. Die Frist bleibt unverändert.
+
 ### QS-09
 
 **Herkunft und Aktualisierung der Testpakete nachvollziehbar machen**
@@ -1222,7 +1228,7 @@ P2 · Befund · Erledigt
 
 **Diagnoseeinträge paralleler Anfragen erhalten**
 
-P2 · Befund · Offen
+P2 · Befund · Erledigt
 
 **Beleg und Folge** · Im [Windows-Lauf mit Python 3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127978361/job/164517818335) war der Ereignisabruf zu einer Support-ID leer. Im isolierten Vergleich mit fünf parallelen Schreibzugriffen und zusätzlich 130 ms je geöffneter Transaktion blieben vor der Korrektur drei der fünf Einträge verfügbar. Die genaue Verzögerung auf dem Windows-Prüfrechner ist unbekannt.
 
@@ -1235,3 +1241,5 @@ P2 · Befund · Offen
 **Zwischenstand** · R8 · Die [Diagnoseprüfung](Kurzpruefung358.md) unterscheidet zwölf gleichartige Importanfragen anhand ihrer individuellen Fehlerzeile. Die Plattformserie läuft dreimal je Laufzeit und System.
 
 **Zwischenstand** · R8a verlor im ersten zusätzlichen Windows-3.12-Lauf einen Eintrag. Der [Vergleich vor und nach R8b](Kurzpruefung358.md) ergab lokal bei 450 ms je Öffnen vier und danach fünf von fünf Einträgen. Die Wiederholungsprüfung umfasst nun auch den gemeinsamen Rollback und das rechtzeitige Ausscheiden eines wartenden Auftrags.
+
+**Nachweis** · R8b · Unter Windows und Linux mit Python 3.12 und 3.13 je drei unabhängige Serien mit zehn Prüfungen. Alle [120 Ausführungen](Pruefstand360.md) bestanden. Die gemeinsame Transaktion, Fristablauf, getrennte Dateien und die Zuordnung zu den einzelnen Anfragen wurden geprüft. Ein dauerhaft blockierter Datenträger kann die bereits an SQLite übergebene Gruppe aufhalten.

@@ -11,6 +11,8 @@
 
 ## Entwicklungsstand 3.27.0 R8b
 
+[Prüfergebnisse, Paketvergleich und Nachweise auf GitHub](docs/Pruefstand360.md) · Im [Backlog](docs/BACKLOG.md) sind 55 von 87 Karten erledigt. Von den 32 offenen Punkten haben 16 die erste Priorität. QS-14 ist abgenommen. Bei QS-08 überschritt die Windows-Kurzprobe unter Python 3.12 die Messfrist. Der 72-Stunden-Nachweis und die reale Umschaltung auf getrennten Rechnern stehen aus. Keine stabile Freigabe.
+
 Eine Wiederholungsprüfung unter Windows 3.12 scheiterte bei R8a trotz zuvor bestandener Fachgruppe. Der Dienst verarbeitet gleichzeitig eintreffende [Diagnoseaufträge](docs/Kurzpruefung358.md) für dieselbe Datei jetzt gemeinsam. Die Änderung erfordert eine neue Dauerprobe.
 
 ## Entwicklungsstand 3.27.0 R8a
@@ -29,11 +31,11 @@ Für [R7a](https://github.com/Griggelor/ShapeMyGym/commit/0555bbedf59a88ed986f51
 
 ## Entwicklungsversuch nach R6
 
-Die [Diagnoseablage](docs/Dauerprobe329.md#schreibvorgänge-der-diagnose) fasst bei unveränderten Abfragen zwei Einträge in einer Transaktion zusammen. Pro Datei verhindert eine begrenzte Warteschlange, dass lokale Schreibvorgänge unkoordiniert um dieselbe Datei konkurrieren. Die Änderungen gehören nicht zum R6-Paket. QS-08 und QS-14 bleiben für die erneute Abnahme offen.
+Die [Diagnoseablage](docs/Dauerprobe329.md#schreibvorgänge-der-diagnose) fasst bei unveränderten Abfragen zwei Einträge in einer Transaktion zusammen. Pro Datei verhindert eine begrenzte Warteschlange, dass lokale Schreibvorgänge unkoordiniert um dieselbe Datei konkurrieren. Die Änderungen gehören nicht zum R6-Paket. QS-08 und QS-14 blieben damals für die erneute Abnahme offen.
 
 ## Entwicklungsstand 3.27.0 R6
 
-Im [Backlog](docs/BACKLOG.md) sind 54 von 87 Karten erledigt. Nach dem Paketbau kam QS-14 zur getrennten Prüfung paralleler Diagnoseeinträge hinzu. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
+Im [Backlog](docs/BACKLOG.md) waren bei R6 54 von 87 Karten erledigt. Nach dem Paketbau kam QS-14 zur getrennten Prüfung paralleler Diagnoseeinträge hinzu. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
 
 Nach dem Paketbau bestanden beide alten Spielschichten je dreimal unter beiden Windows-Laufzeiten. Die Frist der Kurzprobe wurde unter Windows mit Python 3.12 überschritten. Der [Vergleich gleichzeitiger Rollen](docs/ErweiterteTests.md#gleichzeitige-rollen) ist jetzt Teil der erweiterten Tests.
 

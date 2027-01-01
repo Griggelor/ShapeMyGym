@@ -4,6 +4,8 @@
 
 ## Nächster Meilenstein
 
+R8b hat die [Diagnoseprüfung](docs/Pruefstand360.md) bestanden. Vor einer stabilen Ausgabe die Windows-Zeiten für Meldung und Fallübersicht weiter aufschlüsseln, den durchgehenden Sicherungsbetrieb auswerten und das ausgelieferte Windows-Paket prüfen. Die Praxisabnahmen für Bildschirmleser, Geräte und getrennte Server bleiben eigenständig.
+
 [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md)
 
 R8 erweitert das lokale Rückspiel um eine [Startsperre](docs/Wiederanlauf356.md). Die [Geräteverwaltung](docs/Mitgliederverbund359.md) und die [Übergabe an genau einen Schreibdienst](docs/Schreibwechsel357.md) sind jetzt getrennt im Labor prüfbar. Nächste Schritte sind ein unabhängiger Nachweis der Löschentscheidungen, ein dauerhafter Gerätebestand für die App sowie der Ausfall des bisherigen Entscheidungsdiensts auf einem anderen Rechner. Eine Freigabe verlangt die zugehörigen Praxisnachweise im [Backlog](docs/BACKLOG.md).

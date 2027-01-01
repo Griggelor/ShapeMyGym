@@ -20,6 +20,8 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 ## Testausgabe 3.27.0 R8b
 
+[Prüfbericht R8b mit GitHub-Läufen, Paketkennungen und offenen Abnahmen](docs/Pruefstand360.md)
+
 Mit **67_Paketpruefung.cmd** lässt sich die frisch entpackte Ausgabe unter Windows in 50 Durchläufen prüfen. [Anleitung für Windows und Linux](docs/Paketwechsel352.md)
 
 Nach einem [lokalen Rückspiel](docs/Wiederanlauf356.md) mit App-Nachrichten bleibt der Start bis zur Prüfung beider Postfächer gesperrt. Das betrifft Demo und Arbeitsbereich. Die Anleitung beschreibt auch den Weg zurück.
