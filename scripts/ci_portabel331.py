@@ -180,6 +180,9 @@ def main():
             print(f'Portable Abschaltungen · Gruppe {group+1} von 5', flush=True)
             run(target, env, target / 'scripts/check_portable.py', '--vollstaendig',
                 '--parallel', '--durchlaeufe', '10')
+        # Zusätzlich denselben Schalter wie im privaten Paket mit allen 50 Starts
+        # und der Auswertung jeder einzelnen Phase prüfen.
+        run(target, env, target / 'scripts/paket360.py')
         unchanged(target, expected)
         copies = {target: expected}
         for name, (entry, *flags) in MODULES.items():

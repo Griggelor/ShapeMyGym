@@ -9,6 +9,10 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R8a
+
+[Die neue Paketprüfung](docs/Paketwechsel352.md) prüft in einer frisch entpackten Kopie alle 50 Abschaltungen, die Datenbank und die Paketdateien. In R8 scheiterte ein älterer Test für wiederhergestellte Reparaturaufträge an der neuen Postfachsperre. Beim lokalen Vergleich aller 29 unmittelbar betroffenen Rückspieltests war dies der einzige Fehler. Auch [Windows 3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53132828229/job/164532980497) und [Windows 3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53132828229/job/164532980516) meldeten ihn. R8a prüft die Startsperre, die Ablehnung einer unzulässigen Entfernung, die ausdrückliche Freigabe und den unveränderten Auftragsverlauf. Der Dienststand bleibt identisch.
+
 ## Entwicklungsstand 3.27.0 R8
 
 Nach der Wiederherstellung prüft die lokale Verwaltung [App-Hinweise und Fotos](docs/Wiederanlauf356.md) vor dem regulären Start. Im [Mitgliederverbund](docs/Mitgliederverbund359.md) teilen sich zwei echte HTTPS-Prozesse den Gerätebestand. Die [PostgreSQL-Übergabe](docs/Schreibwechsel357.md) verlangt einen vollständigen Abgleich beider Studios. [Kurzläufe und parallele Diagnose](docs/Kurzpruefung358.md) erfassen auch Fehler vor dem ersten Messpunkt. Die reguläre App, der Serverbetrieb auf getrennten Rechnern und die automatische Übernahme sind nicht freigegeben.

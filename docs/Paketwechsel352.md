@@ -28,6 +28,16 @@ Beim Bau auf einem unveränderten Quellstand zuerst das Handbuch erzeugen und da
 python3 -B scripts/herkunft352.py ../Paket.zip --erzeugen --apk ../ShapeMyGym_3.27.0_Offline.apk > ../Herkunft.json
 ```
 
+## 50 Starts auf dem Zielgerät
+
+Nach dem Abgleich eine frisch entpackte und noch unbenutzte Kopie verwenden. Alle Ergebnisse außerhalb dieses Ordners ablegen. Unter Windows 11 x64 **67_Paketpruefung.cmd** öffnen. Unter Linux x64 im Paketordner `sh linux-python.sh -B scripts/paket360.py` ausführen. Die Prüfung verwendet ausschließlich die isolierte Laufzeit im Paket. Ein Ausweichen auf eine vorhandene Python-Installation, ein fehlendes Manifest oder eine nachträgliche Datei verhindert den Abschluss.
+
+Der Prüfer kontrolliert den Paketinhalt vor und nach 50 Starts. Jeder Durchlauf nutzt eine neue Testdatenbank, meldet sich an und fordert beide Standorte an. Während noch zwei Antworten offen sind, muss der Dienst in höchstens acht Sekunden anhalten. Die Probe liest die Antworten vollständig, sperrt die Datenbank exklusiv, kontrolliert ihren Zustand und entfernt das Testverzeichnis. Ein Fehler oder eine Lücke in der Folge lässt die Serie scheitern.
+
+Die letzte Zeile enthält einen JSON-Bericht mit System, Windows-Build auf Windows, Dienststand, Prüfsumme der Manifestdatei sowie 95. Perzentil und Maximum je Phase in Millisekunden. Erwartet werden `bestanden=true` und `durchlaeufe=50`. Die technische Teilprüfung erteilt keine Betriebsfreigabe. Bei einem Fehler nur die Zusammenfassung und die Paketkennung weitergeben. Der Prüfer verändert die Installation nicht.
+
+Für eine abgeschlossene [Dauerprobe](Dauerprobe329.md) denselben Prüfer mit `--dauer DATEI` aufrufen, unter Windows über `runtime\python.exe -B scripts\paket360.py --dauer DATEI`. Dieses Verfahren verlangt einen vollständigen Lauf mit Sicherungen und übereinstimmende Ergebnisse beider Auswerter. Die Zuordnung gilt für den Dienstprüfwert. Ein laufendes Protokoll liefert keinen Abschluss. Der [Zwischenstand](Dauerstand344.md) bleibt separat abfragbar.
+
 ## Ein Wechsel ohne Überschreiben des Altbestands
 
 1. Die alte Ausgabe beenden und deren Übungsbestand samt Sicherung separat aufbewahren. Neue und alte Ausgabe in zwei weitere, leere Verzeichnisse entpacken und beide prüfen. Nur eigene Paketkopien verwenden. Das Skript startet die Programme beider Kopien.

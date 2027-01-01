@@ -18,7 +18,9 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Testausgabe 3.27.0 R8
+## Testausgabe 3.27.0 R8a
+
+Mit **67_Paketpruefung.cmd** lässt sich die frisch entpackte Ausgabe unter Windows in 50 Durchläufen prüfen. [Anleitung für Windows und Linux](docs/Paketwechsel352.md)
 
 Nach einem [lokalen Rückspiel](docs/Wiederanlauf356.md) mit App-Nachrichten bleibt der Start bis zur Prüfung beider Postfächer gesperrt. Das betrifft Demo und Arbeitsbereich. Die Anleitung beschreibt auch den Weg zurück.
 

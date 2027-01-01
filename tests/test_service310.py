@@ -1,6 +1,7 @@
 """Abgrenzung von Serviceanliegen, Gerätesperre und Reparatur in Wegwerfbeständen."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+import hashlib
 import json
 import unittest
 
@@ -203,6 +204,24 @@ class Service(unittest.TestCase):
         self.step(order,"cancel",confirmed=True)
         self.assertEqual(self.case()["phase"],"cancelled")
         restore.restore_backup(self.f.path,backup)
+        with self.assertRaisesRegex(AppError,"Postfachabgleich"):
+            self.f.login()
+        plan=restore.review_plan(self.f.path)
+        self.assertEqual(plan["studios"]["Sued"],{})
+        self.assertEqual(list(plan["studios"]["Nord"]),[str(self.target["id"])])
+        item=plan["studios"]["Nord"][str(self.target["id"])]
+        self.assertEqual(item["mitglied"],1)
+        plan["bestaetigt"]=True
+        def approve(action):
+            item["entscheidung"]=action
+            raw=json.dumps(plan).encode()
+            restore.reconcile(self.f.path,raw,hashlib.sha256(raw).hexdigest())
+        # Der bestehende Reparaturauftrag muss mit dem Hinweis verbunden bleiben.
+        with self.assertRaisesRegex(AppError,"Einzelhinweise"):
+            approve("entfernen")
+        with self.assertRaisesRegex(AppError,"Postfachabgleich"):
+            self.f.login()
+        approve("behalten")
         self.f.login()
         self.assertEqual(before,self.case())
 

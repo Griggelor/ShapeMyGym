@@ -1,6 +1,6 @@
 # ShapeMyGym · Roadmap für den Eigenbetrieb
 
-**Arbeitsstand 3.27.0 R8 · 01.01.2027.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
+**Arbeitsstand 3.27.0 R8a · 01.01.2027.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
 
 ## Nächster Meilenstein
 
