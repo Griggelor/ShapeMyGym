@@ -1866,22 +1866,22 @@
       ],
       "locations": {
         "backup": [
-          592
+          596
         ],
         "connect": [
-          502,
-          562,
-          608,
-          631,
-          643
+          506,
+          566,
+          612,
+          635,
+          647
         ],
         "execute": [
-          508,
-          527
+          512,
+          531
         ],
         "one": [
-          555,
-          644
+          559,
+          648
         ]
       },
       "owner": "Studio und Labor",
@@ -2201,24 +2201,24 @@
       ],
       "locations": {
         "connect": [
-          26
+          27
         ],
         "execute": [
-          36,
-          57,
-          128,
-          157
+          37,
+          58,
+          130,
+          159
         ],
         "one": [
-          65,
-          95,
-          130
+          66,
+          97,
+          132
         ],
         "rows": [
-          140,
-          153,
-          154,
-          156
+          142,
+          155,
+          156,
+          158
         ]
       },
       "owner": "Studio und Labor",
@@ -2640,6 +2640,7 @@
         "app.common",
         "app.message_photo",
         "app.occupancy",
+        "app.privacy",
         "app.storage3223",
         "datetime",
         "email",
@@ -2658,8 +2659,8 @@
           403,
           476,
           519,
-          763,
-          795
+          766,
+          798
         ],
         "one": [
           41,
@@ -2669,7 +2670,7 @@
         ],
         "rows": [
           734,
-          784
+          787
         ]
       },
       "owner": "Backend",
@@ -2958,9 +2959,11 @@
     },
     "app/privacy.py": {
       "constants": [
+        "AREAS",
         "BOOKINGS",
         "CONTRACTS",
         "MAX_BYTES",
+        "RESULTS",
         "SECTIONS",
         "TOO_BIG"
       ],
@@ -2968,14 +2971,17 @@
         "app.common",
         "app.member",
         "app.operations",
+        "datetime",
         "hashlib",
         "re"
       ],
       "locations": {
         "execute": [
-          30,
-          32,
-          52
+          94,
+          108,
+          132,
+          134,
+          154
         ]
       },
       "owner": "Backend",
@@ -3012,14 +3018,14 @@
       ],
       "locations": {
         "execute": [
-          409
+          420
         ],
         "one": [
-          407,
-          463,
-          470,
-          475,
-          479
+          418,
+          474,
+          481,
+          486,
+          490
         ]
       },
       "owner": "Backend",
@@ -4540,18 +4546,31 @@
     },
     "app/webassets3223.py": {
       "constants": [
+        "FORMAT",
+        "FRONTEND_DOCS",
+        "INVALID",
         "LAB",
         "MANAGER",
+        "MANIFEST",
         "MEMBER",
+        "MISMATCH",
+        "PACKAGE",
         "SHARED",
         "TYPES"
       ],
       "imports": [
-        "pathlib"
+        "app.common",
+        "app.link_protocol",
+        "app.verwaltung325",
+        "hashlib",
+        "pathlib",
+        "re",
+        "stat"
       ],
       "locations": {
         "read_bytes": [
-          33
+          47,
+          85
         ]
       },
       "owner": "Backend"
@@ -5367,8 +5386,8 @@
       ],
       "locations": {
         "open": [
-          138,
-          177
+          141,
+          184
         ]
       },
       "owner": "Backend"
@@ -5863,8 +5882,8 @@
       ],
       "locations": {
         "dynamicCall": [
-          39,
-          576
+          40,
+          612
         ]
       },
       "owner": "Verwaltung"
@@ -5880,7 +5899,7 @@
       ],
       "locations": {
         "dynamicCall": [
-          82
+          99
         ]
       },
       "owner": "Mitglieder-App"
@@ -6425,6 +6444,7 @@
         "ops.assign",
         "ops.close",
         "ops.complete",
+        "ops.deletionDecision",
         "ops.devices",
         "ops.dossier",
         "ops.draft",

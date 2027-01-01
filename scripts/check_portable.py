@@ -145,12 +145,17 @@ def check_http(port, secret, *, load=None):
         finally:
             conn.close()
 
-    page = request("/").decode("utf-8")
-    assets = re.findall(r'(?:src|href)="(/static/[^"]+)"', page)
-    require("/static/main.js" in assets, "Startseite unvollständig.")
-    for asset in assets:
-        request(asset)
-    print("OK  Lokaler HTTP-Server, Startseite und eingebundene Dateien")
+    if (ROOT / "MODUL.json").is_file():
+        request("/",expected=404)
+        request("/mitglied",expected=404)
+        print("OK  Lokales Backend ohne Browserseiten")
+    else:
+        page = request("/").decode("utf-8")
+        assets = re.findall(r'(?:src|href)="(/static/[^"]+)"', page)
+        require("/static/main.js" in assets, "Startseite unvollständig.")
+        for asset in assets:
+            request(asset)
+        print("OK  Lokaler HTTP-Server, Startseite und eingebundene Dateien")
     require(request("/api", {"op": "info"})["mode"] == "demo", "Demomodus fehlt.")
     login = request("/api", {"op": "login", "login": "admin"})
     require(login["role"] == "admin" and login["session"], "Demo-Anmeldung fehlgeschlagen.")
@@ -227,6 +232,13 @@ def check_start(folder, *, parallel=False):
                         "threading.Thread(target=lambda: (sys.stdin.buffer.read(1), "
                         "_thread.interrupt_main()), daemon=True).start(); "
                         "sys.argv.pop(0); sys.path.insert(0,sys.argv.pop(0)); "
+                        "runpy.run_path(sys.argv[0],run_name='__main__')", str(ROOT)])
+    elif sys.flags.isolated:
+        # Eine eingebettete Laufzeit kann per ._pth auf einen anderen Quellordner zeigen.
+        # Bei einer separaten Paketprüfung ausschließlich aus der Prüfausgabe importieren.
+        command.extend(["-c", "import runpy,sys; from pathlib import Path; "
+                        "sys.argv.pop(0); root=sys.argv.pop(0); "
+                        "sys.path[:]=[root]+[p for p in sys.path if not (Path(p)/'app').is_dir()]; "
                         "runpy.run_path(sys.argv[0],run_name='__main__')", str(ROOT)])
     command.extend([str(ROOT / "studio.py"), "--no-browser", "--db", str(db)])
     with ExitStack() as stack:

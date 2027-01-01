@@ -736,6 +736,9 @@ def _incoming(db,ctx,month,offset,include,mode,focus):
             if item["task_id"]:
                 item["canDraft"] = _mail_access(db,ctx,item)
                 if item["canDraft"]:
+                    if ctx["role"] == "admin" and item.get("requestType") == "deletion":
+                        from . import privacy
+                        item["deletionReview"] = privacy.management_review(db, ctx, item)
                     item["draft"] = _get(db,site,"draft",item["id"])
                     item["closeVersion"]=_close_version(item,item["draft"])
                     if item["category"]=="device":
@@ -882,7 +885,8 @@ def _view(db,ctx,d):
 def handle(db,ctx,action,d):
     """Alle Eingänge über denselben autorisierten Managerweg und dessen Transaktion."""
     site,role = ctx["site"],ctx["role"]
-    ensure(site in SITES and role in ROLES and (action not in ("mail","triage","close","draft","drafts","serviceLink","photo","removePhoto") or role in MAIL)
+    ensure(site in SITES and role in ROLES and (action != "deletionDecision" or role == "admin")
+           and (action not in ("mail","triage","close","draft","drafts","serviceLink","photo","removePhoto") or role in MAIL)
            and (action not in ("release","plan","complete","stopPlan","occupancy","asset","assign","dossier","repair") or role in EDIT),
            "Für diese Funktion fehlt die Berechtigung.",code="ACCESS_DENIED",status=403)
     ensure(type(d) is dict)
@@ -901,7 +905,7 @@ def handle(db,ctx,action,d):
         _fields(d)
         return {"devices":[{k:p[k] for k in ("code","name","status","reported","revision")}
                            for p in _all(db,site,"asset")]}
-    ensure(action in ("mail","triage","close","draft","serviceLink","removePhoto","signal","release","plan","complete","stopPlan","occupancy","asset","assign","repair"),
+    ensure(action in ("deletionDecision","mail","triage","close","draft","serviceLink","removePhoto","signal","release","plan","complete","stopPlan","occupancy","asset","assign","repair"),
            "Betriebsfunktion nicht verfügbar.",code="OP_UNKNOWN")
     ensure(db.in_transaction,"Speicherauftrag erfordert eine Transaktion.")
     fields = d.copy()
@@ -913,7 +917,7 @@ def handle(db,ctx,action,d):
         from . import message_photo
         mail=message_photo.target(db,ctx,fields)
         signature = _digest([action,fields,ctx["user"]])
-    elif action in ("draft","serviceLink"):
+    elif action in ("draft","serviceLink","deletionDecision"):
         mail = _draft_target(db,ctx,fields)
         signature = _digest([action,fields,ctx["user"]])
     elif action=="repair":
@@ -926,6 +930,9 @@ def handle(db,ctx,action,d):
         return dict(seen["answer"],duplicate=True)
     if action=="removePhoto":
         answer = message_photo.remove(db,ctx,mail,fields)
+    elif action=="deletionDecision":
+        from . import privacy
+        answer = privacy.decide(db,ctx,mail,fields)
     elif action=="mail":
         answer = _mail(db,ctx,fields)
     elif action=="draft":

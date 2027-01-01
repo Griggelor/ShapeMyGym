@@ -23,9 +23,9 @@ class Contracts(unittest.TestCase):
         self.assertEqual(report["schemaValidation"],validate)
         rows=report["contracts"]
         self.assertEqual(len(rows),2)
-        self.assertEqual({(r["site"],r["version"]) for r in rows},{("Nord","1.4.0"),("Sued","1.4.0")})
+        self.assertEqual({(r["site"],r["version"]) for r in rows},{("Nord","1.5.0"),("Sued","1.5.0")})
         for row in rows:
-            self.assertEqual((row["routes"],row["pairs"]),(18,29))
+            self.assertEqual((row["routes"],row["pairs"]),(18,30))
             self.assertEqual(row["errors"],{"400":1,"413":1,"415":1})
 
     def test_frontend_path(self):

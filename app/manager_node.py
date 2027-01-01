@@ -23,6 +23,7 @@ class Node:
         # Gemeinsamer Fachkern mit dem normalen Start. Keine Spielwelt im Verwaltungsprozess.
         self.service.simulator=False
         self.provider=backend
+        self.rehearsal=False
         self.db=connect(path)
         self.ctx=None
         self.before_commit=None
@@ -79,7 +80,8 @@ class Node:
         site=self.ctx["site"]
         # Fachliche Ablehnungen einzelner Besuche dürfen keine halben Datensätze hinterlassen.
         unit=sim_billing._step(db) if db.in_transaction else nullcontext()
-        with sim_time(**d["clock"]),providers.use(self.provider,site,emit,config=d["options"]),unit:
+        with sim_time(**d["clock"]),providers.use(self.provider,site,emit,config=d["options"],
+                rehearsal=self.rehearsal and verb=="perform" and d["body"]["action"]=="visit"),unit:
             return self.command(verb,d["body"],emit)
 
     def command(self,verb,p,emit):
@@ -169,6 +171,7 @@ def main():
     with closing(providers.Backend(peer)) as provider:
         with sim_time(**hello["clock"]):
             node=Node(path,provider)
+            node.rehearsal=hello.get("rehearsal") is True
         with closing(node.db):
             send(pid=os.getpid(),partner=provider.pid)
             for raw in sys.stdin.buffer:

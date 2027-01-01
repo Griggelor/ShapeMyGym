@@ -1,5 +1,13 @@
 # ShapeMyGym · Stabilisierung auf dem Weg zu 3.28
 
+## Testausgabe 3.27.0 R6 vom 1. Januar 2027
+
+Die [getrennten Ausgaben](Modulpaket335.md) erlauben den Tausch einer Oberfläche bei unverändertem Backend. Das [Profil für Mitglieder](Mitgliederdienst352.md) ist eine lokale Probe mit eigenem Testbestand. Für einen späteren öffentlichen App-Dienst fehlen unter anderem Betriebskontrolle, gemeinsame Widerrufsentscheidungen und der Nachweis über mehrere Rechner.
+
+Mit dem [App-Vertrag 1.5.0](app311.md) kann ein Mitglied begründete Bearbeitungsstände abrufen. Eine geschlossene Nachricht bestätigt keine Datenlöschung. Die [Prüfung früherer Vertragsstände und des Paketwechsels](Paketwechsel352.md) arbeitet ausschließlich auf neuen Testkopien.
+
+**Wiederholbarkeit der Spielwelt** · In R5 konnte eine verzögerte Antwort des lokalen Testpartners während einer isolierten Schichtprobe den Spielverlauf ändern. Bei künstlich um 2,1 Sekunden verzögerter erster Antwort schlug die bisherige Probe fehl. R6 nutzt in diesem frischen Wegwerflabor die im Szenario geplante Dauer. Der gleiche Verzögerungsversuch bestand. Normale Zutrittsprüfungen, die manuelle Simulation und absichtlich verspätete Testantworten behalten ihre Zeitbedingungen. Für den einzelnen abweichenden Windows-Lauf bleibt die genaue Ursache offen.
+
 ## Testausgabe 3.27.0 R5 vom 1. Januar 2027
 
 **Erste Runde im Browser** · Öffne die Produktseite und wähle „Schicht starten“. Drei Entscheidungen ergeben eine Zeitleiste mit Rückmeldung. In der zweiten Runde kannst du das Ergebnis vergleichen. Das kurze Beispiel läuft im Browser ohne Verbindung zum Studio. Für wiederholbare vollständige Schichten und die Aufnahme von Ereignissen nutze den [Simulator](Simulation341.md) und den [digitalen Zwilling](zwilling313.md).

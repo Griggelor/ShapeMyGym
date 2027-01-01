@@ -38,7 +38,7 @@ class Pipe:
     facility=True
     operations=True
     """Ein synchroner, serieller Kanal je Spielstand. Keine öffentliche RPC-Adresse."""
-    def __init__(self,path,start_day=None):
+    def __init__(self,path,start_day=None,*,rehearsal=False):
         self.online=False
         self.lock=threading.RLock()
         opts=dict(creationflags=subprocess.CREATE_NO_WINDOW) if os.name=="nt" else dict(start_new_session=True)
@@ -53,7 +53,7 @@ class Pipe:
         self.reader=threading.Thread(target=receive,daemon=True)
         self.reader.start()
         try:
-            hello=self.exchange(dict(clock=startup_clock(start_day)),20)
+            hello=self.exchange(dict(clock=startup_clock(start_day),rehearsal=rehearsal),20)
             ensure(hello["pid"]==self.proc.pid)
             self.pid,self.partner=hello["pid"],hello["partner"]
             self.online=True
@@ -487,11 +487,15 @@ class World(sim_engine.Game):
 
 class Gateway:
     simulator=True
-    def __init__(self,path,*,trial=None):
+    def __init__(self,path,*,trial=None,rehearsal=False):
         self.path=Path(path).absolute()
         self.guard=threading.RLock()
         self.start_day=lab_store.init(self.path) if trial is None else None
-        self.backend=trial if trial is not None else Pipe(self.path,self.start_day)
+        if rehearsal:
+            ensure(trial is None and self.start_day and
+                   not any(file.exists() for file in lab_store.components(self.path)[1:]),
+                   "Schichtprobe braucht einen frischen Laborstand.")
+        self.backend=trial if trial is not None else Pipe(self.path,self.start_day,rehearsal=rehearsal)
         try:
             self.synchronize()
         except BaseException:

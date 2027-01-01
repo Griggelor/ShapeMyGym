@@ -17,6 +17,19 @@ class Format(unittest.TestCase):
         self.spec = replay.draft()
         self.spec["expected"] = dict(dict.fromkeys(replay.METRICS,0),base="f"*64,timeline="2"*64)
 
+    def test_local_rehearsal_uses_authored_partner_time(self):
+        from app import providers
+        # Eine belegte Testmaschine verändert die vorgegebene Schicht nicht.
+        # Bei gewöhnlichen Versuchen bleibt die gemessene Verzögerung maßgeblich.
+        self.assertEqual(providers.reply_time(10,"normal",13),13)
+        with providers.use(object(),"Nord",rehearsal=True):
+            self.assertEqual(providers.reply_time(10,"normal",13),10.1)
+            self.assertEqual(providers.reply_time(10,"late",10.01),12.1)
+            with providers.use(object(),"Sued"):
+                self.assertEqual(providers.reply_time(10,"normal",13),13)
+            self.assertEqual(providers.reply_time(10,"normal",13),10.1)
+        self.assertEqual(providers.reply_time(10,"normal",13),13)
+
     def test_strict_portable_sample(self):
         self.assertEqual(replay.parse(json.dumps(self.spec)),self.spec)
         with tempfile.TemporaryDirectory() as d:

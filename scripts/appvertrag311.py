@@ -12,7 +12,7 @@ from scripts.pilotprobe311 import Client,portal,profile,SITES
 
 
 def extends(section, name, current, previous):
-    """Optionale Erweiterungen aus 1.3 und 1.4 vom unveränderten Grundvertrag trennen."""
+    """Optionale Erweiterungen aus 1.3 bis 1.5 vom unveränderten Grundvertrag trennen."""
     if current==previous:return True
     if not isinstance(current,dict) or not isinstance(previous,dict):return False
     if section=="responses" and name=="Error413":
@@ -33,7 +33,7 @@ def extends(section, name, current, previous):
         for key in keys:
             if not base["properties"].pop(key,None):return False
         return base==previous
-    extensions={"Home":"brand", "MessageRequest":"photo", "Message":"photo",
+    extensions={"Privacy":"reviews", "Home":"brand", "MessageRequest":"photo", "Message":"photo",
                 "ConversationRequest":"photo", "Mailbox":"image"}
     if section!="schemas" or name not in extensions:return False
     key=extensions[name]
@@ -54,7 +54,17 @@ def probe(folder,trust,previous=None,validate=False):
         for part in ("paths","components"):
             for name,value in older[part].items():
                 if part=="paths":
-                    check(docs[0][part].get(name)==value,"Geänderter Weg im früheren Vertrag")
+                    actual=deepcopy(docs[0][part].get(name))
+                    if name=="/v1/privacy" and "PrivacyQuery" not in older["components"]["schemas"]:
+                        query=deepcopy(docs[0]["components"]["schemas"]["PrivacyQuery"])
+                        for prop in ("reviews","before"):
+                            query["properties"].pop(prop)
+                        query.pop("dependentRequired")
+                        check(query==older["components"]["schemas"]["V1"],"Grundvertrag der Auskunft geändert")
+                        schema=actual["post"]["requestBody"]["content"]["application/json"]["schema"]
+                        check(schema=={"$ref":"#/components/schemas/PrivacyQuery"},"Auskunftsanfrage prüfen")
+                        schema["$ref"]="#/components/schemas/V1"
+                    check(actual==value,"Geänderter Weg im früheren Vertrag")
                 else:
                     check(all(extends(name,k,docs[0][part][name].get(k),v) for k,v in value.items()),"Geänderte bisherige Definition")
         docs.append(older)
@@ -86,6 +96,8 @@ def exercise(mgr,site,trust,docs,validators):
         path="/v1/"+op
         for i,doc in enumerate(docs):
             if path not in doc["paths"]:continue
+            if op=="privacy" and d and "reviews" in d and "PrivacyQuery" not in doc["components"]["schemas"]:
+                continue
             if op=="exportData" and d and "part" in d and "part" not in doc["components"]["schemas"]["ExportRequest"]["properties"]:
                 continue
             post=doc["paths"][path]["post"]
@@ -134,9 +146,10 @@ def exercise(mgr,site,trust,docs,validators):
     card=one(home["passes"],id=contract["id"])
     check(not card["reason"],"Vertrag nicht bereit")
     body=json.dumps(dict(version=1))
-    for status,raw,media in ((400,"{}","application/json"),(413,body.ljust(32769),"application/json"),
+    for status,raw,media in ((400,"{}","application/json"),(413,None,"application/json"),
                              (415,body,"text/plain")):
-        result=client.request("home",raw,status,media=media)
+        # Bei einer abgewiesenen Größe schließt der Dienst vor dem Lesen des Inhalts.
+        result=client.request("home",raw,status,media=media,declared=32769 if status==413 else None)
         check(result.get("code") and result.get("error"),"Fehlerantwort fehlt")
         compare("home",None,result,status)
     send("ticket",contract_id=card["id"])
@@ -167,9 +180,17 @@ def exercise(mgr,site,trust,docs,validators):
     check(page["site"]==site and page["part"]==1 and not page["more"] and page["counts"]["profile"]==1
           and len(page["snapshot"])==64,"Unvollständige Teilauskunft")
     for _ in range(2):
-        send("deletion",confirmed=True,previous=0,request_id="contract-311-delete")
+        deletion=send("deletion",confirmed=True,previous=0,request_id="contract-311-delete")
     send("receipt",request_id="contract-311-delete")
     send("privacy")
+    task=write("triage","assign-deletion",id=deletion["id"],category="other",confirmed=True,member_id=member["id"])
+    write("close","close-deletion",id=deletion["id"],note="Interne Prüfung")
+    write("deletionDecision","review-photo",id=deletion["id"],task_id=task["task_id"],
+          area="photos",reason="empty",revision=0,confirmed=True)
+    status=send("privacy",reviews=True)
+    areas=one(status["reviews"]["items"],id=deletion["id"])["areas"]
+    check(status["request"]["state"]=="closed" and one(areas,area="photos")["result"]=="done"
+          and one(areas,area="finance")["result"]=="pending","Gespräch und Bereichsentscheidung getrennt prüfen")
     send("home")
     send("logout")
     check(all(set(doc["paths"])==walked[i] for i,doc in enumerate(docs)),"Vertrag nicht vollständig durchlaufen")

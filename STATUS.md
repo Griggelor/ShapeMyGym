@@ -9,6 +9,12 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R6
+
+Im [Backlog](docs/BACKLOG.md) sind 53 von 86 Karten erledigt. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
+
+Bei R5 bestanden lokal 1.772 von 1.780 Tests der entpackten Ausgabe. Acht waren plattform- oder datenbankabhängig ausgelassen. Chrome bestand die neue Startseite mit 390, 768 und 1.366 Pixeln. Die Wiederholung einer alten Schicht wich in einem Windows-Job ab. R5 wurde deshalb nicht als stabile Ausgabe übernommen. Das separate 72-Stunden-Protokoll von R5 ist nicht auf den geänderten Dienst von R6 übertragbar.
+
 ## Entwicklungsstand 3.27.0 R5
 
 Die [neue Startseite](site/index.html#schicht) verbindet ein kurzes Spiel mit der Erklärung von Simulation, digitalem Zwilling, Mitglieder-App, Schnittstellen und Ersatzbetrieb. Die [Stabilisierungsrunde](docs/Stabilisierung349.md) dokumentiert die Änderungen seit R4. Die aktuelle Zahl der noch ausstehenden Abnahmen und Korrekturen steht im [Backlog](docs/BACKLOG.md).

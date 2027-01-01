@@ -1,6 +1,6 @@
 # ShapeMyGym · Verwaltung und App-Vorschau einzeln starten
 
-Ein Ordner mit `studio.py` enthält die Verwaltung. Ein Ordner mit `index.html`
+Ein Ordner mit `studio.py` enthält den Verwaltungsdienst. Ein Ordner mit `index.html`
 im Hauptverzeichnis enthält die Offline-Vorschau für Mitglieder. Beide sind
 lokale Testausgaben für erfundene Daten. Es gelten `LICENSE.md` und die
 Hinweise in `DRITTKOMPONENTEN.md`. Private Nutzung ist kostenlos. Gewerbliche
@@ -30,6 +30,57 @@ separate Labormanager sind ausgeklammert. Die entsprechenden Schalter im
 gemeinsamen Startskript sind für das vollständige Projekt bestimmt. Lokale
 Testpartner gehören zu den Abhängigkeiten der Verwaltung. Es werden weder
 Partnerprofile noch ein 24/7-Betriebsverbund eingerichtet.
+
+## Frontend und Backend getrennt aktualisieren
+
+Das Backend enthält den lokalen Dienst ohne HTML, CSS oder JavaScript. Das
+Frontend enthält die Browserseiten für Verwaltung, Rezeption und Mitglieder
+ohne Python, Datenbank oder eigenen Server. Der Dienst liefert die ausgewählten
+Seiten am selben lokalen Ursprung wie die Verwaltungs-API aus. Die
+Offline-Vorschau bleibt ein eigenständiges Angebot.
+
+Beide Ordner aus dem Quellprojekt ausgeben und einzeln gegen den jeweils
+verwendeten Quellstand prüfen. Als Ziele neue Ordner neben dem Projekt wählen.
+
+```sh
+python3 -B scripts/modulpaket335.py backend --ziel ../Backend
+python3 -B scripts/modulpaket335.py frontend --ziel ../Frontend
+python3 -B scripts/modulpaket335.py backend --ziel ../Backend --pruefen
+python3 -B scripts/modulpaket335.py frontend --ziel ../Frontend --pruefen
+```
+
+Im Backend-Ordner prüft der erste Befehl eine frische Kopie samt Start und
+Demoanmeldung. Der zweite startet die Verwaltung mit dem gewählten Frontend.
+
+```sh
+python3 -B scripts/check_portable.py --vollstaendig
+python3 -B studio.py --frontend ../Frontend --db ../Uebung/studio.sqlite3
+```
+
+Ohne `--frontend` startet das Backend-Paket nur den lokalen Dienst. Der
+Browser bleibt geschlossen, für die Startseite und die Mitgliedervorschau
+antwortet der Dienst mit HTTP 404. Das gemeinsame Paket `verwaltung` verwendet
+weiterhin seine eingebauten Seiten. Die getrennte Auswahl gilt für den
+lokalen Einzelplatz. Das Simulatorlabor und Partnerprofile behalten ihre
+bisherigen Startwege.
+
+### Versionen, Wechsel und Rückkehr
+
+`MODUL.json` nennt die jeweilige Version und die API-Pfade. Das Backend nutzt
+die Manager-Version, das Frontend eine eigene Versionsnummer aus
+`FRONTEND_VERSION` in `scripts/modulpaket335.py`. Das Frontend benötigt
+`/api/v1` für die Verwaltung und `/v1/` für die App. Vor der Datenbankanlage
+prüft der Dienst den Vertrag, die festgelegten Webdateien und ihre Prüfsummen.
+Ein inkompatibles Paket stoppt den Start. Für neue Dateinamen oder geänderte
+API-Pfade müssen die Lieferlisten und Verträge beider Seiten zusammenpassen.
+
+Für eine neue Oberfläche einen zweiten geprüften Frontend-Ordner anlegen.
+Den Dienst mit Strg+C beenden und beim Neustart nur das Ziel von `--frontend`
+ändern. Für die Rückkehr wieder den bisherigen Ordner angeben. Bei beiden
+Starts denselben externen Datenbankpfad nutzen. Der Dienst hält die geprüften
+Dateien bis zum nächsten Start im Speicher. Nur Pakete aus einer
+vertrauenswürdigen Quelle verwenden, da die Browserseiten die angemeldete
+Verwaltung bedienen können.
 
 ## App-Vorschau
 
@@ -63,6 +114,7 @@ von Studio Nord und das Trainingsangebot.
 
 ```sh
 SMG_MODUL_BROWSER=1 python3 -B -m unittest -v tests.test_modulpaket335.Modulpaket.test_vorschau_nur_lokale_browserdateien
+SMG_MODUL_BROWSER=1 python3 -B -m unittest -v tests.test_modulpaket335.Modulpaket.test_frontend_wechsel_und_rueckweg_mit_demselben_backend
 ```
 
 Die Auswahl verwendet feste Python- und Ressourcenlisten sowie die beim Start

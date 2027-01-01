@@ -444,21 +444,26 @@ class LocalServer(LocalWindow):
             t.record("api","receive","UNEXPECTED",level="ERROR",exc=sys.exception())
 
 
-def build(path=None,demo=True,port=0,simulator=False,*,isolated_test=False):
+def build(path=None,demo=True,port=0,simulator=False,*,isolated_test=False,frontend=None):
+    from .webassets3223 import manager_assets
+    ensure(not simulator or frontend is None,"Separates Frontend nur für die lokale Verwaltung auswählen.")
+    # Die Wahl des Pakets muss vor einer Datenbankanlage oder Migration feststehen.
+    assets=None if simulator else manager_assets(ROOT,frontend)
     if simulator and not isolated_test:
         from app.lab_bridge322 import gateway
         ensure(path and demo,"Getrennter Spielstand erforderlich.")
         service=gateway(path)
     else:
         service=Service(path or default_path(),demo,simulator)
-    return mount(service,port,simulator,isolated_test=isolated_test)
+    return mount(service,port,simulator,isolated_test=isolated_test,assets=assets)
 
 
-def mount(service,port,simulator=False,*,isolated_test=False,split=False,handler=Handler):
+def mount(service,port,simulator=False,*,isolated_test=False,split=False,handler=Handler,assets=None):
     """Einen Webserver an einen isolierten Dienst binden."""
     try:
         from .webassets3223 import load
-        assets=load(ROOT/"web",simulator,split)
+        if assets is None:
+            assets=load(ROOT/"web",simulator,split)
         srv=LocalServer(("127.0.0.1",port),handler)
     except BaseException:
         if service.backend:service.backend.close()

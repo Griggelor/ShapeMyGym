@@ -188,16 +188,27 @@ class Backend(LinkedBackend):
 
 
 @contextmanager
-def use(backend, site, callback=None, config=None):
+def use(backend, site, callback=None, config=None, *, rehearsal=False):
     """Pro Thread und Transaktion. None ist nur für isolierte lokale Prüffälle gedacht."""
     previous = getattr(_CTX, "active", None)
+    previous_rehearsal = getattr(_CTX, "rehearsal", False)
     if backend is not None:
         ensure(site in SITES, "Standort des Testnetzes prüfen.")
+    _CTX.rehearsal = rehearsal and backend is not None
     _CTX.active = None if backend is None else (backend, site, callback, dict(config or {}))
     try:
         yield
     finally:
         _CTX.active = previous
+        _CTX.rehearsal = previous_rehearsal
+
+
+def reply_time(start, scenario, observed):
+    """Nur die isolierte Schichtprobe hat eine vollständig vorgegebene Partnerlaufzeit."""
+    planned = start + (2.1 if scenario == "late" else .1)
+    if getattr(_CTX, "rehearsal", False):
+        return planned
+    return max(observed, planned)
 
 
 def active():

@@ -22,7 +22,7 @@ for module, names in {
     "remote": "board report ack handover close roster",
     "server": "status backup",
     "team": "grant revoke list",
-    "ops": "photo removePhoto serviceLink draft drafts view devices mail signal release triage close plan complete stopPlan occupancy asset dossier assign analysis hours repair report publishReport postReply",
+    "ops": "deletionDecision photo removePhoto serviceLink draft drafts view devices mail signal release triage close plan complete stopPlan occupancy asset dossier assign analysis hours repair report publishReport postReply",
     "member": "privacy deletion exportData progress binding lockTickets receipt home calendar inbox booking message read followup workout logWorkout",
     "devices": "open signin account block list pair revoke activate logout",
     "sim": "twin rehearsal action config state play life tick trace catalog custom_catalog custom case",

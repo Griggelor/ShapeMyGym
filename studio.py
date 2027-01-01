@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--no-browser",action="store_true",help="Nur lokale Adresse anzeigen")
     parser.add_argument("--port",type=int,default=0,help="Lokaler Port (0 = automatisch)")
     parser.add_argument("--db",help="Eigener Pfad zur Datenbank")
+    parser.add_argument("--frontend",type=Path,help="Geprüftes Frontend-Paket der lokalen Verwaltung")
     parser.add_argument("--simulator",action="store_true",help="Spielwelt mit separatem Übungsbestand")
     parser.add_argument("--slot",default="1",choices=list("123456789"),help="Spielstand 1 bis 9")
     parser.add_argument("--lab-server",action="store_true",help="Spielwelt starten und auf einen Manager warten")
@@ -31,6 +32,8 @@ def main():
     parser.add_argument("--profil",type=Path,help="Eigenständiger Manager mit lokalem oder externem Partner-Testprofil")
     parser.add_argument("--webhook-port",type=int,help="Eigener Loopback-Port für klassische Zahlungsrückmeldungen")
     args=parser.parse_args()
+    if args.frontend is not None and (args.profil or args.simulator or args.lab_server or args.lab_manager):
+        parser.error("--frontend nur für die lokale Verwaltung verwenden.")
     if args.webhook_port is not None and not args.profil:parser.error("--webhook-port erfordert ein Partnerprofil.")
     if args.profil:
         if args.lab_server or args.link or args.simulator or args.db or args.empty or args.lab_date or args.slot!="1":
@@ -164,14 +167,18 @@ def serve_local(httpd):
 
 
 def serve(path,args,t):
-    with lock_database(path.parent if args.simulator else path), build(path,not args.empty,args.port,simulator=args.simulator) as httpd, (nullcontext() if args.simulator else scheduler(path)):
+    with (lock_database(path.parent if args.simulator else path),
+          build(path,not args.empty,args.port,simulator=args.simulator,frontend=args.frontend) as httpd,
+          (nullcontext() if args.simulator else scheduler(path))):
         t.record("startup","open","OK",level="INFO")
         if not t.available:print("Diagnose nicht verfügbar. Bitte Schreibrechte und Speicherplatz prüfen.")
         title=("Studio-Simulator 3.4 · Spielstand "+args.slot+" · ") if args.simulator else ""
         print(f"\n  ShapeMyGym  |  {title}Studioverwaltung {VERSION}  |  Nur lokaler Testbetrieb\n")
         print("  "+httpd.url+"\n\n  Datenbank:",str(path))
         print("  Zum Beenden Strg+C. Adresse nicht weitergeben.\n",flush=True)
-        if not args.no_browser:
+        if not httpd.assets:
+            print("Backend ohne Webseiten. Für die Browseransicht mit --frontend und dem Paketordner starten.",flush=True)
+        elif not args.no_browser:
             try:
                 if os.name=="nt":os.startfile(httpd.url)
                 else:webbrowser.open(httpd.url,new=2)

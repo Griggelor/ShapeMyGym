@@ -1,8 +1,8 @@
 # ShapeMyGym · Backlog
 
-[Stabilisierung 3.27.0 R5](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
+[Stabilisierung 3.27.0 R6](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**36 offene und 49 erledigte Punkte.** Offen sind 2 konkrete Befunde, 12 Ausbauten, 17 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
+**33 offene und 53 erledigte Punkte.** Offen sind 3 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
 **Als Nächstes** die Trennung von App und Verwaltung sowie die Widerrufsentscheidung für parallele Dienste festlegen. Dazu gehören die Datenlöschung nach einer Wiederherstellung und der kontrollierte Schreibwechsel zum Ersatzsystem. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
@@ -11,16 +11,16 @@
 | Fachrolle | P1 offen | P2 offen | P3 offen | Erledigt |
 | --- | ---: | ---: | ---: | ---: |
 | Mitglieder, Empfang und Bedienbarkeit [UX](#ux) | 1 | 1 | 1 | 9 |
-| Buchhaltung und Verträge [FIN](#fin) | 1 | 1 | 0 | 7 |
+| Buchhaltung und Verträge [FIN](#fin) | 1 | 0 | 0 | 8 |
 | Zutritt, Partner und unbesetzter Betrieb [ZUT](#zut) | 2 | 1 | 0 | 5 |
-| Architektur, Daten und Schnittstellen [ARCH](#arch) | 0 | 1 | 1 | 10 |
+| Architektur, Daten und Schnittstellen [ARCH](#arch) | 0 | 0 | 1 | 11 |
 | Verfügbarkeit, Betrieb und Freigabe [BET](#bet) | 5 | 1 | 0 | 8 |
 | Server und Zugriffsrechte [SEC](#sec) | 4 | 0 | 0 | 1 |
-| Datenschutz und Support [DAT](#dat) | 3 | 0 | 0 | 2 |
+| Datenschutz und Support [DAT](#dat) | 2 | 0 | 0 | 3 |
 | Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
-| Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 2 |
-| **Gesamt** | 17 | 16 | 3 | 49 |
+| Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 3 |
+| **Gesamt** | 16 | 14 | 3 | 53 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -300,7 +300,7 @@ P1 · Abnahme · Offen
 
 **Historische Vertragslücken vor einem Wechsel sichtbar machen**
 
-P2 · Abnahme · Offen
+P2 · Abnahme · Erledigt
 
 **Beleg und Folge** · `docs/altfaelle3222.md` beschreibt abgeleitete Falllisten und fehlende Referenzen. Frühere Pausen und bereits überschriebene Daten lassen sich ohne Gegenquelle nicht verlässlich ergänzen.
 
@@ -309,6 +309,8 @@ P2 · Abnahme · Offen
 **Abnahme** · Nach Migration, Konflikt und Rückspiel bleibt jeder ungeklärte Altfall auffindbar. Null erfundene Pausen oder doppelte Aufträge. Geklärte Fälle behalten ihren Nachweis.
 
 **Zwischenstand** · 3.27.0 R5 · Die vollständige Prüfung aller früheren Vertragsgenerationen steht aus. Migration eines Altbestands, je 18 Verträge in Nord und Sued, Seitenwechsel nach paralleler Klärung, Rückspiel und Abgleich der ursprünglichen Aufträge und Pausendaten in `tests/test_altfaelle3222.py`. Der betroffene Standort verlangt einen Neustart der Liste. Die andere Liste bleibt gültig. Historisch fehlende Angaben bleiben unbekannt.
+
+**Nachweis** · 3.27.0 R6 · Die Generationsprobe `scripts/altstand352.py` lief mit 3.24, 3.25, 3.26, 3.27 und R1 bis R4. In acht synthetischen Beständen blieben insgesamt 288 Fälle nachweisbar. 16 Seitenkonflikte und 16 Rückspiele. Auftragskennungen und Pausen blieben unverändert. Keine Freigabe fremder oder unvollständiger Bestände.
 
 ## ZUT
 
@@ -524,11 +526,13 @@ P2 · Ausbau · Erledigt
 
 **Verwaltungsfrontend und Backend lassen sich noch nicht getrennt aktualisieren**
 
-P2 · Ausbau · Offen
+P2 · Ausbau · Erledigt
 
 **Beleg und Folge** · `scripts/modulpaket335.py:contents` kombiniert für die Verwaltung Python-Dienst, Verwaltungsseiten und Mitgliederansicht. `app/webassets3223.py:load` lädt die Seiten beim Start. `docs/Modulpaket335.md` beschreibt diesen gemeinsamen Einzelplatz. Eine reine Oberflächenänderung erfordert weiter die gemeinsame Auslieferung.
 
 **Änderung und Abnahme** · Zwei unabhängig prüfbare Pakete mit eigener Versionsangabe und deklarierter API-Kompatibilität ausgeben. Den bestehenden gemeinsamen Start erhalten. In `tests/test_modulpaket335.py` einen Backend-Start ohne Webdateien und einen separaten Austausch nur des Frontends prüfen. Beide Standorte müssen weiter nutzbar sein. Bei inkompatiblem Vertrag erfolgt vor dem ersten Schreibauftrag eine verständliche Meldung.
+
+**Nachweis** · 3.27.0 R6 · `scripts/modulpaket335.py` und `tests/test_modulpaket335.py` trennen Backend und Frontend. Bei jedem Wechsel zwischen den beiden Oberflächen wurden 46 Dateien über HTTP verglichen. Beide Profile blieben erhalten. Ein inkompatibler Vertrag stoppte vor Datenbankanlage. Der gemeinsame Start bleibt bestehen.
 
 ### ARCH-10
 
@@ -768,6 +772,8 @@ P1 · Ausbau · Offen
 
 **Abnahme** · Die automatisierte Konfigurationsprüfung trennt Verwaltung, Testlabor und Mitgliederdienst. Im isolierten Zielprofil stehen ausschließlich die dokumentierten Mitgliedsfunktionen bereit. Eine unvollständige Einrichtung startet keinen externen Dienst. Vor Einsatz eigene Betriebsabnahme dokumentieren.
 
+**Zwischenstand** · 3.27.0 R6 · Ein [getrenntes Übungsprofil](Mitgliederdienst352.md) prüft sechs Mitgliederwege mit kurzlebigen Identitäten auf dem eigenen Rechner. Sieben Tests je Linux-Laufzeit. Eine Betriebsabnahme für ein eigenständiges Zielsystem und der öffentliche Zugang stehen aus.
+
 ### SEC-02
 
 **Sitzungen und Widerruf zwischen Servern vereinheitlichen**
@@ -826,13 +832,15 @@ P1 · Abnahme · Offen
 
 **Antragsstatus und tatsächlich erledigte Löschung trennen**
 
-P1 · Ausbau · Offen
+P1 · Ausbau · Erledigt
 
 **Beleg und Folge** · `app/privacy.py` leitet den Status aus der Nachricht ab. Laut `docs/datenschutz311.md` bedeutet „Abgeschlossen“ ein geschlossenes Gespräch. Eine Verarbeitung der betroffenen Daten ist damit ungeklärt.
 
 **Änderung** · Pro Datenbereich eine verantwortete Entscheidung mit Ergebnis und ggf. Folgetermin erfassen. Betroffenen die Entscheidung getrennt vom Gespräch anzeigen. Keine pauschale Löschautomatik für Finanzbelege.
 
 **Abnahme** · Ein reines Schließen der Nachricht bestätigt keine Datenlöschung. Für zwei Testkonten je Standort bleiben erledigte, zurückgestellte und abgelehnte Bereiche unterscheidbar. Wiederholung erzeugt keine zweite Bearbeitung.
+
+**Nachweis** · 3.27.0 R6 · `tests/test_decisions.py` mit vier Testkonten. Pro Bereich gibt es eine verantwortete Bearbeitung, Ablehnung oder Wiedervorlage. Schließen des Gesprächs und die Bearbeitungsstände sind getrennt. Keine automatische Löschung. Die Behandlung nach Rückspiel ist DAT-02.
 
 ### DAT-02
 
@@ -1030,6 +1038,8 @@ P1 · Abnahme · Offen
 
 **Zwischenstand** · 3.27.0 R5 · Zwei lokale Serien mit je 50 Abschaltungen bei gleichzeitig offenen Antworten aus Nord und Sued. Linux mit Python 3.12.16 und portabel 3.13.5. Größte Abschaltzeiten 517 und 595 ms. Alle Datenbanken waren sofort exklusiv prüfbar. Die Windows-Serien und der Abgleich mit dem fertigen Paket bleiben erforderlich.
 
+**Zwischenstand** · 3.27.0 R6 · Aus der frisch entpackten R5-Ausgabe unter Linux kamen 50 von 50 weitere erfolgreiche Abschaltungen hinzu. Die Windows-Serie für 3.13 muss nach der Abweichung in der Schichtprobe noch vollständig durchlaufen.
+
 ### QS-03
 
 **Last aus mehreren Rollen gleichzeitig messen**
@@ -1106,11 +1116,13 @@ P2 · Befund · Offen
 
 **Zwischenstand** · 3.27.0 R5 · Die Diagnose trennt erste Abfragedauer und Pause zum zweiten Start. Zwei kontrollierte Überschreitungen mit 2.092 ms wurden abgewiesen. Die reale Windows-Ursache ist noch nicht geklärt.
 
+**Zwischenstand** · 3.27.0 R6 · Bei R5 lieferten beide Windows-Laufzeiten je zehn Starts und zwanzig Messungen. Größter Abstand 1.469 ms mit 3.12 und 1.801 ms mit 3.13. Zehn Teilprotokolle je Laufzeit wurden abgewiesen. Die Ursache der früheren Überschreitung bleibt offen.
+
 ### QS-09
 
 **Herkunft und Aktualisierung der Testpakete nachvollziehbar machen**
 
-P2 · Ausbau · Offen
+P2 · Ausbau · Erledigt
 
 **Beleg und Folge** · `SECURITY.md` erklärt die Grenze eines internen Manifests. Der Quellstand, die private Laufzeit und die separat signierte Android-Demo haben unterschiedliche Bauwege.
 
@@ -1119,6 +1131,8 @@ P2 · Ausbau · Offen
 **Abnahme** · Das Gegenprüfen eines unveränderten Pakets gelingt ohne Entwicklungsinstallation. Eine abweichende Laufzeit oder ein unpassender Herkunftsnachweis wird gemeldet. Die Offline-Demo bleibt als Testsignatur ausgewiesen. Eine Wechselprobe erhält Altbestand und Rückweg.
 
 **Zwischenstand** · 3.27.0 R4 · Der lokale Kandidatenbericht verknüpft Inhalte und Prüfwerte der portablen Gesamtausgabe. Eine signierte Herkunftskette, die eigenständige Gegenprüfung ohne Git und ein vollständiger Paketwechsel stehen noch aus.
+
+**Nachweis** · 3.27.0 R6 · `scripts/herkunft352.py` gleicht das ZIP mit einer separat aufbewahrten Beschreibung ohne Git ab. `tests/test_herkunft352.py` verwirft veränderte Berichte und abweichende Laufzeiten. `scripts/paketwechsel352.py` prüfte R3 zu R5 und zurück unter Linux mit je zwei Buchungen und 8.980 Cent Testzahlungen. Beide Paketkopien blieben unverändert. Es gibt keine Signatur der Gesamtausgabe.
 
 ### QS-10
 
@@ -1161,3 +1175,15 @@ P2 · Befund · Erledigt
 **Abnahme** · Die ursprünglichen Browserabläufe, Dateiprüfungen und Pakettests bestehen auf den vorgesehenen Plattformen. Die separate sporadische Störung des Windows-Kurzlaufs bleibt unter QS-08 offen.
 
 **Nachweis** · Ab 6f342c7b liegt der unabhängige Testordner vor. In d1539c63 folgten die Weitergabe der Browseroptionen und der plattformspezifische Metadatenvergleich.
+
+### QS-13
+
+**Ältere Schicht unter Windows wiederholbar prüfen**
+
+P2 · Befund · Offen
+
+**Beleg und Folge** · Der [Windows-Lauf mit Python 3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53124675105/job/164507545152) meldete bei einer alten Schicht abweichende Eintritte und Wartezeiten. Die Prüfdaten blieben unverändert. Im Wegwerflabor genügte eine um 2,1 Sekunden verzögerte lokale Partnerantwort, um ähnliche Abweichungen zu erzeugen. Das ursprüngliche Protokoll enthält keinen Beleg für die genaue Ursache.
+
+**Änderung** · Nur die isolierte Wiederholung verwendet die vorgegebene Antwortzeit des Testpartners. Reguläre Vorgänge messen weiterhin die echte Antwortdauer. Eine absichtlich verspätete Antwort bleibt auch in der Probe zu spät. Bei Abweichung enthält der Test jetzt die betroffene Referenz und Kennzahlen.
+
+**Abnahme** · Beide alten Referenzen mit unveränderten Kennzahlen in mindestens drei frischen Wiederholungen unter Windows 3.12 und 3.13 prüfen. Die Fehlerprobe mit verzögertem Laborprozess muss reproduzierbar bleiben. Abweichungen im normalen Betrieb weiterhin erkennen.

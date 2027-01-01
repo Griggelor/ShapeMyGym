@@ -107,7 +107,7 @@ class Transfer(unittest.TestCase):
             raw=(Path(__file__).resolve().parents[1]/"Beispiele"/(name+".json")).read_text()
             spec=sim_replay.parse(raw)
             check=self.f.call("sim.rehearsal",site=spec["start"]["site"],document=raw)
-            self.assertFalse(check["differences"])
+            self.assertFalse(check["differences"],(name,check["differences"],check["file"]["expected"]))
             self.assertEqual(check["file"],spec)
 
 

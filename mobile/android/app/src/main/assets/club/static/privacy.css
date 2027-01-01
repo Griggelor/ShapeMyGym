@@ -42,3 +42,8 @@
  .club .pd-choice .club-glyph{margin-right:7px;min-width:31px;min-height:33px}
  .pd-number{margin:0 7px}
 }
+
+#pd-decisions summary{cursor:pointer;padding:.85rem 0;font-weight:700}
+.pd-area{border-top:1px solid currentColor;padding:.75rem 0;overflow-wrap:anywhere}
+.pd-area p{margin:.25rem 0}
+#pd-older[hidden]{display:none}

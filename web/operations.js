@@ -10,6 +10,7 @@ const labels={calendar:'Kalender',mail:'Posteingang',devices:'Geräte',metrics:'
 const symbols={calendar:'courses',mail:'envelope',devices:'equipment',metrics:'statistics',analysis:'finance'};
 const library={betrieb:'calendar',kalender:'calendar',posteingang:'mail',geraete:'devices',kennzahlen:'metrics',analyse:'analysis'};
 const deviceStatus={ok:'Bereit',dirty:'Reinigung',broken:'Defekt',offline:'Offline'};
+const decisionStatus={pending:'Offen',done:'Bearbeitet',deferred:'Zurückgestellt',denied:'Abgelehnt'};
 const mailStatus={new:'Neu',assigned:'In Arbeit',closed:'Erledigt'};
 const categories={complaint:'Beschwerde',cancel:'Kündigung',pause:'Ruhezeit',payment:'Zahlung',device:'Gerät',other:'Sonstiges'};
 const outcomes={passed:'Ohne Befund',advisory:'Mit Hinweis',failed:'Mangel festgestellt'};
@@ -324,6 +325,40 @@ function bind(studio){
    };
    f.elements.code.onchange()
  }
+ function decisionPanel(m){
+   if(m.requestType!=='deletion')return '';
+   const review=m.deletionReview;
+   if(!review)return '<p class="notice">Die Studioleitung entscheidet nach der Zuordnung über die einzelnen Bereiche. Das Schließen des Gesprächs löscht keine Daten.</p>';
+   return `<section class="reply-card"><h3>Entscheidungen zum Löschantrag</h3>
+     <p>Die Entscheidung wird im Mitgliedskonto sichtbar. Sie löscht keine Daten und ändert den Gesprächsstatus nicht.</p>
+     ${review.areas.map(a=>`<div class="op-body">
+       ${row('<b>'+E(a.label)+'</b>',tag(decisionStatus[a.result],a.result==='deferred'?'warn':'neutral'))}
+       ${a.explanation?`<p>${E(a.explanation)}</p><small>${dateText(a.at)} · ${E(a.actor)}</small>`:''}
+       ${a.due?`<p>Wiedervorlage · ${day(a.due)}${a.due<=data.today?' · fällig':''}</p>`:''}
+       ${['pending','deferred'].includes(a.result)?button('decision','Entscheiden','sm',attr('id',a.area)):''}
+     </div>`).join('')}</section>`
+ }
+ function decide(m,area){
+   const review=m.deletionReview,entry=review?.areas.find(a=>a.area===area);
+   if(!entry||!['pending','deferred'].includes(entry.result))return;
+   const f=edit('Löschantrag · '+E(entry.label),`
+     <p class="full">Antrag #${m.id} · Mitglied M-${m.appMember} · ${E(loc)}</p>
+     <label class="full">Ergebnis und Begründung<select name="reason" required>
+       <option value="">Bitte auswählen</option>
+       ${review.choices.map(c=>`<option value="${E(c.reason)}">${decisionStatus[c.result]} · ${E(c.explanation)}</option>`).join('')}
+     </select></label>
+     <label class="full" hidden>Wiedervorlage<input name="due" required disabled type="date" min="${review.earliest}" max="${review.latest}"></label>
+     <p class="full notice">Die Entscheidung dokumentiert die Prüfung. Sie löscht weder Daten noch Belege.</p>
+     <label class="check full"><input name="confirm" required type="checkbox">Ich habe den Bereich geprüft und gebe das Ergebnis für das Mitglied frei.</label>`,
+     'Entscheidung freigeben','deletionDecision',v=>({id:m.id,task_id:m.task_id,area,revision:review.revision,
+       reason:v.reason,confirmed:!!v.confirm,...(v.due?{due:v.due}:{})}));
+   const {reason,due}=f.elements;
+   reason.onchange=()=>{
+     due.disabled=review.choices.find(c=>c.reason===reason.value)?.result!=='deferred';
+     due.parentNode.hidden=due.disabled;
+     if(due.disabled)due.value=''
+   }
+ }
  function readMail(m){
    const customer=studio.members.find(x=>x.id===m.member_id);
    const meta=(m.appMember?tag('Mitglieder-App','good')+' ':'')+tag(categories[m.category]||'Sonstiges')+' '+tag(mailStatus[m.state],m.state==='closed'?'good':m.state==='new'?'warn':'neutral');
@@ -343,6 +378,7 @@ function bind(studio){
     ${correspondence(m)}
     ${serviceCard(m)}
     ${details}
+    ${decisionPanel(m)}
     ${assigned?replyPanel(m):''}
     <div class="op-buttons">${m.state==='new'?button('triage','Prüfen und zuordnen','primary sm',attr('id',m.id)):m.state==='assigned'&&m.canDraft!==false?button('closeMail','Bearbeitung abschließen','primary sm',attr('id',m.id)):''}
      ${m.category==='device'&&!m.service?.hold?button('deviceTab',m.code?'Gerät '+E(m.code)+' öffnen':'Zu den Geräten','',attr('id',m.code||'')):''}</div>
@@ -576,7 +612,7 @@ function bind(studio){
        const res=await call('ops.'+op,{...payload,request_id:rid});
        if(!active())return;
        if(formNode.isConnected)close();
-       if(op==='serviceLink'||op==='postReply'||op==='mail'||op==='triage'||op==='close'||op==='draft'){
+       if(op==='deletionDecision'||op==='serviceLink'||op==='postReply'||op==='mail'||op==='triage'||op==='close'||op==='draft'){
          view.filter='all';view.mailID=res.id;
          if(op==='mail')view.offset=0
        }
@@ -587,7 +623,7 @@ function bind(studio){
        if((op==='complete'||op==='stopPlan')&&view.tab==='calendar'){
          view.month='';view.range='today';view.selected=''
        }
-       const text={removePhoto:'Foto entfernt. Nachricht und Gespräch bleiben erhalten.',serviceLink:payload.action==='detach'?'Verbindung gelöst. Technischer Stand unverändert.':payload.action==='attach'?'Sperre verknüpft.':'Störung erfasst und Gerät gesperrt.',postReply:'Antwort im Mitgliedskonto freigegeben.',mail:'E-Mail erfasst.',triage:'Aufgabe #'+res.task_id+' angelegt.',close:'Anliegen abgeschlossen.',
+       const text={deletionDecision:'Entscheidung im Mitgliedskonto veröffentlicht.',removePhoto:'Foto entfernt. Nachricht und Gespräch bleiben erhalten.',serviceLink:payload.action==='detach'?'Verbindung gelöst. Technischer Stand unverändert.':payload.action==='attach'?'Sperre verknüpft.':'Störung erfasst und Gerät gesperrt.',postReply:'Antwort im Mitgliedskonto freigegeben.',mail:'E-Mail erfasst.',triage:'Aufgabe #'+res.task_id+' angelegt.',close:'Anliegen abgeschlossen.',
         draft:res.reviewed?'Interne Prüfung vermerkt. Kein Versand.':'Entwurf gespeichert. Kein Versand.',
         signal:'Gerätezustand gespeichert.',release:'Gerät freigegeben.',plan:'Termin angelegt.',
         repair:res.state==='accepted'?'Abnahme dokumentiert und Gerät freigegeben.':'Auftrag aktualisiert. Gerät bleibt gesperrt.',
@@ -930,6 +966,7 @@ function bind(studio){
          <label class="check full"><input name="confirm" required type="checkbox">Foto zum Hinweis entfernen</label>`,
          'Foto löschen','removePhoto',v=>({id:m.id,confirmed:!!v.confirm}))
     }
+    case 'decision':return decide(currentMail(),id);
     case 'triage':return triage(currentMail());
     case 'serviceLink':return serviceEditor(currentMail());
     case 'unlinkService':return serviceEditor(currentMail(),true);
@@ -947,7 +984,7 @@ function bind(studio){
     case 'versions':return replyVersions(currentMail());
     case 'closeMail':{
      const m=currentMail(),followups=m.history?.length||0;
-     const hint=(m.appMember?'Danach kann das Mitglied in diesem Verlauf nicht mehr antworten. ':'')+
+     const hint=(m.requestType==='deletion'?'Der Abschluss betrifft nur das Gespräch. Bereichsentscheidungen bleiben unabhängig davon offen. ':'')+(m.appMember?'Danach kann das Mitglied in diesem Verlauf nicht mehr antworten. ':'')+
        (m.service?.current?'Die Gerätesperre und der technische Auftrag bleiben bestehen. ':'');
      return edit('Anliegen abschließen',`<p class="full notice">Die Nachricht und die zugehörige Aufgabe werden abgeschlossen. ${hint}Es erfolgt kein E-Mail-Versand.</p>${note('Interner Abschlussvermerk')}`,
        'Abschließen','close',d=>({id:m.id,note:d.note,closeVersion:m.closeVersion,...serviceVersion(m),...(followups?{followups}:{})}))

@@ -18,7 +18,13 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Testausgabe 3.27.0 R5
+## Testausgabe 3.27.0 R6
+
+[Frontend und Backend](docs/Modulpaket335.md) lassen sich getrennt ausgeben und gemeinsam starten. Die Leitung entscheidet über [Löschanträge](docs/datenschutz311.md) pro Datenbereich. Die Mitglieder sehen die Entscheidungen auch nach Ende des Gesprächs. Die Software löscht dabei keine Daten automatisch.
+
+Ein [lokaler App-Dienst](docs/Mitgliederdienst352.md) prüft sechs Funktionen getrennt von der Verwaltung. [Paketwechsel und Herkunft](docs/Paketwechsel352.md) beschreiben den Test einer neuen Ausgabe und den Rückweg. Der öffentliche App-Betrieb bleibt gesperrt.
+
+## Vorherige Testausgabe 3.27.0 R5
 
 Auf der [Startseite](site/index.html#schicht) kannst du direkt eine kurze Schicht mit drei Entscheidungen spielen. Sie nutzt ausschließlich Beispieldaten im Browser. Der vollständige Simulator bietet wiederholbare Schichten und ein eigenes Labor. Frühere Spielstände behalten ihre damaligen Pausenzeiten.
 

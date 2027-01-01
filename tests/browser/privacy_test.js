@@ -89,7 +89,8 @@
    await click('[data-finish]');
    const thread=await wait(ready+'.pd-request [data-thread]');
    check(deletions===1&&!$('#pd-delete')&&!sessionStorage.getItem('club-pending-v1')&&
-     $('.pd-request').textContent.includes('Eingegangen'),'Beleg und Status');
+     $('.pd-request').textContent.includes('Eingegangen')&&
+     document.querySelectorAll('#pd-reviews .pd-area').length===7&&$('#pd-reviews').textContent.includes('Noch offen'),'Beleg und Status');
    thread.click();
    check((await wait(ready+'.mail-detail h2')).textContent.includes('Löschantrag')&&
       $('.mail-log').textContent.includes('persönlichen Daten'),'Gebundener Verlauf');

@@ -1,6 +1,7 @@
 """Selbstbedienung v1 für das gebundene Mitglied. Anträge bleiben im Studio-Posteingang."""
 import hashlib
 import re
+from datetime import date, timedelta
 
 from . import member, operations as store
 from .common import audit, berlin, bound, ensure
@@ -11,6 +12,107 @@ CONTRACTS = " FROM contracts WHERE site=? AND member_id=?"
 BOOKINGS = """ FROM bookings b JOIN courses c ON c.site=b.site AND c.id=b.course_id
                WHERE b.site=? AND b.member_id=?"""
 TOO_BIG = "Über 1,5 MiB. Weniger Bereiche oder einen einzelnen Trainingsmonat wählen."
+
+
+AREAS = {"profile":"Mitgliedsprofil", "contracts":"Verträge", "bookings":"Kursbuchungen",
+         "training":"Trainingsbuch", "messages":"Postfach", "photos":"Hinweisfotos",
+         "finance":"Zahlungen und Belege"}
+RESULTS = {
+    "empty": ("done", "In diesem Bereich liegen keine zu löschenden Daten vor."),
+    "manual": ("done", "Die Studioleitung hat die manuelle Bearbeitung bestätigt."),
+    "clarify": ("deferred", "Die Zuordnung wird noch geprüft."),
+    "retention": ("deferred", "Die Aufbewahrung wird zum angegebenen Termin erneut geprüft."),
+    "contract": ("denied", "Die Angaben werden für einen laufenden Vertrag benötigt."),
+    "records": ("denied", "Das Studio benötigt die Angaben weiterhin als Nachweis."),
+}
+
+
+def _review(db, site, mail, *, internal=False):
+    """Prüfstand aus separaten Einträgen ableiten. Der Gesprächsstatus entscheidet nichts."""
+    owner, mid = mail["member_id"], mail["id"]
+    ensure(mail.get("requestType") == "deletion" and mail.get("appMember") == owner and owner,
+           "Bitte den zugeordneten Löschantrag auswählen.")
+    areas = {k:dict(area=k, label=v, result="pending") for k,v in AREAS.items()}
+    revision = 0
+    for event in store._all(db, site, "deletionDecision." + str(mid)):
+        revision += 1
+        ensure(event["site"] == site and event["id"] == mid and event["member"] == owner
+               and event["task"] == mail["task_id"] and event["revision"] == revision
+               and event["area"] in AREAS and event["reason"] in RESULTS,
+               "Die Entscheidungshistorie muss im Studio geprüft werden.")
+        item = areas[event["area"]]
+        result, explanation = RESULTS[event["reason"]]
+        item.update(result=result, explanation=explanation, at=event["at"])
+        if result == "deferred":
+            item["due"] = event["due"]
+        else:
+            item.pop("due", None)
+        if internal:
+            item["actor"] = event["actor"]
+    return dict(id=mid, revision=revision, areas=list(areas.values()))
+
+
+def management_review(db, ctx, mail):
+    ensure(ctx["role"] == "admin", "Nur die Studioleitung darf entscheiden.", code="ACCESS_DENIED", status=403)
+    owner = store._identifier(mail["member_id"])
+    source = member._own_mail(db, dict(ctx, member_id=owner), dict(id=mail["id"]))
+    review = _review(db, ctx["site"], source, internal=True)
+    day = berlin().date()
+    review.update(earliest=str(day+timedelta(days=1)), latest=str(day+timedelta(days=365)),
+                  choices=[dict(reason=k, result=v[0], explanation=v[1]) for k,v in RESULTS.items()])
+    return review
+
+
+def decide(db, ctx, mail, fields):
+    store._fields(fields, "id", "task_id", "area", "reason", "due", "revision", "confirmed")
+    view = management_review(db, ctx, mail)
+    area, reason = fields.get("area"), fields.get("reason")
+    ensure(fields.get("confirmed") is True and type(area) is str and area in AREAS
+           and type(reason) is str and reason in RESULTS, "Bereich und Entscheidung prüfen und bestätigen.")
+    ensure(type(fields.get("revision")) is int and fields["revision"] == view["revision"],
+           "Der Antrag wurde inzwischen bearbeitet. Bitte den Eingang aktualisieren.", status=409)
+    current = next(item for item in view["areas"] if item["area"] == area)
+    result, explanation = RESULTS[reason]
+    ensure(current["result"] in ("pending","deferred"), "Für diesen Bereich liegt bereits eine Entscheidung vor.")
+    due = fields.get("due")
+    if result == "deferred":
+        try:
+            when = date.fromisoformat(due)
+        except (TypeError, ValueError):
+            when = None
+        ensure(when and str(when) == due and view["earliest"] <= due <= view["latest"],
+               "Wiedervorlage ab morgen innerhalb eines Jahres wählen.")
+        ensure(current.get("due") != due or current.get("explanation") != explanation,
+               "Diese Wiedervorlage ist bereits erfasst.")
+    else:
+        ensure("due" not in fields, "Nur zurückgestellte Entscheidungen haben eine Wiedervorlage.")
+    revision = view["revision"] + 1
+    event = dict(site=ctx["site"], id=mail["id"], member=mail["member_id"], task=mail["task_id"],
+                 area=area, reason=reason, due=due, actor=ctx["user"], revision=revision,
+                 at=berlin().isoformat(timespec="seconds"))
+    key = store._key(ctx["site"], "deletionDecision." + str(mail["id"]), f"{revision:020d}")
+    db.execute("INSERT INTO meta(key,value) VALUES(?,?)", (key, store._dump(event)))
+    return dict(id=mail["id"], area=area, revision=revision, result=result)
+
+
+def _member_reviews(db, ctx, d):
+    site, owner = ctx["site"], ctx["member_id"]
+    prefix = store._key(site, "appInbox." + str(owner), "")
+    end = prefix[:-1] + "/"
+    if "before" in d:
+        before = store._identifier(d["before"])
+        last = member._own_mail(db, ctx, dict(id=before))
+        ensure(last.get("requestType") == "deletion", "Bitte einen eigenen Löschantrag auswählen.")
+        end = prefix + f"{before:020d}"
+    result = []
+    for (raw,) in db.execute("SELECT value FROM meta WHERE key>=? AND key<? ORDER BY key DESC", (prefix,end)):
+        mail = member._own_mail(db, ctx, dict(id=int(raw)))
+        if mail.get("requestType") != "deletion":
+            continue
+        if len(result) == 5:
+            return dict(items=result, next=result[-1]["id"])
+        result.append(_review(db, site, mail))
+    return dict(items=result, next=None)
 
 
 def _status(db, ctx):
@@ -180,7 +282,10 @@ def handle(db, ctx, op, data):
         return _deletion(db, ctx, profile, d)
     envelope = dict(version=1, site=ctx["site"], at=berlin().isoformat(timespec="seconds"))
     if op == "member.privacy":
-        store._fields(d)
+        store._fields(d, "reviews", "before")
+        if d:
+            ensure(d.get("reviews") is True, "Entscheidungen ausdrücklich anfordern.")
+            envelope["reviews"] = _member_reviews(db, ctx, d)
         return dict(envelope, counts=_counts(db, ctx["site"], owner), request=_status(db, ctx))
     ensure(op == "member.exportData", "Unbekannter Mitgliedervorgang.", code="OP_UNKNOWN")
     return _export(db, ctx, profile, d, envelope)

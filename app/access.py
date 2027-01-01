@@ -349,7 +349,7 @@ def _scan(db, ctx, token, reader, scenario, clock="", *, partners=None):
                 resp = _partner_response(c, proof, first, scenario, digest)
             except (TimeoutError, InterruptedError):
                 return stop("Partnerantwort unbekannt", unclear=True, called=called)
-            finish = max(time.time(), stamp + (2.1 if scenario == "late" else .1))
+            finish = providers.reply_time(stamp,scenario,time.time())
             if finish-stamp >= TIMEOUT or finish >= t["expires"]:
                 return stop("Antwort verspätet · Prüfung erforderlich", unclear=True, called=called)
             if isinstance(resp, dict) and resp.get("status") in ("App-Check-in fehlt", "Partnerstatus abgelehnt"):

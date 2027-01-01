@@ -28,6 +28,48 @@ assert Path(studio.__file__).resolve().parent == Path.cwd().resolve()
 """
 
 
+# CLI und lokalen HTTP-Dienst im entpackten Backend testen. Nur die Warteschleife
+# erhält einen Testclient, damit das Ende auch ohne Signale reproduzierbar ist.
+FRONTEND = """
+from contextlib import closing
+from http.client import HTTPConnection
+from threading import Thread
+import json
+
+def exercise(server):
+    folder = Path(sys.argv[sys.argv.index('--frontend')+1])
+    headers = {'Origin':'http://'+server.addr,'Content-Type':'application/json','X-Start':server.secret}
+    def call(path, **data):
+        with closing(HTTPConnection('127.0.0.1', server.server_port, timeout=15)) as conn:
+            conn.request('POST' if data else 'GET',path,json.dumps(data) if data else None,headers)
+            reply = conn.getresponse()
+            assert reply.status == 200
+            return json.loads(reply.read()) if data else reply.read()
+    worker = Thread(target=server.serve_forever,args=(.05,),daemon=True)
+    worker.start()
+    try:
+        for route,name in (('/','index.html'),('/mitglied','member.html'),('/static/shell.js','shell.js')):
+            assert call(route) == (folder / 'web' / name).read_bytes()
+        for path in (folder / 'web').iterdir():
+            assert call('/static/' + path.name) == path.read_bytes()
+        api = '/api/v1'
+        headers['X-Session'] = call(api,op='login',login='admin')['session']
+        for site in ('Nord','Sued'):
+            assert call(api,op='state',_site=site)['ctx']['site']==site
+            current = call(api,op='studio.profileRead',_site=site)
+            label = 'Test '+site
+            if current['revision']==0:
+                current = call(api,op='studio.profileSet',_site=site,revision=0,confirmed=True,
+                               request_id='frontend-test-'+site,profile=dict(current['profile'],label=label))
+            assert current['revision']==1 and current['profile']['label']==label
+    finally:
+        server.shutdown()
+        worker.join()
+studio.serve_local=exercise
+studio.main()
+"""
+
+
 class Modulpaket(unittest.TestCase):
     def setUp(self):
         tmp = TemporaryDirectory()
@@ -39,10 +81,11 @@ class Modulpaket(unittest.TestCase):
 
     def sources(self, module):
         names = {"LICENSE.md", "DRITTKOMPONENTEN.md", "docs/Modulpaket335.md", package.CATALOG}
-        if module == "verwaltung":
+        if module in ("verwaltung","backend"):
             names.update(package.PYTHON | package.RESOURCES)
+        if module in ("verwaltung","frontend"):
             names.update("web/" + item for item in package.web.MANAGER | package.web.MEMBER)
-        else:
+        if module == "vorschau":
             names.update("mobile/Vorschau/" + name for name in package.preview())
         for name in names:
             path = self.source / name
@@ -63,6 +106,96 @@ class Modulpaket(unittest.TestCase):
         self.assertEqual(lines, [f"{sha256((self.copy / p).read_bytes()).hexdigest()}  {p}"
                                  for p in sorted(paths)])
         return paths
+
+    def isolated(self, code, *args, success=True):
+        env = {k:v for k,v in os.environ.items()
+               if not k.startswith(("SHAPEMYGYM_","PYTHONPATH","PYTHONHOME","PYTHONOPTIMIZE"))}
+        result = subprocess.run([sys.executable, "-B", "-I", "-S", "-X", "utf8", "-c",
+                                 ISOLATE + code, *args], cwd=self.copy, env=env, timeout=90,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode == 0, success, result.stderr.decode("utf-8"))
+        return result.stderr.decode("utf-8")
+
+    def test_backend_ohne_web_und_neustart(self):
+        self.sources("backend")
+        paths = self.fresh("backend")
+        self.assertFalse(any(path.startswith("web/") for path in paths))
+        info = json.loads((self.copy / package.web.PACKAGE).read_bytes())
+        self.assertEqual(info, package.web.backend_descriptor())
+        self.assertIn("/api/v1", info["managerApi"])
+        self.assertFalse((self.source / "web").exists())
+        self.isolated("import runpy; runpy.run_path('scripts/check_portable.py',run_name='__main__')",
+                      "--vollstaendig")
+        for mode in ("first","again"):
+            self.isolated(ci_archiv.BOOKING,mode)
+
+    def test_frontend_wechsel_und_rueckweg_mit_demselben_backend(self):
+        original = package.ROOT
+        package.export("backend", self.copy)
+        self.sources("frontend")
+        self.assertFalse((self.source / "app").exists())
+        before, after = self.root / "Frontend A", self.root / "Frontend B"
+        package.export("frontend", before)
+        package.export("frontend", before, check_only=True)
+        self.assertFalse(any(p.suffix == ".py" for p in before.rglob("*")))
+        shell = self.source / "web/shell.js"
+        shell.write_bytes(shell.read_bytes() + b"\n// Testausgabe B\n")
+        with substitute(package, "FRONTEND_VERSION", "1.1.0"):
+            package.export("frontend", after)
+            package.export("frontend", after, check_only=True)
+        self.assertNotEqual(json.loads((after / "MODUL.json").read_bytes())["version"],
+                            json.loads((before / "MODUL.json").read_bytes())["version"])
+        db = self.root / "Bestand" / "test.sqlite3"
+        for folder in (before,after,before):
+            self.isolated(FRONTEND, "--frontend", str(folder), "--db", str(db), "--no-browser")
+            self.assertTrue(db.is_file())
+        # Der Austausch hat weder Code noch Webdateien im Dienstordner abgelegt.
+        if os.getenv("SMG_MODUL_BROWSER") == "1":
+            chrome = shutil.which("google-chrome") or shutil.which("chromium")
+            self.assertIsNotNone(chrome,"Chrome für die getrennte Frontendprobe erforderlich")
+            self.isolated("""
+from functools import partial
+sys.path.insert(0,sys.argv[1])
+import headless
+headless.run.build = partial(studio.build, frontend=Path(sys.argv[2]))
+sys.exit(headless.check("leitung",sys.argv[3]))
+""", str(original / "tests/browser"), str(after), chrome)
+        with substitute(package,"ROOT",original):
+            package.export("backend", self.copy, check_only=True)
+
+    def test_frontend_inkompatibel_vor_bestandsanlage(self):
+        package.export("backend", self.copy)
+        package.export("frontend", self.target)
+        db = self.root / "Ausgeschlossen" / "test.sqlite3"
+        meta = self.target / package.web.PACKAGE
+        old = meta.read_bytes()
+        meta.write_bytes(json.dumps(dict(json.loads(old),managerApi="/api/v2")).encode())
+        manifest = self.target / package.MANIFEST
+        manifest.write_bytes(manifest.read_bytes().replace(sha256(old).hexdigest().encode(),
+                             sha256(meta.read_bytes()).hexdigest().encode()))
+        error = self.isolated("studio.main()", "--frontend", str(self.target), "--db", str(db),
+                              "--no-browser",success=False)
+        self.assertIn("nicht kompatibel", error)
+        self.assertIn("/api/v1", error)
+        self.assertFalse(db.exists())
+
+    def test_frontend_inhalt_und_vertrag(self):
+        self.sources("frontend")
+        self.fresh("frontend")
+        for name in ("web/main.js","web/member.js","START.md"):
+            path = self.copy / name
+            original = path.read_bytes()
+            path.write_bytes(original + b"\n")
+            with self.assertRaisesRegex(ValueError, "Prüfsummen"):
+                package.web.manager_assets(self.source,self.copy)
+            path.write_bytes(original)
+        (self.copy / "web/extra.js").write_bytes(b"// Test")
+        with self.assertRaises(ValueError):
+            package.web.manager_assets(self.source,self.copy)
+        shell = self.source / "web/shell.js"
+        shell.write_bytes(shell.read_bytes().replace(b"/api/v1", b"/api/v2"))
+        with self.assertRaisesRegex(ValueError,"nicht kompatibel"):
+            package.export("frontend",self.target)
 
     def test_verwaltung_start_buchung_neustart_nord_sued(self):
         self.sources("verwaltung")

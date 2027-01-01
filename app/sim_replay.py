@@ -189,7 +189,7 @@ def isolated(site, data):
     with tempfile.TemporaryDirectory(prefix="Schichtstudio-") as folder:
         path = lab_store.slot_path(1, Path(folder))
         lab_store.init(path, DAY)
-        lab = Gateway(path)
+        lab = Gateway(path, rehearsal=True)
         try:
             token = lab.request("", "login", dict(login="admin"))["session"]
             def request(op, **params):

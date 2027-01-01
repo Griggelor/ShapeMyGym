@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ShapeMyGym · Lokale Mitglieder-App",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "Lokale Vorschau im Manager 0.13.0 für synthetische Testkonten. Nur über 127.0.0.1 am dynamischen App-Port erreichbar. Host und Origin müssen exakt passen. JSON-Objekte in UTF-8 mit eindeutiger Inhaltslänge von 1 bis 32768 Byte und ohne Transfer-Encoding senden. Für /v1/message sind bis zu 344064 Byte zugelassen. Nur die Fotoabfrage mit id und photo=true liefert Bilddaten. Ein individuell konfigurierter Studioauftritt ergänzt die Startseite um brand. Keine Cookies, Authorization, X-Session oder X-Start. Konto und Standort folgen der Sitzung. Keine Steuerfelder wie op, _site oder member_id übergeben. Ganzzahlen benötigen JSON-Ganzzahlschreibweise ohne Dezimalpunkt oder Exponent. Außer bei link, signin, ticket und logout ist version als Ganzzahl 1 erforderlich. Bei unklarer Rückmeldung zuerst Stand neu laden. Keine Produktivfreigabe. Bei konfiguriertem Zertifikat gilt ausschließlich HTTPS. Die Adresse einschließlich Port wird vom Portal mitgeteilt."
   },
   "servers": [
@@ -913,7 +913,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V1"
+                "$ref": "#/components/schemas/PrivacyQuery"
               }
             }
           }
@@ -3245,6 +3245,33 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "reviews": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DeletionReview"
+                },
+                "maxItems": 5
+              },
+              "next": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Identifier"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "next"
+            ]
           }
         },
         "required": [
@@ -3759,6 +3786,154 @@
               }
             }
           }
+        ]
+      },
+      "PrivacyQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "reviews": {
+            "const": true,
+            "description": "Eigenständige Entscheidungen je Löschantrag und Bereich anzeigen."
+          },
+          "before": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        },
+        "dependentRequired": {
+          "before": [
+            "reviews"
+          ]
+        }
+      },
+      "DeletionArea": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "enum": [
+              "profile",
+              "contracts",
+              "bookings",
+              "training",
+              "messages",
+              "photos",
+              "finance"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pending",
+              "done",
+              "deferred",
+              "denied"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "area",
+          "label",
+          "result"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "result": {
+                  "const": "deferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "due"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "due"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "result": {
+                  "const": "pending"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "at"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "explanation"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "at",
+                "explanation"
+              ]
+            }
+          }
+        ]
+      },
+      "DeletionReview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeletionArea"
+            },
+            "minItems": 7,
+            "maxItems": 7
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "areas"
         ]
       }
     }

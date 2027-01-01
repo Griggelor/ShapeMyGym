@@ -20,16 +20,33 @@ const art=`<svg class="pd-art" viewBox="0 0 140 120" aria-hidden="true">
  <path d="M83 47l24 8v14q0 17-24 28-24-11-24-28V55Z" fill="#0b403e" stroke="#acf4c6" stroke-width="3"/>
  <path d="M73 70l7 7 14-16" stroke="#acf4c6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 const back=`<button type="button" class="club-link pd-back" data-move="home">${I('chev')} Zur Startseite</button>`;
-const states={new:'Eingegangen',assigned:'In Bearbeitung',closed:'Abgeschlossen'};
+const states={new:'Eingegangen',assigned:'In Bearbeitung',closed:'Gespräch geschlossen'};
 function render(){
  return window.clubDemo?`<section class="club-box"><h2>Offline-Vorschau</h2>
   <p>Für deinen Datenexport und Anträge brauchst du eine Verbindung mit dem Studio.</p></section>${back}`:
   `<div id="club-inbox"><div id="pd-panel" aria-busy="true"><p role="status">Übersicht wird geladen …</p></div></div>${back}`
 }
+const results={pending:'Noch offen',done:'Bearbeitet',deferred:'Zurückgestellt',denied:'Abgelehnt'};
+function decisions(r){
+ if(!r?.items.length)return '';
+ return `<section class="club-box" id="pd-decisions">
+   <h2>Entscheidungen des Studios</h2>
+   <p>Hier siehst du die Prüfung je Bereich. Ein geschlossenes Gespräch bestätigt keine Löschung.</p>
+   <div id="pd-reviews">${reviewList(r)}</div>
+   <button type="button" id="pd-older" ${r.next?'':'hidden'}>Ältere Anträge anzeigen</button>
+ </section>`
+}
+function reviewList(r){
+ return r.items.map(x=>`<details ${x===r.items[0]?'open':''}><summary>Löschantrag #${E(x.id)}</summary>
+  ${x.areas.map(a=>`<div class="pd-area"><b>${E(a.label)}</b> · ${E(results[a.result])}
+    ${a.explanation?`<p>${E(a.explanation)} · ${E(day(a.at))}</p>`:''}
+    ${a.due?`<p>Nächste Prüfung am ${E(day(a.due))}</p>`:''}</div>`).join('')}
+ </details>`).join('')
+}
 function deletion(x){
  const start=`<button type="button" id="pd-delete">${x?'Neuen Antrag stellen':'Löschung beantragen'}${I('chev')}</button>`;
  return `<section class="club-box pd-request">
-   <div class="club-line"><h2>${x?'Löschantrag':'Daten löschen?'}</h2>${x?`<span class="club-tag">${states[x.state]}</span>`:''}</div>
+   <div class="club-line"><h2>${x?'Gespräch zum Löschantrag':'Daten löschen?'}</h2>${x?`<span class="club-tag">${states[x.state]}</span>`:''}</div>
    ${x?`<p>Nr. ${E(x.id)} · ${E(day(x.received))} · ${E(x.received.slice(11,16))} Uhr</p>
     <p>${x.state==='closed'?'Der Abschluss des Gesprächs bestätigt keine Löschung.':'Dein Studio prüft den Antrag. Es wird nichts automatisch gelöscht.'}</p>
     <button type="button" data-thread="${E(x.id)}">${x.unread?'Neue Antwort lesen':'Gespräch öffnen'}${I('chev')}</button>`:
@@ -123,11 +140,20 @@ async function bind(helpers){
  const panel=document.getElementById('pd-panel');
  if(!panel||window.clubDemo)return;
  try{
-   const r=await api('privacy');
+   const r=await api('privacy',{reviews:true});
    if(!panel.isConnected)return;
    if(r.site!==data.site||r.version!==1)throw Error('Standort prüfen');
    const request=r.request;
-   panel.innerHTML=form(r.counts)+deletion(request);
+   panel.innerHTML=form(r.counts)+deletion(request)+decisions(r.reviews);
+   const more=panel.querySelector('#pd-older');
+   let before=r.reviews?.next;
+   if(more)more.onclick=()=>run(async()=>{
+     if(!before)return;
+     const older=await api('privacy',{reviews:true,before});
+     if(!panel.isConnected||older.site!==data.site||older.version!==1)return;
+     panel.querySelector('#pd-reviews').insertAdjacentHTML('beforeend',reviewList(older.reviews));
+     before=older.reviews.next;more.hidden=!before
+   });
    const f=panel.querySelector('form'),submit=f.querySelector('button'),month=f.elements.month;
    const selected=()=>Array.from(f.querySelectorAll('input[type=checkbox]:checked'),x=>x.value);
    f.onchange=()=>{

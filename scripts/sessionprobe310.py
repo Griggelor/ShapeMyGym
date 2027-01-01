@@ -31,8 +31,11 @@ class Client:
         if op not in ("link","signin","ticket","logout"):data["version"]=1
         return self.request(op,json.dumps(data),status,origin=origin,discard=discard)
 
-    def request(self,op,body,status,*,media="application/json",origin=None,discard=False):
+    def request(self,op,body,status,*,media="application/json",origin=None,discard=False,declared=None):
         headers={"Origin":origin or self.origin,"Content-Type":media}
+        if declared is not None:
+            check(status==413 and body is None and declared==32769,"Größenprobe prüfen")
+            headers["Content-Length"]=str(declared)
         if self.token:headers["X-Device"]=self.token
         host="127.0.0.1"
         connection=HTTPSConnection(host,self.port,timeout=30,context=self.ctx) if self.tls else HTTPConnection(

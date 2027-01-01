@@ -1,4 +1,4 @@
-"""Verwaltung, Simulator mit Zwilling oder Offline-Vorschau aus einem geprüften Quellstand ausgeben."""
+"""Verwaltung gemeinsam oder getrennt, Simulator und Offline-Vorschau ausgeben."""
 import argparse
 import hashlib
 import json
@@ -50,7 +50,8 @@ EXAMPLES = {
     "Beispiele/Zwilling-Sued.json": "65b4e446af7175d3f74fd4d1cf686eebb1e75589379c197439fc30434fe0de24",
 }
 CATALOG = "docs/MODULVERZEICHNIS3223.json"
-MANIFEST = "SHA256SUMS.txt"
+MANIFEST = web.MANIFEST
+FRONTEND_VERSION = "1.0.0"
 
 
 def regular(path, directory=False):
@@ -117,8 +118,16 @@ def contents(module):
     check_catalog(json.loads(read(CATALOG)), simulator=simulator)
     files = {"LICENSE.md": read("LICENSE.md"), "DRITTKOMPONENTEN.md": read("DRITTKOMPONENTEN.md"),
              "START.md": read("docs/Simulation341.md" if simulator else "docs/Modulpaket335.md")}
-    if module in ("verwaltung", "simulator"):
-        names = PYTHON | RESOURCES | {"web/" + item for item in web.MANAGER | web.MEMBER}
+    if module in ("verwaltung", "simulator", "frontend", "backend"):
+        names = set()
+        if module != "frontend":
+            names.update(PYTHON | RESOURCES)
+        if module != "backend":
+            names.update("web/" + item for item in web.MANAGER | web.MEMBER)
+        if module in ("frontend","backend"):
+            descriptor = (web.frontend_descriptor(FRONTEND_VERSION) if module == "frontend"
+                          else web.backend_descriptor())
+            files[web.PACKAGE] = (json.dumps(descriptor, indent=2, sort_keys=True) + "\n").encode()
         if simulator:
             names |= SIMULATION | LAB_RESOURCES | {"web/" + item for item in web.LAB}
             for name, digest in EXAMPLES.items():
@@ -131,9 +140,9 @@ def contents(module):
         files.update(preview())
     else:
         raise ValueError("Unbekanntes Modul.")
-    files[MANIFEST] = "".join(
-        f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
-    ).encode("utf-8")
+    if module == "frontend":
+        web.check_shell(files["web/shell.js"])
+    files[MANIFEST] = web.checksums(files)
     return files
 
 
@@ -186,7 +195,7 @@ def export(module, target, *, check_only=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("modul", choices=("verwaltung", "vorschau", "simulator"))
+    parser.add_argument("modul", choices=("verwaltung", "vorschau", "simulator", "frontend", "backend"))
     parser.add_argument("--ziel", required=True, type=Path, help="Neuer Ordner außerhalb des Quellprojekts")
     parser.add_argument("--pruefen", action="store_true", help="Vorhandenen Export nur lesen und vergleichen")
     args = parser.parse_args(argv)

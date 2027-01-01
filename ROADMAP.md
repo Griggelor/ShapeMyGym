@@ -1,12 +1,12 @@
 # ShapeMyGym · Roadmap für den Eigenbetrieb
 
-**Arbeitsstand 3.27.0 R5 · 01.01.2027.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
+**Arbeitsstand 3.27.0 R6 · 01.01.2027.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
 
 ## Nächster Meilenstein
 
 [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md)
 
-Die [Stabilisierung R4 und R5](docs/Stabilisierung349.md) deckt den ersten Abschnitt für die begleitete Übungsumgebung ab. Für 3.28 folgen ein eigenständiges App-Profil, gemeinsame Sperrentscheidungen für parallele Dienste und eine Wiederherstellung, die frühere Löschentscheidungen berücksichtigt. Danach den Ersatzbetrieb mit getrennten Rechnern und die Umschaltung des Schreibdiensts nachweisen. Der öffentliche App-Betrieb bleibt bis zur fachlichen und technischen Abnahme gesperrt.
+Die [Stabilisierung R4 bis R6](docs/Stabilisierung349.md) deckt den ersten Abschnitt für die begleitete Übungsumgebung ab. Für 3.28 folgen die Betriebsabnahme des getrennten App-Profils, gemeinsame Sperrentscheidungen für parallele Dienste und eine Wiederherstellung, die frühere Löschentscheidungen berücksichtigt. Danach den Ersatzbetrieb mit getrennten Rechnern und die Umschaltung des Schreibdiensts nachweisen. Der öffentliche App-Betrieb bleibt bis zur fachlichen und technischen Abnahme gesperrt.
 
 ## Projektziel
 
