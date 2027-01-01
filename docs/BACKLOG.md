@@ -1233,3 +1233,5 @@ P2 · Befund · Offen
 **Zwischenstand** · Die isolierte Wiederholung erhielt alle fünf Einträge. `tests/test_diagnose355.py` und `tests/test_diagnostics.py` prüfen den Wartefall und die Zuordnung. Wiederholte native Abnahme steht aus.
 
 **Zwischenstand** · R8 · Die [Diagnoseprüfung](Kurzpruefung358.md) unterscheidet zwölf gleichartige Importanfragen anhand ihrer individuellen Fehlerzeile. Die Plattformserie läuft dreimal je Laufzeit und System.
+
+**Zwischenstand** · R8a verlor im ersten zusätzlichen Windows-3.12-Lauf einen Eintrag. Der [Vergleich vor und nach R8b](Kurzpruefung358.md) ergab lokal bei 450 ms je Öffnen vier und danach fünf von fünf Einträgen. Die Wiederholungsprüfung umfasst nun auch den gemeinsamen Rollback und das rechtzeitige Ausscheiden eines wartenden Auftrags.

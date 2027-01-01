@@ -105,6 +105,8 @@ def store_path(path):
 
 _TURN=threading.Condition()
 _WAITING={}
+_WAIT_SECONDS=1.5
+_JOINABLE={}
 
 
 @contextmanager
@@ -117,7 +119,7 @@ def _turn(target):
         queue.append(item)
     try:
         with _TURN:
-            if not _TURN.wait_for(lambda:queue[0] is item,timeout=1.5):
+            if not _TURN.wait_for(lambda:queue[0] is item,timeout=_WAIT_SECONDS):
                 raise TimeoutError("Diagnose momentan belegt.")
         yield
     finally:
@@ -146,17 +148,64 @@ def _write(path, data):
     return _write_records(path,(data,))
 
 
+class _Batch:
+    """One writer opens SQLite. Concurrent arrivals can join until INSERT starts."""
+    def __init__(self):
+        self.items = {}
+        self.sealed = False
+        self.result = None
+
+    def seal(self, key):
+        # A later group may already be waiting for this same file at commit time.
+        if not self.sealed:
+            del _JOINABLE[key]
+            self.sealed = True
+            _TURN.notify_all()
+
+
+def _store_rows(path, rows):
+    key = store_path(path).absolute()
+    ticket = object()
+    with _TURN:
+        batch = _JOINABLE.get(key)
+        if batch is not None:
+            batch.items[ticket] = rows
+            try:
+                if not _TURN.wait_for(lambda: batch.sealed, timeout=_WAIT_SECONDS):
+                    return False
+                # The transaction now owns these rows. Never report success before commit.
+                _TURN.wait_for(lambda: batch.result is not None)
+                return batch.result
+            finally:
+                if not batch.sealed:
+                    del batch.items[ticket]
+        batch = _Batch()
+        batch.items[ticket] = rows
+        _JOINABLE[key] = batch
+    committed = False
+    try:
+        with _open(path) as db:
+            with _TURN:
+                batch.seal(key)
+            db.executemany("INSERT INTO events(ts,ref,record) VALUES(?,?,?)",
+                           (row for group in batch.items.values() for row in group))
+            db.execute("DELETE FROM events WHERE seq <= (SELECT max(seq) FROM events)-?",(LIMIT,))
+        committed = True
+        return True
+    finally:
+        with _TURN:
+            batch.seal(key)
+            batch.result = committed
+            _TURN.notify_all()
+
+
 def _write_records(path, records):
     try:
         rows = [clean_record(data) for data in records]
         if not rows or any(row is None for row in rows):
             return False
-        with _open(path) as db:
-            db.executemany("INSERT INTO events(ts,ref,record) VALUES(?,?,?)",
-                           [(int(time.time()), row["ref"], json.dumps(row,separators=(",",":")))
-                            for row in rows])
-            db.execute("DELETE FROM events WHERE seq <= (SELECT max(seq) FROM events)-?",(LIMIT,))
-        return True
+        return _store_rows(path, [(int(time.time()), row["ref"], json.dumps(row,separators=(",",":")))
+                                  for row in rows])
     except Exception:
         # Diagnostics must not roll back a completed payment or suppress the real error.
         return False

@@ -130,3 +130,83 @@ class Diagnose(unittest.TestCase):
                 self.assertFalse(diag.report(a)["available"])
             self.assertTrue(diag.report(a)["available"])
             self.assertNotIn(diag.store_path(a).absolute(),diag._WAITING)
+
+    def test_grouped_writes_share_commit_or_rollback(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from contextlib import contextmanager
+        from threading import Barrier
+        from time import monotonic, sleep
+        for rollback in (False, True):
+            with self.subTest(rollback=rollback), TemporaryDirectory() as name:
+                path = Path(name)/"group.db"
+                key = diag.store_path(path).absolute()
+                gate = Barrier(5, timeout=10)
+                opened = []
+                original = diag._open
+
+                @contextmanager
+                def together(target):
+                    with original(target) as db:
+                        deadline = monotonic()+1
+                        while True:
+                            with diag._TURN:
+                                count = len(diag._JOINABLE[key].items)
+                            if count == 5 or monotonic() >= deadline:
+                                break
+                            sleep(.005)
+                        opened.append(count)
+                        yield db
+                        if rollback:
+                            raise OSError("Rollback")
+
+                def write(_):
+                    gate.wait()
+                    with diag.trace(path,"remote.board") as request:
+                        request.record("api","start","BEGIN",level="INFO")
+                    return request
+
+                with substitute(diag,"_open",together), ThreadPoolExecutor(5) as pool:
+                    requests = list(pool.map(write,range(5)))
+                self.assertEqual(opened,[5])
+                self.assertEqual([r.available for r in requests],[not rollback]*5)
+                self.assertCountEqual([e["ref"] for e in diag.report(path)["events"]],
+                                      [] if rollback else [r.ref for r in requests])
+                self.assertNotIn(key,diag._JOINABLE)
+                self.assertNotIn(key,diag._WAITING)
+
+    def test_wait_expired_before_handoff_is_never_written(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from contextlib import contextmanager
+        from threading import Event
+        with TemporaryDirectory() as name:
+            path = Path(name)/"expiry.db"
+            key = diag.store_path(path).absolute()
+            opened, release = Event(), Event()
+            original = diag._open
+
+            @contextmanager
+            def delayed(target):
+                with original(target) as db:
+                    opened.set()
+                    if not release.wait(10):
+                        raise TimeoutError
+                    yield db
+
+            def write():
+                with diag.trace(path,"remote.board") as request:
+                    request.record("api","start","BEGIN",level="INFO")
+                return request
+
+            with substitute(diag,"_open",delayed), ThreadPoolExecutor(1) as pool:
+                worker = pool.submit(write)
+                try:
+                    self.assertTrue(opened.wait(5))
+                    with substitute(diag,"_WAIT_SECONDS",.05):
+                        self.assertFalse(write().available)
+                finally:
+                    release.set()
+                request = worker.result(timeout=5)
+            self.assertTrue(request.available)
+            self.assertEqual([e["ref"] for e in diag.report(path)["events"]],[request.ref])
+            self.assertNotIn(key,diag._JOINABLE)
+            self.assertNotIn(key,diag._WAITING)
