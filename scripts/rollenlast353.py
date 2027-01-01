@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, ExitStack
 from math import ceil
 from pathlib import Path
-from statistics import median
 import json
 import platform
 import sys
@@ -30,7 +29,10 @@ def check(ok):
 
 def stats(times):
     ordered=sorted(times)
-    return dict(n=len(ordered),median=round(median(ordered),2),
+    # Auch in der kompakten Laufzeit ohne die optionalen Dezimalmodule.
+    n=len(ordered)
+    middle=(ordered[(n-1)//2]+ordered[n//2])/2
+    return dict(n=n,median=round(middle,2),
                 p95=round(ordered[ceil(.95*len(ordered))-1],2),
                 p99=round(ordered[ceil(.99*len(ordered))-1],2),maximum=round(max(ordered),2))
 
