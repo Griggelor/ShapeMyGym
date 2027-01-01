@@ -47,6 +47,10 @@ async function check(frame) {
   expect(frame.contentWindow.innerWidth === Number(frame.width), 'Fensterbreite');
   expect(one('.building').naturalWidth > 0, 'Studiobild');
   fits('Startseite');
+  fits('Schichtvergleich',one('.comparison'));
+  const bars=all('.time-row i').map(item=>item.getBoundingClientRect().width);
+  expect(bars.length===2 && bars[0]>0 && Math.abs(bars[1]/bars[0]-92/121)<.002,'Wartezeiten');
+  expect(all('.time-row b').map(b=>b.textContent).join('/')==='121 min/92 min','Beschriftung');
   const ids = all('[id]').map(element => element.id);
   expect(new Set(ids).size === ids.length, 'Doppelte HTML-Kennung');
   for (const use of all('use')) expect(one(use.getAttribute('href')), 'Fehlendes Symbol');

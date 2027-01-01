@@ -174,6 +174,12 @@ def main():
         isolated(target, env, 'Vollausgabe')
         run(target, env, target / 'scripts/check_portable.py', '--vollstaendig')
         run(target, env, target / 'scripts/architekturprobe.py')
+        # Der CI-Nachbau darf auch bei parallelen Antworten aus beiden Studios
+        # keine Datenbank oder Prozessreste im nächsten Durchlauf hinterlassen.
+        for group in range(5):
+            print(f'Portable Abschaltungen · Gruppe {group+1} von 5', flush=True)
+            run(target, env, target / 'scripts/check_portable.py', '--vollstaendig',
+                '--parallel', '--durchlaeufe', '10')
         unchanged(target, expected)
         copies = {target: expected}
         for name, (entry, *flags) in MODULES.items():

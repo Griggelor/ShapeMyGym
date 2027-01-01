@@ -10,6 +10,7 @@ sections = [
     ('Erste Schritte', 'docs/Einstieg323.md'), ('Projektübersicht', 'README.md'), ('Sicher erproben', 'SECURITY.md'),
     ('Stabilisierung 3.27.0 R6', 'docs/Stabilisierung349.md'),
     ('Mitgliederdienst im Labor','docs/Mitgliederdienst352.md'),('Paketwechsel und Herkunft','docs/Paketwechsel352.md'),
+    ('Übernahme und Archivreserve','docs/Uebergabe354.md'),('Erweiterte Prüfungen','docs/ErweiterteTests.md'),
     ('Gesamtreview 3.27.0 R3', 'docs/Gesamtreview345.md'), ('Backlog', 'docs/BACKLOG.md'),
     ('Studios einrichten', 'docs/Standorte323.md'), ('Mitglieder-App 3.27', 'docs/Mobil323.md'),
     ('Ältere Bestände übernehmen', 'docs/Migration323.md'), ('Freigabe prüfen', 'docs/Freigabe323.md'),

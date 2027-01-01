@@ -200,6 +200,20 @@ class Archive(unittest.TestCase):
             self.assertEqual(r[name]['reviewBytes'],self.old.stat().st_size)
         self.assertEqual(r['source']['latest'],r['target']['latest'])
 
+    def test_reserve_from_real_report_changes_neither_archive(self):
+        self.mirrored()
+        report=plan.compact(self.run_plan("OK",target=self.target))
+        before=(tree(self.root),tree(self.target))
+        command=[sys.executable,"-B","scripts/archivreserve354.py","--archiv-mib","16","--reserve-mib","128"]
+        proc=subprocess.run(command,input=json.dumps(report).encode(),capture_output=True,timeout=30)
+        self.assertEqual(proc.returncode,1)
+        result=json.loads(proc.stdout)
+        self.assertIn("GEMEINSAMER_SPEICHER",result["gruende"])
+        self.assertFalse(result["loeschfreigabe"])
+        self.assertEqual(result["ablagen"]["Zentrale"]["geschuetzt"],2)
+        self.assertEqual(result["ablagen"]["Zweitziel"]["vorherigerStart"],report["target"]["older"])
+        self.assertEqual(before,(tree(self.root),tree(self.target)))
+
     def test_same_second_and_byte_duplicate_not_two_points(self):
         self.old.unlink()
         (self.vault/'Privat1.studioarchiv').unlink()

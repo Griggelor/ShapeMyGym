@@ -756,6 +756,8 @@ P2 · Entscheidung · Offen
 
 **Abnahme** · Bei voller Ablage weder stilles Löschen noch Erfolgsmeldung für fehlende Kopien. Die letzte nachweislich rückspielbare Generation bleibt verfügbar. Ein Abbruch der Vorschau verändert keine Datei.
 
+**Zwischenstand** · [Archivreserve](Uebergabe354.md) berechnet die Lücke für zwei neue Kopien einschließlich freier Dateiplätze. Ein gemeinsamer Datenträger, fehlende Kopien oder zu wenig Platz bleiben sichtbar. Kein automatisches Löschen.
+
 ## SEC
 
 **Server und Zugriffsrechte**
@@ -853,6 +855,8 @@ P1 · Ausbau · Offen
 **Änderung** · Aufbewahrung je Datenklasse, Verantwortliche und maßgebliche Entscheidungen außerhalb der zurückgesetzten Kopie festlegen. Vor Wiederaufnahme betroffene Bereiche abgleichen.
 
 **Abnahme** · Eine Sicherung vor einer bestätigten Testlöschung von Foto und Nachricht zurückspielen. Bei fehlendem Abgleich bleibt die Bereitstellung gesperrt. Nach Abgleich ist der gelöschte Testinhalt nicht mehr abrufbar. Erhaltene Belege und das andere Konto bleiben unverändert.
+
+**Zwischenstand** · [Rückspielübung](Uebergabe354.md) für neue Einzelmeldungen. Fünf unvollständige Freigaben sperren den Laborstart. Ein Abbruch nach Nord hinterlässt keine Teiländerung. Im normalen Rückspiel und für bearbeitete Verläufe weiterhin offen.
 
 ### DAT-03
 
@@ -1040,6 +1044,8 @@ P1 · Abnahme · Offen
 
 **Zwischenstand** · 3.27.0 R6 · Aus der frisch entpackten R5-Ausgabe unter Linux kamen 50 von 50 weitere erfolgreiche Abschaltungen hinzu. Die Windows-Serie für 3.13 muss nach der Abweichung in der Schichtprobe noch vollständig durchlaufen.
 
+**Messung** · R6 · Die vier Fachtestserien im [Paketquellstand](https://github.com/Griggelor/ShapeMyGym/actions/runs/53126096397) erreichten je 50 Abschaltungen. Unter Windows 3.12 und 3.13 lag das Maximum bei 234 und 207 ms, unter Linux bei jeweils 214 ms. Die entpackte private Linux-Ausgabe erreichte 50 von 50 mit höchstens 565 ms. Der zusätzliche Windows-Nachbau prüft nun fünf Gruppen zu zehn Starts. Ein Nachweis am konkreten privaten Windows-Paket bleibt offen.
+
 ### QS-03
 
 **Last aus mehreren Rollen gleichzeitig messen**
@@ -1077,6 +1083,8 @@ P2 · Entscheidung · Offen
 **Änderung** · Für Mitglied, Vertrag, Zutritt, Zahlung und Monatsabschluss die führende Quelle, Zuordnung, Übergabezeit und Rückkehrentscheidung dokumentieren. Frühere Annahmen als historisch kennzeichnen.
 
 **Abnahme** · Bei widersprüchlichen Gegenbelegen übernimmt die Anwendung keinen Wert stillschweigend. Ein Übungslauf wechselt hin und zurück, erhält die Belege und weist alle nicht zugeordneten Fälle aus.
+
+**Zwischenstand** · [Übergabeplan](Uebergabe354.md) und Hin- und Rückwechsel mit 64 Positionen und 60 erkannten Abweichungen. Die Zuordnung verschiedener Anbieterkennungen und die verbindliche Freigabe durch den Betreiber stehen aus.
 
 ### QS-06
 
@@ -1121,6 +1129,8 @@ P2 · Befund · Offen
 **Zwischenstand** · 3.27.0 R6 · Bei R5 lieferten beide Windows-Laufzeiten je zehn Starts und zwanzig Messungen. Größter Abstand 1.469 ms mit 3.12 und 1.801 ms mit 3.13. Zehn Teilprotokolle je Laufzeit wurden abgewiesen. Die Ursache der früheren Überschreitung bleibt offen.
 
 **Messung** · R6 · Bei 3.12 unter Windows dauerte die erste Abfragefolge 2.391 ms, die zweite 2.265 ms. Keine Pause zwischen beiden Folgen, null Fachfehler, ein verpasster Termin. Der Lauf unter 3.13 bestand mit maximal 1.695 ms Abstand. Die Kurzprobe misst jetzt die acht HTTP-Aufrufe separat. Fristen und Langzeitprotokoll bleiben unverändert.
+
+**Messung** · Nach dem Paketbau bestanden [3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127129910/job/164515165702) und [3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127129910/job/164515165532) je zehn Parallelstarts mit höchstens 1.562 und 1.629 ms Abstand. Längste einzelne Abfrage 442 und 343 ms. Der zuvor zu langsame Einzellauf bleibt ungeklärt.
 
 ### QS-09
 

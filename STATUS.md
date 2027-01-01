@@ -15,6 +15,8 @@ Im [Backlog](docs/BACKLOG.md) sind 54 von 86 Karten erledigt. 16 offene Punkte d
 
 Nach dem Paketbau bestanden beide alten Spielschichten je dreimal unter beiden Windows-Laufzeiten. Die Frist der Kurzprobe wurde unter Windows mit Python 3.12 überschritten. Der [Vergleich gleichzeitiger Rollen](docs/ErweiterteTests.md#gleichzeitige-rollen) ist jetzt Teil der erweiterten Tests.
 
+Die private Linux-Ausgabe von R6 bestand 1.792 der 1.800 Prüfungen, sechs PostgreSQL- und zwei Windows-Fälle wurden dort ausgelassen. Die zugehörigen separaten Prüfjobs bestanden. In den vier Abläufen für den Paketquellstand waren 25 von 26 Jobs erfolgreich, einschließlich beider mobilen Bedienproben. Die [neuen Übergabeübungen](docs/Uebergabe354.md) und die Reserveplanung folgten nach dem Paketbau. Sie ändern weder den Server noch die Oberfläche.
+
 Bei R5 bestanden lokal 1.772 von 1.780 Tests der entpackten Ausgabe. Acht waren plattform- oder datenbankabhängig ausgelassen. Chrome bestand die neue Startseite mit 390, 768 und 1.366 Pixeln. Die Wiederholung einer alten Schicht wich in einem Windows-Job ab. R5 wurde deshalb nicht als stabile Ausgabe übernommen. Das separate 72-Stunden-Protokoll von R5 ist nicht auf den geänderten Dienst von R6 übertragbar.
 
 ## Entwicklungsstand 3.27.0 R5
