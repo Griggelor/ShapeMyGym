@@ -1068,8 +1068,10 @@
         "STEPS",
         "VERSION",
         "_ACTIVE",
+        "_JOINABLE",
         "_TURN",
-        "_WAITING"
+        "_WAITING",
+        "_WAIT_SECONDS"
       ],
       "imports": [
         "app.common",
@@ -1087,21 +1089,21 @@
       ],
       "locations": {
         "connect": [
-          137
+          139
         ],
         "execute": [
-          138,
-          139,
           140,
           141,
-          158,
-          174
+          142,
+          143,
+          192,
+          223
         ],
         "executemany": [
-          155
+          190
         ],
         "mkdir": [
-          136
+          138
         ]
       },
       "owner": "Backend",
