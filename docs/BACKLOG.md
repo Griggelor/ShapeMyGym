@@ -700,6 +700,8 @@ P1 · Abnahme · Offen
 
 **Zwischenstand** · Die [Serverkorrektur in R8c](Nachpruefung361.md) ändert den Dienststand. R8d erfordert durch den geänderten lokalen HTTP-Leser ebenfalls einen eigenen vollständigen Lauf.
 
+**Messung** · Die neue [Dauerprobe für R8d](Nachpruefung361.md) mit Sicherungen startete am 01.01.2027 um 13:34:48 Uhr MEZ. Das unvollständige Protokoll wurde abgewiesen.
+
 ### BET-10
 
 **Kaltstart mit unabhängiger Kontrollstelle abnehmen**
@@ -1011,6 +1013,8 @@ P2 · Befund · Offen
 **Änderung** · R8c wartet auf laufende Aufträge. R8d prüft das Beenden ungenutzter Leseverbindungen plattformübergreifend, nachdem der erste Versuch unter Windows scheiterte. Für die Latenz die Zeiten für Diagnose, Aufruf des Verwaltungsprozesses und Rückgabe getrennt erfassen.
 
 **Abnahme** · Unter beiden Windows-Laufzeiten Anmeldung, Konfiguration und den Abbruch mit offener Anfrage wiederholt prüfen. Die fünf Sekunden für eine reguläre Anfrage bleiben bestehen. Die abgebrochene Verbindung darf keinen offenen Datenbankzugriff hinterlassen. Den fachlichen Ausgang nach dem Neustart abgleichen.
+
+**Zwischenstand** · Die [R8d-Prüfungen](Nachpruefung361.md) zur Anmeldung und Spielkonfiguration einschließlich der Abschaltung bestanden unter Linux und Windows mit Python 3.12 und 3.13. Die ursprünglich gemessene Zeitüberschreitung ist weiter zu untersuchen.
 
 ## KI
 

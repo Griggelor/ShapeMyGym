@@ -11,6 +11,8 @@
 
 ## Entwicklungsstand 3.27.0 R8d
 
+Der [Programmstand und das private Paket](docs/Nachpruefung361.md#nachweise-zum-paket-r8d) bestanden die 24 GitHub-Jobs beziehungsweise 1.823 lokal ausführbare Tests. Neun Fälle waren in der entpackten Linux-Ausgabe plattform- oder datenbankabhängig ausgelassen. Die private Windows-Ausgabe und der durchgehende 72-Stunden-Betrieb müssen separat abgenommen werden.
+
 Die [Nachprüfung](docs/Nachpruefung361.md) beschreibt den korrigierten Gerätewechsel an der Minutengrenze und den Abschluss laufender Simulatoraufträge. Die ursprünglichen Zeitüberschreitungen bleiben offen. Im [Backlog](docs/BACKLOG.md) sind 55 von 88 Karten erledigt. Von den 33 offenen Aufgaben haben 16 die erste Priorität. Eine stabile Ausgabe ist nicht freigegeben.
 
 ## Entwicklungsstand 3.27.0 R8b
