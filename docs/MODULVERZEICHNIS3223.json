@@ -1065,7 +1065,9 @@
         "SCRIPTS",
         "STEPS",
         "VERSION",
-        "_ACTIVE"
+        "_ACTIVE",
+        "_TURN",
+        "_WAITING"
       ],
       "imports": [
         "app.common",
@@ -1083,21 +1085,21 @@
       ],
       "locations": {
         "connect": [
-          112
+          137
         ],
         "execute": [
-          113,
-          114,
-          115,
-          116,
-          133,
-          149
+          138,
+          139,
+          140,
+          141,
+          158,
+          174
         ],
         "executemany": [
-          130
+          155
         ],
         "mkdir": [
-          111
+          136
         ]
       },
       "owner": "Backend",

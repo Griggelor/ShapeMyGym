@@ -2,7 +2,7 @@
 
 [Stabilisierung 3.27.0 R6](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**32 offene und 54 erledigte Punkte.** Offen sind 2 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
+**33 offene und 54 erledigte Punkte.** Offen sind 3 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
 **Als Nächstes** die Trennung von App und Verwaltung sowie die Widerrufsentscheidung für parallele Dienste festlegen. Dazu gehören die Datenlöschung nach einer Wiederherstellung und der kontrollierte Schreibwechsel zum Ersatzsystem. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
@@ -19,8 +19,8 @@
 | Datenschutz und Support [DAT](#dat) | 2 | 0 | 0 | 3 |
 | Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
-| Qualität und Produktsteuerung [QS](#qs) | 1 | 7 | 1 | 4 |
-| **Gesamt** | 16 | 13 | 3 | 54 |
+| Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 4 |
+| **Gesamt** | 16 | 14 | 3 | 54 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -1205,3 +1205,17 @@ P2 · Befund · Erledigt
 **Abnahme** · Beide alten Referenzen mit unveränderten Kennzahlen in mindestens drei frischen Wiederholungen unter Windows 3.12 und 3.13 prüfen. Die Fehlerprobe mit verzögertem Laborprozess muss reproduzierbar bleiben. Abweichungen im normalen Betrieb weiterhin erkennen.
 
 **Nachweis** · 3.27.0 R6 · Beide Aufnahmen bestanden je drei frische Prozesse unter Windows mit [Python 3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53126096397/job/164511955569) und [Python 3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53126096397/job/164511955493). Im ersten Job scheiterte anschließend der unabhängige Kurzlauf QS-08. Die lokale Verzögerungsprobe und 87 Schicht- und Partnerprüfungen bestanden.
+
+### QS-14
+
+**Diagnoseeinträge paralleler Anfragen erhalten**
+
+P2 · Befund · Offen
+
+**Beleg und Folge** · Im [Windows-Lauf mit Python 3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127978361/job/164517818335) war der Ereignisabruf zu einer Support-ID leer. Im isolierten Vergleich mit fünf parallelen Schreibzugriffen und zusätzlich 130 ms je geöffneter Transaktion blieben vor der Korrektur drei der fünf Einträge verfügbar. Die genaue Verzögerung auf dem Windows-Prüfrechner ist unbekannt.
+
+**Änderung** · Die Diagnosezugriffe im Prozess pro Datei nacheinander ausführen. Die Wartefrist der lokalen Warteschlange beträgt 1,5 Sekunden. Für eine bereits durch einen anderen Prozess belegte Datei bleibt die SQLite-Frist unverändert. Unabhängige Diagnosedateien können gleichzeitig arbeiten. Bei Ablauf weiter eine nicht verfügbare Diagnose melden. Eine Fachbuchung wird wegen eines Diagnosefehlers nicht rückgängig gemacht.
+
+**Abnahme** · Unter beiden Windows- und Linux-Laufzeiten die fünf konkurrierenden Schreibvorgänge sowie zwölf gleichzeitige HTTP-Aufträge in fünf Arbeitsthreads prüfen. Jede Support-ID ist nur dem zugehörigen Vorgang zugeordnet. Eine dauerhaft belegte Datei blockiert andere Dateien nicht. Nach einem Timeout darf kein Warteplatz belegt bleiben.
+
+**Zwischenstand** · Die isolierte Wiederholung erhielt alle fünf Einträge. `tests/test_diagnose355.py` und `tests/test_diagnostics.py` prüfen den Wartefall und die Zuordnung. Wiederholte native Abnahme steht aus.

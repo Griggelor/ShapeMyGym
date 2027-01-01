@@ -70,3 +70,43 @@ class Diagnose(unittest.TestCase):
                 with substitute(diag,"_write_records",lambda *a:False):
                     trace.record("api","reply","UNEXPECTED",level="ERROR")
                 self.assertFalse(trace.available)
+
+    def test_slow_disk_keeps_all_five_references(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from contextlib import contextmanager
+        from threading import Barrier
+        from time import sleep
+        with TemporaryDirectory() as name:
+            path=Path(name)/"probe.sqlite3"
+            self.assertTrue(diag.report(path)["available"])
+            gate=Barrier(5,timeout=10)
+            original=diag._open
+
+            @contextmanager
+            def delayed(target):
+                with original(target) as db:
+                    sleep(.13)
+                    yield db
+
+            def call(_):
+                gate.wait()
+                with diag.trace(path,"remote.board") as t:
+                    t.record("api","start","BEGIN",level="INFO")
+                return t.ref
+
+            with substitute(diag,"_open",delayed), ThreadPoolExecutor(5) as pool:
+                refs=list(pool.map(call,range(5)))
+            self.assertEqual(len(set(refs)),5)
+            for ref in refs:
+                events=diag.report(path,ref)["events"]
+                self.assertEqual([e["code"] for e in events],["BEGIN"])
+            self.assertNotIn(diag.store_path(path).absolute(),diag._WAITING)
+
+    def test_separate_files_and_timeout_release_the_queue(self):
+        with TemporaryDirectory() as name:
+            a,b=Path(name)/"a.db",Path(name)/"b.db"
+            with diag._turn(diag.store_path(a)):
+                self.assertTrue(diag.report(b)["available"])
+                self.assertFalse(diag.report(a)["available"])
+            self.assertTrue(diag.report(a)["available"])
+            self.assertNotIn(diag.store_path(a).absolute(),diag._WAITING)

@@ -103,13 +103,38 @@ def store_path(path):
     return path.parent/"Diagnose"/(path.name+".diagnose.sqlite3")
 
 
+_TURN=threading.Condition()
+_WAITING={}
+
+
+@contextmanager
+def _turn(target):
+    """Diagnose je Datei in Ankunftsfolge. Keine globale Sperre während des Plattenzugriffs."""
+    key=target.absolute()
+    item=object()
+    with _TURN:
+        queue=_WAITING.setdefault(key,[])
+        queue.append(item)
+    try:
+        with _TURN:
+            if not _TURN.wait_for(lambda:queue[0] is item,timeout=1.5):
+                raise TimeoutError("Diagnose momentan belegt.")
+        yield
+    finally:
+        with _TURN:
+            queue.remove(item)
+            if not queue:
+                del _WAITING[key]
+            _TURN.notify_all()
+
+
 @contextmanager
 def _open(path):
     target = store_path(path)
     if target.parent.is_symlink() or target.is_symlink():
         raise OSError()
     target.parent.mkdir(mode=0o700, exist_ok=True)
-    with closing(sqlite3.connect(target, timeout=0.25)) as db, db:
+    with _turn(target), closing(sqlite3.connect(target, timeout=0.25)) as db, db:
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, ts INTEGER, ref TEXT, record TEXT)")
         db.execute("CREATE INDEX IF NOT EXISTS age ON events(ts)")

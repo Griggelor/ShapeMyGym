@@ -9,9 +9,13 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsversuch nach R6
+
+Die [Diagnoseablage](docs/Dauerprobe329.md#schreibvorgänge-der-diagnose) fasst bei unveränderten Abfragen zwei Einträge in einer Transaktion zusammen. Pro Datei verhindert eine begrenzte Warteschlange, dass lokale Schreibvorgänge unkoordiniert um dieselbe Datei konkurrieren. Die Änderungen gehören nicht zum R6-Paket. QS-08 und QS-14 bleiben für die erneute Abnahme offen.
+
 ## Entwicklungsstand 3.27.0 R6
 
-Im [Backlog](docs/BACKLOG.md) sind 54 von 86 Karten erledigt. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
+Im [Backlog](docs/BACKLOG.md) sind 54 von 87 Karten erledigt. Nach dem Paketbau kam QS-14 zur getrennten Prüfung paralleler Diagnoseeinträge hinzu. 16 offene Punkte der ersten Priorität stehen einer Freigabe in den betroffenen Betriebsarten entgegen. R6 trennt die Auslieferung von Frontend und Backend, erweitert die App um den Stand einzelner Löschentscheidungen und prüft einen eigenen lokalen Mitgliederdienst. Die [Testgrenzen](docs/Stabilisierung349.md) bleiben bestehen.
 
 Nach dem Paketbau bestanden beide alten Spielschichten je dreimal unter beiden Windows-Laufzeiten. Die Frist der Kurzprobe wurde unter Windows mit Python 3.12 überschritten. Der [Vergleich gleichzeitiger Rollen](docs/ErweiterteTests.md#gleichzeitige-rollen) ist jetzt Teil der erweiterten Tests.
 
