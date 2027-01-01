@@ -14,12 +14,13 @@ from .common import AppError, SITES, ensure
 _SCHEMA = """
 CREATE SCHEMA smg330;
 CREATE TABLE smg330.schema_version (
-    version integer PRIMARY KEY CHECK (version = 1)
+    version integer PRIMARY KEY CHECK (version = 2)
 );
-INSERT INTO smg330.schema_version VALUES (1);
+INSERT INTO smg330.schema_version VALUES (2);
 CREATE TABLE smg330.control (
     run_id text PRIMARY KEY,
-    generation bigint NOT NULL CHECK (generation > 0)
+    generation bigint NOT NULL CHECK (generation > 0),
+    writer_id text NOT NULL CHECK (writer_id = '' OR writer_id ~ '^[0-9a-f]{32}$')
 );
 CREATE TABLE smg330.site_state (
     run_id text REFERENCES smg330.control,
@@ -41,7 +42,7 @@ CREATE TABLE smg330.receipts (
     FOREIGN KEY (run_id,site) REFERENCES smg330.site_state
 );
 CREATE FUNCTION smg330.submit(
-    p_run text, p_generation bigint, p_site text, p_request text, p_revision bigint, p_units integer
+    p_run text, p_generation bigint, p_site text, p_request text, p_revision bigint, p_units integer, p_writer text
 ) RETURNS TABLE (saved_revision bigint, saved_total bigint, saved_generation bigint, repeated boolean)
 LANGUAGE plpgsql AS $submit$
 DECLARE
@@ -51,7 +52,7 @@ BEGIN
     -- FOR SHARE lässt andere Standorte parallel arbeiten. Ein Generationswechsel
     -- benötigt die exklusive Sperre derselben Zeile, bis der Auftrag beendet ist.
     PERFORM 1 FROM smg330.control
-        WHERE run_id=p_run AND generation=p_generation FOR SHARE;
+        WHERE run_id=p_run AND generation=p_generation AND writer_id=p_writer FOR SHARE;
     IF NOT FOUND THEN
         RAISE EXCEPTION USING ERRCODE='SM001', MESSAGE='generation';
     END IF;
@@ -181,21 +182,27 @@ def _assignment(key,generation):
            and type(generation) is int and 1 <= generation < 2**63,"Laborzuordnung prüfen.")
 
 
-def _new(conn):
+def _writer_id(value):
+    ensure(type(value) is str and (not value or re.fullmatch(r"[0-9a-f]{32}", value)),
+           "Dienstkennung prüfen.")
+
+
+def _new(conn, writer_id=""):
+    _writer_id(writer_id)
     if conn.execute("SELECT to_regnamespace('smg330') IS NULL").fetchone()[0]:
         conn.execute(_SCHEMA)
-    ensure(conn.execute("SELECT version FROM smg330.schema_version").fetchall()==[(1,)],
+    ensure(conn.execute("SELECT version FROM smg330.schema_version").fetchall()==[(2,)],
            "Unbekannte Laborversion.")
     key = secrets.token_hex(16)
-    conn.execute("INSERT INTO smg330.control VALUES (%s,1)",(key,))
+    conn.execute("INSERT INTO smg330.control VALUES (%s,1,%s)",(key,writer_id))
     for site in SITES:
         conn.execute("INSERT INTO smg330.site_state(run_id,site) VALUES (%s,%s)",(key,site))
     return key
 
 
-def _submit(conn,key,generation,order):
-    saved = conn.execute("SELECT * FROM smg330.submit(%s,%s::bigint,%s,%s,%s::bigint,%s::integer)",
-                         (key,generation,order.site,order.request_id,order.revision,order.units)).fetchone()
+def _submit(conn,key,generation,order,writer_id=""):
+    saved = conn.execute("SELECT * FROM smg330.submit(%s,%s::bigint,%s,%s,%s::bigint,%s::integer,%s)",
+                         (key,generation,order.site,order.request_id,order.revision,order.units,writer_id)).fetchone()
     rev,total,original,repeat = saved
     return Receipt(order.site,order.request_id,order.units,rev,total,original),repeat
 
@@ -207,9 +214,11 @@ class Writer:
     generation: int
     site: str
     role: str
+    writer_id: str = ""
 
     def __post_init__(self):
         _assignment(self.key,self.generation)
+        _writer_id(self.writer_id)
         ensure(self.role in ("admin","service") and self.site in SITES,
                "Keine Schreibfreigabe.",status=403,code="ACCESS_DENIED")
 
@@ -217,7 +226,7 @@ class Writer:
         ensure(type(order) is Order and order.site==self.site,
                "Standort nicht freigegeben.",status=403,code="ACCESS_DENIED")
         with _transaction(self._after_commit) as conn:
-            result = _submit(conn,self.key,self.generation,order)
+            result = _submit(conn,self.key,self.generation,order,self.writer_id)
             self._before_commit()
         return result
 
@@ -232,26 +241,28 @@ class Writer:
 class Lab:
     key: str
     generation: int
+    writer_id: str = ""
 
     def __post_init__(self):
         _assignment(self.key,self.generation)
+        _writer_id(self.writer_id)
 
     @classmethod
-    def create(cls,role):
+    def create(cls,role,*,writer_id=""):
         _admin(role)
         with _transaction() as conn:
-            key = _new(conn)
-        return cls(key,1)
+            key = _new(conn,writer_id)
+        return cls(key,1,writer_id)
 
     def writer(self,role,site):
-        return Writer(self.key,self.generation,site,role)
+        return Writer(self.key,self.generation,site,role,self.writer_id)
 
     def switch(self,role):
         _admin(role)
         with _transaction() as conn:
-            current = conn.execute("""SELECT generation FROM smg330.control
-                WHERE run_id=%s AND generation=%s FOR UPDATE NOWAIT""",(self.key,self.generation)).fetchone()
-            ensure(current,"Schreibgeneration abgelöst.",status=503,code="STALE_WRITER")
+            # Die alte Umschaltung darf eine zielgebundene Freigabe nicht umgehen.
+            ensure(not self.writer_id, "Zielgebundene Übergabe erforderlich.",status=403,code="ACCESS_DENIED")
+            self._lock(conn, nowait=True)
             next_generation = conn.execute("""UPDATE smg330.control SET generation=generation+1
                 WHERE run_id=%s RETURNING generation""",(self.key,)).fetchone()[0]
         return Lab(self.key,next_generation)
@@ -259,16 +270,23 @@ class Lab:
     def snapshot(self,role):
         _admin(role)
         with _transaction() as conn:
-            # Die kurze exklusive Sperre hält bis zum Ende der Summenprüfung.
-            row = conn.execute("""SELECT generation FROM smg330.control
-                WHERE run_id=%s AND generation=%s FOR UPDATE""",(self.key,self.generation)).fetchone()
-            ensure(row,"Schreibgeneration abgelöst.",status=503,code="STALE_WRITER")
-            entries = conn.execute("""SELECT site,request_id,units,revision,total,generation
-                FROM smg330.receipts WHERE run_id=%s ORDER BY generation,site,revision""",(self.key,)).fetchall()
-            totals = conn.execute("""SELECT site,revision,total FROM smg330.site_state
-                WHERE run_id=%s ORDER BY site""",(self.key,)).fetchall()
-            snapshot = Snapshot(row[0],tuple(Receipt(*entry) for entry in entries),tuple(totals))
-            _verify(snapshot)
+            self._lock(conn)
+            return self._snapshot(conn)
+
+    def _lock(self, conn, *, nowait=False):
+        sql = """SELECT generation FROM smg330.control
+            WHERE run_id=%s AND generation=%s AND writer_id=%s FOR UPDATE"""
+        row = conn.execute(sql + (" NOWAIT" if nowait else ""),
+                           (self.key,self.generation,self.writer_id)).fetchone()
+        ensure(row,"Schreibgeneration abgelöst.",status=503,code="STALE_WRITER")
+
+    def _snapshot(self, conn):
+        entries = conn.execute("""SELECT site,request_id,units,revision,total,generation
+            FROM smg330.receipts WHERE run_id=%s ORDER BY generation,site,revision""",(self.key,)).fetchall()
+        totals = conn.execute("""SELECT site,revision,total FROM smg330.site_state
+            WHERE run_id=%s ORDER BY site""",(self.key,)).fetchall()
+        snapshot = Snapshot(self.generation,tuple(Receipt(*entry) for entry in entries),tuple(totals))
+        _verify(snapshot)
         return snapshot
 
     @classmethod

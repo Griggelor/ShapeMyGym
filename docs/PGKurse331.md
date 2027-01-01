@@ -30,6 +30,6 @@ Beim blockierten Abschluss in Nord muss der Generationswechsel warten, während 
 
 Die [physische Replikationsprobe](PGWechsel330.md) verwendet einen weiteren, unabhängigen Kursbestand. Sie vergleicht die Nutzerzuordnung, Kontofreigaben, Anmeldereihenfolge und Quittungen vor der Übergabe, nach der Hochstufung und beim Aufbau einer neuen lesenden Kopie. Die neue Kopie muss einen Stornoversuch mit dem PostgreSQL-Status `25006` abweisen. Erst nach Storno auf dem aktiven Server darf sich ihre Belegung durch Replikation verändern.
 
-Die [GitHub-Prüfung](../.github/workflows/extended.yml) richtet für diese Tests einen privaten Cluster ein. Außerhalb dieses Clusters überspringt der portable Testlauf die beiden Datenbankvergleiche und die vier früheren Zählertests. Sie zählen erst mit einem eigenen Ergebnis im Datenbankjob.
+Die [GitHub-Prüfung](../.github/workflows/extended.yml) richtet für diese Tests einen privaten Cluster ein. Außerhalb dieses Clusters überspringt der portable Testlauf die beiden Datenbankvergleiche, die [kontrollierte Übergabe mit Rückwechsel](Schreibwechsel357.md) und die vier früheren Zählertests. Sie zählen erst mit einem eigenen Ergebnis im Datenbankjob.
 
 **Offen bleiben** eine gemeinsame produktive Identitätsverwaltung, ein vollständiger Umstieg des Studio-Datenbestands, Netzwerkpartitionen, ein unerwarteter Ausfall der Primärinstanz und zwei unabhängig versorgte Rechner. Die Rückspielfunktion für die synthetischen Zähler erfasst keine Kurse. Für den Kursvergleich wird im Labor die physische Replikation verwendet.

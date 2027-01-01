@@ -50,6 +50,8 @@ Die Auswahl ist ausdrücklich festgelegt. Weitere Wege im allgemeinen App-Vertra
 
 Gleichzeitig sind höchstens vier aktive Verbindungen zugelassen. Pro Verbindung wird ein Auftrag mit höchstens 32 KiB JSON verarbeitet. Für blockierende Socket-Operationen gelten acht Sekunden. Die [App-Sitzungsgrenzen](AppFreigaben343.md) gelten innerhalb des einzelnen Prozesses. Vor dem Löschen des Testordners beendet das Profil den Listener und wartet auf die laufenden Anfragen.
 
+Im eigenständigen [Mitgliederverbund](Mitgliederverbund359.md) lässt sich zusätzlich der Prozesswechsel mit gemeinsamem Katalog erproben. Das hier beschriebene Einzelprofil behält seine sechs Wege und eigenen flüchtigen Anmeldungen.
+
 ## Abnahme vor einem anderen Einsatz
 
 Das lokale Profil ist ein technischer Versuch. Die Kennungen und die Testdaten werden beim Neustart neu erzeugt. Eine dauerhafte Geräteanbindung, der Widerruf zwischen mehreren Instanzen und ein produktiver Zugriff sind offen.

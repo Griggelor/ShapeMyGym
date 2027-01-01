@@ -38,7 +38,7 @@ Die Erfolgsmeldung erfordert je Standort **sechs Quittungen mit insgesamt 16 Ein
 
 ## Schema und Rückweg
 
-Die erste Migration legt bei leerem Labor das Schema `smg330` mit Versionsnummer 1, Generationszeilen, Standortständen und Quittungen an. Unbekannte Versionen werden abgelehnt. Jede Probe erhält eine neue Kennung. Keine Migration greift auf eine vorhandene SQLite-Datei zu.
+Die erste Migration legt bei leerem Labor das Schema `smg330` mit Versionsnummer 2, Generationszeilen einschließlich Dienstkennung für die [kontrollierte Übergabe](Schreibwechsel357.md), Standortständen und Quittungen an. Unbekannte Versionen werden abgelehnt. Jede Probe erhält eine neue Kennung. Keine Migration greift auf eine vorhandene SQLite-Datei zu.
 
 Für eine logische Sicherung sperrt der Adapter die Generationszeile, liest die Quittungen und gleicht Revisionen, Summen und Kennungen ab. Beim Rückspiel läuft dieselbe Buchungsfunktion in einer Transaktion unter einer neuen Laborkennung. Die Probe vergleicht den vollständigen Rückspielstand mit der Sicherung. Der vorherige Laborbestand bleibt erhalten. Die Kopie besteht ausschließlich im Arbeitsspeicher der Probe und wird nicht als dauerhaftes Archiv angeboten.
 

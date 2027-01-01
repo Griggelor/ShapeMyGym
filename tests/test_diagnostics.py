@@ -156,6 +156,26 @@ class Diagnostics(unittest.TestCase):
         for op,r in result:
             self.assertEqual({x["op"] for x in self.events(r)},{op})
 
+    def test_parallel_imports_keep_individual_line_numbers(self):
+        # Auch eine Vertauschung innerhalb derselben Operation muss auffallen.
+        gate=threading.Barrier(5,timeout=10)
+        def run(n):
+            raw="Name;E-Mail;Geburtstag;Vertreter\n"+"Probe;probe@example.invalid;;\n"*n+"Test;"+PRIVATE+";;\n"
+            if n<5:
+                gate.wait()
+            site="Nord" if n%2==0 else "Sued"
+            return self.send(json.dumps(dict(op="studio.import",_site=site,csv=raw)).encode())
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            result=list(pool.map(run,range(12)))
+        self.assertEqual(len({r["ref"] for _,r in result}),12)
+        for line,(status,row) in enumerate(result,2):
+            with self.subTest(line=line):
+                self.assertEqual((status,row["code"],row["line"]),(400,"MEMBER_EMAIL",line))
+                events=self.events(row)
+                self.assertEqual([r["code"] for r in events],["MEMBER_EMAIL","ROLLBACK","BEGIN"])
+                self.assertEqual(events[0]["line"],line)
+                self.assertEqual({r["op"] for r in events},{"studio.import"})
+
     def test_login_hint_and_no_password_in_diagnosis(self):
         status,r=self.post("login",login=PRIVATE,password=PRIVATE)
         self.assertEqual((status,r["code"]),(400,"INVALID_LOGIN"))

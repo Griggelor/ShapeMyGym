@@ -77,6 +77,15 @@ jobs:
       - name: Windows-Fachtests mit Wegwerfdatenbanken
         if: runner.os == 'Windows'
         run: python scripts/testgruppe.py ${{ matrix.group }} 4
+      - name: Drei Serien paralleler Diagnoseanfragen
+        if: runner.os == 'Linux' || matrix.group == 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in 1 2 3; do
+            echo "Diagnose $n/3"
+            python -B -m unittest -v tests.test_diagnose355 tests.test_diagnostics.Diagnostics.test_parallel_requests_do_not_mix tests.test_diagnostics.Diagnostics.test_parallel_imports_keep_individual_line_numbers
+          done
       - name: 50 Abschaltungen bei paralleler Last aus beiden Studios
         if: runner.os == 'Linux' || matrix.group == 1
         run: python -B scripts/check_portable.py --parallel --durchlaeufe 50

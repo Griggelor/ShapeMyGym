@@ -31,6 +31,53 @@ class Dauerprobe(unittest.TestCase):
         for raw in (b"private",b"{}",b"[1]",b"[{},{},{}]",b"[]"):
             self.assertEqual(kurzlauf351.timings(raw),[])
 
+    def test_setup_failure_with_zero_samples_is_localized_and_filtered(self):
+        class Connection:
+            def __init__(self,*args,**kwargs):
+                pass
+            def close(self):
+                pass
+            def request(self,*args,**kwargs):
+                pass
+            def getresponse(self):
+                value=next(replies)
+                if isinstance(value,Exception):
+                    raise value
+                return SimpleNamespace(status=value,read=lambda _: b'{"fresh":true}')
+
+        for fault,kind in ((TimeoutError("PrivateDaten"),"timeout"),(503,"http"),(200,"check")):
+            replies=iter([200,fault])
+            test=kurzlauf351.SetupProbe({"port":0,"start":"PrivateDaten"},False)
+            with self.subTest(kind=kind), substitute(trial.http.client,"HTTPConnection",Connection):
+                with self.assertRaises((TimeoutError,RuntimeError,KeyError)):
+                    test.setup()
+                self.assertIs(trial.http.client.HTTPConnection,Connection)
+                test.steps["PrivateDaten"]={"ms":1}
+                test.steps["info"]["error"]="PrivateDaten"
+                raw=json.dumps(dict(setup=test.steps,phases=[])).encode()
+                safe=kurzlauf351.setup_details(raw)
+                self.assertEqual(list(safe),["info","setup"])
+                self.assertEqual(safe["setup"]["error"],kind)
+                self.assertEqual(safe["setup"].get("http"),None if kind=="timeout" else fault)
+                data=b'{"phase":"setup","samples":0,"cleanStop":true}'
+                proc=SimpleNamespace(returncode=1,stdout=data,stderr=raw)
+                with substitute(subprocess,"run",lambda *a,**kw:proc),self.assertRaises(ValueError) as err:
+                    kurzlauf351.sample(0)
+                self.assertIn(kind,str(err.exception))
+                self.assertNotIn("PrivateDaten",str(err.exception))
+
+    def test_server_timings_reject_incomplete_or_mixed_groups(self):
+        events=[]
+        for i,op in enumerate(("server.status","remote.report","remote.board")*4):
+            for code,ms in (("BEGIN",0),("COMMIT",i+10),("OK",i+20)):
+                events.append(dict(ref=str(i),op=op,code=code,ms=ms))
+        phases=kurzlauf351.server_timings(events[::-1])
+        self.assertEqual(phases[0]["Nord.server.status.commit"],10)
+        self.assertEqual(phases[1]["Sued.remote.board.ok"],31)
+        self.assertEqual(kurzlauf351.server_timings(events[:-1][::-1]),[])
+        events[7]["ref"]="0"
+        self.assertEqual(kurzlauf351.server_timings(events[::-1]),[])
+
     def test_explicit_duration_required(self):
         calls = []
 

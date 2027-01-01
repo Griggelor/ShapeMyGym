@@ -25,6 +25,10 @@ WIDTHS = (390, 768, 1366)
 KEYS = {"Enter": ("Enter", 13, "\r"), "Space": (" ", 32, " "),
         "Tab": ("Tab", 9, ""), "Escape": ("Escape", 27, "")}
 PROBE = r"""
+async function phase(frame, name) {
+  const result = await fetch('/phase', {method:'POST', body:frame.width + '/' + name});
+  if (!result.ok) throw new Error('Messpunkt fehlt');
+}
 async function check(frame) {
   const d = frame.contentDocument;
   const one = selector => d.querySelector(selector);
@@ -86,6 +90,7 @@ async function check(frame) {
     }
   }
   if (keyboard) {
+    await phase(frame,'tastatur');
     // Nur den Einstieg setzen. Alle folgenden Wechsel übernimmt Chrome.
     one('.brand').focus();
     if (mobile) {
@@ -139,6 +144,7 @@ async function check(frame) {
     fits(boards[i]);
   }
 
+  await phase(frame,'rundgang');
   const modal = one('#walk');
   one('.demo').click();
   const steps = ['Mitglieder-App', 'Server', 'Empfang', 'Nachgerückt', 'Ergebnis im Frontend'];
@@ -195,8 +201,11 @@ window.addEventListener('load', async () => {
   const results = [];
   for (const frame of document.querySelectorAll('iframe')) {
     try {
+      await phase(frame,'schrift');
       await frame.contentDocument.fonts.ready;
+      await phase(frame,'layout');
       await check(frame);
+      await phase(frame,'fertig');
       results.push(frame.width);
     } catch (error) {
       results.push(frame.width + ' px: ' + error.message);
@@ -263,6 +272,16 @@ class LocalHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         size = int(self.headers.get("Content-Length", "0"))
+        if self.path == "/phase" and 0 < size < 32 and self.headers.get("Origin") == self.server.origin:
+            mark = self.rfile.read(size).decode("ascii", "replace")
+            if mark not in {f"{width}/{phase}" for width in WIDTHS for phase in
+                            ("schrift", "layout", "tastatur", "rundgang", "fertig")}:
+                self.send_error(400)
+                return
+            self.server.phase = mark
+            self.send_response(204)
+            self.end_headers()
+            return
         if (self.path == "/key" and self.server.keyboard and 0 < size <= 6
                 and self.headers.get("Origin") == self.server.origin):
             try:
@@ -305,6 +324,7 @@ def main():
         )
         with ThreadingHTTPServer(("127.0.0.1", 0), partial(LocalHandler, directory=folder)) as server:
             server.results = Queue()
+            server.phase = "Laden"
             server.origin = f"http://127.0.0.1:{server.server_port}"
             url = server.origin + "/probe.html"
             args = [chrome, "--headless", "--no-first-run", "--no-default-browser-check",
@@ -324,7 +344,7 @@ def main():
                     try:
                         results = server.results.get(timeout=40)
                     except Empty:
-                        raise SystemExit("Keine Rückmeldung der Produktseite in Chrome.") from None
+                        raise SystemExit(f"Keine Rückmeldung der Produktseite in Chrome. Letzte Phase {server.phase}, Prozess {process.poll()}") from None
                     finally:
                         if process.poll() is None:
                             process.terminate()

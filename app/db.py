@@ -8,6 +8,7 @@ from time import monotonic, sleep
 from app.betriebsschutz331 import private_directory, reserve_database
 from app.common import now,today,berlin,SITES,ensure,addmonths,AppError
 ROOT=Path(__file__).resolve().parents[1]
+RESTORE_PENDING = "restore.postfach.1"
 def default_path():
     return Path(os.getenv("SHAPEMYGYM_DB") or ROOT/"daten"/"studio.sqlite3").resolve()
 
@@ -231,6 +232,10 @@ def inspect_contents(conn, *, expected=None, preparing_restore=False, mode=None)
         ensure(expected is not None and frozenset(actual) in _legacy_schemas(),
                "Fremde Datei oder abweichende Datenbankstruktur.", code="START_VERSION")
 
+    if not preparing_restore:
+        ensure(not conn.execute("SELECT 1 FROM meta WHERE key=?", (RESTORE_PENDING,)).fetchone(),
+               "Postfachabgleich nach Rückspiel ausstehend. Wiederherstellen starten und "
+               "Freigabe für beide Studios prüfen.", code="START_MODE")
     meta = dict(conn.execute("""SELECT key,value FROM meta
         WHERE key IN ('mode','version','profile.v1','profile.instance','sim.slot')"""))
     ensure(meta.get("version") == "1" and meta.get("mode") in ("demo","leer"),

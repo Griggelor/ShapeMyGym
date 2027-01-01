@@ -49,9 +49,9 @@ def exercise():
         record=dict(generation=2,stand=initial,bestaetigt=True,eintraege=targets)
         manifest=external/"entscheidungen.json"
         manifest.write_text(json.dumps(record),encoding="utf-8")
-        expected=digest(manifest.read_bytes())
+        decisions=manifest.read_bytes()
 
-        def clean(path, *, interrupt=False):
+        def clean(path):
             with closing(db.connect(path)) as conn,conn:
                 conn.execute("BEGIN IMMEDIATE")
                 for event in targets:
@@ -67,8 +67,6 @@ def exercise():
                     for family,key in ((message_photo._family(owner),mid),(inbox,ref),("mail",mid)):
                         changed=conn.execute("DELETE FROM meta WHERE key=?",(op._key(site,family,key),))
                         require(changed.rowcount==1,"Unvollständige Testmeldung.")
-                    if interrupt:
-                        raise InterruptedError
 
         clean(source)
         after=journal(source)
@@ -79,33 +77,56 @@ def exercise():
         copy=restore._folder(target)/snapshot.name
         copy.write_bytes(snapshot.read_bytes())
         restore.inspect_backup(target,copy)
-        require(restore.restore_backup(target,copy) is None and journal(target)==initial,"Falscher Ausgangsstand.")
-
-        def accept(raw):
-            if not raw or digest(raw)!=expected:
-                return False
-            plan=json.loads(raw)
-            if plan!=record or plan["bestaetigt"] is not True:
-                return False
-            if journal(target)==after:
-                return True
-            if journal(target)!=plan["stand"]:
-                return False
-            clean(target)
-            return journal(target)==after
-
-        for wrong in (None, b"", json.dumps(dict(record,generation=1)).encode(),
-                      json.dumps(dict(record,eintraege=targets[:1])).encode(),
-                      json.dumps(dict(record,bestaetigt=False)).encode()):
-            require(not accept(wrong) and journal(target)==initial,"Fehlender Abgleich muss sperren.")
+        require(restore.restore_backup(target,copy) is None,"Falscher Ausgangsstand.")
+        pending=journal(target)
+        plan=restore.review_plan(target)
+        plan["bestaetigt"]=True
+        approved=json.loads(decisions)["eintraege"]
+        for site,items in plan["studios"].items():
+            for mid,item in items.items():
+                entry=dict(site=site,member=item["mitglied"],id=int(mid))
+                item["entscheidung"]="entfernen" if entry in approved else "behalten"
+        raw=json.dumps(plan).encode()
+        expected=digest(raw)
+        for wrong in (None, b"", json.dumps(dict(plan,vorgang="alt")).encode(),
+                      json.dumps(dict(plan,studios={"Nord":plan["studios"]["Nord"]})).encode(),
+                      json.dumps(dict(plan,bestaetigt=False)).encode()):
+            try:
+                restore.reconcile(target,wrong,expected)
+            except AppError:
+                require(journal(target)==pending,"Fehlender Abgleich muss sperren.")
+            else:
+                raise ValueError("Unvollständige Freigabe akzeptiert.")
+            try:
+                Service(target)
+            except AppError as error:
+                require("Postfachabgleich" in str(error),"Unerwartete Startsperre.")
+            else:
+                raise ValueError("Start ohne Abgleich.")
+        # Nach Nord einen echten Datenbankabbruch in der zweiten Standortverarbeitung auslösen.
+        apply_site=restore._apply_site
+        def interrupted(conn,site,items):
+            if site=="Sued":
+                raise InterruptedError
+            apply_site(conn,site,items)
         try:
-            clean(target,interrupt=True)
+            restore._apply_site=interrupted
+            try:
+                restore.reconcile(target,raw,expected)
+            finally:
+                restore._apply_site=apply_site
         except InterruptedError:
-            require(journal(target)==initial,"Teiländerung nach Abbruch.")
+            require(journal(target)==pending,"Teiländerung nach Abbruch.")
         else:
             raise ValueError("Unterbrechung der Probe nicht beobachtet.")
-        for _ in range(2):
-            require(accept(manifest.read_bytes()),"Abgleich nicht abgeschlossen.")
+        restore.reconcile(target,raw,expected)
+        require(journal(target)==after,"Abgleich nicht abgeschlossen.")
+        try:
+            restore.reconcile(target,raw,expected)
+        except AppError as error:
+            require("Kein offener" in str(error) and journal(target)==after,"Doppelter Abgleich.")
+        else:
+            raise ValueError("Freigabe doppelt angewandt.")
         require(journal(snapshot)==initial and journal(copy)==initial,"Sicherungen verändert.")
         require(apply_orders(target,True)==receipts,"Andere Buchungen oder Belege.")
         service=Service(target)

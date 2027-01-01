@@ -6,6 +6,8 @@ Sicherungen aus dem laufenden Projektordner verwenden.
 from __future__ import annotations
 
 import os
+import hashlib
+import re
 import json
 import sqlite3
 import tempfile
@@ -14,7 +16,7 @@ from contextlib import contextmanager, closing
 
 from app import db
 from app.betriebsschutz331 import private_directory, private_opener
-from app.common import now, ensure, SITES, AppError
+from app.common import now, ensure, SITES, AppError, strict_json
 from app.diagnostics import Trace
 from app.errors import describe
 
@@ -191,6 +193,152 @@ def create_backup(path):
         return _safety_copy(target)
 
 
+def _inventory(conn):
+    """Alle App-Nachrichten samt eindeutiger Zuordnung zu Index und Bild."""
+    from app import operations as op, message_photo
+    result = {site: {} for site in SITES}
+    for site, items in result.items():
+        expected = set()
+        for key, raw in conn.execute("SELECT key,value FROM meta WHERE key GLOB ?",
+                                     (op._key(site,"mail","*"),)):
+            mail = strict_json(raw)
+            if "appMember" not in mail:
+                continue
+            mid, owner = mail["id"], mail["appMember"]
+            ensure(type(mid) is int and mid>0 and type(owner) is int and owner>0
+                   and type(mail["member_id"]) is int and mail["member_id"]==owner
+                   and key==op._key(site,"mail",mid)
+                   and conn.execute("SELECT 1 FROM members WHERE id=? AND site=?", (owner,site)).fetchone(),
+                   "Postfach oder Mitglied nicht eindeutig zugeordnet.")
+            inbox = op._key(site,"appInbox."+str(owner),f"{mid:020d}")
+            ref = conn.execute("SELECT value FROM meta WHERE key=?", (inbox,)).fetchone()
+            ensure(ref and ref[0]==str(mid), "Postfachindex fehlt oder widerspricht dem Hinweis.")
+            expected.add(inbox)
+            photo = mail.get("photo",False)
+            ensure(type(photo) is bool, "Unklarer Bildstatus.")
+            stamp = hashlib.sha256(raw.encode())
+            if photo:
+                image = op._key(site,message_photo._family(owner),mid)
+                data = conn.execute("SELECT value FROM meta WHERE key=?", (image,)).fetchone()
+                ensure(data, "Hinweisbild fehlt.")
+                stamp.update(data[0].encode())
+                expected.add(image)
+            items[str(mid)] = dict(mitglied=owner, foto=photo, stand=stamp.hexdigest(), entscheidung="")
+        for family in ("appInbox",message_photo.FAMILY):
+            for (key,) in conn.execute("SELECT key FROM meta WHERE key GLOB ?", (op._key(site,family,"*"),)):
+                ensure(key in expected, "Verwaister Postfach- oder Bildeintrag.")
+                expected.remove(key)
+        ensure(not expected, "Unvollständiges Postfach.")
+    return result
+
+
+def _mark_review(conn, target):
+    if target.name.startswith("spiel-"):
+        return
+    items = _inventory(conn)
+    if any(items.values()):
+        record = dict(ziel=target.name, vorgang=os.urandom(16).hex(), stand=_digest(items))
+        conn.execute("INSERT INTO meta(key,value) VALUES(?,?)",(db.RESTORE_PENDING,json.dumps(record)))
+
+
+def _digest(obj):
+    return hashlib.sha256(json.dumps(obj,sort_keys=True).encode()).hexdigest()
+
+
+def _plan(conn, target):
+    row = conn.execute("SELECT value FROM meta WHERE key=?", (db.RESTORE_PENDING,)).fetchone()
+    ensure(row, "Kein offener Postfachabgleich.")
+    record = strict_json(row[0])
+    ensure(type(record) is dict and set(record)=={"ziel","vorgang","stand"}
+           and isinstance(record["vorgang"],str) and re.fullmatch("[0-9a-f]{32}",record["vorgang"]),
+           "Ungültige Rückspielkennung.")
+    items = _inventory(conn)
+    ensure(record["ziel"]==target.name and record["stand"]==_digest(items),
+           "Rückspiel oder Postfach seit der Auswahl geändert.")
+    return dict(**record, bestaetigt=False, studios=items)
+
+
+def review_plan(path):
+    target = _target(path)
+    with lock_database(target), lock_mcp(target, shared=False):
+        _check_alone(target)
+        with closing(_read_only(target)) as conn:
+            inspect_database(conn, DATABASES[target.name][0])
+            return _plan(conn,target)
+
+
+def _apply_site(conn, site, items):
+    from app import operations as op, message_photo
+    for ident, item in items.items():
+        action = item["entscheidung"]
+        if action=="behalten":
+            continue
+        mid, owner = int(ident), item["mitglied"]
+        mail = op._get(conn,site,"mail",mid)
+        if action=="foto":
+            ensure(item["foto"], "Kein Bild zum Entfernen vorhanden.")
+            message_photo.remove(conn,dict(site=site),mail,dict(id=mid,confirmed=True))
+            continue
+        ensure(action=="entfernen" and mail["state"]=="new" and mail["task_id"] is None
+               and not mail.get("note") and not any(k in mail for k in ("history","published","requestType"))
+               and not op._get(conn,site,"draft",mid),
+               "Nur neue Einzelhinweise ohne Verlauf, Aufgabe oder Antrag vollständig entfernen.")
+        keys = [("mail",mid), ("appInbox."+str(owner),f"{mid:020d}")]
+        if item["foto"]:
+            keys.append((message_photo._family(owner),mid))
+        for family, key in keys:
+            changed = conn.execute("DELETE FROM meta WHERE key=?", (op._key(site,family,key),))
+            ensure(changed.rowcount==1, "Unvollständiger Hinweis.")
+
+
+def _verify_applied(conn, studios):
+    actual = _inventory(conn)
+    for site,items in studios.items():
+        remaining = actual[site]
+        for mid,item in items.items():
+            action = item["entscheidung"]
+            if action=="entfernen":
+                ensure(mid not in remaining, "Hinweis weiterhin abrufbar.")
+                continue
+            observed = remaining.pop(mid,None)
+            ensure(observed and observed["mitglied"]==item["mitglied"]
+                   and (not observed["foto"] if action=="foto" else observed["stand"]==item["stand"]),
+                   "Postfach weicht von der bestätigten Entscheidung ab.")
+        ensure(not remaining, "Unerwartete Nachricht nach Abgleich.")
+
+
+def reconcile(path, raw, expected):
+    """Offline unter beiden Sperren. Die Leitung bestätigt die aktuelle Liste separat."""
+    target = _target(path)
+    ensure(type(raw) is bytes and raw and hashlib.sha256(raw).hexdigest()==expected,
+           "Freigabe fehlt oder weicht von der bestätigten Prüfsumme ab.")
+    approved = strict_json(raw)
+    with lock_database(target), lock_mcp(target, shared=False):
+        ensure(target.is_file(), "Rückspiel fehlt.")
+        with closing(db.connect(target)) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            mode = DATABASES[target.name][0]
+            inspect_database(conn,mode)
+            plan = _plan(conn,target)
+            plan["bestaetigt"] = True
+            for site, items in plan["studios"].items():
+                for mid,item in items.items():
+                    try:
+                        action = approved["studios"][site][mid]["entscheidung"]
+                    except (KeyError,TypeError):
+                        raise AppError("Freigabe für beide Studios unvollständig.") from None
+                    ensure(action in ("behalten","foto","entfernen"), "Entscheidung fehlt oder ist unbekannt.")
+                    item["entscheidung"] = action
+            ensure(_digest(approved)==_digest(plan), "Freigabe passt nicht zum aktuellen Rückspiel.")
+            for site, items in plan["studios"].items():
+                _apply_site(conn,site,items)
+                conn.execute("""INSERT INTO audit(created,site,actor,action,detail)
+                             VALUES(?,?,'offline','Postfachabgleich',?)""",(now(),site,expected))
+            _verify_applied(conn,plan["studios"])
+            conn.execute("DELETE FROM meta WHERE key=?", (db.RESTORE_PENDING,))
+            db.inspect_contents(conn,mode=mode)
+
+
 def restore_backup(path, snapshot, expected=None):
     target = _target(path)
     with lock_database(target), lock_mcp(target, shared=False):
@@ -234,6 +382,9 @@ def restore_backup(path, snapshot, expected=None):
             # Erst nach der Entwertung älterer Zugänge ohne Zuordnung gelten
             # sämtliche Startregeln. Vor dem Austausch muss die Kopie sie erfüllen.
             db._check_sites(staged)
+            with closing(sqlite3.connect(staged, timeout=1)) as out, out:
+                _mark_review(out,target)
+            _check_alone(staged)
             safety = _safety_copy(target, prepare_replacement=True) if target.exists() else None
             _check_alone(target)
             os.replace(staged,target)
@@ -269,6 +420,24 @@ def _offline(path, fn, *args, **kwargs):
         raise
 
 
+def _review_dialog(target, read):
+    plan = review_plan(target)
+    filename = target.parent / ("Postfach-" + plan["vorgang"] + ".json")
+    ensure(not filename.is_symlink(), "Freigabe darf keine Verknüpfung sein.")
+    if not filename.exists():
+        with open(filename,"x",encoding="utf-8",opener=private_opener) as stream:
+            json.dump(plan,stream,indent=2)
+    print("Postfachabgleich für Nord und Sued erforderlich. Start bleibt bis zur Freigabe gesperrt.")
+    print("Prüfliste:",filename)
+    print("Leitung prüft je Eintrag behalten, foto (nur Bild entfernen) oder entfernen.")
+    print("Nur nach Abgleich mit den getrennt aufbewahrten Entscheidungen bestätigen.")
+    checksum = read("SHA-256 der von der Leitung freigegebenen Liste, Enter zum Vertagen: ").strip()
+    if checksum:
+        ensure(filename.is_file() and not filename.is_symlink(), "Prüfliste fehlt.")
+        reconcile(target, filename.read_bytes(), checksum.lower())
+        print("Postfachabgleich abgeschlossen.")
+
+
 def main(root=None, read=input):
     data = Path(root) if root is not None else db.ROOT / "daten"
     print("ShapeMyGym · Offline-Sicherung und Wiederherstellung")
@@ -281,9 +450,13 @@ def main(root=None, read=input):
         print("Noch keine Sicherungen vorhanden.")
     print("D = Demo sichern   A = Arbeitsbereich sichern   Zahl = Sicherung auswählen")
     print("S1 bis S9 = jeweiligen Spielstand sichern")
+    print("PD = Postfachabgleich Demo    PA = Postfachabgleich Arbeitsbereich")
     option=read("Auswahl, Enter zum Abbrechen: ").strip().upper()
     if not option:
         return
+    if option in ("PD","PA"):
+        target=data / ("studio.sqlite3" if option=="PD" else "arbeitsbereich.sqlite3")
+        return _offline(target,_review_dialog,read)
     if option in {f"S{n}" for n in range(1,10)}:
         print("Gesichert:",create_backup(data/f"spiel-{option[1]}.sqlite3"))
         return
@@ -305,6 +478,9 @@ def main(root=None, read=input):
     old=_offline(target,restore_backup,src,expected=ident)
     if old:
         print("Bisheriger Stand gesichert unter",old)
+    with closing(_read_only(target)) as conn:
+        if conn.execute("SELECT 1 FROM meta WHERE key=?", (db.RESTORE_PENDING,)).fetchone():
+            print("Start gesperrt. Postfachabgleich mit PD (Demo) oder PA (Arbeitsbereich) durchführen.")
     print("Wiederhergestellt. Rechte und Salden prüfen. MCP-Zugänge und QR neu ausstellen.")
     print("Der automatische Beitragslauf bleibt bis zur manuellen Aktivierung aus.")
 

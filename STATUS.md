@@ -9,6 +9,16 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
+## Entwicklungsstand 3.27.0 R8
+
+Nach der Wiederherstellung prüft die lokale Verwaltung [App-Hinweise und Fotos](docs/Wiederanlauf356.md) vor dem regulären Start. Im [Mitgliederverbund](docs/Mitgliederverbund359.md) teilen sich zwei echte HTTPS-Prozesse den Gerätebestand. Die [PostgreSQL-Übergabe](docs/Schreibwechsel357.md) verlangt einen vollständigen Abgleich beider Studios. [Kurzläufe und parallele Diagnose](docs/Kurzpruefung358.md) erfassen auch Fehler vor dem ersten Messpunkt. Die reguläre App, der Serverbetrieb auf getrennten Rechnern und die automatische Übernahme sind nicht freigegeben.
+
+### Ausgangsstand R7 und R7a
+
+Am 1. Januar 2027 bestand das entpackte R7-Paket unter Linux x64 mit CPython 3.13.5 1.804 von 1.812 Prüfungen, sechs PostgreSQL- und zwei Windows-Fälle wurden ausgelassen. In R7a änderte sich nur das Lastwerkzeug samt Quellkopie und Prüfsummen. Der Median stimmte in 200 Vergleichsfällen mit der Standardbibliothek überein. 33 gezielte Tests, 320 Aufrufe und der Paketstart bestanden. SHA-256 des privaten R7a-Archivs `38d66b6ddc426c78dfb7b2b447bde158537f00bd4af8380fe9a326bec9e5ad5e`.
+
+Für [R7a](https://github.com/Griggelor/ShapeMyGym/commit/0555bbedf59a88ed986f51d6c7e61097b4ded5444dfa6fe2baa1ef505c6422be) bestanden vor der Übernahme [15 Fach- und Browserjobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53129539529) und [neun weitere Jobs](https://github.com/Griggelor/ShapeMyGym/actions/runs/53129539589). Chrome und das Windows-Partnerjournal benötigten je einen zweiten Versuch. Der separate Hauptzweiglauf erreichte [14 von 15](https://github.com/Griggelor/ShapeMyGym/actions/runs/53131175205) und [neun von neun](https://github.com/Griggelor/ShapeMyGym/actions/runs/53131175282). Der Windows-Kurzlauf auf Python 3.12 brach in der Einrichtung ab. R8 protokolliert dafür die erreichten Schritte. Die Browserprobe nennt bei einem Zeitablauf die letzte Breite und Phase. Der 72-Stunden-Versuch mit dem R7-Dienststand ersetzt keine Messung der geänderten Dienste.
+
 ## Entwicklungsversuch nach R6
 
 Die [Diagnoseablage](docs/Dauerprobe329.md#schreibvorgänge-der-diagnose) fasst bei unveränderten Abfragen zwei Einträge in einer Transaktion zusammen. Pro Datei verhindert eine begrenzte Warteschlange, dass lokale Schreibvorgänge unkoordiniert um dieselbe Datei konkurrieren. Die Änderungen gehören nicht zum R6-Paket. QS-08 und QS-14 bleiben für die erneute Abnahme offen.

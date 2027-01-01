@@ -1,4 +1,6 @@
 """Kursregeln im portablen Betrieb und Vergleich mit einem privaten PostgreSQL-Prüfcluster."""
+from concurrent.futures import ThreadPoolExecutor
+import threading
 from contextlib import closing
 from dataclasses import replace
 import os
@@ -218,3 +220,108 @@ class CourseFlow(unittest.TestCase):
             self.assertEqual(courses.snapshot(lab, "admin"), before)
             courses.set_enabled(lab, "admin", "Nord", "a", True)
             self.assertEqual(north.submit(first), dict(saved, duplicate=True))
+
+    @LIVE
+    def test_two_targets_during_bookings_and_controlled_return(self):
+        source = pg.Lab.create("admin", writer_id="a"*32)
+        targets = ("b"*32, "c"*32)
+        courses.prepare(source, "admin", [(s, 1, START, 1) for s in SITES],
+                        [(s, "probe", 1) for s in SITES])
+        initial = courses.checkpoint(source, "admin")
+        booking = command(1, 0, "book", "auftrag-01")
+        cancel = command(1, 1, "cancel", "auftrag-02")
+        held = threading.Barrier(3, timeout=15)
+        release = threading.Event()
+
+        class Held(courses.Account):
+            def _before_commit(self):
+                held.wait()
+                if not release.wait(25):
+                    raise RuntimeError("Freigabe der Buchungen fehlt.")
+
+        def book(site):
+            with sim_time("2026-03-27T10:00"):
+                return Held(source, site, "probe", 1).submit(booking)
+
+        def compete(pool, expected):
+            ready = threading.Barrier(2, timeout=15)
+            def attempt(target):
+                ready.wait()
+                try:
+                    return courses.handover(source, "admin", target, expected)
+                except AppError as error:
+                    return error.code
+            futures = [pool.submit(attempt, target) for target in targets]
+            return [future.result(timeout=20) for future in futures]
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            writes = [pool.submit(book, s) for s in SITES]
+            try:
+                held.wait()
+                self.assertEqual(compete(pool, initial), ["LAB_LOCKED"]*2)
+            finally:
+                release.set()
+            for future in writes:
+                self.assertEqual(future.result(timeout=15)["revision"], 1)
+            # Nacheinander müssen beide denselben veralteten Stand erkennen.
+            # Bei Gleichzeitigkeit könnte die andere Prüfung selbst die Zeile halten.
+            for target in targets:
+                with self.assertRaises(AppError) as error:
+                    courses.handover(source, "admin", target, initial)
+                self.assertEqual(error.exception.code, "CHECKPOINT_MISMATCH")
+            current = courses.checkpoint(source, "admin")
+            self.assertEqual(len(current.bookings.receipts), 2)
+            results = compete(pool, current)
+        winners = [i for i, result in enumerate(results) if isinstance(result, pg.Lab)]
+        self.assertEqual(len(winners), 1)
+        index, = winners
+        active = results[index]
+        self.assertEqual(active, pg.Lab(source.key, 2, targets[index]))
+        self.assertIn(results[1-index], ("LAB_LOCKED", "STALE_WRITER"))
+        loser = replace(active, writer_id=targets[1-index])
+        self.assertEqual(courses.snapshot(active, "admin"), current.bookings)
+
+        def denied(call, *args):
+            with self.assertRaises(AppError) as error:
+                call(*args)
+            self.assertEqual((error.exception.status,error.exception.code), (503,"STALE_WRITER"))
+
+        with sim_time("2026-03-27T10:00"):
+            for site in SITES:
+                order = pg.Order(site, "einheiten-01", 0, 7)
+                for lab in (source, loser, replace(active, writer_id=""), replace(source, generation=2)):
+                    old = courses.Account(lab, site, "probe", 1)
+                    denied(old.submit, booking)
+                    denied(old.submit, cancel)
+                    denied(lab.writer("service", site).submit, order)
+                account = courses.Account(active, site, "probe", 1)
+                self.assertTrue(account.submit(booking)["duplicate"])
+                self.assertEqual(account.submit(cancel)["revision"], 2)
+            lagging = courses.checkpoint(active, "admin")
+            for site in SITES:
+                receipt, repeated = active.writer("service",site).submit(pg.Order(site,"einheiten-01",0,7))
+                self.assertFalse(repeated)
+                self.assertEqual((receipt.generation,receipt.total),(2,7))
+            with self.assertRaises(AppError) as error:
+                courses.handover(active, "admin", source.writer_id, lagging)
+            self.assertEqual(error.exception.code, "CHECKPOINT_MISMATCH")
+            final = courses.checkpoint(active, "admin")
+            returned = courses.handover(active, "admin", source.writer_id, final)
+            self.assertEqual(returned, replace(source, generation=3))
+            self.assertEqual(courses.snapshot(returned, "admin"), final.bookings)
+            for site in SITES:
+                again = command(1, 2, "book", "auftrag-03")
+                for lab in (source, active, loser):
+                    denied(courses.Account(lab,site,"probe",1).submit, again)
+                account = courses.Account(returned, site, "probe", 1)
+                for prior in (booking, cancel):
+                    self.assertTrue(account.submit(prior)["duplicate"])
+                self.assertEqual(account.submit(again)["revision"], 3)
+                original, repeat = returned.writer("service",site).submit(pg.Order(site,"einheiten-01",0,7))
+                self.assertTrue(repeat)
+                self.assertEqual(original, pg.Receipt(site,"einheiten-01",7,1,7,2))
+            result = courses.checkpoint(returned, "admin")
+            self.assertEqual(result.units.receipts, final.units.receipts)
+            self.assertEqual(result.bookings.places, tuple((s,1,1,3) for s in SITES))
+            self.assertEqual([(r[0],r[5],r[6],r[7]) for r in result.bookings.receipts],
+                             [(s,intent,n,n) for s in SITES for n,intent in enumerate(("book","cancel","book"),1)])

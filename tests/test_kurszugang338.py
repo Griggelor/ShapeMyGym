@@ -1,6 +1,7 @@
 """Kursfreigaben mit vorgegebener Zeit und echten SQLite-Transaktionen im Speicher."""
 from contextlib import closing, contextmanager
 from pathlib import Path
+from dataclasses import replace
 import sqlite3
 import tempfile
 import unittest
@@ -19,14 +20,14 @@ class CourseAccess(unittest.TestCase):
         self.node = access.CourseAccess(self.portal)
         self.db = self.enterContext(closing(sqlite3.connect(":memory:",isolation_level=None)))
         self.db.executescript("""
-            CREATE TABLE control(run_id,generation);
+            CREATE TABLE control(run_id,generation,writer_id);
             CREATE TABLE accounts(run_id,site,actor,member_id,enabled);
             CREATE TABLE admissions(run_id,site,actor,member_id,generation,handle,portal_ref,started,ends,used,revoked DEFAULT 0);
             CREATE TABLE courses(run_id,site,course_id,starts,capacity,revision);
             CREATE TABLE receipts(run_id,site,actor,member_id,request_id,course_id,revision,intent,generation,recorded_utc);
             CREATE TABLE places(run_id,site,course_id,member_id,joined_at);
         """)
-        self.db.execute("INSERT INTO control VALUES(?,1)",(self.lab.key,))
+        self.db.execute("INSERT INTO control VALUES(?,1,'')",(self.lab.key,))
         self.db.executemany("INSERT INTO accounts VALUES(?,?,?,?,1)",
                             [(self.lab.key,*row) for row in access.actors()])
         for site in SITES:
@@ -36,16 +37,22 @@ class CourseAccess(unittest.TestCase):
         self.enterContext(substitute(access,"_now",lambda conn:self.now))
 
     @contextmanager
-    def transaction(self):
+    def transaction(self, after_commit=None):
         with self.db:
             self.db.execute("BEGIN")
             yield self
+        if after_commit:
+            after_commit()
 
     def execute(self,sql,params):
         # Nur die Abfragen des Laboradapters. PostgreSQL-Sperren prüft der eigene Datenbankjob.
+        sql = sql.replace("smg330.receipts", "unit_receipts").replace(" FOR UPDATE NOWAIT", "")
         for part in ("smg330.","smg331.","smg338."," FOR SHARE"," FOR UPDATE"):
             sql = sql.replace(part,"")
-        return self.db.execute(sql.replace("%s","?"),params)
+        cursor = self.db.execute(sql.replace("%s","?"),params)
+        if "SELECT site,actor,member_id,enabled" in sql:
+            cursor.row_factory = lambda _, row: (*row[:3], bool(row[3]))
+        return cursor
 
     def issue(self,site):
         return self.node.issue(self.portal.tokens[site,1],site)
@@ -147,3 +154,63 @@ class CourseAccess(unittest.TestCase):
             self.assertFalse(self.db.execute("SELECT 1 FROM places").fetchone())
             self.assertEqual(self.db.execute("SELECT revision FROM courses WHERE site=?",(site,)).fetchone(),(0,))
             self.assertEqual(self.db.execute("SELECT used FROM admissions WHERE site=?",(site,)).fetchone(),(used,))
+
+    def test_controlled_handover_and_return(self):
+        # SQLite prüft die Transaktionsgrenzen. Die Sperrkonkurrenz läuft im PostgreSQL-Job.
+        self.db.executescript("""
+            CREATE TABLE unit_receipts(run_id,site,request_id,units,revision,total,generation);
+            CREATE TABLE site_state(run_id,site,revision,total);
+        """)
+        source = replace(self.lab,writer_id="a"*32)
+        self.db.execute("UPDATE control SET writer_id=?", (source.writer_id,))
+        self.db.executemany("INSERT INTO site_state VALUES(?,?,0,0)", [(source.key,s) for s in SITES])
+        self.portal.lab = source
+        self.node = access.CourseAccess(self.portal)
+        courses = access.courses
+        target = "b"*32
+        initial = courses.checkpoint(source,"admin")
+        grants = {s:self.issue(s) for s in SITES}
+        for site in SITES:
+            self.node.book(grants[site],site,access.body())
+        self.rejected("CHECKPOINT_MISMATCH",409,courses.handover,source,"admin",target,initial)
+        current = courses.checkpoint(source,"admin")
+        # Verlorene Entscheidung. Auch der alte Dienst darf keine Änderung bestätigen.
+        self.db.execute("DELETE FROM control")
+        for candidate in (target,"c"*32):
+            self.rejected("STALE_WRITER",503,courses.handover,source,"admin",candidate,current)
+        self.rejected("STALE_WRITER",503,courses.set_enabled,source,"admin","Nord","konto-1",False)
+        self.db.execute("INSERT INTO control VALUES(?,?,?)",(source.key,1,source.writer_id))
+        self.assertEqual(courses.checkpoint(source,"admin"),current)
+        self.rejected("ACCESS_DENIED",403,courses.handover,source,"service",target,current)
+        self.rejected("ACCESS_DENIED",403,source.switch,"admin")
+        for invalid in ("",None,source.writer_id,"b"*31):
+            self.rejected("RULE",400,courses.handover,source,"admin",invalid,current)
+        # Fehler nach UPDATE, noch vor Commit. Keine der neuen Zuordnungen darf funktionieren.
+        original = self.execute
+        def abort(sql, params):
+            result = original(sql,params)
+            if "UPDATE smg330.control" in sql:
+                raise RuntimeError("Probeabbruch")
+            return result
+        with substitute(self,"execute",abort), self.assertRaisesRegex(RuntimeError,"Probeabbruch"):
+            courses.handover(source,"admin",target,current)
+        self.assertEqual(courses.checkpoint(source,"admin"),current)
+        active = courses.handover(source,"admin",target,current)
+        self.assertEqual((active.generation,active.writer_id),(2,target))
+        self.portal.lab = active
+        new = access.CourseAccess(self.portal)
+        for site in SITES:
+            self.rejected("STALE_WRITER",503,self.node.book,grants[site],site,access.body())
+            self.rejected("SESSION",401,new.book,grants[site],site,access.body())
+            fresh = new.issue(self.portal.tokens[site,1],site)
+            self.assertTrue(new.book(fresh,site,access.body())["duplicate"])
+        self.assertEqual(courses.snapshot(active,"admin"),current.bookings)
+        lagging = courses.checkpoint(active,"admin")
+        courses.set_enabled(active,"admin","Nord","konto-1",False)
+        self.rejected("CHECKPOINT_MISMATCH",409,courses.handover,active,"admin",source.writer_id,lagging)
+        final = courses.checkpoint(active,"admin")
+        returned = courses.handover(active,"admin",source.writer_id,final)
+        self.assertEqual((returned.generation,returned.writer_id),(3,source.writer_id))
+        for stale in (source,active,replace(returned,writer_id=target),replace(returned,writer_id="")):
+            self.rejected("STALE_WRITER",503,courses.set_enabled,stale,"admin","Nord","konto-1",True)
+        self.assertEqual(courses.snapshot(returned,"admin"),final.bookings)

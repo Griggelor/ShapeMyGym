@@ -18,7 +18,13 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Testausgabe 3.27.0 R6
+## Testausgabe 3.27.0 R8
+
+Nach einem [lokalen Rückspiel](docs/Wiederanlauf356.md) mit App-Nachrichten bleibt der Start bis zur Prüfung beider Postfächer gesperrt. Das betrifft Demo und Arbeitsbereich. Die Anleitung beschreibt auch den Weg zurück.
+
+Im Testlabor lassen sich [zwei App-Dienste](docs/Mitgliederverbund359.md) mit gemeinsamen Gerätefreigaben und der [kontrollierte Wechsel des Schreibdiensts](docs/Schreibwechsel357.md) prüfen. Die reguläre App bleibt eine lokale Testausgabe. [Prüfstand und Freigabegrenzen](STATUS.md) · [Offene Aufgaben](docs/BACKLOG.md)
+
+## Frühere Testausgabe 3.27.0 R6
 
 [Frontend und Backend](docs/Modulpaket335.md) lassen sich getrennt ausgeben und gemeinsam starten. Die Leitung entscheidet über [Löschanträge](docs/datenschutz311.md) pro Datenbereich. Die Mitglieder sehen die Entscheidungen auch nach Ende des Gesprächs. Die Software löscht dabei keine Daten automatisch.
 

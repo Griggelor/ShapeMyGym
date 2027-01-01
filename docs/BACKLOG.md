@@ -4,7 +4,7 @@
 
 **33 offene und 54 erledigte Punkte.** Offen sind 3 konkrete Befunde, 9 Ausbauten, 16 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
-**Als Nächstes** die Trennung von App und Verwaltung sowie die Widerrufsentscheidung für parallele Dienste festlegen. Dazu gehören die Datenlöschung nach einer Wiederherstellung und der kontrollierte Schreibwechsel zum Ersatzsystem. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
+**Als Nächstes** die [Gerätefreigaben](Mitgliederverbund359.md) für das dauerhafte App-Profil, die [Wiederherstellung](Wiederanlauf356.md) mit unabhängigem Entscheidungsstand und den [Schreibwechsel](Schreibwechsel357.md) auf getrennten Rechnern nachweisen. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
 ## Zuständigkeiten
 
@@ -732,6 +732,8 @@ P1 · Ausbau · Offen
 
 **Abnahme** · Im isolierten Verbund konkurrieren zwei Ziele unter gleichzeitigen Buchungen. Bei fehlender eindeutiger Entscheidung erhält kein Ziel eine neue Freigabe. Danach schreibt genau eine Generation. Beide Standorte behalten alle bestätigten Quittungen, Wiederholungen wirken höchstens einmal und der zurückkehrende alte Knoten bleibt bis zur Nachführung gesperrt.
 
+**Zwischenstand** · R8 · [Gemeinsame Übergabe](Schreibwechsel357.md) von Zähler- und Kursbestand mit Zielkennung. Der Versuch umfasst konkurrierende Bewerber und Rückwechsel. Rechnertrennung, Verlust der Entscheidungsstelle und weitere Fachwege fehlen.
+
 ### BET-13
 
 **Dienststart und Archivziel auf den Zielsystemen abnehmen**
@@ -776,6 +778,8 @@ P1 · Ausbau · Offen
 
 **Zwischenstand** · 3.27.0 R6 · Ein [getrenntes Übungsprofil](Mitgliederdienst352.md) prüft sechs Mitgliederwege mit kurzlebigen Identitäten auf dem eigenen Rechner. Sieben Tests je Linux-Laufzeit. Eine Betriebsabnahme für ein eigenständiges Zielsystem und der öffentliche Zugang stehen aus.
 
+**Zwischenstand** · R8 · Die beiden App-Prozesse im [Verbund](Mitgliederverbund359.md) verwenden eine eigene Testidentität und ausschließlich Mitgliederwege. Eine unabhängige Betriebsabnahme des Zielprofils fehlt.
+
 ### SEC-02
 
 **Sitzungen und Widerruf zwischen Servern vereinheitlichen**
@@ -788,6 +792,8 @@ P1 · Ausbau · Offen
 
 **Abnahme** · Beide Anwendungsinstanzen führen bei Wechsel und Neustart dieselben Fristen und Vergabegrenzen. Ein in A bestätigter Widerruf gilt auch in B. In Nord und Sued bleibt je eine unabhängige Verbindung funktionsfähig. Bei Unterbrechung des Rechtespeichers keine neue Freigabe.
 
+**Zwischenstand** · R8 · Zwei lokale [HTTPS-Prozesse](Mitgliederverbund359.md) teilen Zeitfenster und Sperren. Prozesswechsel, letzter Platz im Vergabefenster, Buchungsabbruch und Katalogausfall werden im Wegwerfbestand geprüft. Der reguläre Server und getrennte Rechner stehen aus.
+
 ### SEC-03
 
 **Gerätefreigabe unabhängig vom Teamplatz verwalten**
@@ -799,6 +805,8 @@ P1 · Ausbau · Offen
 **Änderung** · Für das Mitglied Geräteübersicht, Ersatz, Einzelwiderruf und Rückmeldung über die verbleibenden Geräte anbieten. Lokalen Offline-Modus beibehalten.
 
 **Abnahme** · In beiden Studios je zwei Testgeräte einrichten. Beim Ersatz erlischt genau die abgelöste Freigabe. Die andere bleibt nutzbar. Abmeldung, Neustart und Wiederherstellung verhalten sich wie dokumentiert. Kein Verwaltungsprofil auf dem Telefon.
+
+**Zwischenstand** · R8 · [Geräteliste und Ersatz](Mitgliederverbund359.md) über die lokale Test-API mit drei kurzlebigen Geräten je Versuch. Geräte nach Sitzungsende, dauerhafte Ausgabe und native Oberfläche fehlen.
 
 ### SEC-04
 
@@ -857,6 +865,8 @@ P1 · Ausbau · Offen
 **Abnahme** · Eine Sicherung vor einer bestätigten Testlöschung von Foto und Nachricht zurückspielen. Bei fehlendem Abgleich bleibt die Bereitstellung gesperrt. Nach Abgleich ist der gelöschte Testinhalt nicht mehr abrufbar. Erhaltene Belege und das andere Konto bleiben unverändert.
 
 **Zwischenstand** · [Rückspielübung](Uebergabe354.md) für neue Einzelmeldungen. Fünf unvollständige Freigaben sperren den Laborstart. Ein Abbruch nach Nord hinterlässt keine Teiländerung. Im normalen Rückspiel und für bearbeitete Verläufe weiterhin offen.
+
+**Zwischenstand** · R8 · Der [reguläre Start](Wiederanlauf356.md) nach Offline-Rückspiel bleibt mit ungeklärten App-Nachrichten gesperrt. Fotoentzug und Entfernung neuer Einzelhinweise sind prüfbar. Externe Entscheidungsquelle, Verläufe und andere Archive bleiben offen.
 
 ### DAT-03
 
@@ -1134,6 +1144,8 @@ P2 · Befund · Offen
 
 **Entwicklungsversuch** · Im [erneuten Lauf auf main](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127978361/job/164517818218) verstrichen 2.327 ms unter Windows 3.12. Von den acht Aufrufen benötigten die Lebens- und Bereitschaftsprüfung je 1 ms. Die sechs Studioaufrufe lagen zwischen 253 und 650 ms. Der [Versuch zur Diagnoseablage](Dauerprobe329.md#schreibvorgänge-der-diagnose) senkt für diese Folge die Anzahl der Schreibtransaktionen von 18 auf 12. Der Anteil der Speicherlatenz auf dem betroffenen Windows-Rechner ist unbekannt. Die Karte bleibt bis zur wiederholten Abnahme offen.
 
+**Zwischenstand** · R8 · Der erneute Windows-Versuch von R7a scheiterte vor der ersten Stichprobe. Der [Kurzlauf](Kurzpruefung358.md) unterscheidet nun sechs Einrichtungsschritte und prüft einen tatsächlichen Abbruch.
+
 ### QS-09
 
 **Herkunft und Aktualisierung der Testpakete nachvollziehbar machen**
@@ -1219,3 +1231,5 @@ P2 · Befund · Offen
 **Abnahme** · Unter beiden Windows- und Linux-Laufzeiten die fünf konkurrierenden Schreibvorgänge sowie zwölf gleichzeitige HTTP-Aufträge in fünf Arbeitsthreads prüfen. Jede Support-ID ist nur dem zugehörigen Vorgang zugeordnet. Eine dauerhaft belegte Datei blockiert andere Dateien nicht. Nach einem Timeout darf kein Warteplatz belegt bleiben.
 
 **Zwischenstand** · Die isolierte Wiederholung erhielt alle fünf Einträge. `tests/test_diagnose355.py` und `tests/test_diagnostics.py` prüfen den Wartefall und die Zuordnung. Wiederholte native Abnahme steht aus.
+
+**Zwischenstand** · R8 · Die [Diagnoseprüfung](Kurzpruefung358.md) unterscheidet zwölf gleichartige Importanfragen anhand ihrer individuellen Fehlerzeile. Die Plattformserie läuft dreimal je Laufzeit und System.

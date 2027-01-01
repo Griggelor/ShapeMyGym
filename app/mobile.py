@@ -295,12 +295,7 @@ class Pairing:
 
     def _signin(self,key,d,now):
         ensure(self.http and self.http.tls is not None,"HTTPS erforderlich.",code="ACCESS_DENIED",status=403)
-        ensure(not key and set(d)=={"login","password","label"}
-               and all(type(v) is str for v in d.values())
-               and re.fullmatch(r"[a-zA-Z0-9._-]{3,48}",d["login"])
-               and 1<=len(d["password"])<=256 and
-               re.fullmatch(r"[a-zA-Z0-9öäüÖÄÜß ()_.-]{1,36}",d["label"].strip()),
-               "Anmeldenamen, Kennwort und Gerätenamen prüfen.")
+        check_signin(key,d)
         ensure(len(self.devices)+len(self.pending)<100,"Bitte zuerst eine Verbindung beenden.")
         # Keine Kennwörter, Kontonamen oder Gerätekennungen protokollieren.
         login=self.parent.service.request("","login",dict(
@@ -353,3 +348,12 @@ class Pairing:
             if op=="access.issue":
                 return dict(ttl=result["ttl"],qr=result["qr"])
             return result
+
+
+def check_signin(key,d):
+    ensure(not key and set(d)=={"login","password","label"}
+           and all(type(v) is str for v in d.values())
+           and re.fullmatch(r"[a-zA-Z0-9._-]{3,48}",d["login"])
+           and 1<=len(d["password"])<=256 and
+           re.fullmatch(r"[a-zA-Z0-9öäüÖÄÜß ()_.-]{1,36}",d["label"].strip()),
+           "Anmeldenamen, Kennwort und Gerätenamen prüfen.")

@@ -102,6 +102,26 @@ class Diagnose(unittest.TestCase):
                 self.assertEqual([e["code"] for e in events],["BEGIN"])
             self.assertNotIn(diag.store_path(path).absolute(),diag._WAITING)
 
+    def test_sqlite_lock_does_not_block_second_file_or_leak_slot(self):
+        import sqlite3
+        from contextlib import closing
+        with TemporaryDirectory() as name:
+            a,b=Path(name)/"a.db",Path(name)/"b.db"
+            self.assertTrue(diag.report(a)["available"])
+            with closing(sqlite3.connect(diag.store_path(a))) as holder:
+                holder.execute("BEGIN EXCLUSIVE")
+                with diag.trace(a,"remote.board") as request:
+                    request.record("api","start","BEGIN",level="INFO")
+                self.assertFalse(request.available)
+                self.assertNotIn(diag.store_path(a).absolute(),diag._WAITING)
+                with diag.trace(b,"remote.board") as other:
+                    other.record("api","start","BEGIN",level="INFO")
+                self.assertEqual([e["code"] for e in diag.report(b,other.ref)["events"]],["BEGIN"])
+                self.assertFalse(diag.report(a)["available"])
+            self.assertTrue(diag.report(a)["available"])
+            self.assertEqual(diag.report(a,request.ref)["events"],[])
+            self.assertNotIn(diag.store_path(a).absolute(),diag._WAITING)
+
     def test_separate_files_and_timeout_release_the_queue(self):
         with TemporaryDirectory() as name:
             a,b=Path(name)/"a.db",Path(name)/"b.db"

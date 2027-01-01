@@ -8,6 +8,8 @@ from urllib.parse import unquote, urlsplit
 root = Path(__file__).resolve().parents[1]
 sections = [
     ('Erste Schritte', 'docs/Einstieg323.md'), ('Projektübersicht', 'README.md'), ('Sicher erproben', 'SECURITY.md'),
+    ('Postfach nach Rückspiel','docs/Wiederanlauf356.md'),('Gemeinsame Gerätefreigaben','docs/Mitgliederverbund359.md'),
+    ('Schreibdienst übergeben','docs/Schreibwechsel357.md'),('Kurzlauf und Diagnose','docs/Kurzpruefung358.md'),
     ('Stabilisierung 3.27.0 R6', 'docs/Stabilisierung349.md'),
     ('Mitgliederdienst im Labor','docs/Mitgliederdienst352.md'),('Paketwechsel und Herkunft','docs/Paketwechsel352.md'),
     ('Übernahme und Archivreserve','docs/Uebergabe354.md'),('Erweiterte Prüfungen','docs/ErweiterteTests.md'),

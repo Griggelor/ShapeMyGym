@@ -132,10 +132,16 @@ class Dauerstand(unittest.TestCase):
 
     def test_short_service_is_never_a_long_run(self):
         with self.path.open("xb") as target:
-            proc = subprocess.run([sys.executable, "-B", "scripts/dauerprobe329.py", "--seconds", "1"],
+            proc = subprocess.run([sys.executable, "-B", "scripts/kurzlauf351.py", "--messung"],
                                   cwd=trial.ROOT, stdout=target, stderr=subprocess.PIPE, timeout=120)
         if proc.returncode:
-            self.fail(str(kurzlauf351.diagnostics(self.path.read_bytes())))
+            self.fail(f"{kurzlauf351.diagnostics(self.path.read_bytes())} "
+                      f"Einrichtung {kurzlauf351.setup_details(proc.stderr)} "
+                      f"Phasen in ms {kurzlauf351.timings(proc.stderr)}")
+        setup=kurzlauf351.setup_details(proc.stderr)
+        self.assertEqual(tuple(setup),kurzlauf351.SETUP)
+        self.assertTrue(all(step.get("http")==200 for step in setup.values()))
+        self.assertEqual([len(row) for row in kurzlauf351.timings(proc.stderr)],[20,20])
         with self.path.open("rb") as stream:
             self.assertEqual(view.proof.verify(stream, short=True)["samples"], 2)
         for arg in (self.path, self.base / "UnbekannterTestpfad", "--NurTest"):

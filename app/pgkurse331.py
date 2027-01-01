@@ -54,7 +54,8 @@ def _allowed(condition):
 
 def _generation(conn, lab):
     row = conn.execute("""SELECT generation FROM smg330.control
-        WHERE run_id=%s AND generation=%s FOR SHARE""", (lab.key, lab.generation)).fetchone()
+        WHERE run_id=%s AND generation=%s AND writer_id=%s FOR SHARE""",
+        (lab.key, lab.generation, lab.writer_id)).fetchone()
     ensure(row, "Schreibgeneration abgelöst.", status=503, code="STALE_WRITER")
 
 
@@ -79,9 +80,7 @@ def prepare(lab, role, courses, accounts):
     with pg._transaction() as conn:
         # Nur die Erstanlage serialisieren, auch bei gleichzeitig startenden Laboren.
         conn.execute("SELECT pg_advisory_xact_lock(331,1)")
-        ensure(conn.execute("""SELECT 1 FROM smg330.control WHERE run_id=%s AND generation=%s
-            FOR UPDATE""",(lab.key,lab.generation)).fetchone(),
-            "Schreibgeneration abgelöst.",status=503,code="STALE_WRITER")
+        lab._lock(conn)
         if conn.execute("SELECT to_regnamespace('smg331') IS NULL").fetchone()[0]:
             conn.execute(_SCHEMA)
         ensure(conn.execute("SELECT version FROM smg331.schema_version").fetchall() == [(1,)],
@@ -286,7 +285,52 @@ def verify(stand, generation):
 def snapshot(lab, role):
     pg._admin(role)
     with pg._transaction() as conn:
-        ensure(conn.execute("""SELECT 1 FROM smg330.control WHERE run_id=%s
-            AND generation=%s FOR UPDATE""", (lab.key,lab.generation)).fetchone(),
-            "Schreibgeneration abgelöst.", status=503, code="STALE_WRITER")
+        lab._lock(conn)
         return read(conn,lab)
+
+
+@dataclass(frozen=True)
+class Checkpoint:
+    """Gemeinsamer Sollstand des Bewerbers vor einer kontrollierten Übergabe."""
+    source: pg.Lab
+    units: pg.Snapshot
+    bookings: Stand
+
+
+def _checkpoint(conn, lab):
+    # Die exklusive Sperre der Kontrollzeile umfasst beide Fachbestände.
+    bookings = read(conn, lab)
+    ensure(all({row[0] for row in rows} == set(SITES)
+               for rows in (bookings.courses, bookings.accounts)), "Beide Standorte prüfen.")
+    return Checkpoint(lab, lab._snapshot(conn), bookings)
+
+
+def checkpoint(lab, role):
+    pg._admin(role)
+    ensure(lab.writer_id, "Dienstkennung fehlt.")
+    with pg._transaction() as conn:
+        lab._lock(conn)
+        return _checkpoint(conn, lab)
+
+
+def handover(lab, role, target, expected):
+    """Erst nach dem Commit darf das gewählte Ziel seine neue Zuordnung benutzen."""
+    pg._admin(role)
+    pg._writer_id(target)
+    ensure(lab.writer_id and target and target != lab.writer_id, "Anderen Zieldienst angeben.")
+    ensure(type(expected) is Checkpoint and expected.source == lab and
+           type(expected.bookings) is Stand and type(expected.units) is pg.Snapshot,
+           "Übergabestand fehlt oder gehört zu einer anderen Quelle.")
+    pg._verify(expected.units)
+    verify(expected.bookings, lab.generation)
+    active = pg.Lab(lab.key, lab.generation+1, target)
+    with pg._transaction() as conn:
+        # Keine Freigabe bei einer noch offenen Buchung oder einer laufenden Wahl.
+        lab._lock(conn, nowait=True)
+        ensure(_checkpoint(conn, lab) == expected, "Zielbestand zuerst nachführen.",
+               status=409, code="CHECKPOINT_MISMATCH")
+        changed = conn.execute("""UPDATE smg330.control SET generation=%s, writer_id=%s
+            WHERE run_id=%s AND generation=%s AND writer_id=%s""",
+            (active.generation,target,lab.key,lab.generation,lab.writer_id))
+        ensure(changed.rowcount == 1, "Übergabe nicht bestätigt.",status=503,code="STALE_WRITER")
+    return active
