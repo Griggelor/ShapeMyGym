@@ -117,8 +117,10 @@ class Service:
                 if db.in_transaction:
                     if t:t.step="commit"
                     db.commit()
-                    if op not in ("info","state","sim.state","diagnostics"):
-                        diag.event("database","commit","COMMIT",level="INFO")
+                    if t and op not in ("info","state","sim.state","diagnostics"):
+                        # Eigene Verbindung pro Auftrag. Die Fallübersicht kann auch eskalieren.
+                        t.record("database","commit","COMMIT",level="INFO",
+                                 read_only_commit=(db.total_changes==0 and t.op==op))
             except BaseException:
                 if db.in_transaction:
                     try:

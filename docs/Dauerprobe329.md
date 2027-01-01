@@ -73,3 +73,18 @@ python -B scripts/dauernachweis330.py --kurz ../kurzlauf.jsonl
 ```
 
 Die Auswertung prüft die innere Konsistenz des Protokolls. Für den Betriebsnachweis sind der verantwortliche Prüfplatz, die unveränderte Originaldatei, die konkrete Laufzeitumgebung und ein separat dokumentierter Ablauf erforderlich. Das Protokoll ist nicht signiert. Eine konsistente Testdatei allein belegt keine tatsächlich durchlaufenen 72 Stunden. Ob die automatische Sicherung eingeschaltet war, zeigt `backups`. Eine funktionsfähige Rücksicherung ist gesondert nachzuweisen.
+
+## Schreibvorgänge der Diagnose
+
+Eine kurze Messung sendet zwei Zustandsprüfungen und sechs Studioabfragen. Für jede Studioabfrage protokolliert der Server Beginn, Abschluss der Datenbanktransaktion und Ergebnis. Die sechs Abfragen ergaben bisher 18 einzelne Schreibtransaktionen in der getrennten Diagnosedatenbank.
+
+Der Entwicklungsversuch fasst bei unverändertem Datenbestand die technische Abschlussmeldung und den direkt folgenden Diagnoseeintrag zusammen. Er gilt nur für Serverstatus, Fallübersicht und die Abfrage einer bereits quittierten Meldung. Voraussetzung ist, dass die eigene frische Datenbankverbindung keine Zeile geändert hat. Die Fallübersicht kann eine Eskalation auslösen. In diesem Fall und bei jeder Neuanlage wird die Abschlussmeldung sofort geschrieben. Beginn, Fehler, Rückabwicklung und Fristen bleiben erhalten. Am Ende des Aufrufs wird ein ausstehender Eintrag auch bei einer Ausnahme geschrieben. Bei einem harten Prozessabbruch vor dem zweiten Eintrag kann die technische Abschlussmeldung einer unveränderten Abfrage fehlen. Fachbelege werden nicht zusammengefasst.
+
+In einer lokalen Vergleichsmessung mit künstlich 120 ms Wartezeit je Öffnen des Diagnosebestands dauerte die Abfragefolge vor der Änderung 2,276 s und danach 1,490 s. Es blieben 18 Diagnoseeinträge in derselben Reihenfolge pro Aufruf. Der Vergleich untersucht eine mögliche Ursache. Er misst die Speicherzeit des Windows-Runners nicht. Der Regressionstest führt die echten HTTP-Aufrufe aus und zählt die Transaktionen ohne künstliche Wartezeit.
+
+~~~sh
+python -B -m unittest -v tests.test_diagnose355
+python -B scripts/kurzlauf351.py
+~~~
+
+Die Dienstdateien sind gegenüber dem portablen R6-Paket geändert. Ein R6-Dauerprotokoll kann diese Fassung nicht freigeben.

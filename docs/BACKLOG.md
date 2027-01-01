@@ -1132,6 +1132,8 @@ P2 · Befund · Offen
 
 **Messung** · Nach dem Paketbau bestanden [3.12](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127129910/job/164515165702) und [3.13](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127129910/job/164515165532) je zehn Parallelstarts mit höchstens 1.562 und 1.629 ms Abstand. Längste einzelne Abfrage 442 und 343 ms. Der zuvor zu langsame Einzellauf bleibt ungeklärt.
 
+**Entwicklungsversuch** · Im [erneuten Lauf auf main](https://github.com/Griggelor/ShapeMyGym/actions/runs/53127978361/job/164517818218) verstrichen 2.327 ms unter Windows 3.12. Von den acht Aufrufen benötigten die Lebens- und Bereitschaftsprüfung je 1 ms. Die sechs Studioaufrufe lagen zwischen 253 und 650 ms. Der [Versuch zur Diagnoseablage](Dauerprobe329.md#schreibvorgänge-der-diagnose) senkt für diese Folge die Anzahl der Schreibtransaktionen von 18 auf 12. Der Anteil der Speicherlatenz auf dem betroffenen Windows-Rechner ist unbekannt. Die Karte bleibt bis zur wiederholten Abnahme offen.
+
 ### QS-09
 
 **Herkunft und Aktualisierung der Testpakete nachvollziehbar machen**

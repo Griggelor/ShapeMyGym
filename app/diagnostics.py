@@ -118,13 +118,18 @@ def _open(path):
 
 
 def _write(path, data):
+    return _write_records(path,(data,))
+
+
+def _write_records(path, records):
     try:
-        row = clean_record(data)
-        if row is None:
+        rows = [clean_record(data) for data in records]
+        if not rows or any(row is None for row in rows):
             return False
         with _open(path) as db:
-            db.execute("INSERT INTO events(ts,ref,record) VALUES(?,?,?)",
-                       (int(time.time()), row["ref"], json.dumps(row,separators=(",",":"))))
+            db.executemany("INSERT INTO events(ts,ref,record) VALUES(?,?,?)",
+                           [(int(time.time()), row["ref"], json.dumps(row,separators=(",",":")))
+                            for row in rows])
             db.execute("DELETE FROM events WHERE seq <= (SELECT max(seq) FROM events)-?",(LIMIT,))
         return True
     except Exception:
@@ -168,13 +173,14 @@ class Trace:
         self.start = time.monotonic()
         self.available = True
         self._partner_reports = None
+        self._pending_read = None
         self.step = "receive"
 
     def elapsed(self):
         return int((time.monotonic()-self.start)*1000)
 
     def record(self, component, step, code, *, level="WARN", status=None, duration_ms=None,
-               field=None, line=None, exc=None, script=None):
+               field=None, line=None, exc=None, script=None, read_only_commit=False):
         row = dict(op=self.op, utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                    version=VERSION, ref=self.ref, component=component, step=step, code=code, level=level,
                    status=status, ms=self.elapsed() if duration_ms is None else duration_ms, field=field, line=line,script=script)
@@ -189,8 +195,22 @@ class Trace:
                     frames.append(f"{name}:{tb.tb_lineno}")
                 tb = tb.tb_next
             row["frames"] = frames[-7:]
-        if not _write(self.path,row):
+        # Nur für unveränderte Datenbanken. BEGIN, Änderungen und Fehler bleiben sofort sichtbar.
+        if (read_only_commit and self.op in ("server.status","remote.report","remote.board")
+                and code=="COMMIT" and component=="database" and self._pending_read is None):
+            self._pending_read=row
+        elif self._pending_read is not None:
+            pending,self._pending_read=self._pending_read,None
+            if not _write_records(self.path,(pending,row)):
+                self.available=False
+        elif not _write(self.path,row):
             self.available = False
+
+    def flush_read(self):
+        if self._pending_read is not None:
+            pending,self._pending_read=self._pending_read,None
+            if not _write(self.path,pending):
+                self.available=False
 
 
 @contextmanager
@@ -202,6 +222,7 @@ def trace(path, operation):
         yield t
     finally:
         _ACTIVE.trace = previous
+        t.flush_read()
 
 
 def current():
