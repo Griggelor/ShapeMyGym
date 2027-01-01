@@ -291,3 +291,41 @@ class Cases(unittest.TestCase):
         second=self.req('List',page=100)
         self.assertEqual((len(first['items']),len(second['items']),second['page']),(15,3,2))
         self.assertEqual(len({i['contract'] for i in first['items']+second['items']}),18)
+
+    def test_scoped_paging_after_migration_conflict_and_restore(self):
+        ids = {'Nord':[self.cid], 'Sued':[self.other]}
+        for site in ids:
+            ids[site].extend(add(self.conn,site,n)[0] for n in range(2,19))
+        def originals(conn):
+            return list(conn.execute("SELECT id,request_id,pause_from,pause_to FROM contracts ORDER BY id"))
+        before = list(map(tuple, originals(self.conn)))
+        # Unterstützter Altbestand vor Einführung der Standortverknüpfungen.
+        self.conn.execute("DROP TABLE access_links")
+        self.conn.close()
+        self.s = Service(self.path)
+        self.session = self.login('admin')
+        first = self.req('List')
+        sued = self.req('List','Sued')
+        self.assertNotEqual(first['snapshot'],sued['snapshot'])
+        self.assertRaises(AppError,self.req,'List','Sued',page=2,snapshot=first['snapshot'])
+        self.save()
+        self.save('close')
+        with self.assertRaises(AppError) as changed:
+            self.req('List',page=2,snapshot=first['snapshot'])
+        self.assertEqual(changed.exception.status,409)
+        self.assertEqual(self.req('List','Sued',page=2,snapshot=sued['snapshot'])['snapshot'],sued['snapshot'])
+        saved = self.item()['history']
+        snap = restore.create_backup(self.path)
+        self.save('reopen')
+        restore.restore_backup(self.path,snap)
+        self.s = Service(self.path)
+        self.session = self.login('admin')
+        self.assertEqual(self.item()['history'],saved)
+        self.assertTrue(self.item()['done'])
+        for site,known in ids.items():
+            first = self.req('List',site)
+            second = self.req('List',site,page=2,snapshot=first['snapshot'])
+            self.assertEqual([x['contract'] for x in first['items']+second['items']],
+                             [x for x in known if x!=self.cid])
+        with closing(db.connect(self.path)) as conn:
+            self.assertEqual(before,list(map(tuple,originals(conn))))

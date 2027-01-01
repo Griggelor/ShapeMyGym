@@ -77,6 +77,9 @@ jobs:
       - name: Windows-Fachtests mit Wegwerfdatenbanken
         if: runner.os == 'Windows'
         run: python scripts/testgruppe.py ${{ matrix.group }} 4
+      - name: 50 Abschaltungen bei paralleler Last aus beiden Studios
+        if: runner.os == 'Linux' || matrix.group == 1
+        run: python -B scripts/check_portable.py --parallel --durchlaeufe 50
   windows-restart:
     name: Windows · Zentrale dreimal neu starten · ${{ matrix.python }}
     runs-on: windows-latest
@@ -144,6 +147,17 @@ jobs:
           grep -F 'VERSION = "3.26.0"' "$previous/app/diagnostics.py"
           python -B scripts/generationstest.py --manager "$previous" --json
           (cd "$previous" && python -B scripts/generationstest.py --manager "$GITHUB_WORKSPACE" --json)
+      - name: Verwaltung in beiden Richtungen und App-Vertrag mit Nord und Sued
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: 'jsonschema>=4.22,<5'
+          previous=$(mktemp -d)
+          base=ba1605f224be89dc375c53aba0cf6d79c544f5c3b531a7a8c1b697d23959aed4
+          git archive "$base" | tar -xf - -C "$previous"
+          python -B scripts/verwaltungsprobe.py --reference "$previous"
+          export SHAPEMYGYM_APP_CERT="$RUNNER_TEMP/vertrag.pem" SHAPEMYGYM_APP_KEY="$RUNNER_TEMP/vertrag.key"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout "$SHAPEMYGYM_APP_KEY" -out "$SHAPEMYGYM_APP_CERT" -subj '/CN=localhost' -addext 'subjectAltName=IP:127.0.0.1' 2>/dev/null
+          python -B scripts/appvertrag311.py --schema --previous "$previous/docs/Mitglieder-App.openapi.json" --trust "$SHAPEMYGYM_APP_CERT"
       - name: Getrennter Simulator vor und nach einer Bestätigung
         run: python -B scripts/simulatorprobe325.py
       - name: Durchgängige Überwachung im Kurzlauf

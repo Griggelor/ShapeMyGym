@@ -246,3 +246,32 @@ dialog h2{font-size:2.2rem;margin-bottom:25px}
 }
 @media(max-width:380px){.intro .btn{font-size:.85rem;padding-inline:8px}.intro .btn svg{display:none}.version{font-size:.71rem}.partners span{flex:auto}.row time{display:none}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+h1{font-size:clamp(2rem,5.25vw,4.95rem)}
+.highlights{background:var(--ink);color:white}
+.highlights .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:26px 0}
+.highlights a,.shift-top{display:flex;align-items:center;gap:14px;font-weight:700}
+.highlights svg{width:28px;height:28px;color:var(--mint)}
+.highlights small{display:block;color:#c2dcd5;font-weight:400;font-size:.92rem}
+.highlights a:hover,.arch-foot h3,.shift-top strong{color:var(--mint)}
+.practice{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding:clamp(58px,7vw,100px) 0}
+.practice h2{margin-bottom:20px}
+.practice>div:first-child>p:not(.eyebrow){color:var(--dim);margin-bottom:18px;font-size:1.07rem;max-width:56ch}
+.shift-panel{border-radius:24px;padding:clamp(22px,3vw,46px);background:#103b40;color:white}
+.shift-top{justify-content:space-between;font-size:.9rem;color:#c2dcd5;border-bottom:1px solid #406465;padding-bottom:18px}
+#shift-stage h3,.arch-foot h3{margin:24px 0 16px;font-size:clamp(1.48rem,2.1vw,2rem)}
+#shift-stage p{font-size:1.12rem;margin-bottom:24px}
+#shift-stage button{display:block;text-align:left;background:#e7f8f2;border-radius:12px;padding:13px 18px;font-weight:700;width:100%;margin-top:12px;color:var(--ink)}
+#shift-stage button:is(:hover,:only-of-type){background:var(--mint)}
+#shift-stage ol{list-style:none;padding:0}
+#shift-stage li{padding:9px 0;border-top:1px solid #406465}
+.arch-foot p+p{margin-top:12px}
+@media(max-width:1000px){.highlights .wrap{grid-template-columns:1fr 1fr}.practice{gap:4%}}
+@media(max-width:760px){
+  h1{font-size:clamp(2rem,10.6vw,4rem)}
+  .practice{grid-template-columns:1fr;gap:28px}
+  .highlights .wrap{gap:22px 10px}
+  .highlights a{flex-direction:column;align-items:start;gap:5px;font-size:.93rem}
+  .highlights small{font-size:.83rem}
+}
+@media(max-width:355px){.highlights .wrap{grid-template-columns:1fr}.highlights a{flex-direction:row;gap:14px}}

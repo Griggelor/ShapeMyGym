@@ -12,7 +12,7 @@ import threading
 import time
 
 from app import archiv317, monitor317, recovery317, netz318
-from app.betrieb317 import SIGNAL
+from app.betrieb317 import SIGNAL, freshness
 from app.betriebsschutz331 import remove_status
 from app.common import AppError, ensure, SITES
 from betrieb316 import ensemble, finish, child
@@ -35,7 +35,7 @@ class Maintenance:
         self.next_check=0
         self.pending=[]
         self.task='waiting'
-        self.failed_until=0
+        self.failed_until={}
         self.process=None
         self.last=0
 
@@ -70,11 +70,16 @@ class Maintenance:
             code=self.process.poll()
             if code is None and t-self.started<1800:return
             if code is None:finish(self.process)
-            if code!=0:
+            if code!=0 or self.task in self.failed_until:
                 record=recovery317.status(self.root) if self.task=='restore' else archiv317.status(self.root)
-                if not record or record['code'] not in ('BACKUP_EMPTY','EMPTY') or not self.before_setup():
-                    self.failed_until=t+45
-                    self.next_check=min(self.next_check,t+60)
+                if code!=0:
+                    if not record or record['code'] not in ('BACKUP_EMPTY','EMPTY') or not self.before_setup():
+                        self.failed_until[self.task]=t+45
+                        self.next_check=min(self.next_check,t+60)
+                elif record and record['ok'] and not record.get('fallback') and all(freshness(record)):
+                    # Nach einer Leerprobe kann bereits die erste echte Sicherung vorliegen.
+                    # Die jeweils andere Aufgabe muss ihre Störung selbst entkräften.
+                    del self.failed_until[self.task]
             self.process=None
         if not self.pending:
             self.archives=None
@@ -102,7 +107,7 @@ class Maintenance:
             self.process=(child('rueckspiel317.py','--root',self.root,'--json',quiet=True)
                           if self.task=='restore' else
                           child('archiv317.py','--root',self.root,'--target',self.mirror,quiet=True))
-        else:self.task='failure' if t<self.failed_until else 'idle'
+        else:self.task='failure' if any(t<end for end in self.failed_until.values()) else 'idle'
 
     def work(self):
         try:

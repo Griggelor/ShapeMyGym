@@ -10,6 +10,7 @@ from .common import SITES, AppError, ensure
 
 FORMAT = "studio.replay.1"
 DAY = "2026-12-01"
+PROFILE = "studio327"
 LIMIT = 8192
 METRICS = ("visits", "granted", "denied", "errors", "solved", "on_time", "missed", "ratings",
            "replies", "reputation", "completed", "minutes", "wait", "mails", "measured",
@@ -28,7 +29,7 @@ def scenes(code):
 
 def draft(code="rush", seed=42, site="Nord", remote=False, strategy="care"):
     ensure(type(code) is str and code in sim_shifts.PLANS and strategy in ("care", "quick", "wait"), ERROR)
-    return dict(format=FORMAT, start=dict(site=site, day=DAY, profile="studio39", code=code, seed=seed,
+    return dict(format=FORMAT, start=dict(site=site, day=DAY, profile=PROFILE, code=code, seed=seed,
                                          remote=remote),
                 choices=[dict(minute=t, event=kind, action=strategy) for t, kind in scenes(code)])
 
@@ -39,7 +40,7 @@ def validate(spec, site=None, *, signed=False):
            {"format","start","choices","expected"}) and spec["format"] == FORMAT, ERROR)
     start, choices = spec["start"], spec["choices"]
     ensure(type(start) is dict and set(start) == {"site","day","profile","code","seed","remote"}
-           and start["day"] == DAY and start["profile"] == "studio39"
+           and start["day"] == DAY and start["profile"] in ("studio39", PROFILE)
            and type(start["code"]) is str and start["code"] in sim_shifts.PLANS
            and type(start["site"]) is str and start["site"] in SITES
            and type(start["seed"]) is int and 1 <= start["seed"] <= 999999
@@ -118,7 +119,8 @@ def run(spec, world, manager):
                     reviews=True, social=True, letters=[], perDay=0, telemetry=True, counter=True)
     send("event_settings", revision=config["revision"], settings=settings, cancelArrivals=True)
     send("settings", settings=dict(unstaffed=remote, detection="video", signal="normal"))
-    snap = send("series", action="start", revision=0, seed=start["seed"], code=code)
+    legacy = dict(replayProfile="studio39") if start["profile"] == "studio39" else {}
+    snap = send("series", action="start", revision=0, seed=start["seed"], code=code, **legacy)
     series = snap["series"]["active"]
     base = _digest([start, settings, series["fingerprint"], series["steps"]])
     frames = [_frame(snap, 0, "Schichtbeginn", "")]

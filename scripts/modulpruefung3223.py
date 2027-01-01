@@ -150,16 +150,25 @@ def inspect(root=ROOT):
             markers=journal_markers(text)
         info=collect_py(text) if path.suffix==".py" else collect_client(text,path.suffix)
         files[name]=dict(owner=owner(name),**{k:v for k,v in info.items() if v})
+    # Auch Hilfsprogramme und Starter gehören zur Inventur. Keine Werte lesen.
+    extra=set()
+    for path in [*(root/"scripts").glob("*.py"),*root.glob("*.sh"),*root.glob("*.cmd")]:
+        if path.is_symlink() or root.resolve() not in path.resolve().parents:
+            raise ValueError("Verknüpfte Quelle prüfen")
+        text=path.read_text(encoding="utf-8-sig")
+        extra.update(re.findall(r"\bSHAPEMYGYM_[A-Z0-9_]*[A-Z0-9]\b",text))
     registry=dict(
+        startupReferences=sorted(extra),
         member=dict(version=1,entry="web/member.html",files=sorted(web.MEMBER),routes=mobile.ROUTES),
         testSeat=dict(version=1,entry="mitglieder319.py",prefix=app319.PREFIX,routes=app319.ROUTES),
         diagnostics=dict(operationNames=sorted(diagnostics.OPS)),
         manager=dict(entry="web/index.html",files=sorted(web.MANAGER),version=link_protocol.MANAGER_VERSION),
         lab=dict(entry="web/sim/index.html",files=sorted(web.LAB),version=link_protocol.V,
                  storage=link_protocol.STORAGE,features=list(link_protocol.REQUIRED)),
-        profiles=dict(version=settings322.FORMAT,fields=settings322.RULES),
+        profiles=dict(version=settings322.FORMAT,fields=settings322.profile_fields()),
+        process=settings322.process_registry(),
         storage=dict(version=1,areas={k:dict(title=v[0],owner=v[1]) for k,v in storage3223.AREAS.items()},
-                     prefixes=[storage3223.PROFILE,*storage3223.SITE_PREFIXES,storage3223.JOURNAL],
+                     prefixes=[storage3223.PROFILE,storage3223.BRAND,*storage3223.SITE_PREFIXES,storage3223.JOURNAL],
                      journal=dict(owner="kontrolljournal330",scope="instance",keys=markers)))
     return dict(format="shapemygym.module/1",counts=dict(Counter(i["owner"] for i in files.values())),
                 registry=registry,files=files)
@@ -183,8 +192,17 @@ def problems(report):
                 if call not in ops:
                     errors.append(name+" → "+call)
     reg=report["registry"]
+    if reg["profiles"].get("fields")!=settings322.profile_fields():
+        errors.append("Standortfelder und Fotogrenzen")
+    process=reg.get("process",{})
+    if process!=settings322.process_registry() or set(reg["startupReferences"])-process.keys():
+        errors.append("Zuständigkeiten der Startvariablen")
+    for item in files.values():
+        for key in item.get("variables",()):
+            if key not in process:
+                errors.append("Unbekannte Startvariable "+key)
     storage=reg["storage"]
-    if storage.get("prefixes")!=[storage3223.PROFILE,*storage3223.SITE_PREFIXES,storage3223.JOURNAL]:
+    if storage.get("prefixes")!=[storage3223.PROFILE,storage3223.BRAND,*storage3223.SITE_PREFIXES,storage3223.JOURNAL]:
         errors.append("Speicherpräfixe")
     if storage.get("journal")!=dict(owner="kontrolljournal330",scope="instance",keys=storage3223.JOURNAL_KEYS):
         errors.append("Kontrolljournal · Speicherschlüssel und Geltungsbereich")

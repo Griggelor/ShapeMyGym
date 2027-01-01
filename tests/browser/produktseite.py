@@ -154,6 +154,27 @@ async function check(frame) {
   one('.close').click();
   expect(!modal.open, 'Demo schließen');
 
+  one('#app-tour').click();
+  expect(one('[data-module="3"]').getAttribute('aria-pressed') === 'true', 'App-Tour');
+  const stage = one('#shift-stage');
+  for (const [choices, score] of [[[1, 0, 1], 0], [[0, 1, 0], 3]]) {
+    for (const choice of choices) {
+      const buttons = all('#shift-stage button');
+      expect(buttons.length === 2, 'Zwei Entscheidungen');
+      fits('Schichtentscheidung');
+      buttons[choice].click();
+      expect(d.activeElement === stage.querySelector('button'), 'Fokus nach Entscheidung');
+      expect(stage.querySelector('h3').textContent === (score ? 'Gut gelöst!' : 'Das geht besser.'), 'Schichtfeedback');
+      fits('Rückmeldung');
+      stage.querySelector('button').click();
+    }
+    expect(stage.textContent.includes(score + ' von 3 gelöst') && stage.querySelectorAll('li').length === 3, 'Schichtbilanz');
+    if (score) expect(stage.textContent.includes('Letzte Runde · 0 von 3'), 'Rundenvergleich');
+    fits('Auswertung');
+    stage.querySelector('button').click();
+    expect(stage.querySelector('h3').textContent.includes('17:40'), 'Neustart');
+  }
+
   const items = all('#anbindungen details');
   expect(items.length >= 5, 'Anbindungen');
   for (const item of items) {

@@ -4,6 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+from contextlib import closing, contextmanager, ExitStack
 import hashlib
 import http.client
 import json
@@ -13,6 +14,7 @@ from pathlib import Path, PureWindowsPath
 import queue
 import re
 import signal
+import sqlite3
 import stat
 import subprocess
 import tempfile
@@ -112,7 +114,19 @@ def listen(stream, ready):
     ready.put(None)
 
 
-def check_http(port, secret):
+@contextmanager
+def phase(name):
+    start = time.monotonic()
+    try:
+        yield
+    except Exception as exc:
+        reason = str(exc) if isinstance(exc, CheckError) else type(exc).__name__
+        raise CheckError(f"{name} nach {time.monotonic()-start:.3f} s – {reason}") from None
+    else:
+        print(f"OK  {name} in {time.monotonic()-start:.3f} s", flush=True)
+
+
+def check_http(port, secret, *, load=None):
     headers = {"Origin": f"http://127.0.0.1:{port}", "X-Start": secret,
                "Content-Type": "application/json"}
 
@@ -151,12 +165,38 @@ def check_http(port, secret):
     request("/api", {"op": "logout"})
     request("/api", query, expected=401)
     print("OK  Demo-Anmeldung, Studio, Finanzen, Zutritt, KI und Abmeldung")
+    if load is None:
+        return []
+    del headers["X-Session"]
+    headers["X-Session"] = request("/api", {"op": "login", "login": "admin"})["session"]
+    connections = []
+    for site in ("Nord", "Sued"):
+        conn = load.enter_context(closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)))
+        conn.request("POST", "/api", json.dumps({"op": "state", "_site": site}).encode(), headers)
+        connections.append((site, conn))
+    # Beide Antworten müssen begonnen haben. Erst nach dem Signal zu Ende lesen.
+    pending = []
+    for site, conn in connections:
+        response = load.enter_context(conn.getresponse())
+        require(response.status == 200, "Parallele Standortabfrage fehlgeschlagen.")
+        pending.append((site, response))
+    return pending
+
+
+def check_closed(db, pending):
+    for site, response in pending:
+        state = json.loads(response.read())
+        require(state["ctx"]["site"] == site and state["ctx"]["demo"] and state["members"],
+                "Unvollständige Standortantwort beim Beenden.")
+    with closing(sqlite3.connect(db.as_uri() + "?mode=rw", uri=True, timeout=0)) as conn:
+        conn.execute("BEGIN EXCLUSIVE")
+        require(conn.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Datenbankprüfung fehlgeschlagen.")
+        conn.rollback()
 
 
 def stop(server):
     if server.poll() is not None:
         raise CheckError("Der Server wurde unerwartet beendet.")
-    start = time.monotonic()
     try:
         if os.name == "nt":
             server.stdin.close()
@@ -167,14 +207,13 @@ def stop(server):
         except subprocess.TimeoutExpired:
             raise CheckError("Server nach 8 Sekunden noch aktiv. Abschaltung prüfen.") from None
         require(code == 0, "Kein reguläres Serverende.")
-        print(f"OK  Abschaltung in {time.monotonic() - start:.3f} s")
     finally:
         if server.poll() is None:
             server.kill()
             server.wait()
 
 
-def check_start(folder):
+def check_start(folder, *, parallel=False):
     db = folder / "Daten mit Leerzeichen" / "test.sqlite3"
     env = dict(os.environ, SHAPEMYGYM_DB=str(db), TEMP=str(folder), TMP=str(folder), TMPDIR=str(folder))
     command = [sys.executable, "-B", "-X", "utf8"]
@@ -190,36 +229,44 @@ def check_start(folder):
                         "sys.argv.pop(0); sys.path.insert(0,sys.argv.pop(0)); "
                         "runpy.run_path(sys.argv[0],run_name='__main__')", str(ROOT)])
     command.extend([str(ROOT / "studio.py"), "--no-browser", "--db", str(db)])
-    with subprocess.Popen(command, cwd=folder, env=env, stdin=stdin, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as server:
+    with ExitStack() as stack:
         ready = queue.Queue()
-        reader = threading.Thread(target=listen, args=(server.stdout, ready), daemon=True)
+        server = reader = None
         try:
-            reader.start()
-            try:
-                address = ready.get(timeout=40)
-            except queue.Empty:
-                raise CheckError("Startadresse nach 40 Sekunden nicht verfügbar.") from None
-            require(address and db.is_file(), "Server oder temporäre Datenbank nicht gestartet.")
-            try:
-                check_http(*address)
-            except TimeoutError:
-                raise CheckError("Zeitlimit bei der lokalen HTTP-Prüfung erreicht.") from None
+            with phase("Start"):
+                server = stack.enter_context(subprocess.Popen(command, cwd=folder, env=env, stdin=stdin,
+                                                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL))
+                reader = threading.Thread(target=listen, args=(server.stdout, ready), daemon=True)
+                reader.start()
+                try:
+                    address = ready.get(timeout=40)
+                except queue.Empty:
+                    raise CheckError("Startadresse nach 40 Sekunden nicht verfügbar.") from None
+                require(address and db.is_file(), "Server oder temporäre Datenbank nicht gestartet.")
+            with phase("Fachabfrage parallel" if parallel else "Fachabfrage"):
+                pending = check_http(*address, load=stack if parallel else None)
         finally:
             try:
-                stop(server)
+                # Einen bereits beendeten Dienst bei einem Startfehler nicht erneut
+                # stoppen. Die ursprüngliche Fehlerphase muss sichtbar bleiben.
+                if server is not None and (server.poll() is None or sys.exc_info()[0] is None):
+                    with phase("Abschaltung"):
+                        stop(server)
             finally:
-                if reader.ident is not None:
+                if reader is not None and reader.ident is not None:
                     reader.join(timeout=3)
-        require(not reader.is_alive(), "Ausgabe des beendeten Servers noch offen.")
-        require(server.returncode == 0, "Server unerwartet beendet.")
+        with phase("Nachprüfung"):
+            require(not reader.is_alive(), "Ausgabe des beendeten Servers noch offen.")
+            require(server.returncode == 0, "Server unerwartet beendet.")
+            check_closed(db, pending)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--vollstaendig", action="store_true",
                         help="Frisch entpacktes Paket vollständig mit SHA256SUMS.txt abgleichen.")
-    parser.add_argument("--durchlaeufe", type=int, default=1, choices=range(1, 21), metavar="1..20",
+    parser.add_argument("--parallel", action="store_true", help="Mit zwei offenen Standortantworten beenden.")
+    parser.add_argument("--durchlaeufe", type=int, default=1, choices=range(1, 51), metavar="1..50",
                         help="Server jeweils in einem neuen temporären Ordner prüfen.")
     args = parser.parse_args(argv)
     try:
@@ -227,8 +274,17 @@ def main(argv=None):
         for i in range(args.durchlaeufe):
             if args.durchlaeufe > 1:
                 print(f"Durchlauf {i + 1} von {args.durchlaeufe}", flush=True)
-            with tempfile.TemporaryDirectory(prefix="ShapeMyGym-") as tmp:
-                check_start(Path(tmp).resolve())
+            tmp = tempfile.TemporaryDirectory(prefix="ShapeMyGym-")
+            try:
+                folder = Path(tmp.name).resolve()
+                if args.parallel:
+                    check_start(folder, parallel=True)
+                else:
+                    check_start(folder)
+            finally:
+                with phase("Aufräumen"):
+                    tmp.cleanup()
+                    require(not Path(tmp.name).exists(), "Temporärer Ordner noch vorhanden.")
             print("OK  Server beendet und temporäre Daten entfernt")
         return 0
     except CheckError as error:

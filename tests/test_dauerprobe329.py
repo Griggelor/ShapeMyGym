@@ -7,7 +7,7 @@ import sys
 from types import SimpleNamespace
 import unittest
 
-from scripts import dauerprobe329 as trial
+from scripts import dauerprobe329 as trial, kurzlauf351
 from app.common import sim_time
 from tests.ersatz import substitute
 
@@ -48,7 +48,9 @@ class Dauerprobe(unittest.TestCase):
             if row["event"] == "sample" and row["number"] == 2:
                 time.sleep(1.05)
             output.write((json.dumps(row)+"\n").encode())
-        self.assertEqual(trial.run(1,write=blocked),0)
+        code=trial.run(1,write=blocked)
+        if code:
+            self.fail(str(kurzlauf351.diagnostics(output.getvalue())))
         self.assertGreaterEqual(json.loads(output.getvalue().splitlines()[-1])["shutdownMs"],1000)
         from scripts import dauernachweis330 as record
         output.seek(0)
@@ -57,7 +59,8 @@ class Dauerprobe(unittest.TestCase):
     def test_short_service_and_clean_shutdown(self):
         cmd = [sys.executable, "-B", "scripts/dauerprobe329.py", "--seconds", "1"]
         response = subprocess.run(cmd, cwd=trial.ROOT, capture_output=True, timeout=120)
-        self.assertEqual(response.returncode, 0)
+        if response.returncode:
+            self.fail(str(kurzlauf351.diagnostics(response.stdout)))
         self.assertFalse(response.stderr)
         rows = [json.loads(row) for row in response.stdout.splitlines()]
         from scripts import dauernachweis330 as record
@@ -182,6 +185,31 @@ class Dauerprobe(unittest.TestCase):
         self.assertEqual(result["elapsedMs"], 4000)
         self.assertGreater(result["maxClockDriftMs"], 30000)
         self.assertEqual([row["missed"] for row in events], [0, 2, 0])
+
+    def test_short_run_distinguishes_slow_first_sample_from_late_wakeup(self):
+        for latency in (2092,120):
+            with self.subTest(latency=latency):
+                clock=Clock()
+                events=[]
+                def sample(elapsed):
+                    if elapsed==0:
+                        clock.advance(latency/1000)
+                    return []
+                result=trial.counters(1)
+                trial.measure(SimpleNamespace(sample=sample),SimpleNamespace(poll=lambda:None),result,
+                              clock=clock.now,wall=clock.now,sleep=lambda _:clock.advance(2.092-clock.now()),
+                              write=events.append)
+                self.assertEqual((result["errors"],result["missedSamples"],result["maxGapMs"]),(0,1,2092))
+                result["failures"]["private"]=1
+                events.append(dict(result,event="summary",phase="done",detail="private"))
+                data=b"\n".join(json.dumps(row).encode() for row in events)
+                stats=kurzlauf351.diagnostics(data)
+                self.assertEqual(stats["phase"],"done")
+                self.assertEqual((stats["firstLatencyMs"],stats["betweenMs"]),(latency,2092-latency))
+                self.assertNotIn("private",str(stats))
+                with substitute(subprocess,"run",lambda *a,**kw:SimpleNamespace(returncode=1,stdout=data)):
+                    with self.assertRaisesRegex(ValueError,"missedSamples"):
+                        kurzlauf351.sample(0)
 
     def test_end_interval_agrees_with_verifier(self):
         from datetime import datetime, timedelta, timezone

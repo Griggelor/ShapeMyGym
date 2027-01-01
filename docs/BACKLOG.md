@@ -1,8 +1,8 @@
 # ShapeMyGym · Backlog
 
-[Stabilisierung 3.27.0 R4](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
+[Stabilisierung 3.27.0 R5](Stabilisierung349.md) · [Erstaufnahme R3 vom 31.12.2026](Gesamtreview345.md) · [Roadmap](../ROADMAP.md) · [Testanleitung](Tests.md)
 
-**40 offene und 45 erledigte Punkte.** Offen sind 2 konkrete Befunde, 14 Ausbauten, 19 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
+**36 offene und 49 erledigte Punkte.** Offen sind 2 konkrete Befunde, 12 Ausbauten, 17 Abnahmen und 5 Entscheidungen. Eine erledigte Fachkorrektur gilt für den beschriebenen Testbetrieb. Die externe Freigabe bleibt eine eigene Aufgabe.
 
 **Als Nächstes** die Trennung von App und Verwaltung sowie die Widerrufsentscheidung für parallele Dienste festlegen. Dazu gehören die Datenlöschung nach einer Wiederherstellung und der kontrollierte Schreibwechsel zum Ersatzsystem. UX-09 und QS-08 behalten ihre ursprünglichen Abnahmekriterien. Ein Betriebsnachweis muss zum geprüften Quellstand passen.
 
@@ -13,14 +13,14 @@
 | Mitglieder, Empfang und Bedienbarkeit [UX](#ux) | 1 | 1 | 1 | 9 |
 | Buchhaltung und Verträge [FIN](#fin) | 1 | 1 | 0 | 7 |
 | Zutritt, Partner und unbesetzter Betrieb [ZUT](#zut) | 2 | 1 | 0 | 5 |
-| Architektur, Daten und Schnittstellen [ARCH](#arch) | 0 | 4 | 1 | 7 |
+| Architektur, Daten und Schnittstellen [ARCH](#arch) | 0 | 1 | 1 | 10 |
 | Verfügbarkeit, Betrieb und Freigabe [BET](#bet) | 5 | 1 | 0 | 8 |
 | Server und Zugriffsrechte [SEC](#sec) | 4 | 0 | 0 | 1 |
-| Datenschutz und Support [DAT](#dat) | 3 | 1 | 0 | 1 |
+| Datenschutz und Support [DAT](#dat) | 3 | 0 | 0 | 2 |
 | Simulation und digitaler Zwilling [SIM](#sim) | 0 | 1 | 0 | 5 |
 | Modellbetrieb und MCP [KI](#ki) | 0 | 2 | 0 | 0 |
 | Qualität und Produktsteuerung [QS](#qs) | 1 | 8 | 1 | 2 |
-| **Gesamt** | 17 | 20 | 3 | 45 |
+| **Gesamt** | 17 | 16 | 3 | 49 |
 
 **P1** sperrt die Freigabe des betroffenen Ablaufs oder der genannten Betriebsart. **P2** gehört vor deren Ausweitung in die nächste Qualitätsrunde. **P3** betrifft eine spätere Erweiterung oder Markteinführung. Das sind Prioritäten für dieses Projekt. Sie bewerten keine Angriffsschwere. Die Zeitwerte in den Abnahmen sind vorgeschlagene Prüfziele, sofern sie nicht bereits im Produkt festgelegt sind.
 
@@ -308,6 +308,8 @@ P2 · Abnahme · Offen
 
 **Abnahme** · Nach Migration, Konflikt und Rückspiel bleibt jeder ungeklärte Altfall auffindbar. Null erfundene Pausen oder doppelte Aufträge. Geklärte Fälle behalten ihren Nachweis.
 
+**Zwischenstand** · 3.27.0 R5 · Die vollständige Prüfung aller früheren Vertragsgenerationen steht aus. Migration eines Altbestands, je 18 Verträge in Nord und Sued, Seitenwechsel nach paralleler Klärung, Rückspiel und Abgleich der ursprünglichen Aufträge und Pausendaten in `tests/test_altfaelle3222.py`. Der betroffene Standort verlangt einen Neustart der Liste. Die andere Liste bleibt gültig. Historisch fehlende Angaben bleiben unbekannt.
+
 ## ZUT
 
 **Zutritt, Partner und unbesetzter Betrieb**
@@ -510,11 +512,13 @@ P2 · Befund · Erledigt
 
 **Konfigurationskatalog und Modulverzeichnis decken verschiedene Regeln ab**
 
-P2 · Ausbau · Offen
+P2 · Ausbau · Erledigt
 
 **Beleg und Folge** · `scripts/modulpruefung3223.py:inspect` erfasst im Profilregister vier Grundfelder. `app/settings322.py:editor` liefert zusätzlich die zwei Fotogrenzen. Die Präfixe für Marke und Markenquittung stehen in `app/branding.py` und `app/db.py` außerhalb des zentralen Registers. Der Prozesskatalog nennt vier Referenzen, während etwa `app/monitor317.py` und `server315.py` weitere Startschalter verwenden. Eine grüne Modulprüfung belegt daher keine vollständige Inventur.
 
 **Änderung und Abnahme** · In den zuständigen Modulen maschinenlesbare Feld- und Speicherbeschreibungen pflegen. Katalog und Verzeichnis daraus erzeugen. Jede Startvariable muss einer Zuständigkeit samt Geltungsbereich zugeordnet oder ausdrücklich als intern ausgenommen sein. Ein automatischer Vergleich muss beide Fotogrenzen und beide Markenpräfixe finden sowie absichtlich entfernte Einträge beanstanden. Keine privaten Werte in Verzeichnis oder UI übernehmen.
+
+**Nachweis** · 3.27.0 R5 · Sechs Profilfelder, beide Markenpräfixe und zwölf Prozessreferenzen im Modulverzeichnis. `tests/test_module3223.py` entfernt Einträge und ergänzt unbekannte Startvariablen. Die Prüfung beanstandet alle Varianten. Der Katalog für die Leitung zeigt weiterhin ausschließlich vier Ja/Nein-Angaben zur Umgebung.
 
 ### ARCH-09
 
@@ -540,21 +544,25 @@ P3 · Ausbau · Offen
 
 **Verschiedene Verwaltungsstände werden bisher über den alten Pfad verglichen**
 
-P2 · Abnahme · Offen
+P2 · Abnahme · Erledigt
 
 **Beleg und Folge** · `scripts/generationstest.py:API.call` verwendet fest `/api`. Die aktuelle Oberfläche in `web/shell.js` sendet an `/api/v1`. `tests/test_verwaltungsvertrag325.py` prüft beide Pfade am gleichen Dienststand. Diese beiden Belege decken den gemischten Betrieb der aktuellen Oberfläche mit einem früheren Backend nur teilweise ab.
 
 **Änderung und Abnahme** · Eine Referenzfassung und die aktuelle Fassung in beiden Richtungen prüfen. Den jeweils vorgesehenen Pfad verwenden und die Versionsheader kontrollieren. Für Nord und Sued Profiländerung, Kursbuchung, Wiederholung und Konflikt nach Neustart nachweisen. Pro Standort genau eine Buchung und eine Profilrevision je Auftrag. Unbekannte Versionen dürfen keine Änderung auslösen.
 
+**Nachweis** · 3.27.0 R5 · `scripts/verwaltungsprobe.py` gegen 3.26.0. Beide Richtungen über den aus der jeweiligen Oberfläche ermittelten Pfad /api/v1 mit geprüftem Versionsheader. Je Standort und Richtung eine Profilrevision und eine Buchung nach Wiederanlauf. Abweichende Aufträge und unbekannte Version abgewiesen. Die Probe prüft den HTTP-Vertrag.
+
 ### ARCH-12
 
 **Der App-Schemavergleich deckt nur erfolgreiche Antworten einer Standortkonfiguration ab**
 
-P2 · Abnahme · Offen
+P2 · Abnahme · Erledigt
 
 **Beleg und Folge** · `scripts/appvertrag311.py:probe` und `compare` prüfen beim Schemaaufruf die Anfrage und die Antwort 200. Der Standort stammt über `scripts/mitgliedsprobe38.py` aus `scripts/betriebsprobe36.py` und ist Nord. Das Modulverzeichnis enthält 18 App-Wege. Erfolgreiche Aufrufe belegen keine Kompatibilität der Fehlermeldungen mit verschiedenen App-Generationen.
 
 **Änderung und Abnahme** · Für beide Studios eigene synthetische Konten und dynamisch ermittelte Vertrags- und Mitgliedskennungen einsetzen. Mit aktivierter Schemaauswertung die gemeinsamen Wege des alten und neuen Vertrags je Standort prüfen. Zusätzlich Eingabefehler (400), Größenüberschreitung (413) und nicht unterstützten Inhaltstyp (415) gegen die jeweils deklarierte Fehlerantwort prüfen. Die Auswertung weist Erfolge und Fehlerfälle je Version und Standort getrennt aus.
+
+**Nachweis** · 3.27.0 R5 · `scripts/appvertrag311.py` mit Schemaauswertung und echter Referenz aus 3.26.0 im lokalen HTTPS-Labor. Für Nord und Sued jeweils 18 Wege, 28 erfolgreiche Paare mit 1.3.0 und 29 mit 1.4.0. Jede Kombination prüft auch die drei deklarierten Fehlerantworten.
 
 ## BET
 
@@ -842,13 +850,15 @@ P1 · Ausbau · Offen
 
 **Vollständige Teilauskunft auch bei großen Trainingseinheiten**
 
-P2 · Ausbau · Offen
+P2 · Ausbau · Erledigt
 
 **Beleg und Folge** · `app/privacy.py` begrenzt die Ausgabe auf 1,5 MiB. `docs/datenschutz311.md` verweist bei einem zu großen Einzelbereich ans Studio. Getrennte Abrufe haben keinen gemeinsamen festgeschriebenen Stand.
 
 **Änderung** · Einen standortgebundenen Auskunftsstand mit Teilnummer, Inhaltsübersicht und Fortsetzung innerhalb eines Monats anbieten. Den Umfang der vier Bereiche klar benennen.
 
 **Abnahme** · Bei 1.572.863, 1.572.864 und 1.572.865 UTF-8-Bytes und gleichzeitiger neuer Buchung bleibt der Stand eindeutig. Alle Teile ergeben ohne Duplikate genau die freigegebenen Datensätze oder melden einen kontrollierten Neustart.
+
+**Nachweis** · 3.27.0 R5 · `tests/test_privacy311.py` prüft die drei Byte-Grenzen, standortgebundene Folgeteile und eine neue Buchung. Eine Änderung erzwingt einen Neustart der Auskunft. Die vier Bereiche und ihre Zähler sind in `docs/datenschutz311.md` erläutert. App-Vertrag 1.4.0, Einzelabruf weiterhin möglich.
 
 ### DAT-04
 
@@ -1018,6 +1028,8 @@ P1 · Abnahme · Offen
 
 **Abnahme** · Je Plattform und Startart 50 Durchläufe unter gleichzeitiger Fachlast. Kein verwaister Dienst, keine gesperrte Datenbank, kein Überschreiten der bisherigen Frist. Bei Abweichung die betroffene Phase ohne Betriebsdaten ausweisen.
 
+**Zwischenstand** · 3.27.0 R5 · Zwei lokale Serien mit je 50 Abschaltungen bei gleichzeitig offenen Antworten aus Nord und Sued. Linux mit Python 3.12.16 und portabel 3.13.5. Größte Abschaltzeiten 517 und 595 ms. Alle Datenbanken waren sofort exklusiv prüfbar. Die Windows-Serien und der Abgleich mit dem fertigen Paket bleiben erforderlich.
+
 ### QS-03
 
 **Last aus mehreren Rollen gleichzeitig messen**
@@ -1091,6 +1103,8 @@ P2 · Befund · Offen
 **Abnahme** · Für Windows 3.12 und 3.13 jeweils zehn erfolgreiche frische Dienststarts auch unter Last. Jeder absichtlich abgebrochene Kurzlauf bleibt ohne Dauerfreigabe. Ein erfolgreicher Wiederholungslauf allein schließt die Karte nicht.
 
 **Zwischenstand** · 3.27.0 R4 · Die Windows-Startfolge enthält jetzt scripts/kurzlauf351.py für 3.12 und 3.13. Die lokale Vorprobe startete zehn Dienste in fünf Paaren mit zwanzig Messungen und verwarf alle zehn Teilprotokolle. Der frühere sporadische Abbruch bleibt ohne eindeutige Ursache.
+
+**Zwischenstand** · 3.27.0 R5 · Die Diagnose trennt erste Abfragedauer und Pause zum zweiten Start. Zwei kontrollierte Überschreitungen mit 2.092 ms wurden abgewiesen. Die reale Windows-Ursache ist noch nicht geklärt.
 
 ### QS-09
 

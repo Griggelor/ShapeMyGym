@@ -123,6 +123,20 @@ class Rehearsal(unittest.TestCase):
         with self.assertRaises(AppError):
             self.probe(document=json.dumps(result["file"]))
 
+    def test_new_pause_profile_keeps_legacy_timeline_distinct(self):
+        raw = (Path(__file__).resolve().parents[1]/"Beispiele"/"Ansturm-Nord.json").read_text()
+        old = replay.parse(raw)
+        current = self.probe(draft=replay.draft())["file"]
+        self.assertEqual(current["start"],dict(old["start"],profile="studio327"))
+        self.assertEqual(current["choices"],old["choices"])
+        for key in replay.METRICS:
+            self.assertEqual(current["expected"][key],old["expected"][key],key)
+        for key in ("base","timeline"):
+            self.assertNotEqual(current["expected"][key],old["expected"][key],key)
+        current["expected"]["timeline"] = old["expected"]["timeline"]
+        self.assertEqual(self.probe(document=json.dumps(current))["differences"],["timeline"])
+        self.assertEqual(self.probe(document=raw)["file"],old)
+
     def test_exact_differences_instead_of_accepting_wrong_expected(self):
         file = self.probe(draft=replay.draft("gate"))["file"]
         file["expected"]["solved"] = 0

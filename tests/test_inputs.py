@@ -140,6 +140,10 @@ class InputGuidance(unittest.TestCase):
     def test_invalid_identifiers_cannot_select_another_record(self):
         for value in [True, 1.2, SECRET, [], None]:
             self.check_error("book", "RECORD_ID", "id", id=value, member_id=1)
+            for action, extra in (("book", dict(intent="book")), ("unbook", dict(intent="cancel", booking_id=1))):
+                command = dict(id=1, member_id=1, revision=0, request_id="kurs-auswahl", **extra)
+                for field in ("id", "member_id"):
+                    self.check_error(action, "RECORD_ID", field, **{**command, field:value})
             self.check_error("contract", "RECORD_ID", "tariff_id", member_id=1, tariff_id=value)
             self.check_error("contract", "RECORD_ID", "member_id", member_id=value, tariff_id=1)
         self.check_error("user", "USER_LOGIN", "login", login=SECRET+"@", role="member")

@@ -38,6 +38,15 @@ class Shifts(unittest.TestCase):
         with closing(connect(self.f.path)) as db:
             self.assertNotIn("shifts38",simulator.read(db,"sim.game2.Nord"))
 
+    def test_old_pause_profile_requires_fresh_lab(self):
+        with self.assertRaises(AppError):
+            self.control(replayProfile="unknown")
+        self.control()
+        self.control("cancel",revision=1)
+        with self.assertRaises(AppError):
+            self.control(revision=2,replayProfile="studio39")
+        self.assertEqual(self.control(revision=2)["attempts"],2)
+
     def test_start_replay_and_retry_after_manager_restart(self):
         initial=self.f.call()["events36"]["settings"]
         before=self.control(request_id="start-request-38")

@@ -511,6 +511,10 @@ def handle(db,ctx,op,d):
                    (site,*course_values(d)))
     elif op in ("book","unbook") and (staff or role=='member'):
         from . import member
+        if staff:
+            for field,label in (("id","Kurs"),("member_id","Mitglied")):
+                if field in d:
+                    selection(d,field,label)
         ensure(staff and {"id","member_id","intent","request_id","revision"}<=d.keys()
                and (op=="book" or "booking_id" in d),
                "Bitte die Seite neu laden, den Kursplan aktualisieren und die Teilnahme erneut auswählen.")

@@ -13,6 +13,12 @@ python -B scripts/dauerprobe329.py --seconds 18
 
 `--seconds` akzeptiert 1 bis 3.600 Sekunden. Die Probe misst sofort, anschließend jede Sekunde und zum Abschluss. Die Start- und Aufräumzeit kommt zur gewählten Dauer hinzu. Im erfolgreichen lokalen Kontrolllauf über 18 Sekunden wurden 19 Stichproben ohne Fehler oder ausgelassene Termine erfasst. Der Dienst wurde geordnet beendet. **Der 72-Stunden-Nachweis steht aus.**
 
+### Zeitlücken beim parallelen Kurzlauf einordnen
+
+`python -B scripts/kurzlauf351.py` startet zehn frische Dienste in fünf Paaren. Jeder Einsekundenlauf braucht zwei pünktliche Messungen. Bei einem Fehler geben der Kurzlauf und der Einzeltest nur festgelegte technische Angaben aus. Auch bei `phase=done` kann ein Termin fehlen. `firstLatencyMs` misst den ersten Prüfblock. `betweenMs` ist der Rest bis zum Beginn des zweiten Prüfblocks, einschließlich Protokollausgabe und Wartezeit. `secondLatencyMs` misst den zweiten Block und zählt nicht zum Abstand der beiden Starts.
+
+Der kontrollierte Zeittest erzeugt 2.092 ms Abstand auf zwei Wegen. Einmal dauert der erste Block selbst 2.092 ms. Einmal dauert er 120 ms und weitere 1.972 ms vergehen bis zur zweiten Messung. Beide Fälle zählen bei null Fachfehlern einen verpassten Termin und scheitern. Die ursprüngliche Windows-Meldung enthielt nur den Gesamtabstand. Ihre Ursache bleibt offen.
+
 ## Durchgehender Lauf über 72 Stunden
 
 Einen eigenen Testrechner mit freiem temporärem Speicher und geregelter Stromversorgung vorbereiten. Ruhezustand und geplante Unterbrechungen bei der Terminwahl berücksichtigen. Für die Ausgabe jedes Mal einen neuen Dateinamen außerhalb des Projektordners wählen. Die Shell kann eine vorhandene Datei bei der Umleitung überschreiben.

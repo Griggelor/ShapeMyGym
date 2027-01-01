@@ -12,6 +12,8 @@ import stat
 from . import diagnostics
 from .common import SITES, ensure
 
+BRAND = "brand.1."
+BRAND_ACK = "brand.receipt.1."
 PROFILE = "facility.1."
 PROFILE_LOG = "settings322.facility."
 PROFILE_ACK = "facility.receipt.1."
@@ -19,7 +21,7 @@ CASES = "altfall3222."
 OPS = "ops.v1."
 REMOTE = "remote.1."
 EDGE = "edge.1."
-SITE_PREFIXES = (PROFILE_LOG, PROFILE_ACK, CASES, OPS, REMOTE, EDGE)
+SITE_PREFIXES = (PROFILE_LOG, PROFILE_ACK, BRAND_ACK, CASES, OPS, REMOTE, EDGE)
 # Die vier Fortschrittsfelder gehören zur gesamten Laborinstallation.
 # Der getrennte Kontrollspeicher führt die Tabellen head und events.
 JOURNAL = "journal330."

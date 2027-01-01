@@ -29,13 +29,16 @@ class Client:
 
     def call(self,op,status=200,*,discard=False,origin=None,**data):
         if op not in ("link","signin","ticket","logout"):data["version"]=1
-        headers={"Origin":origin or self.origin,"Content-Type":"application/json"}
+        return self.request(op,json.dumps(data),status,origin=origin,discard=discard)
+
+    def request(self,op,body,status,*,media="application/json",origin=None,discard=False):
+        headers={"Origin":origin or self.origin,"Content-Type":media}
         if self.token:headers["X-Device"]=self.token
         host="127.0.0.1"
         connection=HTTPSConnection(host,self.port,timeout=30,context=self.ctx) if self.tls else HTTPConnection(
             host,self.port,timeout=30)
         with closing(connection) as conn:
-            conn.request("POST","/v1/"+op,json.dumps(data),headers)
+            conn.request("POST","/v1/"+op,body,headers)
             res=conn.getresponse()
             check(res.status==status,f"Gerätetest {op} · HTTP {res.status} statt {status}")
             if discard:return

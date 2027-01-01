@@ -2,7 +2,11 @@
 
 # ShapeMyGym 3.27.0
 
-**Studioverwaltung, Simulation und Mitglieder-App für den Eigenbetrieb.** Wo bilden sich zur Stoßzeit Warteschlangen? Wie kommt die Meldung über ein defektes Laufband vom Mitglied zum Serviceteam? Mit ShapeMyGym kannst du solche Abläufe in zwei virtuellen Studios durchspielen.
+**Fitnessstudios verwalten, Schichten spielen und Abläufe testen.** Mitglieder, Verträge, Beiträge und Kurse laufen in einer gemeinsamen Verwaltung zusammen. Über die App melden Mitglieder zum Beispiel ein defektes Gerät. Das Team kann die Meldung direkt mit einem Serviceauftrag verknüpfen.
+
+**Digitaler Zwilling und Simulation.** Was passiert, wenn zwei Gäste mit einer Freigabe durch den Eingang gehen? Spiele die Stoßzeit durch, vergleiche die Signale auf der Zeitachse und wiederhole dieselbe Schicht mit einer anderen Entscheidung. So wird aus einer Spielrunde ein Test für die nächste Version.
+
+**Schnittstellen und Hochverfügbarkeit.** Lokale Testpartner bilden Zutritt und Zahlung nach. Auf dem eigenen Server lassen sich Überwachung, Wiederanlauf und die kontrollierte Übergabe erproben. Automatische Übernahme, echte Partneranbindungen und der öffentliche App-Dienst sind Entwicklungsziele.
 
 **[Produktseite](site/index.html)** · [Funktionen](docs/Funktionen.md) · [Systemaufbau](docs/Systemaufbau.md) · [Tests](docs/Tests.md) · [Roadmap](ROADMAP.md) · [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md) · [Lizenz](LICENSE.md)
 
@@ -14,7 +18,13 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Testausgabe 3.27.0 R4
+## Testausgabe 3.27.0 R5
+
+Auf der [Startseite](site/index.html#schicht) kannst du direkt eine kurze Schicht mit drei Entscheidungen spielen. Sie nutzt ausschließlich Beispieldaten im Browser. Der vollständige Simulator bietet wiederholbare Schichten und ein eigenes Labor. Frühere Spielstände behalten ihre damaligen Pausenzeiten.
+
+Die [Runde R5](docs/Stabilisierung349.md) erweitert außerdem die App-Auskunft, den zentralen Konfigurationskatalog und die Prüfung verschiedener Verwaltungsstände.
+
+## Frühere Testausgabe 3.27.0 R4
 
 [Stabilisierung auf dem Weg zu 3.28](docs/Stabilisierung349.md) · [Aktuelles Backlog](docs/BACKLOG.md) · [Abnahmeplan](ROADMAP.md)
 

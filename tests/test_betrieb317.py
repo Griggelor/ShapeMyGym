@@ -6,6 +6,7 @@ from datetime import datetime,timezone,timedelta
 from pathlib import Path
 import tempfile
 import time
+from types import SimpleNamespace
 import secrets
 import unittest
 
@@ -148,6 +149,53 @@ class Report(unittest.TestCase):
                     self.assertFalse(row['dataFresh'])
                     self.assertFalse(row['fresh'])
         reports(now(),now())
+        self.assertFalse(ops.maintenance_fault(self.root))
+
+    def test_setup_retry_clears_only_the_recovered_task(self):
+        from betrieb317 import Maintenance
+        profile=secrets.token_hex(8)
+        (self.root/'profil.id').touch(mode=0o600)
+        (self.root/'profil.id').write_text(profile)
+        (self.root/'sicherung.aktiv').touch(mode=0o600)
+        folder=self.root/'sicherungen'
+        folder.mkdir(mode=0o700)
+        archive=folder/'test.studioarchiv'
+        archive.touch(mode=0o600)
+        worker=Maintenance(self.root,0,None)
+        worker.configured=True
+        worker.previous=((archive.name,0,archive.stat().st_mtime_ns),)
+        worker.next_check=time.monotonic()+3600
+        def finish(task,code):
+            worker.task=task
+            worker.process=SimpleNamespace(poll=lambda:code)
+            worker.tick()
+            worker.publish()
+        # Die vor Einrichtung begonnene Leerprobe endet erst nach dem Einrichten.
+        report=ops.recovery317._report()
+        report.update(code='BACKUP_EMPTY')
+        ops.recovery317._publish(self.root,profile,report)
+        finish('restore',1)
+        self.assertEqual(worker.task,'failure')
+        finish('restore',0)
+        self.assertEqual(worker.task,'failure')
+        report.update(ok=True,code='BACKUP_OK',ready=True,createdAt='2000-01-01T00:00:00Z',checked=1)
+        ops.recovery317._publish(self.root,profile,report)
+        finish('restore',0)
+        self.assertEqual(worker.task,'failure')
+        report.update(createdAt=now())
+        ops.recovery317._publish(self.root,profile,report)
+        finish('restore',0)
+        self.assertEqual(worker.task,'idle')
+        self.assertFalse(ops.maintenance_fault(self.root))
+        worker.mirror=self.root/'zweitziel'
+        finish('copy',1)
+        finish('restore',0)
+        self.assertEqual(worker.task,'failure')
+        self.assertTrue(ops.maintenance_fault(self.root))
+        store.write_report(self.root/store.INFO,dict(ok=True,code='OK',at=now(),latest=now(),
+            sameDevice=False,freeMiB=100,total=1,copied=1,unchanged=0,rejected=0,empty=0,kept=1,bytes=100))
+        finish('copy',0)
+        self.assertEqual(worker.task,'idle')
         self.assertFalse(ops.maintenance_fault(self.root))
 
     def test_maintenance_observes_committed_setup_after_restart(self):

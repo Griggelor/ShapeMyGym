@@ -53,23 +53,53 @@ function form(counts){
 function review(data,sections,month,api,run){
  const names=sections.map(k=>E(fields[k][0])+(k==='training'&&month?' · '+E(month):''));
  const m=dialog('Export prüfen',`<section class="pd-confirm">
-  <p>Du erhältst eine JSON-Datei mit folgenden Daten aus ${E(data.site)}.</p>
+  <p>Du erhältst die folgenden Daten aus ${E(data.site)}.</p>
   <ul>${names.map(x=>`<li>${x}</li>`).join('')}</ul>
-  <p>Die Datei ist unverschlüsselt. Bewahre sie an einem privaten Ort auf.</p>
+  <p>Große Auswahlen erhältst du in nummerierten Teilen bis 1,5 MiB. Speichere jeden Teil einzeln an einem privaten Ort. Die Dateien sind unverschlüsselt.</p>
+  <p>Postfach, Zahlungen und laufende Trainings sind nicht enthalten.</p>
+  <p id="pd-progress" role="status" hidden></p>
   <button class="primary" id="pd-download">JSON-Datei speichern</button>
   <button data-close>Auswahl ändern</button></section>`);
- const ok=m.querySelector('#pd-download');
+ const ok=m.querySelector('#pd-download'),progress=m.querySelector('#pd-progress');
+ let part=1,snapshot,totals;
+ const saved=Object.fromEntries(sections.map(k=>[k,0]));
  ok.onclick=()=>run(async()=>{
-   const r=await api('exportData',{sections,confirmed:true,...(month?{month}:{})});
+   let r;
+   try{
+     r=await api('exportData',{sections,confirmed:true,part,...(snapshot?{snapshot}:{}),...(month?{month}:{})})
+   }catch(err){
+     if(err.status===409&&m.open&&ok.isConnected){
+       progress.hidden=false;
+       progress.textContent='Der Stand hat sich geändert. Verwirf die bisherigen Teile und starte den Export erneut.';
+       ok.hidden=true
+     }
+     throw err
+   }
    if(!ok.isConnected||!m.open||document.hidden)return;
    if(r.version!==1||r.site!==data.site||r.month!==(month||undefined)||!r.data||
-     Object.keys(r.data).length!==sections.length||sections.some(k=>!Object.prototype.hasOwnProperty.call(r.data,k))){
+     r.part!==part||typeof r.more!=='boolean'||!/^[a-f0-9]{64}$/.test(r.snapshot)||snapshot&&r.snapshot!==snapshot||
+     !r.counts||Object.keys(r.data).length!==sections.length||sections.some(k=>
+       !Object.prototype.hasOwnProperty.call(r.data,k)||!Number.isSafeInteger(r.counts[k])||r.counts[k]<0||
+       totals&&r.counts[k]!==totals[k]||(k==='profile'?(part===1?!r.data[k]:r.data[k]!==null):!Array.isArray(r.data[k])))){
      toast('Die Antwort passt nicht zur Auswahl. Bitte aktualisieren.',true);return
+   }
+   const next={};
+   for(const k of sections)next[k]=saved[k]+(k==='profile'?Number(!!r.data[k]):r.data[k].length);
+   if(sections.some(k=>next[k]>r.counts[k])||r.more!==sections.some(k=>next[k]<r.counts[k])){
+     toast('Unvollständige Auswahl. Bitte den Export neu starten.',true);return
    }
    const text=JSON.stringify(r);
    if(new Blob([text]).size>1536*1024){toast('Bitte weniger Bereiche oder einen einzelnen Trainingsmonat wählen.',true);return}
-   await ui.download('ShapeMyGym-Daten.json',text,'application/json;charset=utf-8');
-   if(ok.isConnected)close()
+   const name=part===1&&!r.more?'ShapeMyGym-Daten.json':`ShapeMyGym-Daten-Teil-${part}.json`;
+   await ui.download(name,text,'application/json;charset=utf-8');
+   if(!ok.isConnected||!m.open)return;
+   if(!r.more){close();return}
+   snapshot=r.snapshot;totals=r.counts;Object.assign(saved,next);
+   progress.hidden=false;
+   progress.textContent=`Teil ${part} · Stand ${snapshot.slice(0,10)} · `+
+     sections.map(k=>`${fields[k][0]} ${saved[k]} von ${totals[k]}`).join(' · ');
+   part++;
+   ok.textContent=`Teil ${part} speichern`
  })
 }
 function submitRequest(data,previous,{api,run,update}){

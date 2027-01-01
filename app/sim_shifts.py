@@ -195,6 +195,8 @@ def _start(lab,data,body):
                             counter=profile["counter"],unstaffed=lab.life["unstaffed"]),
                         fingerprint=hashlib.sha256(encoded).hexdigest()[:20],baseline=_measure(lab),
                         steps=_seeded_plan(lab,code,seed),decisions=[],omitted=0,links310=[])
+    if "replayProfile" in body:
+        data["active"]["replayProfile"]=body["replayProfile"]
     state["shifts38"]=data
     lab.emit("series.start",dict(id=data["attempts"],kind=code,seed=seed,minutes=duration))
 
@@ -204,6 +206,10 @@ def control(lab,body):
     data=state.get("shifts38") or _blank()
     act=body.get("action")
     fields={"cmd","action","revision","code"}
+    if act=="start" and body.get("replayProfile")=="studio39":
+        ensure(not data["attempts"] and not state["elapsed"] and sim_events.settings(lab)["mode"]=="test",
+               "Frischer Laborstand erforderlich.")
+        fields.add("replayProfile")
     ensure(not state["running"],"Zuerst die Spieluhr pausieren.")
     ensure(act in ("start","next","finish","cancel") and set(body)==(fields|{"seed"} if act=="start" else fields),
            "Aktion und Felder der Schichtserie prüfen.")

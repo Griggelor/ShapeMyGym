@@ -433,9 +433,9 @@
           74,
           75,
           135,
-          222,
-          231,
-          255
+          227,
+          236,
+          260
         ]
       },
       "owner": "Backend",
@@ -792,6 +792,7 @@
         "app.common",
         "app.facility",
         "app.settings322",
+        "app.storage3223",
         "base64",
         "hashlib",
         "json",
@@ -2967,13 +2968,14 @@
         "app.common",
         "app.member",
         "app.operations",
+        "hashlib",
         "re"
       ],
       "locations": {
         "execute": [
-          29,
-          31,
-          51
+          30,
+          32,
+          52
         ]
       },
       "owner": "Backend",
@@ -3529,8 +3531,10 @@
         "CATALOG_VERSION",
         "DEFAULT_LABELS",
         "FORMAT",
+        "INTERNAL_PROCESS",
         "LIMIT",
         "MAX_REVISION",
+        "PROCESS_REFERENCES",
         "PROFILE_BYTES",
         "RULES"
       ],
@@ -3545,14 +3549,14 @@
       ],
       "locations": {
         "execute": [
-          111,
-          171,
+          139,
           195,
-          201,
-          205
+          219,
+          225,
+          229
         ],
         "one": [
-          98
+          126
         ]
       },
       "owner": "Backend",
@@ -3560,10 +3564,18 @@
         "meta"
       ],
       "variables": [
+        "NOTIFY_SOCKET",
         "SHAPEMYGYM_APP_CERT",
         "SHAPEMYGYM_APP_KEY",
         "SHAPEMYGYM_BACKUP_PYTHON",
-        "SHAPEMYGYM_DB"
+        "SHAPEMYGYM_CONTROL_NOTIFY",
+        "SHAPEMYGYM_DB",
+        "SHAPEMYGYM_MCP_TOKEN",
+        "SHAPEMYGYM_MOLLIE_TEST_KEY",
+        "SHAPEMYGYM_SYSTEM_PYTHON",
+        "SHAPEMYGYM_TWIN_KEY",
+        "SHAPEMYGYM_WATCH_RESTART",
+        "WATCHDOG_PID"
       ]
     },
     "app/sim_actions.py": {
@@ -3876,7 +3888,8 @@
         "ERROR",
         "FORMAT",
         "LIMIT",
-        "METRICS"
+        "METRICS",
+        "PROFILE"
       ],
       "imports": [
         "app.common",
@@ -3892,7 +3905,7 @@
       ],
       "locations": {
         "TemporaryDirectory": [
-          187
+          189
         ]
       },
       "owner": "Studio und Labor"
@@ -3998,6 +4011,8 @@
     "app/storage3223.py": {
       "constants": [
         "AREAS",
+        "BRAND",
+        "BRAND_ACK",
         "CASES",
         "EDGE",
         "JOURNAL",
@@ -4026,17 +4041,17 @@
       ],
       "locations": {
         "execute": [
-          77,
-          90,
-          96,
-          112,
-          113,
+          79,
+          92,
+          98,
           114,
           115,
-          159,
-          160,
-          164,
-          166
+          116,
+          117,
+          161,
+          162,
+          166,
+          168
         ]
       },
       "owner": "Backend",
@@ -4095,9 +4110,9 @@
           507,
           508,
           510,
-          521,
-          526,
-          533
+          525,
+          530,
+          537
         ],
         "one": [
           22,
@@ -4827,7 +4842,7 @@
           54
         ],
         "remove_status": [
-          121
+          126
         ]
       },
       "owner": "Backend",
@@ -5865,7 +5880,7 @@
       ],
       "locations": {
         "dynamicCall": [
-          66
+          82
         ]
       },
       "owner": "Mitglieder-App"
@@ -6628,6 +6643,68 @@
       },
       "version": 1
     },
+    "process": {
+      "NOTIFY_SOCKET": {
+        "internal": true,
+        "owner": "anlauf320",
+        "scope": "Dienstaufsicht"
+      },
+      "SHAPEMYGYM_APP_CERT": {
+        "internal": false,
+        "owner": "mobile",
+        "scope": "Prozess"
+      },
+      "SHAPEMYGYM_APP_KEY": {
+        "internal": false,
+        "owner": "mobile",
+        "scope": "Prozess"
+      },
+      "SHAPEMYGYM_BACKUP_PYTHON": {
+        "internal": false,
+        "owner": "server_backup",
+        "scope": "Prozess"
+      },
+      "SHAPEMYGYM_CONTROL_NOTIFY": {
+        "internal": true,
+        "owner": "monitor317",
+        "scope": "Kontrollstelle"
+      },
+      "SHAPEMYGYM_DB": {
+        "internal": false,
+        "owner": "db",
+        "scope": "Prozess"
+      },
+      "SHAPEMYGYM_MCP_TOKEN": {
+        "internal": true,
+        "owner": "mcp_stdio",
+        "scope": "Assistenz"
+      },
+      "SHAPEMYGYM_MOLLIE_TEST_KEY": {
+        "internal": true,
+        "owner": "finance_mollie",
+        "scope": "Zahlungstest"
+      },
+      "SHAPEMYGYM_SYSTEM_PYTHON": {
+        "internal": true,
+        "owner": "linux-python",
+        "scope": "Linux-Start"
+      },
+      "SHAPEMYGYM_TWIN_KEY": {
+        "internal": true,
+        "owner": "twin_feed",
+        "scope": "Spiegelung"
+      },
+      "SHAPEMYGYM_WATCH_RESTART": {
+        "internal": true,
+        "owner": "server315",
+        "scope": "Dienststart"
+      },
+      "WATCHDOG_PID": {
+        "internal": true,
+        "owner": "anlauf320",
+        "scope": "Dienstaufsicht"
+      }
+    },
     "profiles": {
       "fields": {
         "days": {
@@ -6648,6 +6725,24 @@
           "title": "Anzeigename",
           "unit": "Zeichen"
         },
+        "photoLimits.member": {
+          "default": 8,
+          "kind": "integer",
+          "maximum": 8,
+          "minimum": 1,
+          "purpose": "Obergrenze für Hinweisfotos eines Mitglieds am Standort",
+          "title": "Fotos je Mitglied",
+          "unit": "Fotos"
+        },
+        "photoLimits.site": {
+          "default": 24,
+          "kind": "integer",
+          "maximum": 24,
+          "minimum": 1,
+          "purpose": "Obergrenze für alle gespeicherten Hinweisfotos am Standort",
+          "title": "Fotos je Standort",
+          "unit": "Fotos"
+        },
         "unstaffed": {
           "default": false,
           "kind": "boolean",
@@ -6667,6 +6762,15 @@
       },
       "version": "shapemygym.standort/1"
     },
+    "startupReferences": [
+      "SHAPEMYGYM_APP_CERT",
+      "SHAPEMYGYM_APP_KEY",
+      "SHAPEMYGYM_BACKUP_PYTHON",
+      "SHAPEMYGYM_DB",
+      "SHAPEMYGYM_MCP_TOKEN",
+      "SHAPEMYGYM_SYSTEM_PYTHON",
+      "SHAPEMYGYM_TWIN_KEY"
+    ],
     "storage": {
       "areas": {
         "audit": {
@@ -6706,8 +6810,10 @@
       },
       "prefixes": [
         "facility.1.",
+        "brand.1.",
         "settings322.facility.",
         "facility.receipt.1.",
+        "brand.receipt.1.",
         "altfall3222.",
         "ops.v1.",
         "remote.1.",

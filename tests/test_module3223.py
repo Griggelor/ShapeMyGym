@@ -38,6 +38,25 @@ class Boundaries(unittest.TestCase):
             self.assertIn(path,self.report['files'])
         self.assertIn('contracts',self.report['files']['app/studio.py']['tables'])
 
+    def test_configuration_inventory(self):
+        for key in ("photoLimits.site","photoLimits.member","brand.1.","brand.receipt.1.",
+                    "SHAPEMYGYM_CONTROL_NOTIFY","SHAPEMYGYM_WATCH_RESTART","SHAPEMYGYM_SYSTEM_PYTHON"):
+            report=deepcopy(self.report)
+            reg=report["registry"]
+            if key.startswith("photoLimits."):
+                del reg["profiles"]["fields"][key]
+            elif key.startswith("brand."):
+                reg["storage"]["prefixes"].remove(key)
+            else:
+                self.assertTrue(reg["process"].pop(key)["internal"])
+            self.assertTrue(scan.problems(report),key)
+        report=deepcopy(self.report)
+        report["files"]["server315.py"]["variables"].append("SHAPEMYGYM_BEISPIEL")
+        self.assertIn("Unbekannte Startvariable SHAPEMYGYM_BEISPIEL",scan.problems(report))
+        report=deepcopy(self.report)
+        report["registry"]["startupReferences"].append("SHAPEMYGYM_BEISPIEL")
+        self.assertTrue(scan.problems(report))
+
     def test_registered_storage_markers(self):
         registry=self.report["registry"]["storage"]
         self.assertEqual(registry["journal"],dict(owner="kontrolljournal330",scope="instance",keys={

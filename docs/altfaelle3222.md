@@ -46,7 +46,7 @@ Der Archivbericht zählt alle Abschlüsse ohne technischen Nachweis und separat 
 
 Die Fachtests starten unter Linux mit `sh linux-python.sh -B -m unittest discover -s tests -p test_altfaelle3222.py -v`. Sie prüfen unter anderem die konkurrierende Bearbeitung über zwei Dienstobjekte auf demselben Rechner, den Abbruch eines Schreibvorgangs und das Rückspiel in einer temporären Kopie. [aktueller Prüfstand](../STATUS.md)
 
-Die Fallliste wird bei jedem Abruf aus dem aktuellen Standortbestand abgeleitet. Sie ist keine unveränderliche Momentaufnahme über mehrere Seiten. Große Bestände, eine unabhängige Zweitablage und die Übernahme auf einen zweiten physischen Rechner bleiben eigene Prüfpunkte.
+Die Fallliste wird bei jedem Abruf aus dem aktuellen Standortbestand abgeleitet. Beim Blättern sendet der Manager den Auskunftsstand (`snapshot`) mit. Haben sich Standort, Filter, Zähler oder die angezeigten Fälle geändert, meldet der Server HTTP 409. Über **Liste neu laden** auf Seite 1 beginnen. Die Prüfung umfasst keine nachträgliche Rekonstruktion früherer Pausen oder Verträge ohne ursprüngliche Referenz. Große Bestände, eine unabhängige Zweitablage und die Übernahme auf einen zweiten physischen Rechner bleiben eigene Prüfpunkte.
 
 ### Lastprobe mit vielen Altfällen
 
@@ -58,3 +58,5 @@ Die Fallliste wird bei jedem Abruf aus dem aktuellen Standortbestand abgeleitet.
 | Sued | 1 | 1 | 250 Byte | 1,46 ms |
 
 Die Werte stammen aus einem lokalen Linux-Testlauf mit weiteren parallelen Tests. Sie sind keine zugesicherte Antwortzeit. Bei sehr großen Beständen bleibt die Auswertung der Unterlagen für sämtliche Fälle pro Listenabruf ein möglicher Engpass.
+
+Der Fachtest für die Übernahme enthält 18 offene Fälle pro Studio vor der Migration des älteren Schemas ohne Standortverknüpfungen. Nach der Prüfung eines Nord-Falls, einem veralteten Seitenwechsel und dem Rückspiel sind alle 17 offenen Fälle in Nord und alle 18 in Sued genau einmal vorhanden. Der Klärverlauf bleibt erhalten. Vertragsreferenzen und Pausendaten stimmen mit dem Ausgangsbestand überein.

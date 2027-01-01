@@ -44,7 +44,7 @@ function answer(raw){
  }
  else if(op==='ticket')payload={qr:['01','10'],ttl:60};
  else if(op==='privacy')payload={version:1,site:'Nord',at:clubSample.home.at,counts:{profile:1,contracts:1,training:12,bookings:1},request:null};
- else if(op==='exportData')payload={version:1,site:'Nord',at:clubSample.home.at,data:{profile:{name:'Mara Test',email:'',birth:''}}};
+ else if(op==='exportData')payload={version:1,part:body.part,more:false,counts:{profile:1},snapshot:'a'.repeat(64),site:'Nord',at:clubSample.home.at,data:{profile:{name:'Mara Test',email:'',birth:''}}};
  else if(op==='file'){files.push(body);payload={ok:true}}
  else if(op==='receipt')payload={device:'Interner Antwortfehler'};
  else {status=401;payload={error:'Sitzung beendet.'}}

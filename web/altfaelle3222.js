@@ -23,12 +23,12 @@ function open(){
    if(current()){
     caught(err);
     panel.innerHTML='<p>Bitte den aktuellen Stand prüfen.</p><button class="sm">Liste neu laden</button>';
-    panel.querySelector('button').onclick=()=>list();
+    panel.querySelector('button').onclick=()=>{page=1;list()};
    }
   }finally{if(current())panel.removeAttribute('aria-busy')}
  }
- function list(){
-  run('List',{page,status},data=>{
+ function list(snapshot){
+  run('List',{page,status,...(snapshot?{snapshot}:{})},data=>{
    page=data.page;
    panel.innerHTML=`<p>Bei diesen Verträgen fehlt der technische Abschlussnachweis. Den ursprünglichen Auftrag nicht wiederholen.</p>
     <div class="row">${Object.entries(labels).map(([k,label])=>`<button type="button" class="sm ${status===k?'primary':''}" aria-pressed="${status===k}" data-filter="${k}">${label} · ${data.counts[k]}</button>`).join('')}</div>
@@ -38,7 +38,7 @@ function open(){
     <div class="row between"><button data-next="-1" ${page<=1?'disabled':''}>Zurück</button>
      <span>Seite ${page} von ${data.pages}</span><button data-next="1" ${page>=data.pages?'disabled':''}>Weiter</button></div>`;
    panel.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{status=b.dataset.filter;page=1;list()});
-   panel.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{page+=+b.dataset.next;list()});
+   panel.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{page+=+b.dataset.next;list(data.snapshot)});
    panel.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>detail(+b.dataset.alt));
   });
  }
@@ -66,7 +66,7 @@ function open(){
      <button type="submit" class="primary">Prüfung abschließen</button></form>`:''}
     <p class="small muted">Die fachliche Prüfung ersetzt den fehlenden technischen Nachweis nicht.</p>
     ${d.history.length?'<h3>Klärverlauf</h3>':''}${d.history.map(h=>`<p class="small">${E(when(h.at))} · ${E(h.actor)} · ${actions[h.action]} · ${E(h.owner)} ${h.due?day(h.due):''}</p>`).join('')}`;
-   panel.querySelector('[data-back]').onclick=list;
+   panel.querySelector('[data-back]').onclick=()=>list();
    let submitting=false;
    function save(fields){
     if(submitting)return;

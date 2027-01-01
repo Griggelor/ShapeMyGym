@@ -1,7 +1,7 @@
 """Vollständiger Abgleich frischer Kopien und bisheriger Selbsttest nach der Einrichtung."""
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 from hashlib import sha256
-from io import StringIO
+from io import BytesIO, StringIO
 import os
 from pathlib import Path
 import stat
@@ -11,6 +11,42 @@ import unittest
 
 from scripts import check_portable as check
 from tests.ersatz import substitute
+
+
+class Abschaltung(unittest.TestCase):
+    def test_parallel_service_reports_all_phases(self):
+        output = StringIO()
+        with redirect_stdout(output), TemporaryDirectory() as tmp:
+            check.check_start(Path(tmp).resolve(), parallel=True)
+        report = output.getvalue()
+        for label in ("Start", "Fachabfrage parallel", "Abschaltung", "Nachprüfung"):
+            self.assertRegex(report, rf"OK  {label} in [0-9]+\.[0-9]{{3}} s")
+        self.assertNotIn(tmp, report)
+        self.assertNotIn("127.0.0.1", report)
+
+    def test_locked_missing_or_incomplete_state_rejected(self):
+        with TemporaryDirectory() as tmp:
+            db = Path(tmp).resolve()/"prüfen.sqlite3"
+            with self.assertRaises(check.sqlite3.OperationalError):
+                check.check_closed(db, [])
+            self.assertFalse(db.exists())
+            with closing(check.sqlite3.connect(db)) as conn:
+                conn.execute("CREATE TABLE beispiel(wert)")
+                conn.execute("BEGIN IMMEDIATE")
+                with self.assertRaises(check.sqlite3.OperationalError):
+                    check.check_closed(db, [])
+            wrong = BytesIO(b'{"ctx":{"site":"Nord","demo":true},"members":[1]}')
+            with self.assertRaises(check.CheckError):
+                check.check_closed(db, [("Sued", wrong)])
+            check.check_closed(db, [])
+
+    def test_no_exception_contents_in_phase(self):
+        for label in ("Start", "Fachabfrage parallel", "Abschaltung", "Nachprüfung", "Aufräumen"):
+            with self.assertRaises(check.CheckError) as err:
+                with check.phase(label):
+                    raise TimeoutError("Vertraulicher Testpfad")
+            self.assertIn(label, str(err.exception))
+            self.assertNotIn("Testpfad", str(err.exception))
 
 
 class Paketstand(unittest.TestCase):
@@ -82,6 +118,18 @@ class Paketstand(unittest.TestCase):
         self.assertEqual(len(set(starts)), 2)
         self.assertFalse(any(f.exists() for f in starts))
         self.assertIn("Durchlauf 2 von 3", self.output.getvalue())
+
+    def test_fifty_isolated_parallel_runs_and_cleanup(self):
+        starts = []
+        def start(folder, *, parallel):
+            self.assertTrue(parallel)
+            self.assertTrue(folder.is_dir())
+            starts.append(folder)
+        with substitute(check, "check_start", start):
+            self.assertEqual(check.main(["--parallel", "--durchlaeufe", "50"]), 0)
+        self.assertEqual(len(set(starts)), 50)
+        self.assertFalse(any(f.exists() for f in starts))
+        self.assertEqual(self.output.getvalue().count("OK  Aufräumen in "), 50)
 
     def test_timeout_removes_process_without_printing_its_command(self):
         events = []

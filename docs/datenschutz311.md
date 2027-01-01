@@ -17,7 +17,13 @@ Im Mitgliederportal mit dem Testkonto **mitglied** anmelden und die Mitglieder-A
 
 Die Datei enthält zusätzlich Version, Standort, Erstellungszeit und gegebenenfalls den Trainingsmonat. Der Export deckt die ausgewählten App-Bereiche ab. Er umfasst beispielsweise keine Zahlungsunterlagen, externen Partnerdaten, Postfachinhalte oder aktiven Trainingseinheiten. Er ist keine vollständige Auskunft über alle Datenbestände. Die Übersicht und der tatsächliche Export lesen zu unterschiedlichen Zeitpunkten. Inzwischen können sich die Zahlen ändern.
 
-Die Grenze beträgt 1,5 MiB (1.572.864 Byte kompaktes UTF-8). Bei Überschreitung wird keine gekürzte Datei geschrieben. Bereiche getrennt und Trainingsmonate einzeln abrufen. Ist selbst ein einzelner Teil zu groß, muss das Studio den Fall separat prüfen.
+## Zusammengehörige Teile speichern
+
+Jede Datei enthält höchstens 1,5 MiB (1.572.864 Byte kompaktes UTF-8). Bei größeren Auswahlen bietet die App nach jeder Datei den nächsten Teil an, auch innerhalb eines Trainingsmonats. Die Ansicht zeigt die bisher übergebenen und gesamten Einträge je Bereich. Jeden Teil einzeln speichern und auf dem Gerät unterschiedliche Dateinamen wählen, falls der Speicherdialog denselben Namen vorschlägt.
+
+Alle Teile einer Auswahl enthalten denselben Auskunftsstand (`snapshot`), die Inhaltsübersicht (`counts`), ihre laufende Nummer (`part`) und den Hinweis auf weitere Teile (`more`). Die Erstellungszeit `at` gilt für den einzelnen Abruf. Die Reihen eines Bereichs in Reihenfolge der Teile zusammenführen. Ein ausgewähltes Profil steht in Teil 1, danach steht dort `null`. Erst wenn `more` falsch ist und Anzahl sowie Nummern stimmen, ist die Auswahl vollständig.
+
+Der Server prüft pro Abruf die freigegebenen Felder für dasselbe Mitglied, den Standort, die Reihenfolge der Bereiche und den Trainingsmonat. Er speichert keine Kopie des Exports. Verändert sich die Auswahl etwa durch eine neue Kursbuchung, meldet der Server HTTP 409. Dann alle bisherigen Teile verwerfen und ab Teil 1 neu beginnen. Nach einem Verbindungsabbruch kann ein unveränderter Teil erneut angefragt werden.
 
 ## Löschung beantragen
 
@@ -34,13 +40,13 @@ Die App verwendet die Mitglieder-API v1 und den angemeldeten Standort. Das gekop
 | Aufruf | Nutzdaten und Ergebnis |
 |---|---|
 | `member.privacy` · `/v1/privacy` | Keine weiteren Felder. Liefert Zähler und optional ID, Eingangszeit, Status und Lesestand des letzten Antrags. |
-| `member.exportData` · `/v1/exportData` | `sections` mit ein bis vier unterschiedlichen Bereichsschlüsseln und `confirmed: true`, optional `month` im Format JJJJ-MM bei Training. Die Auswahl steht unter `data`. |
+| `member.exportData` · `/v1/exportData` | `sections` mit ein bis vier unterschiedlichen Bereichsschlüsseln und `confirmed: true`, optional `month` im Format JJJJ-MM bei Training. Mit `part` 1 beginnen, danach die nächste Nummer und `snapshot` aus der Antwort mitsenden. Die Auswahl steht unter `data`. Ältere Clients ohne `part` erhalten wie bisher eine vollständige Datei oder einen Größenfehler. |
 | `member.deletion` · `/v1/deletion` | `confirmed: true`, `request_id` und `previous` mit 0 oder der ID des zuletzt geschlossenen Antrags. Liefert Vorgangsnummer und Version. Bei identischer Wiederholung zusätzlich `duplicate: true`. |
 
 Der Manager schreibt Nachricht mit `requestType=deletion`, Postfachindex, letzten Antragsverweis, Beleg und Audit in einer Transaktion. Er prüft für den Status zusätzlich die Kontobindung und den Postfachindex. Ein gleicher Betreff allein zählt nicht. Bei einer Verbindungsunterbrechung über **Speicherstand prüfen** den Beleg mit `member.receipt` abrufen. Das Audit vermerkt die Erstellung der Auswahl bzw. die Antragsnummer. Es enthält keine Dateiinhalte und bescheinigt keinen erfolgreichen Speichervorgang auf dem Endgerät.
 
 ### Wiederholbare Prüfungen
 
-- `sh linux-python.sh -B -m unittest tests.test_privacy311` lief mit 12 von 12 Testfällen erfolgreich. Getestet wurden unter anderem Nord und Sued mit gleicher E-Mail, Rollengrenzen, ein Jahreswechsel, die exakte Bytegrenze, vier gleichzeitige Aufträge, ein erzwungener Datenbankfehler, Wiederanlauf, Freigabe und ein gekoppelter lokaler HTTP-Client einschließlich Widerruf.
+- `sh linux-python.sh -B -m unittest tests.test_privacy311` lief mit 14 von 14 Testfällen erfolgreich. Getestet wurden unter anderem Nord und Sued mit gleicher E-Mail, Rollengrenzen, ein Jahreswechsel, 1.572.863, 1.572.864 und 1.572.865 UTF-8-Bytes mit 260 abgeschlossenen Einheiten, eine zusätzliche Buchung zwischen Abrufen, vier gleichzeitige Aufträge, ein erzwungener Datenbankfehler, Wiederanlauf, Freigabe und ein gekoppelter lokaler HTTP-Client einschließlich Widerruf.
 - `sh linux-python.sh -B tests/browser/run.py --privacy` prüft 12 Gruppen. Unter Linux mit Qt WebEngine bestanden alle 12 bei 320, 395 und 1.400 Pixeln Breite. Die Probe erfasst den Download im Arbeitsspeicher, verwirft nach der Antragsspeicherung gezielt die erste Antwort und prüft den Wiederanlauf per Beleg.
 - Die Prüfungen belegen weder ein Speichern auf physischen Android- oder iOS-Geräten noch eine Store-Freigabe.

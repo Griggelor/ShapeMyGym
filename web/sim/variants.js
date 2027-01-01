@@ -73,7 +73,7 @@ window.createVariants=()=>{
    const [name,n]=obj.name.split(' ');
    if(!categories.includes(name)||!/^[1-9][0-9]{0,2}$/.test(n)||obj.name!==name+' '+n)fail();
    const fields=['site','day','profile','code','seed','remote'],base=obj.runs[0]?.start;
-   if(!shape(base,fields)||base.day!=='2026-12-01'||base.profile!=='studio39'||
+   if(!shape(base,fields)||base.day!=='2026-12-01'||!['studio39','studio327'].includes(base.profile)||
       typeof base.remote!=='boolean'||!Number.isInteger(base.seed)||base.seed<1||base.seed>999999)fail();
    if(base.site!==state.site)throw Error('Die Sammlung gehört zu einem anderen Standort.');
    const plan=state.series.plans.find(p=>p.code===base.code);

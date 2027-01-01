@@ -47,7 +47,9 @@ Bei einer beabsichtigten Änderung zuerst die betroffenen Grenzen und Berechtigu
 
 ## Speicherorte und Kompatibilität
 
-[Die zentrale Speicherverwaltung](../app/storage3223.py) bündelt die Speicherpräfixe für aktuelle Profile, Profilhistorie, Quittungen, Betriebsdaten und Klärvermerke sowie die Fotoanzahlgrenzen. Die Fachmodule behalten die inhaltliche Prüfung. Unter `registry.storage.prefixes` stehen auch die Präfixe für Ferndienst, Standortgeräte und das Kontrolljournal.
+[Die zentrale Speicherverwaltung](../app/storage3223.py) bündelt die Speicherpräfixe für aktuelle Profile, Profilhistorie, Quittungen, Betriebsdaten und Klärvermerke sowie die Fotoanzahlgrenzen. Die Fachmodule behalten die inhaltliche Prüfung. Unter `registry.storage.prefixes` stehen auch die Präfixe für Studioauftritt und dessen Quittung, Ferndienst, Standortgeräte und Kontrolljournal.
+
+Seit R5 enthält `registry.profiles.fields` alle vier Grundfelder sowie die Fotogrenzen pro Standort und Mitglied. Die Startreferenzen in `registry.process` nennen Zuständigkeit und Geltungsbereich. Nur vier sind im Prozesskatalog der Leitung als Ja/Nein-Angabe sichtbar. Acht weitere sind intern. Die Prüfung gleicht die deklarierten Namen mit den Python-Anwendungen ab und erfasst zusätzlich Projektvariablen aus Hilfsskripten und Startdateien. Werte werden dafür nie abgefragt. Für neue Startschalter vollständige, feste Variablennamen verwenden und die Zuständigkeit in `app/settings322.py` ergänzen.
 
 | Präfix | Geltungsbereich | Inhalt |
 | --- | --- | --- |

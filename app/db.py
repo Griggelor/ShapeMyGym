@@ -200,14 +200,14 @@ def check_site_keys(db, *, preparing_restore=False):
                          allowed).fetchone()
         ensure(not bad, message, code="START_VERSION")
     from . import branding
-    for prefix in (store.PROFILE,"brand.1."):
+    for prefix in (store.PROFILE,store.BRAND):
         with closing(db.cursor()) as cursor:
             for key,raw in cursor.execute("SELECT key,value FROM meta WHERE key GLOB ?",(prefix+"*",)):
                 site=key[len(prefix):]
                 ensure(site in SITES, message, code="START_VERSION")
-                if prefix == "brand.1.":
+                if prefix == store.BRAND:
                     branding.stored(site,raw)
-    for prefix in (store.PROFILE_ACK,store.PROFILE_LOG,"brand.receipt.1.",store.CASES,store.OPS,store.REMOTE,store.EDGE):
+    for prefix in store.SITE_PREFIXES:
         allowed = SITES + ("all",) if prefix == store.OPS else SITES
         exclude = " AND key NOT GLOB ?"*len(allowed)
         bad = db.execute("SELECT 1 FROM meta WHERE key GLOB ?" + exclude + " LIMIT 1",

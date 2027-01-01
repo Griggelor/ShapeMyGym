@@ -12,21 +12,39 @@ sys.path.insert(0,str(ROOT))
 from scripts import dauernachweis330 as proof, dauerstand344 as status
 
 
+def diagnostics(data):
+    """Nur feste Phasen und Messwerte des Einsekundenlaufs, keine Konsolentexte."""
+    try:
+        rows=[json.loads(line) for line in data.splitlines()]
+        last=rows[-1]
+        keys=("samples","errors","missedSamples","maxGapMs","maxClockDriftMs","setupMs","shutdownMs")
+        stats={k:last[k] for k in keys if type(last.get(k)) is int}
+        if last.get("phase") in ("start","setup","measurement","finish","stop","cleanup","source","timing","done","cancelled"):
+            stats["phase"]=last["phase"]
+        if type(last.get("cleanStop")) is bool:
+            stats["cleanStop"]=last["cleanStop"]
+        failures=last.get("failures")
+        if isinstance(failures,dict):
+            stats["failures"]={k:failures[k] for k in ("process","service","Nord","Sued")
+                               if type(failures.get(k)) is int}
+        samples=[row for row in rows if row.get("event")=="sample"]
+        for label,row in zip(("firstLatencyMs","secondLatencyMs"),samples):
+            if type(row.get("latencyMs")) is int:
+                stats[label]=row["latencyMs"]
+        if len(samples)==2 and "firstLatencyMs" in stats and type(samples[1].get("gapMs")) is int:
+            # Zwischen den Messungen liegen auch Protokollausgabe und Wartezeit.
+            stats["betweenMs"]=samples[1]["gapMs"]-stats["firstLatencyMs"]
+        return stats
+    except (ValueError,TypeError,IndexError,AttributeError):
+        return {}
+
+
 def sample(_):
     cmd=[sys.executable,"-B",str(ROOT/"scripts/dauerprobe329.py"),"--seconds","1"]
     result=subprocess.run(cmd,cwd=ROOT,capture_output=True,timeout=120)
     data=result.stdout
     if result.returncode:
-        # Ausschließlich neutrale Zähler. Keine fremden Texte oder Pfade.
-        try:
-            last=json.loads(data.splitlines()[-1])
-            keys=("samples","errors","missedSamples","maxGapMs","maxClockDriftMs")
-            stats={k:last[k] for k in keys if type(last.get(k)) is int}
-            if last.get("phase") in ("start","setup","measurement","finish","stop","cleanup","source","timing"):
-                stats["phase"]=last["phase"]
-        except (ValueError,TypeError,IndexError,AttributeError):
-            stats={}
-        raise ValueError(f"Dienstlauf fehlgeschlagen {stats}")
+        raise ValueError(f"Dienstlauf fehlgeschlagen {diagnostics(data)}")
     report=proof.verify(BytesIO(data),short=True)
     if report["samples"]!=2 or report["continuous72h"]:
         raise ValueError("Kein gültiger Kurzlauf.")

@@ -34,7 +34,7 @@ window.createRehearsal=({read,api,guard,measures})=>{
  function initial(code){
     const plan=read().series.plans.find(p=>p.code===code),seed=$('rpSeed');
     if(!plan||!seed?.reportValidity())return;
-    return {format:'studio.replay.1',start:{site:read().site,day:'2026-12-01',profile:'studio39',code,
+    return {format:'studio.replay.1',start:{site:read().site,day:'2026-12-01',profile:'studio327',code,
       seed:seed.valueAsNumber,remote:$('rpShift').value==='remote'},
       choices:plan.steps.filter(s=>s.type==='scene').map(s=>({minute:s.offset,event:s.kind,action:$('rpStyle').value}))}
  }
@@ -145,7 +145,7 @@ window.createRehearsal=({read,api,guard,measures})=>{
   dialog.classList.add('rpWide');
   dialog.querySelector('.section-title h2').textContent='Schichtstudio · '+title(start.code)+' · '+variants.label(model);
   dialog.querySelector('.dialogbody').innerHTML=`<div class="rpHead">
-    <div><b>${esc(start.site)} · ${start.remote?'Ferndienst':'Vor Ort'}</b><small>01.12.2026 · Startwert ${start.seed} · Isolierte Probe</small></div>
+    <div><b>${esc(start.site)} · ${start.remote?'Ferndienst':'Vor Ort'}</b><small>01.12.2026 · Startwert ${start.seed} · Isolierte Probe${start.profile==='studio39'?' · Historische Pausenwertung':''}</small></div>
     <div class="questTools">${difference()}${button('retry','Erneut prüfen','sm','refresh')}${button('save','Probe speichern','sm','save')}</div></div>
     ${variants.bar()}${variants.finish(model)}
     <div class="rpGrid">

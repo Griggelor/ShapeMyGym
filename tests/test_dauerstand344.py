@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from scripts import dauerprobe329 as trial, dauerstand344 as view
+from scripts import dauerprobe329 as trial, dauerstand344 as view, kurzlauf351
 from tests.ersatz import substitute
 
 
@@ -135,11 +135,7 @@ class Dauerstand(unittest.TestCase):
             proc = subprocess.run([sys.executable, "-B", "scripts/dauerprobe329.py", "--seconds", "1"],
                                   cwd=trial.ROOT, stdout=target, stderr=subprocess.PIPE, timeout=120)
         if proc.returncode:
-            # Nur die festgelegten Zähler und Phase, nie Konsolentexte oder Startadressen.
-            rows = self.path.read_bytes().splitlines()
-            result = json.loads(rows[-1]) if rows else {}
-            self.fail(str({key: result.get(key) for key in
-                           ("phase", "samples", "errors", "missedSamples", "cleanStop", "maxGapMs", "failures")}))
+            self.fail(str(kurzlauf351.diagnostics(self.path.read_bytes())))
         with self.path.open("rb") as stream:
             self.assertEqual(view.proof.verify(stream, short=True)["samples"], 2)
         for arg in (self.path, self.base / "UnbekannterTestpfad", "--NurTest"):

@@ -163,7 +163,8 @@ def _public(case):
 def _list(db,site,history,data):
     status = data.get('status','open')
     page = data.get('page',1)
-    ensure(data.keys() <= {'status','page'} and status in ('open','due','done','all') and _id(page))
+    ensure(data.keys() <= {'status','page','snapshot'} and status in ('open','due','done','all') and _id(page)
+           and ('snapshot' not in data or _digest(data['snapshot'])))
     day = today()
     items = []
     counts = dict(open=0,due=0,done=0,all=0)
@@ -177,9 +178,13 @@ def _list(db,site,history,data):
         if status in flags:
             items.append(item)
     items.sort(key=lambda i:(i['done'],i['due'],i['contract']))
+    snapshot = revision([site,status,counts,items])
+    ensure(data.get('snapshot',snapshot)==snapshot,
+           "Die Fallliste hat sich geändert. Bitte ab Seite 1 neu prüfen.", status=409)
     pages = max(1,(len(items)+PAGE-1)//PAGE)
     page = min(page,pages)
-    return dict(site=site,counts=counts,page=page,pages=pages,status=status,items=items[(page-1)*PAGE:page*PAGE])
+    return dict(site=site,counts=counts,page=page,pages=pages,status=status,snapshot=snapshot,
+                items=items[(page-1)*PAGE:page*PAGE])
 
 
 def _detail(case,owners,user):

@@ -52,6 +52,11 @@ class Privacy(unittest.TestCase):
         self.f.users["team2-privacy"] = reg["session"]
         other = dict(user="team2-privacy", location="Sued")
         self.assertEqual(self.export(**other)["data"]["profile"]["name"], "Ari Beispiel")
+        # Auch eine in beiden Studios identisch leere Auswahl ist nicht übertragbar.
+        empty = self.export(["training"], part=1)
+        with self.assertRaises(AppError) as changed:
+            self.export(["training"], part=2, snapshot=empty["snapshot"], **other)
+        self.assertEqual(changed.exception.status, 409)
         self.assertRaises(AppError, self.export, user="team2-privacy")
         team2 = self.submit(**other)
         self.assertIsNone(self.status())
@@ -126,6 +131,65 @@ class Privacy(unittest.TestCase):
             self.assertEqual(unit["entries"], [workouts.RIDE])
             self.assertEqual(set(unit), {"started", "finished", "elapsed", "entries"})
             self.assertEqual(self.export(["training"], user="gast")["data"]["training"], [])
+
+    def test_paged_export_exact_utf8_boundaries_and_new_booking(self):
+        opts = dict(sections=list(privacy.SECTIONS), month="2026-12", part=1)
+        expected = self.export(**opts)
+        records = expected["data"]["training"]
+        for i in range(260):
+            records.append(dict(started="2026-12-01T10:00:00+01:00", finished="2026-12-01T10:10:00+01:00",
+                                elapsed=300+i, entries=[dict(workouts.LIFT, name="Ü") for _ in range(60)]))
+        expected["counts"]["training"] = len(records)
+        remaining = 1572863 - len(store._dump(expected).encode())
+        width, extra = divmod(remaining, 60 * len(records))
+        for i, record in enumerate(records):
+            for j, entry in enumerate(record["entries"]):
+                entry["name"] += "x" * (width + int(60*i+j < extra))
+        with closing(db.connect(self.f.path)) as conn, conn:
+            for i, record in enumerate(records):
+                store._save(conn, "Nord", "workoutHistory.1", 1000+i, record)
+        for size in (1572863, 1572864, 1572865):
+            self.assertEqual(len(store._dump(expected).encode()), size)
+            first = self.export(**opts)
+            self.assertEqual(first["more"], size > privacy.MAX_BYTES)
+            self.assertLessEqual(len(store._dump(first).encode()), privacy.MAX_BYTES)
+            if first["more"]:
+                break
+            self.assertEqual(first["data"], expected["data"])
+            records[0]["entries"][0]["name"] += "x"
+            with closing(db.connect(self.f.path)) as conn, conn:
+                store._save(conn, "Nord", "workoutHistory.1", 1000, records[0])
+        follow = dict(opts, part=2, snapshot=first["snapshot"])
+        second = self.export(**follow)
+        self.assertFalse(second["more"])
+        self.assertEqual(second["counts"], expected["counts"])
+        self.assertIsNone(second["data"]["profile"])
+        for key in ("contracts", "bookings", "training"):
+            self.assertEqual(first["data"][key]+second["data"][key], expected["data"][key])
+        self.assertEqual(self.export(**follow), second)
+        course = self.m.course()
+        def reserve():
+            with sim_time("2026-12-27T18:20"):
+                self.m.book(course)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            pool.submit(reserve).result(timeout=10)
+        with self.assertRaises(AppError) as changed:
+            self.export(**follow)
+        self.assertEqual(changed.exception.status, 409)
+        restarted = self.export(**opts)
+        self.assertNotEqual(first["snapshot"], restarted["snapshot"])
+        self.assertEqual(restarted["counts"]["bookings"], 1)
+
+    def test_parts_require_matching_selection_member_and_site(self):
+        first = self.export(part=1)
+        digest = first["snapshot"]
+        for invalid in (dict(part=True), dict(part=1, snapshot=digest), dict(snapshot=digest),
+                        dict(part=2), dict(part=2, snapshot="x"), dict(part=2, snapshot=digest)):
+            self.assertRaises(AppError, self.export, **invalid)
+        for other in (dict(user="gast"), dict(sections=["training"])):
+            with self.assertRaises(AppError) as changed:
+                self.export(part=2, snapshot=digest, **other)
+            self.assertEqual(changed.exception.status, 409)
 
     def test_byte_budget_is_exact_and_never_partially_successful(self):
         self.w.complete(dict(workouts.LIFT, name='Rücken „A“ 💪'))

@@ -202,6 +202,8 @@ class _Floor:
     def __init__(self, game, world, life, emit):
         self.game, self.world, self.life, self.emit = game, world, life, emit
         self.now = game["elapsed"]
+        run = game.get("shifts38", {}).get("active") or {}
+        self.legacy_pause = run.get("replayProfile") == "studio39"
         if "training" not in game:
             game["training"] = _new(game)
         self.state = game["training"]
@@ -260,6 +262,11 @@ class _Floor:
             station["waitMinutes"] = station.get("waitMinutes", 0) + elapsed
         elif g["phase"] == "chat":
             other = self.guests.get(str(g["partner"]))
+            if self.legacy_pause and self.life.get("social"):
+                # Alte Schichtproben führten die zweite Person bis zum Ende als Ruhepause.
+                if other and other["partner"] == g["member_id"]:
+                    other.update(phase="rest", partner=None)
+                return
             # Das erste Ende schließt beide Abschnitte. Der Rest der Pause
             # behält die bestehende Frist und erhält keinen zweiten Sozialbonus.
             if other and other["phase"] == "chat" and other["partner"] == g["member_id"]:
@@ -475,8 +482,10 @@ class _Floor:
             # Eine gemeinsame Pause endet für beide, sobald der erste weitergeht.
             due = min(other["due"], g["due"])
             for a, b in ((g, other), (other, g)):
-                self.release(a)
-                a.update(phase="chat", since=self.now, partner=b["member_id"], due=due, social=a["social"]+1)
+                if not self.legacy_pause:
+                    self.release(a)
+                    a["since"] = self.now
+                a.update(phase="chat", partner=b["member_id"], due=due, social=a["social"]+1)
                 _change(a, 5, "Gemeinsame Trainingspause")
             self.emit("training.chat", dict(member_id=g["member_id"], id=other["member_id"], zone=g["zone"]))
 

@@ -1,6 +1,20 @@
 # ShapeMyGym · Stabilisierung auf dem Weg zu 3.28
 
-**Testausgabe 3.27.0 R4** · Für neue lokale Übungsbestände in Nord und Sued. Die getrennte Verwaltung behält den Versionsstand 0.26.0. Der Stand ist keine Freigabe für den öffentlichen App-Zugang, die Verarbeitung echter Mitgliederdaten oder einen unbeaufsichtigten Studiobetrieb.
+## Testausgabe 3.27.0 R5 vom 1. Januar 2027
+
+**Erste Runde im Browser** · Öffne die Produktseite und wähle „Schicht starten“. Drei Entscheidungen ergeben eine Zeitleiste mit Rückmeldung. In der zweiten Runde kannst du das Ergebnis vergleichen. Das kurze Beispiel läuft im Browser ohne Verbindung zum Studio. Für wiederholbare vollständige Schichten und die Aufnahme von Ereignissen nutze den [Simulator](Simulation341.md) und den [digitalen Zwilling](zwilling313.md).
+
+**Was bei der Stabilisierung auffiel** · Die [regulären](https://github.com/Griggelor/ShapeMyGym/actions/runs/53043160043) und [erweiterten Prüfungen](https://github.com/Griggelor/ShapeMyGym/actions/runs/53043160068) von R4 waren zusammen in 13 von 24 Jobs erfolgreich. Eine veränderte Aufteilung von Trainingspausen verschob ältere Aufzeichnungen. Das ursprüngliche Profil bleibt für diese Schichten erhalten. Eine zu spät eintreffende Fehlermeldung aus der Einrichtung konnte die Kontrollstelle nach erfolgreicher Sicherung im Fehlerzustand halten. Nach frischem Erfolg zählt für dieselbe Aufgabe der aktuelle Zustand. Die Tests für ungültige Kurskennungen und für die Belegzahl beim Jahreswechsel prüfen jetzt auch die zuvor abweichenden Abläufe.
+
+**Vier abgeschlossene Karten** · Das [Backlog](BACKLOG.md) dokumentiert den neuen Konfigurationskatalog, zwei Vergleiche mit 3.26.0 und mehrteilige Auskünfte. Bei den Vertragsaltfällen fehlt nach der ersten erfolgreichen Migrationsprobe noch der Nachweis für weitere Generationen. Bei der [App-Auskunft](datenschutz311.md) verhindert ein gemeinsamer Stand, dass Teile verschiedener Zeitpunkte zusammengefügt werden. Die neue Offline-APK hat eine eigene Testsignatur. Sie ist kein signiertes Update für eine frühere Installation.
+
+**Was der Betrieb bereits zeigt** · Bei der lokalen Verbundprobe lagen nach einem Wechsel zehn Quittungen für zwei Standorte vor. Die Nachprüfung endete nach 593,1 ms. Die Architekturprobe bestätigte in beiden Studios eine Buchung, einen Konflikt, ein Nachrücken und ein unabhängiges Laborsignal. Je 50 Abschaltungen unter Linux mit Systemlaufzeit und mitgelieferter Laufzeit gelangen. Diese Einzelmessungen belegen weder ein Verfügbarkeitsversprechen noch einen automatischen Rechnerwechsel.
+
+**Nächste Abnahme** · Zuerst Mitgliederdienst, gemeinsame Freigaben und Widerruf sowie die Wiederanwendung früherer Löschentscheidungen klären. Dann getrennte Rechner mit unabhängiger Kontrolle, Übernahme und Rückkehr nach Ausfall prüfen. Die unveränderten Zeitgrenzen gelten auch für Windows. Ein durchgängiges 72-Stunden-Protokoll fehlt weiterhin.
+
+## Testausgabe 3.27.0 R4
+
+**Stand vor R5** · Für neue lokale Übungsbestände in Nord und Sued. Die getrennte Verwaltung behält den Versionsstand 0.26.0. Der Stand ist keine Freigabe für den öffentlichen App-Zugang, die Verarbeitung echter Mitgliederdaten oder einen unbeaufsichtigten Studiobetrieb.
 
 [Offene Aufgaben und Abnahmen](BACKLOG.md) · [Ursprüngliches Review R3](Gesamtreview345.md) · [Ziele des Eigenbetriebs](../ROADMAP.md)
 

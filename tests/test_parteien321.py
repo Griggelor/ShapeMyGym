@@ -350,6 +350,9 @@ class Parteien321(unittest.TestCase):
 
     def test_local_server_with_manual_payment_and_restart(self):
         from app.daemon315 import serve
+        # Die Testuhr aus setUp gilt nur im Hauptthread. Vertrag und Server-Tageslauf
+        # müssen hier dieselbe Berliner Geschäftszeit verwenden.
+        self.enterContext(sim_time())
         root = self.path.parent/"Zentrale"
         password = secrets.token_urlsafe(24)
         with serve(root) as h:
@@ -362,6 +365,9 @@ class Parteien321(unittest.TestCase):
                                      dict(member_id=mid, tariff_id=2, request_id="server321", confirm="yes"))
             self.call("finanz.manual", site="Nord", invoice_id=1, version=1, amount=4490,
                       method="transfer", reference="TEST-321-SRV", confirmed=True)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(self.service.engine._visit, "Nord", False).result(timeout=10)
+            self.assertEqual(len(self.parties()["invoices"]), 1)
             data = self.change(holder="Testvertrag")
         with serve(root) as h:
             self.service = h.service

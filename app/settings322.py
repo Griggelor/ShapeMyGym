@@ -24,6 +24,34 @@ RULES = {
 }
 
 
+PROCESS_REFERENCES = {key: (title,owner,purpose) for key,title,owner,purpose in (
+    ("SHAPEMYGYM_DB","Datenbank","db","Vorgabe bei Start ohne expliziten Datenbankpfad"),
+    ("SHAPEMYGYM_APP_CERT","App-Zertifikat","mobile","Zertifikat für den HTTPS-Testzugang"),
+    ("SHAPEMYGYM_APP_KEY","App-Schlüssel","mobile","Zusammen mit dem App-Zertifikat angeben"),
+    ("SHAPEMYGYM_BACKUP_PYTHON","Sicherungshilfe","server_backup","Optionale Python-Laufzeit für Serversicherungen"),
+)}
+# Diese Schalter gehören anderen Prozessen. Die Oberfläche liest sie nie.
+INTERNAL_PROCESS = {
+    "NOTIFY_SOCKET": ("anlauf320","Dienstaufsicht"),
+    "WATCHDOG_PID": ("anlauf320","Dienstaufsicht"),
+    "SHAPEMYGYM_CONTROL_NOTIFY": ("monitor317","Kontrollstelle"),
+    "SHAPEMYGYM_WATCH_RESTART": ("server315","Dienststart"),
+    "SHAPEMYGYM_SYSTEM_PYTHON": ("linux-python","Linux-Start"),
+    "SHAPEMYGYM_MCP_TOKEN": ("mcp_stdio","Assistenz"),
+    "SHAPEMYGYM_MOLLIE_TEST_KEY": ("finance_mollie","Zahlungstest"),
+    "SHAPEMYGYM_TWIN_KEY": ("twin_feed","Spiegelung"),
+}
+
+
+def process_registry():
+    return {**{k: dict(owner=v[1],scope="Prozess",internal=False) for k,v in PROCESS_REFERENCES.items()},
+            **{k: dict(owner=v[0],scope=v[1],internal=True) for k,v in INTERNAL_PROCESS.items()}}
+
+
+def profile_fields():
+    return {**RULES, **{"photoLimits."+key: rule for key,rule in store.PHOTO_RULES.items()}}
+
+
 def defaults(site):
     ensure(site in SITES)
     return dict(format=FORMAT, site=site, **{k: DEFAULT_LABELS[site] if k=="label" else rule["default"]
@@ -146,11 +174,7 @@ def _entries(fields,active,origin,shared):
         fixed("diagnostics.days","Diagnosefrist",diagnostics.KEEP_DAYS,"Tage","diagnostics",
               "Ältere Diagnoseeinträge werden beim nächsten Öffnen entfernt")
         # Feste Positivliste. Nur die Existenz einer Referenz anzeigen, niemals ihren Inhalt.
-        for key,title,owner,purpose in (
-                ("SHAPEMYGYM_DB","Datenbank","db","Vorgabe bei Start ohne expliziten Datenbankpfad"),
-                ("SHAPEMYGYM_APP_CERT","App-Zertifikat","mobile","Zertifikat für den HTTPS-Testzugang"),
-                ("SHAPEMYGYM_APP_KEY","App-Schlüssel","mobile","Zusammen mit dem App-Zertifikat angeben"),
-                ("SHAPEMYGYM_BACKUP_PYTHON","Sicherungshilfe","server_backup","Optionale Python-Laufzeit für Serversicherungen")):
+        for key,(title,owner,purpose) in PROCESS_REFERENCES.items():
             entries.append(dict(key=key,title=title,kind="boolean",unit="",default=False,
                                 value=key in os.environ,minimum=None,maximum=None,purpose=purpose,
                                 owner=owner,scope="Prozess",levels=["Prozess"],readRole="admin:*",

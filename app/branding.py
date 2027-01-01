@@ -3,7 +3,7 @@ import base64
 import hashlib
 import json
 import re
-from . import facility
+from . import facility, storage3223 as store
 from .common import AppError, SITES, audit, ensure, one, strict_json
 from .settings322 import MAX_REVISION
 
@@ -33,7 +33,7 @@ def stored(site, raw):
 def view(db, site):
     """Lesemodell ohne Berechtigungen, Verträge oder interne Betreiberinformationen."""
     ensure(site in SITES)
-    item = one(db,"SELECT value FROM meta WHERE key=?",("brand.1."+site,))
+    item = one(db,"SELECT value FROM meta WHERE key=?",(store.BRAND+site,))
     data = stored(site,item["value"]) if item else dict(revision=0,**_defaults(site))
     return dict(data,label=facility.get(db,site)["profile"]["label"])
 
@@ -79,7 +79,7 @@ def handle(db, ctx, op, d):
     ensure(type(rid) is str and re.fullmatch(r"[a-zA-Z0-9_-]{12,72}",rid),"Vorgangskennung prüfen.")
     ensure(type(d["revision"]) is int and 0 <= d["revision"] < MAX_REVISION,"Markenversion prüfen.")
     profile=validate(site,d["profile"])
-    key="brand.receipt.1."+site+"."+rid
+    key=store.prefix(store.BRAND_ACK,site)+rid
     digest=hashlib.sha256(json.dumps([ctx["user"],d],sort_keys=True).encode()).hexdigest()
     prior=one(db,"SELECT value FROM meta WHERE key=?",(key,))
     if prior:
@@ -88,7 +88,7 @@ def handle(db, ctx, op, d):
     ensure(previous["revision"]==d["revision"],"Der Auftritt wurde zwischenzeitlich geändert. Bitte neu laden.",
            status=409,code="DB_CONFLICT")
     current=dict(profile,revision=previous["revision"]+1)
-    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)",("brand.1."+site,json.dumps(current)))
+    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)",(store.BRAND+site,json.dumps(current)))
     db.execute("INSERT INTO meta VALUES (?,?)",(key,digest+"."+str(current["revision"])))
     audit(db,ctx,"Studioauftritt",f"Version {current['revision']} · "+("Eigenes Logo" if profile["logo"] else "Standardsymbol"))
     return dict(brand=dict(current,label=previous["label"]),repeat=False,confirmedRevision=current["revision"])

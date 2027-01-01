@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ShapeMyGym · Lokale Mitglieder-App",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Lokale Vorschau im Manager 0.13.0 für synthetische Testkonten. Nur über 127.0.0.1 am dynamischen App-Port erreichbar. Host und Origin müssen exakt passen. JSON-Objekte in UTF-8 mit eindeutiger Inhaltslänge von 1 bis 32768 Byte und ohne Transfer-Encoding senden. Für /v1/message sind bis zu 344064 Byte zugelassen. Nur die Fotoabfrage mit id und photo=true liefert Bilddaten. Ein individuell konfigurierter Studioauftritt ergänzt die Startseite um brand. Keine Cookies, Authorization, X-Session oder X-Start. Konto und Standort folgen der Sitzung. Keine Steuerfelder wie op, _site oder member_id übergeben. Ganzzahlen benötigen JSON-Ganzzahlschreibweise ohne Dezimalpunkt oder Exponent. Außer bei link, signin, ticket und logout ist version als Ganzzahl 1 erforderlich. Bei unklarer Rückmeldung zuerst Stand neu laden. Keine Produktivfreigabe. Bei konfiguriertem Zertifikat gilt ausschließlich HTTPS. Die Adresse einschließlich Port wird vom Portal mitgeteilt."
   },
   "servers": [
@@ -3282,6 +3282,17 @@
           "month": {
             "type": "string",
             "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999999,
+            "description": "Für Teile mit 1 beginnen. Folgeteile mit unveränderter Auswahl und snapshot anfordern."
+          },
+          "snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Stand der Auswahl für Konto und Standort. Bei HTTP 409 alle Teile ab Teil 1 neu anfordern."
           }
         },
         "required": [
@@ -3298,6 +3309,30 @@
                   "const": "training"
                 }
               }
+            }
+          },
+          "snapshot": {
+            "required": [
+              "part"
+            ],
+            "properties": {
+              "part": {
+                "minimum": 2
+              }
+            }
+          },
+          "part": {
+            "if": {
+              "properties": {
+                "part": {
+                  "minimum": 2
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "snapshot"
+              ]
             }
           }
         }
@@ -3318,7 +3353,10 @@
             "type": "object",
             "properties": {
               "profile": {
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "properties": {
                   "name": {
                     "type": "string"
@@ -3477,6 +3515,45 @@
           "month": {
             "type": "string",
             "pattern": "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999999,
+            "description": "Für Teile mit 1 beginnen. Folgeteile mit unveränderter Auswahl und snapshot anfordern."
+          },
+          "snapshot": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Stand der Auswahl für Konto und Standort. Bei HTTP 409 alle Teile ab Teil 1 neu anfordern."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contracts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bookings": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "training": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "minProperties": 1,
+            "additionalProperties": false,
+            "description": "Einträge der gewählten Bereiche über alle Teile."
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Weitere Teile verfügbar. Das Profil erscheint bei Auswahl nur im ersten Teil, danach als null."
           }
         },
         "required": [
@@ -3485,7 +3562,61 @@
           "at",
           "data"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "dependentRequired": {
+          "part": [
+            "snapshot",
+            "counts",
+            "more"
+          ],
+          "snapshot": [
+            "part",
+            "counts",
+            "more"
+          ],
+          "counts": [
+            "part",
+            "snapshot",
+            "more"
+          ],
+          "more": [
+            "part",
+            "snapshot",
+            "counts"
+          ]
+        },
+        "if": {
+          "required": [
+            "part"
+          ],
+          "properties": {
+            "part": {
+              "minimum": 2
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "data": {
+              "properties": {
+                "profile": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "data": {
+              "properties": {
+                "profile": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       },
       "DeletionRequest": {
         "type": "object",

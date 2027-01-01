@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShapeMyGym – Studioverwaltung und Simulation für den Eigenbetrieb</title>
-  <meta name="description" content="Erkunde das Zusammenspiel von Server, Verwaltungsfrontend, Studiosimulation, digitalem Zwilling und Mitglieder-App. Mit einem interaktiven Beispiel für die letzte Kursbuchung.">
+  <title>ShapeMyGym – Fitnessstudio verwalten, simulieren und testen</title>
+  <meta name="description" content="Eine Studioverwaltung mit Mitglieder-App, digitalem Zwilling und Simulator. Spiele eine Schicht, entdecke die Schnittstellen und den Weg zur Hochverfügbarkeit.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="../Marke/ShapeMyGym-Adler.svg">
   <link rel="stylesheet" href="site.css">
@@ -44,12 +44,12 @@
 <main id="inhalt">
   <section class="wrap hero" id="start" aria-labelledby="headline">
     <div class="intro">
-      <p class="eyebrow"><span class="line"></span>Software für Fitnessstudios</p>
-      <h1 id="headline">Dein Studio.<br><em>Dein System.</em></h1>
-      <p class="lead">Verwalte Mitglieder, simuliere eine ganze Schicht und verfolge jeden Check-in im digitalen Zwilling. Auf deinem eigenen Server.</p>
+      <p class="eyebrow"><span class="line"></span>Management für Fitnessstudios</p>
+      <h1 id="headline">Studio führen.<br><em>Schicht spielen.</em></h1>
+      <p class="lead">Mitglieder, Verträge, Beiträge und Kurse an einem Ort. Spiele die Stoßzeit im Simulator durch und spule im digitalen Zwilling zum entscheidenden Moment zurück.</p>
       <div class="buttons">
-        <a class="btn primary" href="#module"><svg><use href="#layers"/></svg>Module entdecken</a>
-        <button class="btn ghost demo"><svg><use href="#play"/></svg>Demo starten</button>
+        <a class="btn primary" href="#schicht"><svg><use href="#play"/></svg>Schicht starten</a>
+        <button class="btn ghost demo"><svg><use href="#cal"/></svg>Kursdemo</button>
       </div>
       <p class="version">Version 3.27.0 <span></span> Lokale Testausgabe mit Beispieldaten</p>
     </div>
@@ -64,6 +64,28 @@
         <div><strong>Zutritt bestätigt</strong><small>Studio Nord · 17:40 Uhr</small></div>
       </figcaption>
     </figure>
+  </section>
+  <div class="highlights">
+    <div class="wrap">
+      <a href="#schicht"><svg><use href="#cube"/></svg><span>Digitaler Zwilling<small>Ereignisse nachspielen</small></span></a>
+      <a href="#module" id="app-tour"><svg><use href="#phone"/></svg><span>Mitglieder-App<small>Buchen, trainieren, melden</small></span></a>
+      <a href="#anbindungen"><svg><use href="#layers"/></svg><span>Schnittstellen<small>Partnerabläufe testen</small></span></a>
+      <a href="#ausfallsicherheit"><svg><use href="#server"/></svg><span>Hochverfügbarkeit<small>In Entwicklung</small></span></a>
+    </div>
+  </div>
+  <section class="wrap practice" id="schicht" aria-labelledby="shift-heading">
+    <div>
+      <p class="eyebrow"><span class="line"></span>Simulation &amp; Qualitätssicherung</p>
+      <h2 id="shift-heading">Meisterst du die Stoßzeit?</h2>
+      <p>Am Eingang wird es voll, ein Gerät fällt aus und der letzte Kursplatz ist heiß begehrt. Triff drei Entscheidungen und vergleiche deine nächste Runde mit der vorherigen.</p>
+      <p>Im Studio-Simulator kannst du ganze Schichten mit denselben Gästen und Störungen wiederholen. Der digitale Zwilling zeigt, wann der Leser den Zutritt freigab und wie viele Durchgänge folgten. So prüfst du, wie sich eine neue Regel auswirkt.</p>
+      <a class="textlink" href="../docs/zwilling313.md">Zum digitalen Zwilling</a>
+    </div>
+    <div class="shift-panel">
+      <div class="shift-top"><span>Studio Nord · Minispiel</span><strong id="shift-count"></strong></div>
+      <div id="shift-stage" aria-live="polite" aria-atomic="true"></div>
+      <noscript>Aktiviere JavaScript, um die Schicht im Browser zu spielen.</noscript>
+    </div>
   </section>
   <section id="module" class="modules">
     <div class="wrap">
@@ -122,14 +144,18 @@
           <div class="store">Separater Spielstand mit Testpartnern</div>
         </div>
       </div>
-      <div class="arch-foot"><p>Heute speichert ein zuständiger Dienst die Daten lokal. Automatische Übernahme und mehrere schreibende Server sind Entwicklungsziele.</p><a class="textlink" href="../docs/Architektur_Eigenbetrieb.md">Architekturplan lesen</a></div>
+      <div class="arch-foot" id="ausfallsicherheit"><div>
+        <h3>Auf dem Weg zur Hochverfügbarkeit</h3>
+        <p>Du betreibst ShapeMyGym auf deinem eigenen Server. Die Überwachung erkennt einen Dienstausfall. Im Test üben wir den Wiederanlauf und die kontrollierte Übergabe an ein Ersatzsystem. Dabei prüfen wir, ob jede bestätigte Buchung genau einmal erhalten bleibt.</p>
+        <p>Aktuell schreibt ein Dienst. Die automatische Übernahme durch einen zweiten Rechner ist noch in Entwicklung. Eine Freigabe für den 24/7-Betrieb steht aus.</p>
+      </div><a class="textlink" href="../docs/Architektur_Eigenbetrieb.md">Architekturplan lesen</a></div>
     </div>
   </section>
   <section id="anbindungen" class="wrap integrations">
     <div>
       <p class="eyebrow"><span class="line"></span>Anbindungen</p>
-      <h2>Welche Systeme passen dazu?</h2>
-      <p>Die Testadapter bilden typische Abläufe aus dem Studio nach. Eine Freigabe mit echten Anbieterkonten oder Geräten steht noch aus.</p>
+      <h2>Vom Drehkreuz bis zur Zahlung.</h2>
+      <p>Über die Schnittstellen kannst du zum Beispiel einen abgelehnten Check-in oder eine Rückbuchung mit lokalen Testpartnern durchspielen. Eine Freigabe mit echten Anbieterkonten oder Geräten steht noch aus.</p>
       <a class="textlink" href="../docs/protokolle34.md">Protokolle und Prüfgrenzen</a>
     </div>
     <div class="partners">

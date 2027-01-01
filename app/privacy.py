@@ -1,4 +1,5 @@
 """Selbstbedienung v1 für das gebundene Mitglied. Anträge bleiben im Studio-Posteingang."""
+import hashlib
 import re
 
 from . import member, operations as store
@@ -47,13 +48,63 @@ def _items(db, site, owner, section, month):
     else:
         query = ("SELECT tariff_name AS title,start,end,visits" + CONTRACTS + " ORDER BY id"
                  if section == "contracts" else
-                 "SELECT c.title,c.starts" + BOOKINGS + " ORDER BY c.starts,c.id")
+                 "SELECT c.title,c.starts" + BOOKINGS + " ORDER BY c.starts,c.id,b.id")
         for row in db.execute(query, (site, owner)):
             yield dict(row)
 
 
+def _part(db, ctx, d, envelope, data):
+    """Der Stand bindet die gewählte Projektion. Keine zweite Kopie der Mitgliedsdaten ablegen."""
+    part = d["part"]
+    ensure(type(part) is int and 1 <= part < 10**9 and
+           (("snapshot" not in d) if part == 1 else
+            type(d.get("snapshot")) is str and re.fullmatch("[0-9a-f]{64}", d["snapshot"])),
+           "Teilnummer und Auskunftsstand prüfen. Bitte mit Teil 1 beginnen.")
+    site, owner = ctx["site"], ctx["member_id"]
+    month = d.get("month")
+    counts = dict.fromkeys(data, 0)
+    if "profile" in data:
+        counts["profile"] = 1
+
+    def records():
+        for key in data:
+            if key != "profile":
+                for item in _items(db, site, owner, key, month):
+                    yield key, item
+
+    # Beide Durchläufe lesen dieselbe Transaktion. Nur ein Teil liegt im Arbeitsspeicher.
+    state = hashlib.sha256(store._dump([1, site, owner, month, list(data), data.get("profile")]).encode())
+    for key, item in records():
+        counts[key] += 1
+        state.update(store._dump([key, item]).encode())
+    snapshot = state.hexdigest()
+    ensure(part == 1 or snapshot == d["snapshot"],
+           "Die Auswahl hat sich geändert. Bitte alle Teile ab Teil 1 neu abrufen.", status=409)
+
+    result = dict(envelope, data=data, counts=counts, snapshot=snapshot, part=1, more=False)
+    size = len(store._dump(result).encode())
+    ensure(size <= MAX_BYTES, TOO_BIG)
+    for key, item in records():
+        length = len(store._dump(item).encode())
+        if size + length + int(bool(data[key])) > MAX_BYTES:
+            if result["part"] == part:
+                ensure(any(data.values()), TOO_BIG)
+                result["more"] = True
+                return result
+            result["part"] += 1
+            for name in data:
+                data[name] = None if name == "profile" else []
+            size = len(store._dump(result).encode())
+            ensure(size + length <= MAX_BYTES, TOO_BIG)
+        size += length + int(bool(data[key]))
+        data[key].append(item)
+    ensure(result["part"] == part, "Diese Teilnummer liegt außerhalb der Auswahl.")
+    return result
+
+
 def _export(db, ctx, profile, d, envelope):
-    store._fields(d, "sections", "confirmed", "month")
+    store._fields(d, "sections", "confirmed", "month", "part", "snapshot")
+    ensure("snapshot" not in d or "part" in d, "Teilnummer fehlt.")
     sections = d.get("sections")
     ensure(d.get("confirmed") is True and type(sections) is list and 0 < len(sections) <= len(SECTIONS)
            and all(type(k) is str and k in SECTIONS for k in sections) and len(set(sections)) == len(sections),
@@ -67,6 +118,10 @@ def _export(db, ctx, profile, d, envelope):
     data = {k:[] for k in sections}
     if "profile" in data:
         data["profile"] = {k:profile[k] for k in ("name", "email", "birth")}
+    if "part" in d:
+        result = _part(db, ctx, d, envelope, data)
+        audit(db, ctx, "member.exportData", "Datenauswahl erstellt")
+        return result
     result = dict(envelope, data=data)
     # Kompaktes UTF-8 wie JSON.stringify. Das Budget beim Lesen prüfen, nie still kürzen.
     size = len(store._dump(result).encode("utf-8"))

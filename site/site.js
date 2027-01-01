@@ -141,3 +141,71 @@ one('#copy').addEventListener('click', async () => {
     one('#copied').textContent = 'Befehl markiert. Bitte kopieren.';
   }
 });
+
+one('#app-tour').addEventListener('click', () => one('[data-module="3"]').click());
+
+// Eigenständiges Kurzspiel. Es gibt keine Verbindung zu einem Studiobestand.
+function shiftGame(stage) {
+  const events = [
+    {
+      at: '17:40', place: 'Eingang',
+      question: 'Eine Freigabe, zwei Durchgänge. Wie reagierst du?',
+      choices: ['Ereignisse zusammen prüfen', 'Gleich eine Tageskarte berechnen'],
+      best: 0, success: 'Ein zweites Signal beweist keinen zweiten Besuch. Dein Team klärt den Vorgang.',
+      retry: 'Die Rechnung geht zu früh raus. Erst muss das Team das zweite Signal zuordnen.'
+    }, {
+      at: '17:48', place: 'Mitglieder-App',
+      question: 'Ein Mitglied meldet ein ruckelndes Laufband. Was veranlasst du?',
+      choices: ['Foto anfordern und abwarten', 'Gerät sperren und Service rufen'],
+      best: 1, success: 'Das Laufband bleibt bis zur Prüfung gesperrt. Das Mitglied bekommt Rückmeldung.',
+      retry: 'Während du auf das Foto wartest, bleibt das Gerät in Benutzung. Sperre es zuerst.'
+    }, {
+      at: '18:15', place: 'Kursbuchung',
+      question: 'Beim letzten Yogaplatz bricht die Verbindung ab. Die App zeigt keine Bestätigung.',
+      choices: ['Im Buchungsjournal nachsehen', 'Eine neue Buchung anlegen'],
+      best: 0, success: 'Die Buchung war erfolgreich. Du kannst sie bestätigen, ohne einen neuen Auftrag anzulegen.',
+      retry: 'Das System meldet „ausgebucht“. Im Journal steht schon die erste Buchung des Mitglieds.'
+    }
+  ];
+  let answers = [], previous;
+  const count = one('#shift-count');
+  function button(label, action) {
+    const b = part('button', label);
+    b.type = 'button';
+    b.addEventListener('click', action);
+    stage.append(b);
+  }
+  function show(focus = true) {
+    const i = answers.length;
+    const event = events[i];
+    stage.replaceChildren();
+    count.textContent = event ? (i + 1) + ' / ' + events.length : 'Feierabend';
+    if (event) {
+      stage.append(part('h3', event.at + ' · ' + event.place), part('p', event.question));
+      event.choices.forEach((label, choice) => button(label, () => {
+        const ok = choice === event.best;
+        answers.push({label, ok});
+        stage.replaceChildren(part('h3', ok ? 'Gut gelöst!' : 'Das geht besser.'),
+          part('p', ok ? event.success : event.retry));
+        button(answers.length < events.length ? 'Weiter' : 'Schicht auswerten', () => show());
+        stage.querySelector('button').focus();
+      }));
+    } else {
+      const score = answers.filter(a => a.ok).length;
+      stage.append(part('h3', score + ' von ' + events.length + ' gelöst'));
+      if (previous !== undefined) stage.append(part('p', 'Letzte Runde · ' + previous + ' von ' + events.length));
+      const list = document.createElement('ol');
+      answers.forEach(({label, ok}, j) => list.append(part('li',
+        events[j].at + ' · ' + label + (ok ? ' · Gelöst' : ' · Prüfen'))));
+      stage.append(list);
+      button('Noch einmal spielen', () => {
+        previous = score;
+        answers = [];
+        show();
+      });
+    }
+    if (focus) stage.querySelector('button').focus();
+  }
+  show(false);
+}
+shiftGame(one('#shift-stage'));
