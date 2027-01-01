@@ -9,7 +9,7 @@
 | [Mitglieder-App](docs/Mobil323.md) | Lokale Vorschau, Android- und iOS-Quellprojekte sowie ein separater Bauweg für die Android-Demo. |
 | [Eigenbetrieb](docs/Architektur_Eigenbetrieb.md) | Überwachung, Sicherung und Wiederanlauf im Testverbund. Mehrere gleichzeitig schreibende Server sind ein Entwicklungsziel. |
 
-## Entwicklungsstand 3.27.0 R8c
+## Entwicklungsstand 3.27.0 R8d
 
 Die [Nachprüfung](docs/Nachpruefung361.md) beschreibt den korrigierten Gerätewechsel an der Minutengrenze und den Abschluss laufender Simulatoraufträge. Die ursprünglichen Zeitüberschreitungen bleiben offen. Im [Backlog](docs/BACKLOG.md) sind 55 von 88 Karten erledigt. Von den 33 offenen Aufgaben haben 16 die erste Priorität. Eine stabile Ausgabe ist nicht freigegeben.
 

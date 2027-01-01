@@ -1,5 +1,5 @@
 """Loopback HTTP UI. All requests with side effects carry a per-launch secret."""
-import hashlib,json,threading,secrets,socket,sqlite3,time,re
+import hashlib,io,json,select,threading,secrets,sqlite3,time,re
 from pathlib import Path
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler
@@ -293,8 +293,40 @@ class Service:
         ensure(mo is not None,"Funktion nicht verfügbar. Bitte die Anwendung neu laden und die Version prüfen.",code="OP_UNKNOWN")
         return mo.handle(db,ctx,action,d)
 
+class _LocalInput(io.RawIOBase):
+    """Stop idle HTTP reads without changing the timeout for a normal request."""
+    def __init__(self, connection, stop):
+        super().__init__()
+        self.connection = connection
+        self.stop = stop
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        if not len(buffer):
+            return 0
+        deadline = time.monotonic() + self.connection.gettimeout()
+        while not self.stop.is_set():
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise TimeoutError("timed out")
+            ready, _, _ = select.select([self.connection], [], [], min(.1, left))
+            if ready:
+                return self.connection.recv_into(buffer)
+        return 0
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout=20
+
+    def setup(self):
+        super().setup()
+        if isinstance(self.server, LocalServer):
+            # Only the plain one-request loopback server uses this reader.
+            self.rfile.close()
+            self.rfile = io.BufferedReader(_LocalInput(self.connection, self.server.stop_reading))
+
     def version_string(self):return "ShapeMyGym"
     def log_message(self,*args):pass
     def send_error(self, code, message=None, explain=None):
@@ -431,41 +463,26 @@ class LocalServer(LocalWindow):
     block_on_close=True
 
     def __init__(self,*args,**kwargs):
-        self._connections = set()
-        self._closing = False
+        self.stop_reading = threading.Event()
+        self._active = 0
         self._drain = threading.Condition()
         super().__init__(*args,**kwargs)
 
-    @staticmethod
-    def _finish_read(request):
-        # One request per connection. Wake idle readers without stopping the reply.
-        try:
-            request.shutdown(socket.SHUT_RD)
-        except OSError:
-            pass  # The worker may already have closed its socket.
-
     def _serve_request(self,request,address):
         with self._drain:
-            self._connections.add(request)
-            stopping = self._closing
+            self._active += 1
         try:
-            if stopping:
-                self._finish_read(request)
             super()._serve_request(request,address)
         finally:
             with self._drain:
-                self._connections.discard(request)
+                self._active -= 1
                 self._drain.notify_all()
 
     def server_close(self):
         # Finish accepted work before closing pairing, simulator and backend.
-        # Idle browser connections must not cost the normal 20 s read timeout.
         with self._drain:
-            self._drain.wait_for(lambda: not self._connections,timeout=.25)
-            self._closing = True
-            pending = tuple(self._connections)
-        for request in pending:
-            self._finish_read(request)
+            self._drain.wait_for(lambda: not self._active,timeout=.25)
+            self.stop_reading.set()
         try:
             super().server_close()
         finally:

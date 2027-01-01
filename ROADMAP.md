@@ -1,10 +1,10 @@
 # ShapeMyGym · Roadmap für den Eigenbetrieb
 
-**Arbeitsstand 3.27.0 R8c · 01.01.2027.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
+**Arbeitsstand 3.27.0 R8d · 01.01.2027.** Die portable Installation bleibt als eigenständige Übungsumgebung nutzbar. Jede Stufe muss sich mit synthetischen Daten und einer Wiederanlaufprobe nachweisen lassen.
 
 ## Nächster Meilenstein
 
-R8c korrigiert zwei [Befunde aus der Nachprüfung](docs/Nachpruefung361.md). Die Antwortzeiten des Simulators bleiben unter SIM-07 offen. R8b hat die [Diagnoseprüfung](docs/Pruefstand360.md) bestanden. Vor einer stabilen Ausgabe die Windows-Zeiten für Meldung und Fallübersicht weiter aufschlüsseln, den durchgehenden Sicherungsbetrieb auswerten und das ausgelieferte Windows-Paket prüfen. Die Praxisabnahmen für Bildschirmleser, Geräte und getrennte Server bleiben eigenständig.
+R8d korrigiert zwei [Befunde aus der Nachprüfung](docs/Nachpruefung361.md). Die Antwortzeiten des Simulators bleiben unter SIM-07 offen. R8b hat die [Diagnoseprüfung](docs/Pruefstand360.md) bestanden. Vor einer stabilen Ausgabe die Windows-Zeiten für Meldung und Fallübersicht weiter aufschlüsseln, den durchgehenden Sicherungsbetrieb auswerten und das ausgelieferte Windows-Paket prüfen. Die Praxisabnahmen für Bildschirmleser, Geräte und getrennte Server bleiben eigenständig.
 
 [Gesamtreview](docs/Gesamtreview345.md) · [Backlog](docs/BACKLOG.md)
 

@@ -698,7 +698,7 @@ P1 · Abnahme · Offen
 
 **Zwischenstand** · Am 01.01.2027 um 12:54:15 Uhr MEZ begann ein eigener [R8b-Versuch](Pruefstand360.md) mit aktivierten Sicherungen. Nur das abgeschlossene Protokoll des passenden Dienststands darf zur Abnahme herangezogen werden.
 
-**Zwischenstand** · Die [Serverkorrektur in R8c](Nachpruefung361.md) ändert den Dienststand. Für diesen Stand ist ein neuer vollständiger Lauf nötig.
+**Zwischenstand** · Die [Serverkorrektur in R8c](Nachpruefung361.md) ändert den Dienststand. R8d erfordert durch den geänderten lokalen HTTP-Leser ebenfalls einen eigenen vollständigen Lauf.
 
 ### BET-10
 
@@ -1008,7 +1008,7 @@ P2 · Befund · Offen
 
 **Beleg und Folge** · Der [Zusatzlauf mit Python 3.13](Nachpruefung361.md) meldete zwei Zeitüberschreitungen. Die anschließende Dateisperre ließ sich mit einer kontrolliert verzögerten Diagnose nachstellen. Die genaue Ursache der langen Antwortzeiten ist unbekannt.
 
-**Änderung** · R8c wartet auf laufende Aufträge und beendet ungenutzte Leseverbindungen. Für die Latenz die Zeiten für Diagnose, Aufruf des Verwaltungsprozesses und Rückgabe getrennt erfassen.
+**Änderung** · R8c wartet auf laufende Aufträge. R8d prüft das Beenden ungenutzter Leseverbindungen plattformübergreifend, nachdem der erste Versuch unter Windows scheiterte. Für die Latenz die Zeiten für Diagnose, Aufruf des Verwaltungsprozesses und Rückgabe getrennt erfassen.
 
 **Abnahme** · Unter beiden Windows-Laufzeiten Anmeldung, Konfiguration und den Abbruch mit offener Anfrage wiederholt prüfen. Die fünf Sekunden für eine reguläre Anfrage bleiben bestehen. Die abgebrochene Verbindung darf keinen offenen Datenbankzugriff hinterlassen. Den fachlichen Ausgang nach dem Neustart abgleichen.
 

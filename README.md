@@ -18,9 +18,9 @@ Für den ersten Rundgang genügt ein Browser. Lade das Projekt herunter, entpack
 
 <p align="center"><a href="site/index.html"><img src="site/studio.webp" alt="Studiomodell mit Empfang, Zugang, Cardio, Hanteln und Kursbereich" width="640"></a></p>
 
-## Testausgabe 3.27.0 R8c
+## Testausgabe 3.27.0 R8d
 
-[Gerätewechsel und Abschaltung](docs/Nachpruefung361.md) · R8c korrigiert die Minutengrenze im App-Labor und wartet beim Beenden auf laufende Simulatoraufträge.
+[Gerätewechsel und Abschaltung](docs/Nachpruefung361.md) · R8d korrigiert die Minutengrenze im App-Labor und wartet beim Beenden auf laufende Simulatoraufträge.
 
 [Prüfbericht R8b mit GitHub-Läufen, Paketkennungen und offenen Abnahmen](docs/Pruefstand360.md)
 

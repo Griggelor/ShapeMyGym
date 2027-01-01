@@ -1,6 +1,6 @@
 # ShapeMyGym · Entwicklungsziele
 
-[Nachprüfung R8c](Nachpruefung361.md) · [Prüfbericht R8b mit GitHub-Läufen, Paketkennungen und offenen Abnahmen](Pruefstand360.md)
+[Nachprüfung R8d](Nachpruefung361.md) · [Prüfbericht R8b mit GitHub-Läufen, Paketkennungen und offenen Abnahmen](Pruefstand360.md)
 
 [Stabilisierung R4](Stabilisierung349.md) · [Gesamtreview 3.27.0 R3](Gesamtreview345.md) · [Backlog](BACKLOG.md)
 
